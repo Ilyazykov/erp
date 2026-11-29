@@ -97,7 +97,8 @@ function parse(text: string) {
     // a purchase paid by a card (Apple Pay): what it cost in the native currency at the end of the
     // status -- the card's charge is estimated from it until the bank has the charge
     // (refresh_card_estimates, migration ...275)
-    const paid = /^trading\.crypto_purchase\.(apple_pay|google_pay|card)/.test(r[k]) && nc >= 0 && na >= 0 && r[nc] && r[na]
+    // (and the older exports' plain 'crypto_purchase', 27.11.2025: the price charts take its cost from it too)
+    const paid = /^(trading\.crypto_purchase\.(apple_pay|google_pay|card)|crypto_purchase$)/.test(r[k]) && nc >= 0 && na >= 0 && r[nc] && r[na]
       ? ` | ${dec(r[na])} ${r[nc]}` : '';
     const base = { tx_hash: sig, kind, tx_time: `${r[t].replace(' ', 'T')}Z`, status: `${r[k]} | ${r[d]}${paid}` };
     if (r[c] && r[a]) rows.push({ ...base, seq: n * 2, symbol: r[c], amount: dec(r[a]) });

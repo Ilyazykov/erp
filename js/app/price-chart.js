@@ -302,7 +302,7 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
       mpFetchAll(() => sb.from('trades').select('ticker, trade_date, side, quantity, price, nkd, currency, fee_tax, fee_currency, account, external_source, note').in('ticker', dealTickers).in('side', ['buy', 'sell']).order('trade_date')),
       // a coin's deals are its exchanges' and wallets' own rows: a buy (by card or for
       // another coin) and a sale; transfers, fees, interest and Earn moves aren't deals
-      mpFetchAll(() => sb.from('wallet_transactions').select('symbol, tx_time, kind, amount, chain').or(dealTickers.map(t => `symbol.ilike.${t}`).join(','))
+      mpFetchAll(() => sb.from('wallet_transactions').select('symbol, tx_time, kind, amount, chain, status').or(dealTickers.map(t => `symbol.ilike.${t}`).join(','))
         .in('kind', ['trade', 'purchase', 'trade_out']).order('tx_time')),
     ]);
     // the paper's currency: the one most of its deals are in (SBBY's first buys were in yuan, the rest in roubles)
@@ -314,7 +314,7 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
       const CHAIN = { cryptocom: 'Crypto.com', bybit: 'Bybit', binance: 'Binance', telegram: 'Telegram Wallet' };
       deals = [...deals.filter(d => d.external_source !== 'snowball_csv'),
         ...wallet.filter(w => Number(w.amount) !== 0).map(w => ({ trade_date: String(w.tx_time).slice(0, 10), side: Number(w.amount) > 0 ? 'buy' : 'sell',
-          quantity: Math.abs(Number(w.amount)), account: CHAIN[w.chain] || w.chain, ticker: String(w.symbol).toUpperCase(), time: w.tx_time, chain: w.chain }))]
+          quantity: Math.abs(Number(w.amount)), account: CHAIN[w.chain] || w.chain, ticker: String(w.symbol).toUpperCase(), time: w.tx_time, chain: w.chain, status: w.status }))]
         .sort((a, b) => a.trade_date.localeCompare(b.trade_date));
     }
     // an exchange's deal at its real price: the other side of the swap (the same place, the same moment --
@@ -329,18 +329,61 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
           .in('tx_time', times.slice(i, i + 100)).in('kind', ['trade', 'trade_out'])));
         const cdcCard = coinDeals.some(d => d.chain === 'cryptocom')
           ? await mpFetchAll(() => sb.from('bank_transactions').select('booked_at, amount, currency, description').ilike('description', '%crypto.com%').lt('amount', 0)) : [];
-        const curs = [...new Set([...legs.map(l => String(l.symbol).toUpperCase()), ...cdcCard.map(b => String(b.currency).toUpperCase())])].filter(c => /^[A-Z]{3}$/.test(c) && c !== 'USD');
+        const curs = [...new Set([...legs.map(l => String(l.symbol).toUpperCase()), ...cdcCard.map(b => String(b.currency).toUpperCase()),
+          ...coinDeals.map(d => (String(d.status || '').match(/\| [0-9.]+ ([A-Z]{3})$/) || [])[1]).filter(Boolean)])].filter(c => /^[A-Z]{3}$/.test(c) && c !== 'USD');
         const fxl = curs.length ? await mpFetchAll(() => sb.from('fx_history').select('currency, day, usd_per_unit').in('currency', curs).order('day')) : [];
         const STABLE = new Set(['USDT', 'USDC', 'DAI', 'USD', 'FDUSD', 'BUSD']);
         const usdOf = (c, day) => { c = String(c).toUpperCase(); if (STABLE.has(c)) return 1; let v = null; for (const r of fxl) if (r.currency === c && r.day <= day) v = Number(r.usd_per_unit); return v; };
         const closeOn = day => { let v = null; for (const p of prices) { if (p.day > day) break; v = Number(p.price_usd); } return v; };
         const used = new Set();
+        // Telegram Wallet's exchanges of USDT for a coin: its export gives only the coin got (the USDT side
+        // 'trade_out_unknown', 0), but the wallet's USDT says how much went -- each exchange takes what was there
+        // but what the later sends and Earn moves needed (300 USDT topped up, 0.047116 ETH and 0.000827 BTC got,
+        // nothing left: 29.08.2025); two in the same minutes share it by what each coin was worth that day.
+        // Checked 29.11.2026: all 16 within -1..+2.3% of the coins' closes, the wallet's USDT 0 at the end
+        const tgSpent = new Map();
+        if (coinDeals.some(d => d.chain === 'telegram' && d.side === 'buy' && /^Exchanged USDT to /.test(d.status || ''))) {
+          const tg = await mpFetchAll(() => sb.from('wallet_transactions').select('tx_time, seq, kind, symbol, amount, status, tx_hash')
+            .eq('chain', 'telegram').like('tx_hash', 'tg|%|wallet|%').order('tx_time').order('seq'));
+          const ev = [];
+          for (const r of tg) {
+            if (String(r.symbol).toUpperCase() === 'USDT') { if (r.kind !== 'trade_out_unknown') ev.push({ t: r.tx_time, a: Number(r.amount) }); }
+            else if (r.kind === 'trade' && Number(r.amount) > 0 && /^Exchanged USDT to /.test(r.status || '')) ev.push({ t: r.tx_time, x: r });
+          }
+          // within a minute: the USDT come in, then the exchanges, then what goes out (28.05.2026 10:46: 84.95 from
+          // Earn and the exchange that took them, one minute)
+          const rank = e => (e.x ? 1 : e.a > 0 ? 0 : 2);
+          ev.sort((p, q) => (Date.parse(p.t) - Date.parse(q.t)) || (rank(p) - rank(q)));
+          let bal = 0;
+          for (let i = 0; i < ev.length;) {
+            if (ev[i].a != null) { bal += ev[i].a; i++; continue; }
+            const cl = []; let j = i;
+            while (j < ev.length && ev[j].x) cl.push(ev[j++].x);
+            let cum = 0, need = 0;
+            for (const e of ev.slice(j)) if (e.a != null) { cum += e.a; need = Math.max(need, -cum); }
+            const spent = bal - need;
+            let worth = cl.map(() => 1);
+            if (cl.length > 1) worth = await Promise.all(cl.map(async r => {
+              const { data } = await sb.from('price_history').select('price_usd').eq('ticker', String(r.symbol).toUpperCase()).lte('day', String(r.tx_time).slice(0, 10)).order('day', { ascending: false }).limit(1);
+              return Number(r.amount) * (Number(data?.[0]?.price_usd) || 0);
+            }));
+            const tot = worth.reduce((t, w) => t + w, 0);
+            cl.forEach((r, k) => { if (spent > 0) tgSpent.set(`${r.tx_time}|${String(r.symbol).toUpperCase()}`, spent * (tot > 0 ? worth[k] / tot : 1 / cl.length)); });
+            bal = need; i = j;
+          }
+        }
         for (const d of coinDeals) {
           const q = Number(d.quantity);
           const leg = legs.find(l => l.chain === d.chain && l.tx_time === d.time && String(l.symbol).toUpperCase() !== d.ticker
             && Number(l.amount) !== 0 && Math.sign(Number(l.amount)) === (d.side === 'buy' ? -1 : 1) && usdOf(l.symbol, d.trade_date));
           if (leg) { d.price = Math.abs(Number(leg.amount)) * usdOf(leg.symbol, d.trade_date) / q; d.currency = 'USD'; d.account += ` (${Math.abs(Number(leg.amount))} ${leg.symbol})`; continue; }
+          const tgs = tgSpent.get(`${d.time}|${d.ticker}`);
+          if (tgs) { d.price = tgs / q; d.currency = 'USD'; d.account += ` (${Math.round(tgs * 100) / 100} USDT)`; continue; }
           if (d.chain !== 'cryptocom' || d.side !== 'buy') continue;
+          // Crypto.com's own price of a card buy ("Bought BTC | 156.08 EUR"); the bank took ~3% more (its card fee:
+          // 162 EUR) -- the bank's payment when there's one a little over it, else Crypto.com's
+          const own = String(d.status || '').match(/\| ([0-9.]+) ([A-Z]{3})$/);
+          const ownAmt = own ? Number(own[1]) : null, ownCcy = own ? own[2] : null;
           const mkt = closeOn(d.trade_date);
           let best = null;
           for (const b of cdcCard) {
@@ -348,10 +391,18 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
             const day = (String(b.description).match(/\d{4}-\d{2}-\d{2}/) || [String(b.booked_at || '').slice(0, 10)])[0];
             const k = usdOf(b.currency, day);
             if (!day || !k || Math.abs(new Date(day) - new Date(d.trade_date)) > 1.5 * 864e5) continue;
-            const px = Math.abs(Number(b.amount)) * k / q, off = mkt ? Math.abs(px / mkt - 1) : 1;
+            const paid = Math.abs(Number(b.amount)), px = paid * k / q;
+            if (ownAmt) {
+              if (String(b.currency).toUpperCase() !== ownCcy) continue;
+              const over = paid / ownAmt - 1;
+              if (over >= -0.001 && over <= 0.06 && (!best || over < best.off)) best = { b, px, off: over };
+              continue;
+            }
+            const off = mkt ? Math.abs(px / mkt - 1) : 1;
             if (off <= 0.15 && (!best || off < best.off)) best = { b, px, off };   // the day's close, not the minute's: up to 15% off on a day like 05.02.2026
           }
           if (best) { used.add(best.b); d.price = best.px; d.currency = 'USD'; d.account += ` (${Math.abs(Number(best.b.amount))} ${best.b.currency} by card)`; }
+          else if (ownAmt && usdOf(ownCcy, d.trade_date)) { d.price = ownAmt * usdOf(ownCcy, d.trade_date) / q; d.currency = 'USD'; d.account += ` (${ownAmt} ${ownCcy})`; }
         }
       }
     } catch (err) { console.warn('swap prices:', err); }
