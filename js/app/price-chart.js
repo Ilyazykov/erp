@@ -333,11 +333,45 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
           .in('tx_time', times.slice(i, i + 100)).in('kind', ['trade', 'trade_out'])));
         const cdcCard = coinDeals.some(d => d.chain === 'cryptocom')
           ? await mpFetchAll(() => sb.from('bank_transactions').select('booked_at, amount, currency, description').ilike('description', '%crypto.com%').lt('amount', 0)) : [];
+        // a Bybit buy's dollars: how they got there -- the deposit before it, the Telegram Wallet send it came
+        // from (the network's fee the difference), the USDT bought by card there (its price over the rate)
+        const bybitBuys = coinDeals.some(d => d.chain === 'bybit' && d.side === 'buy');
+        const [byDeps, tgOut, usdtBuys] = bybitBuys ? await Promise.all([
+          mpFetchAll(() => sb.from('wallet_transactions').select('tx_time, symbol, amount').eq('chain', 'bybit').eq('kind', 'deposit').in('symbol', ['USDT', 'USDC']).order('tx_time')),
+          mpFetchAll(() => sb.from('wallet_transactions').select('tx_time, amount').eq('chain', 'telegram').eq('kind', 'withdrawal').eq('symbol', 'USDT').order('tx_time')),
+          mpFetchAll(() => sb.from('card_crypto_purchases').select('coins, paid, currency, paid_on, received_at').eq('coin', 'USDT').order('received_at')),
+        ]) : [[], [], []];
         const curs = [...new Set([...legs.map(l => String(l.symbol).toUpperCase()), ...cdcCard.map(b => String(b.currency).toUpperCase()),
+          ...usdtBuys.map(c => String(c.currency).toUpperCase()),
           ...coinDeals.map(d => (String(d.status || '').match(/\| [0-9.]+ ([A-Z]{3})$/) || [])[1]).filter(Boolean)])].filter(c => /^[A-Z]{3}$/.test(c) && c !== 'USD');
         const fxl = curs.length ? await mpFetchAll(() => sb.from('fx_history').select('currency, day, usd_per_unit').in('currency', curs).order('day')) : [];
         const STABLE = new Set(['USDT', 'USDC', 'DAI', 'USD', 'FDUSD', 'BUSD']);
         const usdOf = (c, day) => { c = String(c).toUpperCase(); if (STABLE.has(c)) return 1; let v = null; for (const r of fxl) if (r.currency === c && r.day <= day) v = Number(r.usd_per_unit); return v; };
+        const usd$ = v => `$${v.toFixed(2)}`;
+        // what a Bybit buy's USDT cost on their way (29.11.2026): the deposit within a day before it that covers it,
+        // the Telegram send within an hour before that (a little more: the network's fee), the card purchase of USDT
+        // within a day before the send; the buy's share of each. null: not found that way (USDT out of Earn)
+        const fundOf = (d, spent) => {
+          const t = Date.parse(d.time);
+          const dep = byDeps.filter(x => Date.parse(x.tx_time) <= t && t - Date.parse(x.tx_time) < 864e5).pop();
+          const a = dep ? Number(dep.amount) : 0;
+          if (!dep || a < spent * 0.9) return null;
+          const td = Date.parse(dep.tx_time);
+          const w = tgOut.find(x => { const tw = Date.parse(x.tx_time), sn = Math.abs(Number(x.amount)); return tw <= td && td - tw < 3600e3 && sn >= a && sn - a <= 5; });
+          if (!w) return null;
+          const sent = Math.abs(Number(w.amount)), share = Math.min(1, spent / a), lines = [];
+          let extra = (sent - a) * share;
+          lines.push(`transfer to Bybit: ${Math.round((sent - a) * 100) / 100} USDT network fee${share < 0.99 ? `, ${Math.round(share * 100)}% of it here` : ''}: ${usd$(extra)}`);
+          const tw = Date.parse(w.tx_time);
+          const src = usdtBuys.filter(c => Date.parse(c.received_at) <= tw && tw - Date.parse(c.received_at) < 864e5).pop();
+          const k = src ? usdOf(src.currency, src.paid_on) : null;
+          if (k) {
+            const prem = Number(src.paid) * k / Number(src.coins) - 1, e = spent * (sent / a) * prem;
+            extra += e;
+            lines.push(`USDT bought by card: ${src.paid} ${src.currency} for ${Number(src.coins)} USDT, ${prem >= 0 ? '+' : ''}${(prem * 100).toFixed(1)}% over the rate: ${usd$(e)}`);
+          }
+          return { extra, lines };
+        };
         const closeOn = day => { let v = null; for (const p of prices) { if (p.day > day) break; v = Number(p.price_usd); } return v; };
         const used = new Set();
         // Telegram Wallet's exchanges of USDT for a coin: its export gives only the coin got (the USDT side
@@ -380,7 +414,17 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
           const q = Number(d.quantity);
           const leg = legs.find(l => l.chain === d.chain && l.tx_time === d.time && String(l.symbol).toUpperCase() !== d.ticker
             && Number(l.amount) !== 0 && Math.sign(Number(l.amount)) === (d.side === 'buy' ? -1 : 1) && usdOf(l.symbol, d.trade_date));
-          if (leg) { d.price = Math.abs(Number(leg.amount)) * usdOf(leg.symbol, d.trade_date) / q; d.currency = 'USD'; d.account += ` (${Math.abs(Number(leg.amount))} ${leg.symbol})`; continue; }
+          if (leg) {
+            const spent = Math.abs(Number(leg.amount)), usd = spent * usdOf(leg.symbol, d.trade_date);
+            d.price = usd / q; d.currency = 'USD'; d.account += ` (${spent} ${leg.symbol})`;
+            if (d.chain === 'bybit' && d.side === 'buy' && STABLE.has(String(leg.symbol).toUpperCase())) {
+              // Bybit's spot fee: 0.1% of the coin got, taken out of it (12.10.2025's export: 0.0029 BTC, 0.0000029 kept)
+              d.parts = [`the exchange's price ${usd$(usd / (q / 0.999))} a coin; Bybit's fee 0.1% of the coin got: ${usd$(usd * 0.001)}`];
+              const f = fundOf(d, spent);
+              if (f) { d.price = (usd + f.extra) / q; d.parts.push(...f.lines); }
+            }
+            continue;
+          }
           const tgs = tgSpent.get(`${d.time}|${d.ticker}`);
           if (tgs) { d.price = tgs / q; d.currency = 'USD'; d.account += ` (${Math.round(tgs * 100) / 100} USDT)`; continue; }
           if (d.chain !== 'cryptocom' || d.side !== 'buy') continue;
@@ -405,7 +449,14 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
             const off = mkt ? Math.abs(px / mkt - 1) : 1;
             if (off <= 0.15 && (!best || off < best.off)) best = { b, px, off };   // the day's close, not the minute's: up to 15% off on a day like 05.02.2026
           }
-          if (best) { used.add(best.b); d.price = best.px; d.currency = 'USD'; d.account += ` (${Math.abs(Number(best.b.amount))} ${best.b.currency} by card)`; }
+          if (best) {
+            used.add(best.b); d.price = best.px; d.currency = 'USD'; d.account += ` (${Math.abs(Number(best.b.amount))} ${best.b.currency} by card)`;
+            if (ownAmt) {
+              const paid = Math.abs(Number(best.b.amount)), k = usdOf(ownCcy, d.trade_date) || 0, fee = paid - ownAmt;
+              d.parts = [`Crypto.com's price: ${ownAmt} ${ownCcy} (${usd$(ownAmt * k)})`,
+                `card fee: ${Math.round(fee * 100) / 100} ${ownCcy} (${usd$(fee * k)}, ${(fee / ownAmt * 100).toFixed(1)}%)`];
+            }
+          }
           else if (ownAmt && usdOf(ownCcy, d.trade_date)) { d.price = ownAmt * usdOf(ownCcy, d.trade_date) / q; d.currency = 'USD'; d.account += ` (${ownAmt} ${ownCcy})`; }
         }
       }
@@ -836,7 +887,13 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
           fillcolor: fill, line: { color: '#000000', width: 0.6 }, layer: 'above' });
         traces.push({ x: ds.map(d => d.trade_date), y: ds.map(markY), type: 'scatter', mode: 'markers', name: `${side}${via ? ' via a fund' : ''}`,
           marker: { color: fill, size: 14, opacity: 0 },
-          text: ds.map(d => `${side} ${dealMoney(d)}<br>${dealQty(d.quantity)} ${d.ticker || asset}<br>${d.account}${d.n > 1 ? ` (${d.n} trades)` : ''}`), hovertemplate: '%{x}:<br>%{text}<extra></extra>' });
+          text: ds.map(d => {
+            // what the price is made of (one deal's), and how far it was from the day's close
+            const px = dealPx(d), close = priceOn(d.trade_date);
+            const off = px != null && close > 0 ? `<br>${px >= close ? '+' : ''}${((px / close - 1) * 100).toFixed(1)}% vs the day's close ${fmt(close)}` : '';
+            const parts = d.n > 1 || !d.parts ? '' : d.parts.map(x => `<br>· ${x}`).join('');
+            return `${side} ${dealMoney(d)}<br>${dealQty(d.quantity)} ${d.ticker || asset}<br>${d.account}${d.n > 1 ? ` (${d.n} trades)` : ''}${parts}${off}`;
+          }), hovertemplate: '%{x}:<br>%{text}<extra></extra>' });
       }
     }
     // the deal the window was opened for: bigger, in gold, over the others
