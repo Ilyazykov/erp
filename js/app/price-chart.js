@@ -64,10 +64,14 @@ const MP_NKD_PER_DEAL = ['sber_broker_html', 'tbank_broker_xlsx'];   // the othe
 function mpMergeDayDeals(deals) {
   const byKey = new Map();
   for (const d of deals) {
-    const key = [d.trade_date, d.side, d.account, d.ticker, d.currency].join('|');
+    // the account without what a deal's price came from ("Crypto.com (244.72 EUR)"): two buys of a day on one
+    // exchange are one mark (06.06.2026's two on Crypto.com stood one over the other)
+    const place = String(d.account || '').replace(/\s*\([^()]*\)$/, '');
+    const key = [d.trade_date, d.side, place, d.ticker, d.currency].join('|');
     const m = byKey.get(key);
     const q = Number(d.quantity), p = Number(d.price);
     if (!m) { byKey.set(key, { ...d, quantity: q, n: 1, cost: p > 0 ? q * p : null }); continue; }
+    m.account = place;
     const was = m.quantity, nkd = Number(d.nkd) || 0, mNkd = Number(m.nkd) || 0;
     m.nkd = MP_NKD_PER_DEAL.includes(d.external_source) ? mNkd + nkd : (mNkd * was + nkd * q) / (was + q);
     m.fee_tax = (Number(m.fee_tax) || 0) + (Number(d.fee_tax) || 0);
@@ -636,7 +640,7 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
         const p = Number(e.sold_usd) > 0 ? (Number(e.bought_usd) / Number(e.sold_usd) - 1) * 100 : null;
         if (p == null || !Number.isFinite(p)) return '';
         const sign = p >= 0 ? '+' : '-', usd = Math.abs(Number(e.bought_usd) - Number(e.sold_usd)).toFixed(2);
-        return ` (${sign}${Math.abs(p).toFixed(2)}%, ${sign}$${usd})`;
+        return `${sign}${Math.abs(p).toFixed(2)}% (${sign}$${usd}) vs the day's rate`;
       };
       // the time, when known (the view's known_at: set by hand or from the bank's receipt -- a wall-clock time
       // kept as UTC), and its weekday: a bank's rate is worse when the market's shut (Ziraat: ~3% on an evening
@@ -662,7 +666,7 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
         // are the dollar sold -- a red sale; on RUB/USD (the rouble's price) a green buy
         return { day: String(e.at).slice(0, 10), soldCcy: e.sold_ccy, soldAmount: Number(e.sold_amount), boughtCcy: e.bought_ccy, boughtAmount: Number(e.bought_amount),
           bought, mine, usd: otherUsd, card: e.kind === 'card', side: bought === !!opts.invert ? 'buy' : 'sell', rate,
-          text: `${amt(e.sold_amount, e.sold_ccy)} → ${amt(e.bought_amount, e.bought_ccy)}${edge(e)}<br>${when(e.known_at)}${mpEscapeHtml(via)}` };
+          text: `${amt(e.sold_amount, e.sold_ccy)} → ${amt(e.bought_amount, e.bought_ccy)}<br>${when(e.known_at)}${mpEscapeHtml(via)}`, edge: edge(e) };
       }).filter(Boolean);
     } catch (err) { console.warn('currency exchanges:', err); }
   }
@@ -889,10 +893,15 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
           marker: { color: fill, size: 14, opacity: 0 },
           text: ds.map(d => {
             // what the price is made of (one deal's), and how far it was from the day's close
+            // the price a unit, all in, first (the user, 29.11.2026: it says the most), against the day's close
             const px = dealPx(d), close = priceOn(d.trade_date);
+            // (the close the last line: the first one the price alone)
+            const head = px != null ? `<b>${side} at ${fmt(px)}</b><br>` : '';
             const off = px != null && close > 0 ? `<br>${px >= close ? '+' : ''}${((px / close - 1) * 100).toFixed(1)}% vs the day's close ${fmt(close)}` : '';
-            const parts = d.n > 1 || !d.parts ? '' : d.parts.map(x => `<br>· ${x}`).join('');
-            return `${side} ${dealMoney(d)}<br>${dealQty(d.quantity)} ${d.ticker || asset}<br>${d.account}${d.n > 1 ? ` (${d.n} trades)` : ''}${parts}${off}`;
+            const fee = Number(d.fee_tax) || 0, feeCcy = String(d.fee_currency || d.currency || ccy).toUpperCase();
+            const list = d.parts || (fee > 0 ? [`broker's fee: ${fee.toLocaleString('en-US', { maximumFractionDigits: 2 })} ${feeCcy}${d.n > 1 ? ` (${d.n} trades)` : ''}`] : []);
+            const parts = d.n > 1 && d.parts ? '' : list.map(x => `<br>· ${x}`).join('');
+            return `${head}${px != null ? '' : `${side} `}${dealMoney(d)} for ${dealQty(d.quantity)} ${d.ticker || asset}<br>${d.account}${d.n > 1 ? ` (${d.n} trades)` : ''}${parts}${off}`;
           }), hovertemplate: '%{x}:<br>%{text}<extra></extra>' });
       }
     }
@@ -913,7 +922,9 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
       for (const d of ds) dealShapes.push({ type: 'path', xref: 'x', yref: 'y', xsizemode: 'pixel', ysizemode: 'pixel',
         xanchor: d.day, yanchor: d.rate, path: house(side === 'buy', d.card ? 0.55 : 0.9), fillcolor: color, line: { color: '#000000', width: 0.6 }, layer: 'above' });
       traces.push({ x: ds.map(d => d.day), y: ds.map(d => d.rate), type: 'scatter', mode: 'markers', name: side === 'buy' ? 'bought' : 'sold',
-        marker: { color, size: 14, opacity: 0 }, text: ds.map(d => d.text),
+        marker: { color, size: 14, opacity: 0 },
+        // the rate got first, how far off the day's it was last -- a deal's mark's way (29.11.2026)
+        text: ds.map(d => `<b>${side === 'buy' ? 'bought' : 'sold'} at ${fmt(d.rate)}</b><br>${d.text}${d.edge ? `<br>${d.edge}` : ''}`),
         hovertemplate: '%{x}:<br>%{text}<extra></extra>' });
     }
     if (focusFx && focusFx.day >= from) {
