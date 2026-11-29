@@ -269,7 +269,11 @@ function parse(bytes: Uint8Array, splits: Map<string, Split[]>) {
   // A code change to a new ISIN leaves the old one under "<code>old" (Momo ->
   // Hello Group: MOMOold US60879B1070 -> MOMO US4234031049, with no
   // operation for it in the report): the same ticker, one holding.
+  // a code another paper has on MOEX: AT&T's "T" is T-Technologies' too -- AT&T's deals and dividends of
+  // 2020-2022 went to T-Technologies' chart (29.11.2026), so its own name
+  const OWN_TICKER: Record<string, string> = { US00206R1023: 'T.US' };
   const tickerOf = (isin: string) => {
+    if (OWN_TICKER[isin]) return OWN_TICKER[isin];
     const cs = [...(codes.get(isin) ?? [])].filter(c => !ISIN.test(c));
     return cs.length ? cs.sort((p, q) => p.length - q.length)[0].replace(/@.*$/, '').replace(/([A-Z0-9])old$/, '$1') : isin;
   };

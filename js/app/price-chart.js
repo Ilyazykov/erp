@@ -294,7 +294,7 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
       if (numbered) dlg.querySelector('#mp_price_title').textContent = mpShortName(asset, s.name);
       if (parts.length) dlg.querySelector('#mp_price_meta').innerHTML = `${title !== asset && !numbered ? `· ${mpEscapeHtml(asset)} ` : ''}· ${parts.join(' · ')}`;
     }, () => { /* the header stays as it is */ });
-  let prices, deals, ccy, fx, payouts = [], principal = [];
+  let prices, deals, ccy, fx, payouts = [], principal = [], dealFx = new Map();
   try {
     let wallet;
     [prices, deals, wallet] = await Promise.all([
@@ -469,6 +469,11 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
       ...await mpRebaseRewards(dealTickers),
     ].filter(p => Number.isFinite(p.amount) && p.amount !== 0).sort((a, b) => a.day.localeCompare(b.day));
     fx = ccy === 'USD' ? [] : await mpFetchAll(() => sb.from('fx_history').select('day, usd_per_unit').eq('currency', ccy).order('day'));
+    // the rates of the deals' other currencies (SBBY's yuan buys on its rouble chart, T's dollar ones): a deal's mark
+    // and cost at its own price, not the day's close
+    const others = [...new Set(deals.map(d => String(d.currency || ccy).toUpperCase()))].filter(c => c !== ccy && c !== 'USD' && /^[A-Z]{3}$/.test(c));
+    if (others.length) for (const r of await mpFetchAll(() => sb.from('fx_history').select('currency, day, usd_per_unit').in('currency', others).order('day')))
+      dealFx.set(r.currency, [...(dealFx.get(r.currency) || []), { day: r.day, v: Number(r.usd_per_unit) }]);
   } catch (err) { ccyReady(null); note.textContent = String(err.message || err); return; }
   // One thing under several tickers (merged funds: VWRA and VWCE are one fund, one ISIN, in dollars and
   // in euros): the main ticker's history, and before its first day the longest other one's, scaled to
@@ -729,7 +734,13 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
       let px = bondCost ?? (Number(d.price) > 0 ? Number(d.price) + fee / q : null);
       if (px != null && dc !== unit) {
         const r = fx.length ? rateOn(d.trade_date) : null;   // USD per unit of the paper's currency
-        px = unit === 'USD' && dc === ccy && r ? px * r : null;
+        if (dc === ccy) px = unit === 'USD' && r ? px * r : null;
+        else {
+          // another currency: to dollars at its rate that day, then to the chart's
+          let k = dc === 'USD' ? 1 : null;
+          for (const x of dealFx.get(dc) || []) { if (x.day > d.trade_date) break; k = x.v; }
+          px = k == null ? null : unit === 'USD' ? px * k : r ? px * k / r : null;
+        }
       }
       // a price from before a split: to the chart's (split-adjusted) scale
       if (bondCost == null && px != null && at > 0) { const k = px / at; if (k > 1.45 || k < 1 / 1.45) { const n = Math.round(k >= 1 ? k : 1 / k); px = k >= 1 ? px / n : px * n; } }
