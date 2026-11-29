@@ -68,6 +68,9 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = REPO_ROOT / "data"
 BASE_WEIGHTS_PATH = DATA_DIR / "target_weights_base.json"
 COMPOSITE_CSV_PATH = DATA_DIR / "composite_valuation.csv"
+# VKCO's Z-score: vkco_zscore_experiment.py's, from Revenue Yield (its net income is negative) -- not in
+# composite_valuation.csv; the step-revenue one (z_score), the way YDEX/OZON are scored
+VKCO_Z_CSV_PATH = DATA_DIR / "vkco_zscore.csv"
 KEY_RATE_CSV_PATH = DATA_DIR / "key_rate.csv"
 OUT_JSON_PATH = DATA_DIR / "target_weights.json"
 OUT_CSV_PATH = DATA_DIR / "target_weights.csv"
@@ -119,6 +122,16 @@ def read_latest_zscores(path: Path = COMPOSITE_CSV_PATH) -> dict[str, float]:
             ticker = key[: -len(Z_COLUMN_SUFFIX)]
             zscores[ticker] = float(value)
     return zscores
+
+
+def read_latest_vkco_z(path: Path = VKCO_Z_CSV_PATH) -> dict[str, float]:
+    """VKCO's latest Z-score (29.11.2026: in the target from then on, its Z shown and applied like the
+    others'); none when the file or a value is missing."""
+    if not path.exists():
+        return {}
+    with path.open("r", newline="", encoding="utf-8") as f:
+        rows = [r for r in csv.DictReader(f) if r.get("z_score") not in (None, "")]
+    return {"VKCO": float(rows[-1]["z_score"])} if rows else {}
 
 
 def read_latest_composite_z(path: Path = COMPOSITE_CSV_PATH) -> tuple[str, float | None]:
@@ -315,6 +328,8 @@ def write_allocation_history(out_path: Path = ALLOC_HISTORY_CSV_PATH) -> int:
 def main() -> int:
     base_weights = read_base_weights()
     zscores = read_latest_zscores()
+    if "VKCO" in base_weights:
+        zscores.update(read_latest_vkco_z())
     rows = compute_target_weights(base_weights, zscores)
 
     as_of = date.today().isoformat()

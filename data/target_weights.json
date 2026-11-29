@@ -1,6 +1,6 @@
 {
   "date": "2026-11-29",
-  "updated": "2026-11-29 12:22:04 UTC",
+  "updated": "2026-11-29 13:00:00 UTC",
   "z_threshold": 1.5,
   "weights": [
     {
@@ -110,9 +110,9 @@
     {
       "ticker": "VKCO",
       "base": 0.5,
-      "z": null,
-      "signal": "n/a",
-      "adjustment": null,
+      "z": -0.0438,
+      "signal": "neutral",
+      "adjustment": 0.0,
       "target": 0.4424
     }
   ]
