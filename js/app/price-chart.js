@@ -662,6 +662,29 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
     const priceOn = day => { const p = [...pts].reverse().find(x => x.day <= day) ?? pts[0]; return p?.v ?? null; };
     // the chart's price of a day in a deal's currency (null: the chart is in another one)
     const nativeAt = (day, at, dc) => (at == null ? null : dc === unit ? at : unit === 'USD' && dc === ccy && rateOn(day) ? at / rateOn(day) : null);
+    // the chart's price of a day, the period's start or not
+    const chartOn = day => { let v = null; for (const p of prices) { if (p.day > day) break; v = p.price_usd; } return v == null ? null : val(day, v); };
+    // what a deal came to a unit in the chart's unit (null: no price of its own) -- the average's cost and the
+    // deal's mark both: a mark stood on the day's close, so a card's buy 11% over it looked under the average
+    // (BTC 18.11.2026, 29.11.2026); a currency's exchanges were at their own rate already
+    const dealPx = d => {
+      const q = Number(d.quantity); if (!(q > 0)) return null;
+      if (d.money != null) return unit === 'USD' ? d.money / q : null;
+      const at = chartOn(d.trade_date);
+      const dc = String(d.currency || ccy).toUpperCase();
+      // the broker's fee is in it (Sber's 297.99 for SBER is the prices and the fees over 91 shares): paid on a buy, off a sale
+      const fee = String(d.fee_currency || dc).toUpperCase() === dc ? (Number(d.fee_tax) || 0) * (d.side === 'sell' ? -1 : 1) : 0;
+      const bondCost = mpBondUnitMoney(d, nativeAt(d.trade_date, at, dc));
+      let px = bondCost ?? (Number(d.price) > 0 ? Number(d.price) + fee / q : null);
+      if (px != null && dc !== unit) {
+        const r = fx.length ? rateOn(d.trade_date) : null;   // USD per unit of the paper's currency
+        px = unit === 'USD' && dc === ccy && r ? px * r : null;
+      }
+      // a price from before a split: to the chart's (split-adjusted) scale
+      if (bondCost == null && px != null && at > 0) { const k = px / at; if (k > 1.45 || k < 1 / 1.45) { const n = Math.round(k >= 1 ? k : 1 / k); px = k >= 1 ? px / n : px * n; } }
+      return px;
+    };
+    const markY = d => dealPx(d) ?? priceOn(d.trade_date);
     // a money-market fund's or a deposit's "buys" and "sales" are the money moved in and out of it
     // (a withdrawal to the account is no sale): none on its currency's rate
     const viaOn = dlg.querySelector('#mp_price_via').checked;
@@ -735,9 +758,9 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
         const upLine = lineCol === '#3fb950';
         const fill = via ? color : side === 'buy' ? (upLine ? '#b4ffc0' : '#39ff5a') : (upLine ? '#ff2d2d' : '#ffa8a8');
         for (const d of ds) dealShapes.push({ type: 'path', xref: 'x', yref: 'y', xsizemode: 'pixel', ysizemode: 'pixel',
-          xanchor: d.trade_date, yanchor: priceOn(d.trade_date), path: house(side === 'buy', via ? 0.75 : 1),
+          xanchor: d.trade_date, yanchor: markY(d), path: house(side === 'buy', via ? 0.75 : 1),
           fillcolor: fill, line: { color: '#000000', width: 0.6 }, layer: 'above' });
-        traces.push({ x: ds.map(d => d.trade_date), y: ds.map(d => priceOn(d.trade_date)), type: 'scatter', mode: 'markers', name: `${side}${via ? ' via a fund' : ''}`,
+        traces.push({ x: ds.map(d => d.trade_date), y: ds.map(markY), type: 'scatter', mode: 'markers', name: `${side}${via ? ' via a fund' : ''}`,
           marker: { color: fill, size: 14, opacity: 0 },
           text: ds.map(d => `${side} ${dealMoney(d)}<br>${dealQty(d.quantity)} ${d.ticker || asset}<br>${d.account}${d.n > 1 ? ` (${d.n} trades)` : ''}`), hovertemplate: '%{x}:<br>%{text}<extra></extra>' });
       }
@@ -745,7 +768,7 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
     // the deal the window was opened for: bigger, in gold, over the others
     if (focusDeal && focusDeal.trade_date >= from) {
       dealShapes.push({ type: 'path', xref: 'x', yref: 'y', xsizemode: 'pixel', ysizemode: 'pixel',
-        xanchor: focusDeal.trade_date, yanchor: priceOn(focusDeal.trade_date), path: house(focusDeal.side === 'buy', 1.6),
+        xanchor: focusDeal.trade_date, yanchor: markY(focusDeal), path: house(focusDeal.side === 'buy', 1.6),
         fillcolor: '#ffd33d', line: { color: '#ffffff', width: 1.5 }, layer: 'above' });
     }
     // a currency's exchanges: a mark at the rate each got (off the line by how much better or worse than the day's)
@@ -817,7 +840,6 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
     // the deals and the payouts by day, a day's deals first
     const events = list => [...list.map(d => ({ day: d.trade_date, d })), ...pays.map(p => ({ day: p.day, p }))].sort((a, b) => a.day.localeCompare(b.day));
     if (!rateNote) {
-      const chartOn = day => { let v = null; for (const p of prices) { if (p.day > day) break; v = p.price_usd; } return v == null ? null : val(day, v); };
       // a payout's money in the chart's unit (null: no rate for it)
       const payMoney = p => (p.ccy === unit ? p.amount : unit === 'USD' && p.ccy === ccy && rateOn(p.day) ? p.amount * rateOn(p.day)
         : p.ccy === 'USD' && unit === ccy && rateOn(p.day) ? p.amount / rateOn(p.day) : null);
@@ -834,19 +856,7 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
         const q = Number(d.quantity); if (!(q > 0)) continue;
         if (d.side === 'buy' && payIn && d.interest) { pos.qty += q; continue; }
         if (d.side === 'buy') {
-          const at = chartOn(d.trade_date);
-          const dc = String(d.currency || ccy).toUpperCase();
-          // the broker's fee is in the cost (Sber's 297.99 for SBER is the prices and the fees over 91 shares)
-          const fee = String(d.fee_currency || dc).toUpperCase() === dc ? Number(d.fee_tax) || 0 : 0;
-          const bondCost = mpBondUnitMoney(d, nativeAt(d.trade_date, at, dc));
-          let px = bondCost ?? (Number(d.price) > 0 ? Number(d.price) + fee / q : null);
-          if (px != null && dc !== unit) {
-            const r = fx.length ? rateOn(d.trade_date) : null;   // USD per unit of the paper's currency
-            px = unit === 'USD' && dc === ccy && r ? px * r : null;
-          }
-          // a price from before a split: to the chart's (split-adjusted) scale
-          if (bondCost == null && px != null && at > 0) { const k = px / at; if (k > 1.45 || k < 1 / 1.45) { const n = Math.round(k >= 1 ? k : 1 / k); px = k >= 1 ? px / n : px * n; } }
-          px = px ?? at;
+          const px = dealPx(d) ?? chartOn(d.trade_date);
           if (px == null) continue;
           pos.qty += q; pos.cost += q * px;
         } else if (pos.qty > 0) {
