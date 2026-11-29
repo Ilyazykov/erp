@@ -340,6 +340,11 @@ Deno.serve(async (req) => {
     // 2. Prices
     const { data: mpRows } = await db.from('market_prices').select('ticker, source, asset_class, currency, price_usd');
     const mp = new Map((mpRows ?? []).map(r => [r.ticker, r]));
+    // A target list's share not held yet (VKCO, added 29.11.2026 at 0.5%): its chart had today's price alone --
+    // five years of its history, as a held one's
+    const fiveYears = new Date(Date.now() - 5 * 365 * 86400_000).toISOString().slice(0, 10);
+    const targetOnly = new Set<string>();
+    for (const r of mpRows ?? []) if (['moex_share_or_etf', 'us_stock'].includes(r.asset_class) && !since.has(r.ticker)) { note(r.ticker, fiveYears); targetOnly.add(r.ticker); }
     const { data: srcRows } = await db.from('price_sources').select('*');
     const sources = new Map((srcRows ?? []).map(r => [r.ticker, r]));
     // Yahoo's closes are split-adjusted back in time; trades hold the
@@ -367,6 +372,16 @@ Deno.serve(async (req) => {
     for (const t of since.keys()) {
       const { data } = await db.from('price_history').select('day').eq('ticker', t).order('day', { ascending: false }).limit(1);
       if (data?.[0]) lastDay.set(t, data[0].day);
+      // ...whose history is only update-market-prices' days of late (a week at most): those go, the five
+      // years come from the start (fetched on from the last day stored, it never went back)
+      if (targetOnly.has(t) && data?.[0]) {
+        const { data: f } = await db.from('price_history').select('day').eq('ticker', t).order('day').limit(1);
+        const first = f?.[0]?.day;
+        if (first && first > addDays(since.get(t)!, 30) && Date.parse(data[0].day) - Date.parse(first) <= 7 * 86400_000) {
+          await db.from('price_history').delete().eq('ticker', t);
+          lastDay.delete(t);
+        }
+      }
     }
     const tried = (t: string) => {
       const a = lastDay.get(t) ?? '', b = String(sources.get(t)?.updated_at ?? '').slice(0, 10);
