@@ -1,8 +1,8 @@
 {
-  "SBER": 40,
-  "YDEX": 24,
-  "T": 14,
-  "DOMRF": 7,
+  "SBER": 39.8,
+  "YDEX": 23.9,
+  "T": 13.9,
+  "DOMRF": 6.9,
   "TRND": 5,
   "OZON": 2,
   "AKME": 2,
@@ -11,5 +11,6 @@
   "VTBR": 1,
   "GMKN": 1,
   "PLZL": 1,
-  "IRAO": 1
+  "IRAO": 1,
+  "VKCO": 0.5
 }

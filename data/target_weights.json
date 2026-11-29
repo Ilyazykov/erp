@@ -1,39 +1,39 @@
 {
-  "date": "2026-11-28",
-  "updated": "2026-11-28 20:24:51 UTC",
+  "date": "2026-11-29",
+  "updated": "2026-11-29 12:22:04 UTC",
   "z_threshold": 1.5,
   "weights": [
     {
       "ticker": "SBER",
-      "base": 40,
+      "base": 39.8,
       "z": 2.0046,
       "signal": "buy",
       "adjustment": 2.1311,
-      "target": 37.275
+      "target": 37.0981
     },
     {
       "ticker": "YDEX",
-      "base": 24,
+      "base": 23.9,
       "z": 2.6362,
       "signal": "buy",
       "adjustment": 3.1978,
-      "target": 24.0629
+      "target": 23.9745
     },
     {
       "ticker": "T",
-      "base": 14,
+      "base": 13.9,
       "z": 2.0123,
       "signal": "buy",
       "adjustment": 2.1473,
-      "target": 14.2861
+      "target": 14.1976
     },
     {
       "ticker": "DOMRF",
-      "base": 7,
+      "base": 6.9,
       "z": 1.1022,
       "signal": "neutral",
-      "adjustment": 0,
-      "target": 6.1932
+      "adjustment": 0.0,
+      "target": 6.1047
     },
     {
       "ticker": "TRND",
@@ -106,6 +106,14 @@
       "signal": "neutral",
       "adjustment": 0,
       "target": 0.8847
+    },
+    {
+      "ticker": "VKCO",
+      "base": 0.5,
+      "z": null,
+      "signal": "n/a",
+      "adjustment": null,
+      "target": 0.4424
     }
   ]
 }

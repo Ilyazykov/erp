@@ -201,8 +201,10 @@ def append_csv(rows: list[dict], as_of: str, out_path: Path = OUT_CSV_PATH) -> N
             existing_header = next(reader, None)
             existing_rows = list(reader)
         if existing_header != header:
-            file_exists = False
-            existing_rows = []
+            # a ticker added or dropped (VKCO, 29.11.2026): the history stays, each row under the new
+            # header -- a ticker it didn't have empty -- instead of being wiped
+            old = existing_header or []
+            existing_rows = [[dict(zip(old, r)).get(h, "") for h in header] for r in existing_rows]
 
     new_row = [as_of] + [f"{r['target']:.4f}" for r in rows]
 

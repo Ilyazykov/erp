@@ -705,7 +705,7 @@ const US_SECTORS = {
 // the Russian basket likewise; the funds are split by what they hold (sectorSplit)
 const RU_SECTORS = {
   Financials: ['SBER', 'T', 'DOMRF', 'VTBR'],
-  'Communication Services': ['YDEX'],
+  'Communication Services': ['YDEX', 'VKCO'],
   'Consumer Discretionary': ['OZON'],
   Energy: ['ROSN'],
   Materials: ['GMKN', 'PLZL'],
@@ -723,7 +723,7 @@ const US_COLORS = [
 const TICKER_COLORS = {
   SBER: '#4da8c8', YDEX: '#f0b429', T: '#3dd68c', DOMRF: '#22d3ee',
   TRND: '#c084fc', OZON: '#e05252', AKME: '#60a5fa', AKFN: '#facc15',
-  ROSN: '#a78bfa', VTBR: '#fb923c', GMKN: '#34d399', PLZL: '#fbbf24', IRAO: '#f472b6',
+  ROSN: '#a78bfa', VTBR: '#fb923c', GMKN: '#34d399', PLZL: '#fbbf24', IRAO: '#f472b6', VKCO: '#2dd4bf',
 };
 const ALLOC_COLORS = { Stocks: '#4da8c8', Bonds: '#f0b429' };
 
@@ -798,7 +798,7 @@ function ruErpCharts(rows, eyRows, vkcoRows, vkcoRevenueRows, vkcoPredicted) {
     jsSeries(
       vkcoRows.map(r => r.date + '-01'),
       vkcoRows.map(r => val(r.earnings_yield)),
-      'VKCO EY% (experimental — not in portfolio)',
+      'VKCO EY% (experimental, no Z in the target)',
       '#94a3b8',
       { visible: false },
     ),
@@ -811,7 +811,7 @@ function ruErpCharts(rows, eyRows, vkcoRows, vkcoRevenueRows, vkcoPredicted) {
     jsSeries(
       vkcoRows.map(r => r.date + '-01'),
       vkcoRows.map(r => val(r.revenue_yield)),
-      'VKCO Rev Yield% (experimental — not in portfolio)',
+      'VKCO Rev Yield% (experimental, no Z in the target)',
       '#94a3b8',
       { visible: false },
     ),
@@ -868,7 +868,7 @@ function ruErpCharts(rows, eyRows, vkcoRows, vkcoRevenueRows, vkcoPredicted) {
     jsSeries(
       vkcoRows.map(r => r.date + '-01'),
       vkcoRows.map(r => val(r.z_score)),
-      'VKCO (Rev Yield, experimental — not in portfolio)',
+      'VKCO (Rev Yield, experimental, no Z in the target)',
       '#94a3b8',
       { visible: false },
     ),

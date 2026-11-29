@@ -247,9 +247,13 @@ function mpPeriodStart(period, first, last) {
   const d = new Date(`${last}T00:00:00Z`); d.setUTCMonth(d.getUTCMonth() - spec); return d.toISOString().slice(0, 10);
 }
 
+// One company under another code before: TCS Group's GDR (US87238U2033, in dollars 2020-2022; MOEX's TCSG, its
+// prices) is T-Technologies' T now -- its deals and prices before T's on T's chart (29.11.2026)
+const MP_SAME_PAPER = { T: ['US87238U2033'] };
 async function mpOpenPriceDialog(asset, title, opts = {}) {
   if (asset === 'XAU' && !opts.via?.length) opts = { ...opts, via: MP_GOLD_FUNDS };
-  const dealTickers = [asset, ...(opts.also || [])];
+  for (const [main, olds] of Object.entries(MP_SAME_PAPER)) if (olds.includes(asset)) { asset = main; title = main; }
+  const dealTickers = [...new Set([asset, ...(opts.also || []), ...(MP_SAME_PAPER[asset] || [])])];
   const numbered = mpCodeLike(asset);   // a number or an ISIN: its name instead
   if (numbered && MP_SHORT_NAMES[asset]) title = MP_SHORT_NAMES[asset];
   const { dlg, note } = mpChartDialog('mp_price',
@@ -486,7 +490,10 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
         .sort((a, b) => a[0].day.localeCompare(b[0].day))[0];
       const meet = other ? [...other].reverse().find(p => p.day <= first) : null;
       if (meet && Number(meet.price_usd) > 0) {
-        const k = Number(own[0].price_usd) / Number(meet.price_usd);
+        // (within 10%: the same share under its new code, a day's move -- not scaled: TCSG's 22.70 on 27.11.2024,
+        // T's 21.91 the next day would have put all of 2020-2024 3.5% lower, under its deals' own prices)
+        let k = Number(own[0].price_usd) / Number(meet.price_usd);
+        if (Math.abs(k - 1) < 0.1) k = 1;
         prices = [...other.filter(p => p.day < first).map(p => ({ day: p.day, price_usd: Number(p.price_usd) * k })), ...own];
       } else prices = own;
     } else prices = own.length ? own : prices;
@@ -634,7 +641,7 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
   // 18.07.2022, its 20-for-1) -- a day's move of almost exactly a whole number of
   // times is taken for one, and the days before it are shown in today's
   // shares, as charts show a split. The capital needs none: it has the shares as they were.
-  const splits = [];
+  const splits = [], splitDays = [];   // splitDays: { day, k } -- a deal before it is k times the chart's scale
   let factor = 1;
   const raw = prices.map(p => Number(p.price_usd));
   for (let i = prices.length - 1; i > 0; i--) {
@@ -646,7 +653,7 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
     // whole number); a crash of a bond (98 -> 64) is no split; a 3-for-2 can't be told from one, so none
     const n = [2, 3, 4, 5, 6, 8, 10, 15, 20, 25, 30, 40, 50, 100].reduce((b, x) => (Math.abs(k / x - 1) < Math.abs(k / b - 1) ? x : b), 2);
     if (Math.abs(k / n - 1) >= 0.06) { prices[i - 1] = { ...prices[i - 1], price_usd: raw[i - 1] / factor }; continue; }
-    if (n && k >= 1.45) { factor *= r >= 1 ? n : 1 / n; splits.push(`${prices[i].day} ${r >= 1 ? `${n}-for-1` : `1-for-${n}`}`); }
+    if (n && k >= 1.45) { factor *= r >= 1 ? n : 1 / n; splitDays.push({ day: prices[i].day, k: r >= 1 ? n : 1 / n }); splits.push(`${prices[i].day} ${r >= 1 ? `${n}-for-1` : `1-for-${n}`}`); }
     prices[i - 1] = { ...prices[i - 1], price_usd: raw[i - 1] / factor };
   }
   // A fund's constituent (opened from the map's expanded funds, opts.via: [{ fund, weight }]): each
@@ -742,8 +749,13 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
           px = k == null ? null : unit === 'USD' ? px * k : r ? px * k / r : null;
         }
       }
-      // a price from before a split: to the chart's (split-adjusted) scale
-      if (bondCost == null && px != null && at > 0) { const k = px / at; if (k > 1.45 || k < 1 / 1.45) { const n = Math.round(k >= 1 ? k : 1 / k); px = k >= 1 ? px / n : px * n; } }
+      // a price from before a split: to the chart's (split-adjusted) scale -- by the splits the chart found after
+      // the deal (T's 10-for-1 of 17.04.2026: TCS's GDR bought at $13.94 in 2020 is 1.394 a share now; rounding
+      // the deal's price over the day's close gave 11); none found: that ratio, rounded
+      if (bondCost == null && px != null) {
+        if (splitDays.length) px /= splitDays.reduce((f, x) => (x.day > d.trade_date ? f * x.k : f), 1);
+        else if (at > 0) { const k = px / at; if (k > 1.45 || k < 1 / 1.45) { const n = Math.round(k >= 1 ? k : 1 / k); px = k >= 1 ? px / n : px * n; } }
+      }
       return px;
     };
     const markY = d => dealPx(d) ?? priceOn(d.trade_date);
