@@ -6,33 +6,39 @@
 const MP_TX_STEP = 10, MP_TX_FETCH = 30;
 const MP_TX_PAYOUTS = new Set(['dividend', 'amortisation']);   // their `quantity` is the money paid
 
-// The feed's account types. Each operation is of exactly one: the bank rows by product and source, the deals
-// by what was traded, the wallets' moves are crypto. An IIS is known by its contract.
-const MP_TX_KINDS = [['current', 'Current account'], ['savings', 'Savings account'], ['deposit', 'Deposit'], ['credit', 'Credit card'],
-  ['broker', 'Brokerage'], ['iis', 'IIS'], ['crypto', 'Crypto'], ['gold', 'Gold'], ['cash', 'Cash']];
-const MP_TX_IIS = ['S23188F'];
-const MP_TX_BROKER_SOURCES = ['tbank_broker_xlsx', 'sber_broker_html', 'tbank_api', 'atomyze_xlsx', 'ibkr_csv', 'freedom24_xlsx', 'revolut_invest_csv', 'openbanking_revolut_invest'];
-const MP_TX_FUND_SOURCES = '(revolut_fund_csv,openbanking_revolut_fund)';
-const mpTxIisSources = () => `(${MP_TX_IIS.map(c => `"sber_broker_html:${c}"`).join(',')})`;
+// The feed's types: the capital table's columns (stock, bond, deposit, liquid assets, cash, credit, gold,
+// crypto; 29.11.2026 -- before, types of its own). Each operation is of exactly one, the way the table counts
+// it: bank money is cash (a broker's too), a credit card's is credit, the metal gold; a deal by its paper's
+// column (capital_ever_held), what isn't there (sold before the history, blocked) a stock; the wallets' moves
+// and Revolut's coins crypto.
+const MP_TX_KINDS = ['stock', 'bond', 'deposit', 'liquid', 'cash', 'credit', 'gold', 'crypto'];
+const MP_TX_GOLD = '(XAU,TGLD)';
+// { liquid: [tickers], bond: [...] } from the table's own list, asked once
+let mpTxClassTickers = null;
+const mpTxClasses = () => (mpTxClassTickers ??= (async () => {
+  const { rows, error } = await mpFetchAllRows(() => sb.from('capital_ever_held').select('instrument_type, ticker').in('instrument_type', ['liquid', 'bond']));
+  if (error) { mpTxClassTickers = null; throw new Error(error.message); }
+  const by = { liquid: new Set(), bond: new Set() };
+  for (const r of rows) if (r.ticker) by[r.instrument_type].add(r.ticker);
+  return { liquid: [...by.liquid], bond: [...by.bond] };
+})());
+const mpTxIn = list => `(${list.map(t => `"${t.replace(/"/g, '\\"')}"`).join(',')})`;
 const MP_TX_MONEY_KINDS = {
-  current: q => MP_TX_BROKER_SOURCES.reduce((x, s) => x.not('external_source', 'like', `${s}%`), q)
-    .or('product.is.null,product.not.in.(credit_card,cash,brokerage_cash)').neq('currency', 'XAU'),
+  cash: q => q.or('product.is.null,product.neq.credit_card').neq('currency', 'XAU'),
   credit: q => q.eq('product', 'credit_card'),
-  cash: q => q.eq('product', 'cash'),
   gold: q => q.eq('currency', 'XAU'),
-  iis: q => q.in('external_source', MP_TX_IIS.map(c => `sber_broker_html:${c}`)),
-  broker: q => q.or(`${MP_TX_BROKER_SOURCES.map(s => `external_source.like.${s}*`).join(',')},product.eq.brokerage_cash`)
-    .not('external_source', 'in', mpTxIisSources()).neq('currency', 'XAU'),
 };
-const mpTxNotIis = q => MP_TX_IIS.reduce((x, c) => x.not('external_id', 'like', `${c}:%`), q);
 const MP_TX_DEAL_KINDS = {
-  savings: q => q.or(`ticker.like.SAVINGS*,external_source.in.${MP_TX_FUND_SOURCES}`),
-  deposit: q => q.like('ticker', 'DEPOSIT:%'),
-  gold: q => q.in('ticker', ['XAU', 'XAUT', 'TGLD']),
-  crypto: q => q.eq('external_source', 'revolut_crypto_csv'),
-  iis: q => q.or(MP_TX_IIS.map(c => `external_id.like.${c}*`).join(',')).not('ticker', 'in', '(XAU,XAUT,TGLD)'),
-  broker: q => mpTxNotIis(q.not('ticker', 'like', 'SAVINGS%').not('ticker', 'like', 'DEPOSIT:%').not('ticker', 'in', '(XAU,XAUT,TGLD)')
-    .not('external_source', 'in', '(revolut_fund_csv,openbanking_revolut_fund,revolut_crypto_csv)')),
+  deposit: async q => q.like('ticker', 'DEPOSIT:%'),
+  liquid: async q => q.or(`ticker.like.SAVINGS:*,ticker.in.${mpTxIn((await mpTxClasses()).liquid)}`),
+  bond: async q => q.in('ticker', (await mpTxClasses()).bond),
+  gold: async q => q.in('ticker', ['XAU', 'TGLD']),
+  crypto: async q => q.eq('external_source', 'revolut_crypto_csv'),
+  stock: async q => {
+    const c = await mpTxClasses();
+    return q.not('ticker', 'like', 'SAVINGS:%').not('ticker', 'like', 'DEPOSIT:%').not('ticker', 'in', MP_TX_GOLD)
+      .not('ticker', 'in', mpTxIn([...c.liquid, ...c.bond])).neq('external_source', 'revolut_crypto_csv');
+  },
 };
 
 // What a chart layer holds, for the queries. (byDay.codes / .tickers: mpAccountByLabel)
@@ -121,7 +127,7 @@ function mpTxSources(account, filter, wallets, edge = null, kind = null) {
   const deals = async offset => {
     let q = scoped(sb.from('trades').select('id, account, trade_date, side, ticker, quantity, price, currency, note, estimated'));
     if (filter) q = filter.fiat ? q.in('currency', filter.codes) : q.in('ticker', filter.tickers);
-    if (kind) q = MP_TX_DEAL_KINDS[kind](q);
+    if (kind) q = await MP_TX_DEAL_KINDS[kind](q);
     return (await page(bounded(q, 'trade_date', true).order('trade_date', { ascending }).order('id'), offset)).map(r => {
       const payout = MP_TX_PAYOUTS.has(r.side);
       return { day: r.trade_date, at: r.trade_date, account: r.account, text: MP_SHORT_NAMES[r.ticker] || r.ticker, type: r.side.replace(/_/g, ' '), side: r.side, chart: mpTxChartOfTicker(r.ticker), bond: /^RU[A-Z0-9]{10}$/.test(r.ticker),
@@ -484,7 +490,8 @@ function mpAccountTxFeed(dlg, plot, account, startDisplay = null) {
   const findKinds = async () => {
     try { await loadWallets(); } catch { return; }
     const found = [];
-    for (const [key, label] of MP_TX_KINDS) {
+    for (const key of MP_TX_KINDS) {
+      const label = String(MP_ASSET_CLASS_LABELS[key] || key).replace(/\s*\S*$/u, '');
       if (!dlg.open) return;
       let has = false;
       for (const s of mpTxSources(account, null, wallets, null, key)) {
