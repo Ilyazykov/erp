@@ -177,7 +177,7 @@ def fetch_annual_fundamentals(ticker: str) -> list[dict]:
 
 def fetch_quarterly_fundamentals(ticker: str) -> list[dict]:
     """Returns list of {quarter (e.g. '2025Q2'), net_income_bln, diluted_shares_bln}."""
-    types = "quarterlyNetIncome,quarterlyDilutedAverageShares"
+    types = "quarterlyNetIncome,quarterlyDilutedAverageShares,trailingNetIncome"
     p1 = int(time.time()) - 5 * 365 * 24 * 3600
     p2 = int(time.time())
     url = (
@@ -203,7 +203,26 @@ def fetch_quarterly_fundamentals(ticker: str) -> list[dict]:
             raw = item["reportedValue"]["raw"]
             entry = by_quarter.setdefault(qstr, {"quarter": qstr, "end_date": as_of})
             entry[field] = raw / 1e9
-    return sorted(by_quarter.values(), key=lambda r: r["quarter"])
+    rows = sorted(by_quarter.values(), key=lambda r: r["end_date"])
+    fill_from_trailing(rows, {
+        item["asOfDate"]: item["reportedValue"]["raw"] / 1e9
+        for series in data.get("timeseries", {}).get("result", [])
+        for item in series.get("trailingNetIncome", []) if item
+    })
+    return rows
+
+
+def fill_from_trailing(rows: list[dict], trailing: dict[str, float]) -> None:
+    """A quarter just reported can come without its net income while the
+    12-month sum already has it (NVDA and WMT, Nov 2026): that sum less the
+    three quarters before. A later run takes Yahoo's own figure once it's there."""
+    for i in range(3, len(rows)):
+        row, prev = rows[i], rows[i - 3:i]
+        ttm = trailing.get(row["end_date"])
+        if ttm is None or row.get("net_income_bln") is not None or any(r.get("net_income_bln") is None for r in prev):
+            continue
+        if 240 <= (date.fromisoformat(row["end_date"]) - date.fromisoformat(prev[0]["end_date"])).days <= 300:
+            row["net_income_bln"] = ttm - sum(r["net_income_bln"] for r in prev)
 
 
 def update_prices() -> None:
@@ -357,15 +376,20 @@ def ttm_points(annual_data: list[dict], quarterly_data: list[dict]) -> list[tupl
 
 
 def ttm_earnings_at(points: list[tuple[date, float]], as_of: date, current: bool) -> float | None:
-    """12-month net income known 45 days before as_of. A past month is
-    interpolated between the points; the current one takes the last reported."""
+    """12-month net income. A past month is interpolated between the points, 45
+    days back (the reporting lag). The current one takes the last point with no
+    lag: Yahoo has a quarter's figure only once it's reported (30.11.2026: NVDA's
+    and WMT's waited for 15.12)."""
+    if current:
+        known = [v for d, v in points if d <= as_of]
+        return known[-1] if known else None
     known_by = as_of - timedelta(days=45)
     before = [p for p in points if p[0] <= known_by]
     if not before:
         return None
     d0, v0 = before[-1]
     after = [p for p in points if p[0] > known_by]
-    if current or not after:
+    if not after:
         return v0
     d1, v1 = after[0]
     return v0 + (v1 - v0) * (known_by - d0).days / (d1 - d0).days
