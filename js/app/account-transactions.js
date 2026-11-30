@@ -10,7 +10,7 @@ const MP_TX_PAYOUTS = new Set(['dividend', 'amortisation']);   // their `quantit
 // crypto; 29.11.2026 -- before, types of its own). Each operation is of exactly one, the way the table counts
 // it: bank money is cash (a broker's too), a credit card's is credit, the metal gold; a deal by its paper's
 // column (capital_ever_held), what isn't there (sold before the history, blocked) a stock; the wallets' moves
-// and Revolut's coins crypto.
+// (XAUT's are gold) and Revolut's coins crypto.
 const MP_TX_KINDS = ['stock', 'bond', 'deposit', 'liquid', 'cash', 'credit', 'gold', 'crypto'];
 const MP_TX_GOLD = '(XAU,TGLD)';
 // { liquid: [tickers], bond: [...] } from the table's own list, asked once
@@ -137,12 +137,14 @@ function mpTxSources(account, filter, wallets, edge = null, kind = null) {
   const crypto = async offset => {
     let q = sb.from('wallet_transactions').select('wallet_id, tx_hash, seq, kind, tx_time, symbol, amount, status, estimated').in('wallet_id', [...wallets.keys()]);
     if (filter) q = q.in('symbol', filter.any);
+    // XAUT is gold in the capital table
+    if (kind) q = kind === 'gold' ? q.eq('symbol', 'XAUT') : q.neq('symbol', 'XAUT');
     return (await page(bounded(q, 'tx_time').order('tx_time', { ascending }).order('tx_hash').order('seq').order('kind'), offset)).map(r => ({
       day: r.tx_time.slice(0, 10), at: r.tx_time, account: wallets.get(r.wallet_id), text: ['ok', 'confirmed'].includes(r.status) ? r.symbol : r.status || r.symbol, type: r.kind.replace(/_/g, ' '),
       amount: Number(r.amount), unit: r.symbol, approx: !!r.estimated, coin: true }));
   };
   const loads = [...(!kind || MP_TX_MONEY_KINDS[kind] ? [money] : []), ...(!kind || MP_TX_DEAL_KINDS[kind] ? [deals] : []),
-    ...(wallets.size && (!kind || kind === 'crypto') ? [crypto] : [])];
+    ...(wallets.size && (!kind || kind === 'crypto' || kind === 'gold') ? [crypto] : [])];
   return loads.map(load => ({ load, buf: [], offset: 0, done: false }));
 }
 

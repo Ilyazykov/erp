@@ -101,7 +101,9 @@ async function mpRenderCardReminders() {
 // payment is due -- miss it and the grace period is gone. Its day (due_day)
 // the app shows after the statement; until it's set the banner says so, from
 // the 1st on. Paid once what came onto the card since the 1st is a tenth of
-// the statement's debt ("до 10%" -- the most the minimum payment is).
+// the statement's debt ("до 10%" -- the most the minimum payment is), but not
+// under 150 roubles, or the whole debt when it's less (the app, 01.12.2026:
+// 150 of 280 -- a tenth, 28, would have taken the banner off).
 async function mpGraceMonthsReminder(r, today) {
   const banners = [];
   const from = new Date(today.getFullYear(), today.getMonth() - r.grace_months - 1, 1);
@@ -149,12 +151,13 @@ async function mpGraceMonthsReminder(r, today) {
   const before = (rows || []).filter(x => x.tx_date.slice(0, 10) < monthStart);
   const atStatement = before.length ? Math.max(0, -Number(before[before.length - 1].balance_after)) : start;
   const paidSince = (rows || []).filter(x => x.tx_date.slice(0, 10) >= monthStart).reduce((t, x) => t + Math.max(0, Number(x.amount)), 0);
-  if (atStatement > 0.005 && paidSince < atStatement * 0.1 - 0.005) {
+  const minPay = Math.min(atStatement, Math.max(150, atStatement * 0.1));
+  if (atStatement > 0.005 && paidSince < minPay - 0.005) {
     const due = r.due_day ? mpDayIn(today.getFullYear(), today.getMonth(), r.due_day) : null;
     const u = due ? await until(due) : null;
     if (!u || u.left <= r.remind_days) {
       banners.push(`<div class="card-reminder${u && u.work <= 3 ? ' urgent' : ''}">
-      <span>💳 <b>${mpEscapeHtml(r.account)}</b>: минимальный платёж по выписке на 1-е — ${due ? `до <b>${fmt(due)}</b> (${u.txt})` : '<b>дату смотрите в СберБанк Онлайн</b>'}; долг на 1-е <b>${money(atStatement)}</b>, внесённое целиком снимает вопрос</span>
+      <span>💳 <b>${mpEscapeHtml(r.account)}</b>: минимальный платёж <b>${minPay > 150 ? 'до ' : ''}${money(minPay)}</b> — ${due ? `до <b>${fmt(due)}</b> (${u.txt})` : '<b>дату смотрите в СберБанк Онлайн</b>'}; весь долг на 1-е ${money(atStatement)}</span>
       ${note}
     </div>`);
     }
