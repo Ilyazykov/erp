@@ -24,10 +24,28 @@ const ctx = { Date, Math, Number, String, Map, Set, Array, Object, Infinity, mpE
 vm.createContext(ctx);
 vm.runInContext([
   pick('common.js', ['mpDayShift']),
-  pick('maturities.js', ['mpIrr']),
+  pick('maturities.js', ['mpIrr', 'mpBondScore', 'mpBondPick']),
   pick('expenses-render.js', ['mpMonthEnd', 'mpNextMonth', 'mpWorkDays', 'mpExpExpectedPays', 'mpExpBarBuckets']),
-].join('\n') + '\n;Object.assign(globalThis, { mpDayShift, mpIrr, mpMonthEnd, mpNextMonth, mpWorkDays, mpExpExpectedPays, mpExpBarBuckets });', ctx);
+].join('\n') + '\n;Object.assign(globalThis, { mpDayShift, mpIrr, mpBondScore, mpBondPick, mpMonthEnd, mpNextMonth, mpWorkDays, mpExpExpectedPays, mpExpBarBuckets });', ctx);
 const plain = v => JSON.parse(JSON.stringify(v));
+
+check('mpBondPick: between the roubles and the share short', () => {
+  const big = { target: 16000, short: 4000, price: 800 }, small = { target: 3400, short: 1800, price: 544 };
+  // 4000 * 25% = 1000 against 1800 * 53% = 953; then 3200 * 20% = 640
+  assert.equal(ctx.mpBondPick([big, small], 5000), 0);
+  assert.equal(ctx.mpBondPick([{ ...big, short: 3200 }, small], 5000), 1);
+});
+check('mpBondPick: the change not into a cheaper bond well behind', () => {
+  // the plan of 30.11.2026: 662 roubles left, 2034 at 821 out of reach
+  const y2034 = { target: 17156, short: 4021, price: 821 }, y2041 = { target: 3439, short: 1265, price: 544 };
+  assert.equal(ctx.mpBondPick([y2034, y2041], 662), -1);
+  assert.equal(ctx.mpBondPick([y2034, y2041], 900), 0);
+  // within one bond of the one out of reach: taken
+  assert.equal(ctx.mpBondPick([y2034, { ...y2041, short: 1800 }], 662), 1);
+  // a yuan bond out of reach doesn't hold the rouble ones
+  assert.equal(ctx.mpBondPick([{ target: 90000, short: 60000, price: 12700, cny: true }, y2041], 662), 1);
+  assert.equal(ctx.mpBondPick([y2034, y2041], 100), -1);
+});
 
 check('mpDayShift: forward, back, over a month and a year', () => {
   assert.equal(ctx.mpDayShift('2026-11-21', 1), '2026-11-22');

@@ -354,6 +354,19 @@ async function mpBondMarket(secids) {
 // session spent and this money in; the rest is left
 let mpBondCtx = null;
 
+// Halfway between the largest shortfall in roubles and in % of the target: the one times the other,
+// short^2 / target (06.11.2026); every target met -- the least over its own
+function mpBondScore(target, short) { return target > 0 && short > 0 ? short * short / target : short; }
+// The next whole bond to buy of xs ([{ target, short, price, cny }]), its index, -1 -- none. A cheaper
+// one isn't taken with the change when one of its currency that the money doesn't reach would still score
+// higher after a bond of its own (30.11.2026: the last 662 roubles went into 2041, 2034 scoring twice as high)
+function mpBondPick(xs, left) {
+  const fits = x => x.price <= left + 1e-9, score = x => mpBondScore(x.target, x.short);
+  const missed = x => xs.some(y => !fits(y) && !!y.cny === !!x.cny && mpBondScore(y.target, y.short - y.price) > score(x));
+  const best = xs.filter(x => fits(x) && !missed(x)).sort((a, b) => score(b) - score(a))[0];
+  return best ? xs.indexOf(best) : -1;
+}
+
 // The bonds (moex_bond, moex_ofz) and deposits held: one row a security, its
 // accounts together, with MOEX's dates and payments (mpMoexBondDates) and the
 // deposits' ends (deposit_terms, set by hand); null on an error (written into status)
@@ -820,12 +833,9 @@ async function mpMatBuyPlan(c) {
         const buys = new Map();
         let left = usd;
         for (let guard = 0; guard < 100000; guard++) {
-          const can = pool.filter(k => costOf(k) <= left + 1e-9);
-          if (!can.length) break;
-          // as the tab's: roubles short times the share of the target short
-          const score = k => { const t = target(k), g = t - k.cur - (spentBy.get(k.i) || 0); return t > 0 && g > 0 ? g * g / t : g; };
-          const k = can.sort((a, c) => score(c) - score(a))[0];
-          const price = costOf(k);
+          const at = mpBondPick(pool.map(k => ({ target: target(k), short: target(k) - k.cur - (spentBy.get(k.i) || 0), price: costOf(k), cny })), left);
+          if (at < 0) break;
+          const k = pool[at], price = costOf(k);
           spentBy.set(k.i, (spentBy.get(k.i) || 0) + price); left -= price;
           const b = buys.get(k.b.secid) || { ticker: k.b.secid, name: k.b.name, units: 0, usd: 0 };
           b.units++; b.usd += price; buys.set(k.b.secid, b);
@@ -905,13 +915,12 @@ async function mpMatBuyPlan(c) {
       let left = M;
       const step = whole ? null : M / 500;
       for (let guard = 0; guard < 100000; guard++) {
-        const can = rows.filter(r => r.b && (r.kind !== 'cny' || cnyOk) && (whole ? costOf(r) <= left + 1e-9 : left > 1e-9));
-        if (!can.length) break;
-        // roubles short times the share of the target short -- short^2 / target
-        // (06.11.2026: by the share alone a small sum topped the small years
-        // at the ladder's ends up first; by the roubles alone they waited last)
-        const score = r => { const g = r.t - r.cur - r.spent; return r.t > 0 && g > 0 ? g * g / r.t : g; };
-        const r = can.sort((a, c) => score(c) - score(a))[0];
+        // (06.11.2026: by the share of the target alone a small sum topped the small
+        // years at the ladder's ends up first; by the roubles alone they waited last)
+        const can = left > 1e-9 ? rows.filter(r => r.b && (r.kind !== 'cny' || cnyOk)) : [];
+        const at = mpBondPick(can.map(r => ({ target: r.t, short: r.t - r.cur - r.spent, price: whole ? costOf(r) : 0, cny: r.kind === 'cny' })), left);
+        if (at < 0) break;
+        const r = can[at];
         const amt = whole ? costOf(r) : Math.min(step, left);
         r.spent += amt; left -= amt; if (whole) r.n++;
       }
