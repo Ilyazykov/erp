@@ -45,6 +45,7 @@ const MP_EXP_CATS = [
   ['Personal care', '🪥', '#f0a3c8'],
   ['Education', '🎓', '#ffa198'],
   ['Subscriptions & services', '🧾', '#ffdf5d'],
+  ['AI subscriptions', '🤖', '#b8a300'],
   ['Relationships', '💝', '#ff6b9d'],
   ['Government & taxes', '🏛', '#8b949e'],
   ['Fees', '🏦', '#6e7681'],
@@ -53,7 +54,8 @@ const MP_EXP_CATS = [
   ['Other', '•', '#4b5560'],
 ];
 // Categories shown side by side as one group (the food: shades of one green; the
-// transport: of one blue; the travel: of one purple; the fun: of one teal; the shopping: of one gold; the housing: of one orange; the health: of one pink) --
+// transport: of one blue; the travel: of one purple; the fun: of one teal; the shopping: of one gold; the housing: of one orange; the health: of one pink;
+// the subscriptions: of one yellow, the AI ones apart, 01.12.2026) --
 // in the donut and the list, ordered by the group's total, then each one's.
 const MP_EXP_GROUPS = { 'Travel restaurants': 'Food', 'Travel groceries': 'Food', 'Travel food delivery': 'Food', 'Rent & housing': 'Housing', 'Nizhny flat bills': 'Housing', 'Bills & utilities': 'Housing',
   'Phone & internet': 'Housing', 'Household': 'Housing',
@@ -63,7 +65,8 @@ const MP_EXP_GROUPS = { 'Travel restaurants': 'Food', 'Travel groceries': 'Food'
   'Travel taxi': 'Travel', 'Travel public transport': 'Travel', 'Travel souvenirs': 'Travel', 'Other travel': 'Travel',
   'Entertainment': 'Fun', 'Games': 'Fun', 'Cinema': 'Fun',
   'Clothes': 'Shopping', 'Electronics': 'Shopping', 'Gifts': 'Shopping', 'Shopping': 'Shopping',
-  'Health & sport': 'Health', 'Psychotherapy': 'Health', 'Personal care': 'Health' };
+  'Health & sport': 'Health', 'Psychotherapy': 'Health', 'Personal care': 'Health',
+  'Subscriptions & services': 'Subscriptions', 'AI subscriptions': 'Subscriptions' };
 // The income bars' kinds (income_rules' categories), bottom to top
 const MP_INCOME_COLORS = { Salary: '#56d4a0', 'Flat rent': '#79c0ff', Interest: '#39c5cf', Coupons: '#e3b341',
   Cashback: '#ff7b72', Other: '#d2a8ff' };
@@ -84,6 +87,7 @@ const MP_EXP_TRANSPORT = new Set(['Taxi', 'Public transport', 'Other transport']
 const MP_EXP_GROUP_META = Object.fromEntries(Object.entries({
   Housing: ['🏠', 'Rent & housing'], Food: ['🍽', 'Restaurants & cafés'], Transport: ['🚕', 'Public transport'],
   Travel: ['✈️', 'Visas'], Fun: ['🎟', 'Entertainment'], Shopping: ['🛍', 'Clothes'], Health: ['💊', 'Health & sport'],
+  Subscriptions: ['🧾', 'Subscriptions & services'],
 }).map(([g, [icon, main]]) => [g, { icon, color: MP_EXP_CATS.find(c => c[0] === main)[2] }]));
 // A category's icon and colour (one the page doesn't know yet, or a label of what isn't spending: grey, like Other),
 // an income kind's, and the round mark of either: the Expenses list and the account window's feed.
