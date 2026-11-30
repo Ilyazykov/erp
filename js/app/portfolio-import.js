@@ -1601,7 +1601,7 @@ document.getElementById('mp_any_csv_upload').addEventListener('click', () => {
 // else monthly.
 const MP_ACCOUNT_SCHEDULE = {
   UniCredit: 'closed', Finuslugi: 'closed', YooMoney: 'closed', QIWI: 'closed', cash: 365, Wise: 365, 'Credo Bank': 365, 'TBC Bank': 30,
-  IBKR: 30, Freedom24: 30, Raiffeisen: 30, 'Ziraat Bank': 30, 'Yandex Bank': 365,
+  Alfa: 30, IBKR: 30, Freedom24: 30, Raiffeisen: 30, 'Ziraat Bank': 30, 'Yandex Bank': 365,
   Bybit: 30, 'Crypto.com': 30, Telegram: 365, Binance: 365,
 };
 // The split accounts' parts, each on a period set by how active it is (its
@@ -1609,7 +1609,8 @@ const MP_ACCOUNT_SCHEDULE = {
 // dividends, coupons, interest -- left out; latest_data_per_part): over 40 a
 // month (a broker: 20) every 2 weeks, 2+ a month monthly, any in half a year
 // every 2 months, none yearly. A part synced by itself is "auto" whatever its
-// activity.
+// activity; none more often than its account's own period above, when it has
+// one (Alfa's monthly, its broker part too -- the user, 01.12.2026).
 const mpPartPeriod = p => {
   const perMonth = (p.rows_90d || 0) / 3;
   return perMonth > (p.part === 'Broker' ? 20 : 40) ? 14 : perMonth >= 2 ? 30 : (p.rows_180d || 0) > 0 ? 60 : 365;
@@ -2330,8 +2331,8 @@ async function mpRenderLatestSources() {
       if (p.auto && p.auto.to > p.up) p.up = p.auto.to;   // (a failed run's to: its last good day)
       p.day = p.up > p.last_day ? p.up : p.last_day;
       // an account set yearly (emptied, left for now: Yandex Bank, 16.11.2026)
-      // takes its parts with it, however busy they were before
-      p.every = p.auto ? 'auto' : p.period ?? (MP_ACCOUNT_SCHEDULE[name] === 365 ? 365 : mpPartPeriod(p));
+      // takes its parts with it, however busy they were before; so does a monthly one
+      p.every = p.auto ? 'auto' : p.period ?? Math.max(mpPartPeriod(p), Number(MP_ACCOUNT_SCHEDULE[name]) || 0);
       p.left = p.auto ? keyLeft(p.auto) : typeof p.every === 'number' ? p.every - daysAgo(p.day) : null;
     }
     // a split account: labelled by its most frequent part
