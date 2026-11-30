@@ -81,6 +81,18 @@ async function cnyList(errors: string[]) {
     .filter(b => b.yield >= 3 && b.yield <= 12);
 }
 
+// The turnover is a whole day's (30.11.2026): VALTODAY counts from the session's start, so the
+// morning run wrote a few minutes' worth and the buy plan (over 1 mln roubles a day) skipped whole
+// years -- 2029, 2030, 2034. Only a weekday's evening run (from 18:00 in Moscow) replaces what's
+// stored; any other -- and a holiday's, with under a tenth of the stored total -- keeps the larger.
+function keepDayTurnover(list: J[], before: J[], at = new Date()) {
+  const msk = new Date(at.getTime() + 3 * 3600_000), dow = msk.getUTCDay();
+  const was = new Map(before.map(b => [b.secid, Number(b.turnover) || 0]));
+  const sum = (xs: Iterable<number>) => [...xs].reduce((t, v) => t + v, 0);
+  const whole = dow >= 1 && dow <= 5 && msk.getUTCHours() >= 18 && sum(list.map(b => b.turnover)) >= sum(was.values()) / 10;
+  return whole ? list : list.map(b => ({ ...b, turnover: Math.max(b.turnover, was.get(b.secid) || 0) }));
+}
+
 // 2. a bond's dates and payments (the page's mpMoexBondDates, as it was)
 async function bondInfo(secid: string, today: string) {
   const base = `/securities/${encodeURIComponent(secid)}`;
@@ -141,21 +153,22 @@ Deno.serve(async (req) => {
     const now = new Date().toISOString();
     const errors: string[] = [];
 
+    const { data: stored, error: storedError } = await db.from('moex_bond_lists').select('name, list');
+    if (storedError) throw new Error(storedError.message);   // else the day's turnover would be lost
+    const listOf = (n: string): J[] => (stored || []).find(l => l.name === n)?.list || [];
+
     // the lists (slow at MOEX) alongside the bonds' own pages: the bonds to work out from the
     // lists stored last time, the new ones written as they come
     const listsDone = Promise.all([
       ofzList().catch(e => { errors.push(String(e)); return null; }),
       cnyList(errors).catch(e => { errors.push(String(e)); return null; }),
     ]).then(async ([ofz, cny]) => {
-      const lists = [...(ofz?.length ? [{ name: 'ofz', list: ofz, at: today, updated_at: now }] : []),
-        ...(cny?.length ? [{ name: 'cny', list: cny, at: today, updated_at: now }] : [])];
+      const lists = [...(ofz?.length ? [{ name: 'ofz', list: keepDayTurnover(ofz, listOf('ofz')), at: today, updated_at: now }] : []),
+        ...(cny?.length ? [{ name: 'cny', list: keepDayTurnover(cny, listOf('cny')), at: today, updated_at: now }] : [])];
       if (lists.length) { const { error } = await db.from('moex_bond_lists').upsert(lists); if (error) errors.push(error.message); }
       console.log(`lists: ofz ${ofz?.length}, cny ${cny?.length}`);
       return { ofz: ofz?.length ?? null, cny: cny?.length ?? null };
     });
-    const { data: stored } = await db.from('moex_bond_lists').select('name, list');
-    const listOf = (n: string): J[] => (stored || []).find(l => l.name === n)?.list || [];
-
     // the bonds held, anyone's: buys less sales, by ticker
     const net = new Map<string, number>();
     for (let off = 0; ; off += 1000) {
