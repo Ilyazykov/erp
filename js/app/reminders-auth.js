@@ -103,7 +103,10 @@ async function mpRenderCardReminders() {
 // the 1st on. Paid once what came onto the card since the 1st is a tenth of
 // the statement's debt ("до 10%" -- the most the minimum payment is), but not
 // under 150 roubles, or the whole debt when it's less (the app, 01.12.2026:
-// 150 of 280 -- a tenth, 28, would have taken the banner off).
+// 150 of 280 -- a tenth, 28, would have taken the banner off). The tenth is
+// from reviews, not the app: over 150 the banner names no sum. The app bears
+// out the rest (01.12.2026): the minimum by 31.12, November's 280 by 28.02,
+// December's purchases by 31.03.
 async function mpGraceMonthsReminder(r, today) {
   const banners = [];
   const from = new Date(today.getFullYear(), today.getMonth() - r.grace_months - 1, 1);
@@ -157,7 +160,7 @@ async function mpGraceMonthsReminder(r, today) {
     const u = due ? await until(due) : null;
     if (!u || u.left <= r.remind_days) {
       banners.push(`<div class="card-reminder${u && u.work <= 3 ? ' urgent' : ''}">
-      <span>💳 <b>${mpEscapeHtml(r.account)}</b>: минимальный платёж <b>${minPay > 150 ? 'до ' : ''}${money(minPay)}</b> — ${due ? `до <b>${fmt(due)}</b> (${u.txt})` : '<b>дату смотрите в СберБанк Онлайн</b>'}; весь долг на 1-е ${money(atStatement)}</span>
+      <span>💳 <b>${mpEscapeHtml(r.account)}</b>: минимальный платёж ${minPay > 150 ? '(сумма — в СберБанк Онлайн)' : `<b>${money(minPay)}</b>`} — ${due ? `до <b>${fmt(due)}</b> (${u.txt})` : '<b>дату смотрите в СберБанк Онлайн</b>'}; весь долг на 1-е ${money(atStatement)}</span>
       ${note}
     </div>`);
     }
