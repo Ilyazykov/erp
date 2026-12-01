@@ -513,7 +513,7 @@ async function mpExpDrawBars(c) {
   // hover lists the traces last to first
   // under the line: what came in, what went out, and the difference -- or the
   // spending alone with the income off
-  { type: 'scatter', mode: 'markers', marker: { opacity: 0 }, name: 'Total', showlegend: false,
+  { type: 'scatter', mode: 'markers', marker: { opacity: 0 }, name: 'Total',
     x: buckets, y: totals,
     customdata: buckets.map((b, i) => mpExpRollingDays.has(b) && /_td$/.test(step)
       ? mpExpBucketDays(b).map(x => x.split('-').reverse().join('.')).join(' – ') + (where[i] ? '<br>' + where[i] : '')
@@ -524,14 +524,16 @@ async function mpExpDrawBars(c) {
           `<b>Net: ${incomeY[i] - totals[i] >= 0 ? '+' : ''}${amt(incomeY[i] - totals[i])}</b>`];
       return hoverRule + [...sums, partial[i] && `<i>${partial[i]}</i>`, w].filter(Boolean).join('<br>');
     }),
-    hovertemplate: `%{customdata}<extra></extra>` }], {
+    hovertemplate: `%{customdata}<extra></extra>` }].map(t => ({ ...t, showlegend: false })), {
     barmode: sideBySide ? 'overlay' : 'stack', paper_bgcolor: '#0d1117', plot_bgcolor: '#0d1117', font: { color: '#8b949e' },
     margin: { t: 10, b: 40, l: 60, r: 10 }, hovermode: 'x unified', hoverlabel: { font: { size: 11 } },
-    // labels at an angle, the margin grown to fit them; the legend above, out of their way
+    // labels at an angle, the margin grown to fit them
     xaxis: { type: 'category', gridcolor: '#1e2830', tickangle: -45, automargin: true,
              tickvals: buckets, ticktext: buckets.map((b, i) => (partial[i] ? b + '*' : b)) },
     yaxis: { gridcolor: '#1e2830', ticksuffix: ccy === 'RUB' ? ' ₽' : '', tickprefix: ccy === 'RUB' ? '' : sym },
-    legend: { orientation: 'h', x: 0, y: 1.02, yanchor: 'bottom' },
+    // no legend: 40 categories took half the chart (01.12.2026), the hover names them. On but empty (no trace is in
+    // it): the hover's order is the legend's, with it off the stack's comes out upside down
+    showlegend: true,
     // a line between the years (by month / quarter), the year above it
     shapes: [...yearLines, ...buckets.flatMap((b, i) => partial[i] && totals[i] && projected[i] != null ? [{
       type: 'rect', xref: 'x', yref: 'y', x0: frameX(i)[0], x1: frameX(i)[1], y0: 0, y1: projected[i],
