@@ -519,6 +519,43 @@ async function mpTbankPdfCsvs(docs) {
       });
     }
   }
+  // A term deposit closed (the card's "Закрытие вклада", +94 617.94, 30.11.2026) whose own statement isn't
+  // uploaded: closed here too -- the payout less what it held as its last month's interest, then the payout out,
+  // as tbank_deposits_closed.csv has the ones closed before. Only when one deposit in that currency is open (the
+  // card's row doesn't name it); else told, not guessed.
+  for (const p of parsed) {
+    for (const t of p.txs.filter(t => t.amount > 0 && /^(Закрытие вклада|Deposit clos)/i.test(t.desc || ''))) {
+      const rows = await mpFetchAll(() => sb.from('trades').select('external_source, ticker, side, quantity, price, currency, trade_date, note')
+        .like('external_source', 't_bank_deposit_csv:%').like('ticker', 'DEPOSIT:%').order('id'));
+      const by = new Map();
+      for (const r of rows) {
+        const g = by.get(r.external_source) || { held: 0, last: '', ticker: r.ticker, currency: r.currency, note: r.note };
+        g.held = r2(g.held + (r.side === 'sell' ? -1 : 1) * Number(r.quantity) * Number(r.price));
+        if (r.trade_date >= g.last) Object.assign(g, { last: r.trade_date, ticker: r.ticker, note: r.note });
+        by.set(r.external_source, g);
+      }
+      const open = [...by].filter(([, g]) => g.held > 0.005 && g.currency === t.currency && g.last <= t.date);
+      const what = `${p.name}: T-Bank "${t.desc}" ${t.date} +${t.amount.toFixed(2)} ${t.currency}`;
+      if (open.length !== 1) {
+        out.push({ text: `${what}: ${open.length ? `${open.length} deposits open in ${t.currency}` : `no deposit open in ${t.currency}`} -- not closed here, to Claude.` });
+        continue;
+      }
+      const [src, g] = open[0];
+      const account = src.slice('t_bank_deposit_csv:'.length);
+      const depositName = g.ticker.replace(/^DEPOSIT:T-Bank [A-Z]{3}\s*/, '');
+      const replaces = g.note?.match(/\[replaces Snowball ([^\]]+)\]/)?.[1] || '';
+      const interest = r2(t.amount - g.held);
+      const line = (time, desc, amount, balance) => ['T-Bank', account, 'term_deposit', t.currency, t.date, time, '', desc, amount.toFixed(2), balance.toFixed(2),
+        amount.toFixed(2), t.currency, replaces, depositName, p.name].map(q).join(',');
+      const csv = ['bank,account_number,product,currency,date,time,card,description,amount,balance,amount_orig_value,amount_orig_currency,replaces_snowball,deposit_name,source_file',
+        ...(Math.abs(interest) > 0.005 ? [line(t.time, 'Deposit interest (closing payout minus the balance; no separate interest row on the card)', interest, t.amount)] : []),
+        line(`${t.time}:01`, `Deposit closed (debit card "${t.desc}" +${t.amount.toFixed(2)})`, -t.amount, 0)].join('\n') + '\n';
+      out.push({
+        text: `${what}: the deposit ${depositName} …${account.slice(-4)} closed -- held ${g.held.toFixed(2)}, interest ${interest.toFixed(2)}.`,
+        file: new File([csv], `tbank_${account}_closed_${t.date}.csv`, { type: 'text/csv' }),
+      });
+    }
+  }
   return out;
 }
 // Sber's statements (PDF, СберБанк Онлайн -> Выписки и справки, Russian or English, 21.11.2026)
