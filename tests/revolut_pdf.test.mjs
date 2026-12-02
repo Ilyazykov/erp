@@ -30,8 +30,11 @@ const plain = v => JSON.parse(JSON.stringify(v));
 // pdf.js's rows: each line its pieces left to right ("a | b" -> two cells)
 const rows = lines => lines.map(l => ({ cells: l.split(' | ').map(s => ({ s })) }));
 const HEAD = ['Custom Statement', 'Oct 1, 2026 - Dec 2, 2026', 'Generated on the Dec 2, 2026'];
-const report = (current, commodity = []) => rows([
+const report = (current, commodity = [], funds = []) => rows([
   ...HEAD,
+  'Flexible Cash Funds Summaries',
+  'Flexible Cash Funds (EUR)', 'Fund ISIN | IE000AZVL3K0',
+  'Flexible Cash Funds (GBP)', 'Fund ISIN | IE0002RUHW32',
   'Current Accounts Summaries',
   'Personal Account (EUR)',
   'Purpose of account | Personal | Days owned (in selected period) | 63',
@@ -41,6 +44,7 @@ const report = (current, commodity = []) => rows([
   ...current,
   'Information about Current Accounts statement',
   ...HEAD,
+  ...(funds.length ? ['Flexible Cash Funds Transaction Statements', ...funds, 'Information about Flexible Cash Funds statement'] : []),
   'Commodity Transaction Statements',
   'on Purchase date | Description & symbol | Units purchased | Unit price | Purchase value | Fees | Transaction type',
   ...commodity,
@@ -73,6 +77,20 @@ const USD = [
   '$0.00 | $0.00 | $0.00 | $7.20',
   // an empty account: its totals only
   'Personal Account (AED)', 'Transaction statement', ...COLS, 'Total | €0.00 | €0.00 | €0.00 | €0.00', '0.00 AED | 0.00 AED | 0.00 AED | 0.00 AED',
+];
+const FCOLS = ['Transaction statement (only returns)', 'Date | Description | Net return Tax withheld Other taxes Service fees | Net return distributed and withdrawn'];
+const FUNDS = [
+  'Flexible Cash Funds (EUR)', ...FCOLS,
+  'Nov 27, 2026 | Interest earned - Flexible Cash Funds | €0.42 | €0.00 | €0.00 | €0.05 | €0.37',
+  // the day and the description in one piece
+  'Nov 28, 2026 Interest earned - Flexible Cash Funds | €0.42 | €0.00 | €0.00 | €0.05 | €0.37',
+  'Total | €0.84 | €0.00 | €0.00 | €0.10 | €0.74',
+  // a foreign fund: its own currency, its euros under
+  'Flexible Cash Funds (GBP)', ...FCOLS,
+  'Nov 27, 2026 | Interest earned - Flexible Cash Funds | £0.27 | £0.00 | £0.00 | £0.03 | £0.24',
+  '€0.31 | €0.00 | €0.00 | €0.04 | €0.27',
+  'Total | £0.27 | £0.00 | £0.00 | £0.03 | £0.24',
+  '€0.31 | €0.00 | €0.00 | €0.04 | €0.27',
 ];
 const GOLD = ['2026-11-27T18:41:35.444Z | XAU | 0.088597 | -€3,395.15 | -€300.80 | 0.000435 XAU | EXCHANGE', '€1.47'];
 
@@ -114,6 +132,19 @@ check('a metal purchase to the millisecond, its value in euros', () => {
     [['2026-11-27T18:41:35.444Z', 'XAU', '0.088597', -300.8, 'EUR', '0.000435 XAU']]);
 });
 
+check("the funds' daily returns, in each fund's own currency, with its ISIN", () => {
+  const p = plain(ctx.mpRevolutPdfParse({ rows: report(EUR, [], FUNDS) }));
+  assert.deepEqual(p.problems, []);
+  assert.deepEqual(p.funds.map(f => [f.currency, f.isin, f.day, f.gross, f.tax, f.fee, f.net]), [
+    ['EUR', 'IE000AZVL3K0', '2026-11-27', 0.42, 0, 0.05, 0.37], ['EUR', 'IE000AZVL3K0', '2026-11-28', 0.42, 0, 0.05, 0.37],
+    ['GBP', 'IE0002RUHW32', '2026-11-27', 0.27, 0, 0.03, 0.24]]);
+});
+
+check("a fund's days not adding up to its total: not loaded", () => {
+  const p = plain(ctx.mpRevolutPdfParse({ rows: report(EUR, [], FUNDS.map(l => l.replace('Total | €0.84', 'Total | €0.90'))) }));
+  assert.ok(p.problems.some(x => /fund EUR: the days don't add up/.test(x)), JSON.stringify(p.problems));
+});
+
 check("rows that don't add up to their balances: not loaded", () => {
   const bad = EUR.map(l => l.replace('| -€20.00 | €50.00 |', '| -€25.00 | €50.00 |'));
   const p = plain(ctx.mpRevolutPdfParse({ rows: report(bad) }));
@@ -126,7 +157,7 @@ check("a foreign account's row without its own-currency line: not loaded", () =>
 });
 
 check("the CSV is the report's: its sections, rows and purchases", () => {
-  const csv = ctx.mpRevolutReportCsv(ctx.mpRevolutPdfParse({ rows: report([...EUR, ...USD], GOLD) }));
+  const csv = ctx.mpRevolutReportCsv(ctx.mpRevolutPdfParse({ rows: report([...EUR, ...USD], GOLD, FUNDS) }));
   const lines = csv.trim().split('\n');
   // _shared/revolut_report.ts: isRevolutReport
   assert.match(csv, /^"Current Accounts Summaries",/);
@@ -138,6 +169,11 @@ check("the CSV is the report's: its sections, rows and purchases", () => {
   assert.ok(lines.includes('"Nov 21, 2026","Premium plan fee","Merchant","-50.00 EUR","0.00 EUR","50.00 EUR"'));
   assert.ok(lines.includes('"Dec 1, 2026","Cash withdrawal at Bog Atm Tbilisi","ATM","-450.00 USD","0.00 USD","7.20 USD"'));
   assert.ok(lines.includes('"2026-11-27T18:41:35.444Z","XAU","0.088597","-3395.15 EUR","-300.80 EUR","0.000435 XAU","EXCHANGE"'));
+  // the funds as the report's CSV has them (_shared/revolut_report.ts reads them by these names)
+  assert.ok(lines.includes('"Flexible Cash Funds Summaries"') && lines.includes('"Fund ISIN","IE0002RUHW32"'));
+  assert.ok(lines.includes('"Flexible Cash Funds Transaction Statements"') && lines.includes('"Flexible Cash Funds  (GBP)"'));
+  assert.ok(lines.includes('"Date","Description","Net return","Tax withheld","Other taxes","Service fees","Net return distributed and withdrawn"'));
+  assert.ok(lines.includes('"Nov 27, 2026","Interest earned - Flexible Cash Funds","0.27 GBP","0.00 GBP","0.00 GBP","0.03 GBP","0.24 GBP"'));
 });
 
 if (failed) { console.log(`\n${failed} failed`); process.exit(1); }

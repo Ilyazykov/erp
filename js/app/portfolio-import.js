@@ -1002,14 +1002,31 @@ function mpRevolutPdfParse({ rows }) {
   if (!period) return { error: 'no period in it' };
   const from = day(period[1]), to = day(period[2]);
   const HEAD = /^(Custom Statement|[A-Za-z]+ Statement|[A-Z][a-z]{2} \d{1,2}, \d{4} - |Generated on|Money in \||Date \| Description|\/out \||Transaction statement)/;
-  let section = '', ccy = '', last = null, daysOwned = 0;
-  const txs = [], metals = [], problems = [];
+  let section = '', ccy = '', last = null, daysOwned = 0, fundCcy = '';
+  const txs = [], metals = [], problems = [], funds = [], fundIsin = {}, fundTotal = {};
   for (const r of rows) {
     const c = cellsOf(r), t = c.join(' | ');
     const owned = c.indexOf('Days owned (in selected period)');
     if (owned >= 0) daysOwned = Math.max(daysOwned, Number(c[owned + 1]) || 0);
+    // the funds: each one's currency and ISIN (in its summary), its daily returns (its own currency first, a foreign
+    // one's euros on the line under)
+    const fundHead = /^Flexible Cash Funds \(([A-Z]{3})\)$/.exec(t);
+    if (fundHead) { fundCcy = fundHead[1]; continue; }
+    if (c[0] === 'Fund ISIN' && fundCcy && /^[A-Z]{2}[A-Z0-9]{9}\d$/.test(c[1] || '')) fundIsin[fundCcy] = c[1];
     if (t === 'Current Accounts Transaction Statements') { section = 'current'; continue; }
+    if (t === 'Flexible Cash Funds Transaction Statements') { section = 'funds'; continue; }
     if (/Transaction Statements$/.test(t)) { section = /^Commodity/.test(t) ? 'commodity' : ''; last = null; continue; }
+    if (section === 'funds' && fundCcy) {
+      // "Oct 1, 2026 | Interest earned - Flexible Cash Funds | £0.25 | £0.00 | £0.00 | £0.03 | £0.22" (the day and the
+      // description sometimes one piece): return before tax and fee, tax withheld, other taxes, service fee, net
+      const d = day(c[0]) || day((/^([A-Z][a-z]{2} \d{1,2}, \d{4})\b/.exec(c[0] || '') || [])[1]);
+      const v = c.slice(-5).map(money);
+      if (d && c.length >= 6 && v.every(x => x !== null)) {
+        funds.push({ currency: fundCcy, day: d, gross: v[0], tax: v[1] + v[2], fee: Math.abs(v[3]), net: v[4] });
+        if (Math.abs(v[0] - v[1] - v[2] - Math.abs(v[3]) - v[4]) > 0.015) problems.push(`fund ${fundCcy} ${d}: its return less tax and fee isn't its net`);
+      } else if (/^Total \|/.test(t) && v.every(x => x !== null)) fundTotal[fundCcy] = { gross: v[0], fee: Math.abs(v[3]) };
+      continue;
+    }
     if (section === 'current') {
       const acc = /^Personal Account \(([A-Z]{3})\)$/.exec(t);
       if (acc) { ccy = acc[1]; last = null; continue; }
@@ -1065,7 +1082,14 @@ function mpRevolutPdfParse({ rows }) {
     }
     accounts.push({ currency: c, rows: ordered, closing: bal });
   }
-  return { from, to, daysOwned, accounts, metals, problems };
+  // each fund's days add up to its total, and its ISIN is known
+  for (const [c, tot] of Object.entries(fundTotal)) {
+    const of = funds.filter(f => f.currency === c);
+    const sum = k => Math.round(of.reduce((a, f) => a + f[k], 0) * 100) / 100;
+    if (Math.abs(sum('gross') - tot.gross) > 0.005 || Math.abs(sum('fee') - tot.fee) > 0.005) problems.push(`fund ${c}: the days don't add up to its total`);
+    if (!fundIsin[c]) problems.push(`fund ${c}: no ISIN in its summary`);
+  }
+  return { from, to, daysOwned, accounts, metals, problems, funds: funds.filter(f => fundIsin[f.currency]).map(f => ({ ...f, isin: fundIsin[f.currency] })) };
 }
 // ...as the report's CSV, as much of it as _shared/revolut_report.ts reads
 function mpRevolutReportCsv(p) {
@@ -1078,13 +1102,29 @@ function mpRevolutReportCsv(p) {
     out.push(line([`Personal Account (${a.currency})`]), line(['', '', 'Closing balance', amt(a.closing, a.currency)]),
       line(['', '', 'Days owned (in selected period)', p.daysOwned]));
   }
-  out.push(line(['Current Accounts Transaction Statements']));
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const fundCcys = [...new Set((p.funds || []).map(f => f.currency))];
+  if (fundCcys.length) {
+    out.push(line(['Flexible Cash Funds Summaries']));
+    for (const c of fundCcys) out.push(line([`Flexible Cash Funds  (${c})`]), line(['Fund ISIN', p.funds.find(f => f.currency === c).isin]));
+  }
+  out.push(line(['Current Accounts Transaction Statements']));
   for (const a of p.accounts) {
     out.push(line([`Personal Account (${a.currency})`]), line(['Date', 'Description', 'Category', 'Money in/out', 'Balance', 'Fees']));
     for (const x of a.rows) {
       const [y, m, d] = x.day.split('-');
       out.push(line([`${MON[m - 1]} ${Number(d)}, ${y}`, x.desc, x.category, amt(x.amount, a.currency), amt(x.balance, a.currency), amt(x.fee || 0, a.currency)]));
+    }
+  }
+  if (fundCcys.length) {
+    out.push(line(['Flexible Cash Funds Transaction Statements']));
+    for (const c of fundCcys) {
+      out.push(line([`Flexible Cash Funds  (${c})`]),
+        line(['Date', 'Description', 'Net return', 'Tax withheld', 'Other taxes', 'Service fees', 'Net return distributed and withdrawn']));
+      for (const f of p.funds.filter(x => x.currency === c)) {
+        const [y, m, d] = f.day.split('-');
+        out.push(line([`${MON[m - 1]} ${Number(d)}, ${y}`, 'Interest earned - Flexible Cash Funds', amt(f.gross, c), amt(f.tax, c), amt(0, c), amt(f.fee, c), amt(f.net, c)]));
+      }
     }
   }
   out.push(line(['Commodity Transaction Statements']),

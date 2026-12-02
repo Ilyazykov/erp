@@ -14,7 +14,10 @@ export type ReportMetal = { at: string; metal: string; units: number; value: num
 // report's Investment Services section, empty until the deal settles: filled
 // in by hand from the app meanwhile (20.11.2026, VWCE bought at 21:12)
 export type ReportInvest = { at: string; ticker: string; type: string; quantity: number; price: number; total: number; currency: string };
-export type RevolutReport = { from: string; to: string; accounts: ReportAccount[]; metals: ReportMetal[]; invest: ReportInvest[] };
+// a Flexible Cash Fund's day (its "Transaction statement (only returns)"): the return before tax and fee, its tax,
+// the service fee -- in the fund's own currency; isin: the fund's, from its summary ("Fund ISIN")
+export type ReportFundDay = { currency: string; isin: string; day: string; gross: number; tax: number; fee: number };
+export type RevolutReport = { from: string; to: string; accounts: ReportAccount[]; metals: ReportMetal[]; invest: ReportInvest[]; funds: ReportFundDay[] };
 
 // RFC 4180: quoted cells may hold commas and doubled quotes.
 function parseCsv(text: string): string[][] {
@@ -76,8 +79,16 @@ export function parseRevolutReport(text: string): RevolutReport {
   // the fee itself, not one on top: 302 -> 192)
   const lastBalance = new Map<string, number>();
   let metalHeader = false;
+  // the funds: the currency of the fund the lines are about, its ISIN, the returns' columns
+  let fundCcy = '';
+  const fundIsin = new Map<string, string>();
+  let fundCol: { gross: number[]; tax: number[]; other: number[]; fee: number[] } | null = null;
+  const fundDays: Omit<ReportFundDay, 'isin'>[] = [];
   for (const r of rows) {
     const c0 = (r[0] ?? '').trim();
+    const fundHead = /^Flexible Cash Funds\s+\(([A-Z]{3})\)$/.exec(c0);
+    if (fundHead) { fundCcy = fundHead[1]; fundCol = null; continue; }
+    if (c0 === 'Fund ISIN' && fundCcy && /^[A-Z]{2}[A-Z0-9]{9}\d$/.test((r[1] ?? '').trim())) fundIsin.set(fundCcy, (r[1] ?? '').trim());
     if (/^(Current Accounts Summaries|Current Accounts Transaction Statements|Savings Accounts|Flexible Cash Funds|Investment Services|Crypto|Commodity)/.test(c0)
       && !/^Flexible Cash Funds\s+\(/.test(c0)) { part = c0; ccy = ''; col = null; metalHeader = false; investHeader = false; continue; }
     const head = /^Personal Account \(([A-Z]{3})\)$/.exec(c0);
@@ -115,6 +126,25 @@ export function parseRevolutReport(text: string): RevolutReport {
           amount: Number(net.toFixed(8)), balance });
       }
     }
+    // Date,Description,"Net return","Tax withheld","Other taxes","Service fees","Net return distributed and withdrawn" --
+    // a foreign fund's each twice, its own currency and euros ("Net return" is before the tax and the fee: 0.50 - 0.06 = 0.44)
+    if (part === 'Flexible Cash Funds Transaction Statements' && fundCcy) {
+      if (c0 === 'Date') {
+        const all = (name: string) => r.flatMap((h, i) => (h.trim() === name ? [i] : []));
+        fundCol = { gross: all('Net return'), tax: all('Tax withheld'), other: all('Other taxes'), fee: all('Service fees') };
+        continue;
+      }
+      const day = dayOf(c0);
+      if (day && fundCol) {
+        const own = (cols: number[]) => {
+          if (!cols.length) return 0;
+          const i = cols.find(n => currencyOf(r[n]) === fundCcy) ?? cols[0];
+          return money(r[i]) ?? 0;
+        };
+        const gross = own(fundCol.gross);
+        if (gross || own(fundCol.fee)) fundDays.push({ currency: fundCcy, day, gross, tax: own(fundCol.tax) + own(fundCol.other), fee: Math.abs(own(fundCol.fee)) });
+      }
+    }
     // Date,Ticker,Type,Quantity,Price per share,Total Amount,Currency,FX Rate
     // 2026-11-20T17:12:00Z,VWCE,BUY - MARKET,6.28140703,EUR 159.20,EUR 1000,EUR,1.0000
     if (part === 'Investment Services Transaction Statements') {
@@ -138,5 +168,6 @@ export function parseRevolutReport(text: string): RevolutReport {
   }
   const from = to && daysOwned
     ? new Date(Date.parse(`${to}T00:00:00Z`) - (daysOwned - 1) * 86400000).toISOString().slice(0, 10) : '';
-  return { from, to, accounts: [...accounts.values()], metals, invest };
+  const funds = fundDays.filter(f => fundIsin.has(f.currency)).map(f => ({ ...f, isin: fundIsin.get(f.currency)! }));
+  return { from, to, accounts: [...accounts.values()], metals, invest, funds };
 }
