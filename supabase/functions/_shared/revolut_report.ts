@@ -17,7 +17,10 @@ export type ReportInvest = { at: string; ticker: string; type: string; quantity:
 // a Flexible Cash Fund's day (its "Transaction statement (only returns)"): the return before tax and fee, its tax,
 // the service fee -- in the fund's own currency; isin: the fund's, from its summary ("Fund ISIN")
 export type ReportFundDay = { currency: string; isin: string; day: string; gross: number; tax: number; fee: number };
-export type RevolutReport = { from: string; to: string; accounts: ReportAccount[]; metals: ReportMetal[]; invest: ReportInvest[]; funds: ReportFundDay[] };
+// a fund's closing balance (its summary's "Deposit value"), in its own currency -- a share is 1 of it
+export type ReportFundClosing = { currency: string; isin: string; closing: number };
+export type RevolutReport = { from: string; to: string; accounts: ReportAccount[]; metals: ReportMetal[]; invest: ReportInvest[]; funds: ReportFundDay[];
+  fundClosing: ReportFundClosing[] };
 
 // RFC 4180: quoted cells may hold commas and doubled quotes.
 function parseCsv(text: string): string[][] {
@@ -84,11 +87,17 @@ export function parseRevolutReport(text: string): RevolutReport {
   const fundIsin = new Map<string, string>();
   let fundCol: { gross: number[]; tax: number[]; other: number[]; fee: number[] } | null = null;
   const fundDays: Omit<ReportFundDay, 'isin'>[] = [];
+  const fundClose = new Map<string, number>();
   for (const r of rows) {
     const c0 = (r[0] ?? '').trim();
     const fundHead = /^Flexible Cash Funds\s+\(([A-Z]{3})\)$/.exec(c0);
     if (fundHead) { fundCcy = fundHead[1]; fundCol = null; continue; }
     if (c0 === 'Fund ISIN' && fundCcy && /^[A-Z]{2}[A-Z0-9]{9}\d$/.test((r[1] ?? '').trim())) fundIsin.set(fundCcy, (r[1] ?? '').trim());
+    // ,,"Closing balance","€1,114.84" under a fund's summary (after its "Flexible Cash Funds details")
+    if (part.startsWith('Flexible Cash Funds') && part !== 'Flexible Cash Funds Transaction Statements' && fundCcy && (r[2] ?? '').trim() === 'Closing balance') {
+      const v = money(r.slice(3).find(x => currencyOf(x) === fundCcy) ?? r[3]);
+      if (v !== null) fundClose.set(fundCcy, v);
+    }
     if (/^(Current Accounts Summaries|Current Accounts Transaction Statements|Savings Accounts|Flexible Cash Funds|Investment Services|Crypto|Commodity)/.test(c0)
       && !/^Flexible Cash Funds\s+\(/.test(c0)) { part = c0; ccy = ''; col = null; metalHeader = false; investHeader = false; continue; }
     const head = /^Personal Account \(([A-Z]{3})\)$/.exec(c0);
@@ -169,5 +178,6 @@ export function parseRevolutReport(text: string): RevolutReport {
   const from = to && daysOwned
     ? new Date(Date.parse(`${to}T00:00:00Z`) - (daysOwned - 1) * 86400000).toISOString().slice(0, 10) : '';
   const funds = fundDays.filter(f => fundIsin.has(f.currency)).map(f => ({ ...f, isin: fundIsin.get(f.currency)! }));
-  return { from, to, accounts: [...accounts.values()], metals, invest, funds };
+  const fundClosing = [...fundClose].filter(([c]) => fundIsin.has(c)).map(([currency, closing]) => ({ currency, isin: fundIsin.get(currency)!, closing }));
+  return { from, to, accounts: [...accounts.values()], metals, invest, funds, fundClosing };
 }

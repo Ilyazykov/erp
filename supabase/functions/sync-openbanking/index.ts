@@ -805,10 +805,37 @@ async function revolutReport(db: any, userId: string, csv: string): Promise<Reco
   if (rErr) throw new Error(rErr.message);
   const all: Tx[] = [...(apiRows ?? []).map((r: ReportStored) => reportTx({ ...r, id: 0, amount: Number(r.amount) })), ...(await reportRows(db, userId)).map(reportTx)];
   const standIn = await revolutStandIns(db, userId, all);
+  // Each fund's units brought to the report's closing balance (a share is 1 of its currency): the stand-ins after
+  // the fund statement follow the account's transfers and miss what the account doesn't show as one -- 20.11.2026,
+  // $238 "Exchanged to USD" straight out of the EUR fund, which the API called "From Flexible Cash Funds" (the USD
+  // fund 238 short, the EUR one ~217 over), the month's returns reinvested. One row a fund on the report's last day,
+  // what's off; kept by the syncs ('report:'), the fund statement takes it back with its period.
+  let fundAdjusted = 0;
+  for (const f of rep.fundClosing) {
+    if (rep.to <= fundEnd) continue;
+    let units = 0;
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await db.from('trades').select('side, quantity').eq('user_id', userId).eq('ticker', f.isin)
+        .in('side', ['buy', 'sell']).lte('trade_date', rep.to).range(from, from + 999);
+      if (error) throw new Error(error.message);
+      for (const t of data ?? []) units += (t.side === 'buy' ? 1 : -1) * Number(t.quantity);
+      if (!data || data.length < 1000) break;
+    }
+    const off = round2(f.closing - units);
+    if (Math.abs(off) < 0.01) continue;
+    const { error } = await db.from('trades').upsert({
+      user_id: userId, account: 'Revolut', ticker: f.isin, side: off > 0 ? 'buy' : 'sell', quantity: Math.abs(off), price: 1, trade_date: rep.to,
+      currency: f.currency, fee_tax: null, fee_currency: null, nkd: null, exchange: null, estimated: false,
+      note: `Brought to Revolut's combined report's closing balance of ${f.closing} ${f.currency} on ${rep.to} (the stand-ins had ${round2(units)}), until the fund statement comes`,
+      external_source: OPENBANKING_TRADE_SOURCE.fund, external_id: `report:adjust:${f.isin}:${rep.to}`,
+    }, { onConflict: 'user_id,external_source,external_id' });
+    if (error) throw new Error(error.message);
+    fundAdjusted++;
+  }
   const { error: rq } = await db.rpc('request_capital_refresh', { p_user: userId });
   if (rq) throw new Error(rq.message);
   return { report: `${rep.from}..${rep.to}`, after_statement: lastEnd, checked: { window: `${win.checkFrom}..${lastEnd}`, matched },
-    balances, in_open_banking: write.length - fresh.length, written: rows.length, metal_times: timed, metal_trades: metalTrades.length, fund_returns: fundTrades.length, invest_deals: deals.length,
+    balances, in_open_banking: write.length - fresh.length, written: rows.length, metal_times: timed, metal_trades: metalTrades.length, fund_returns: fundTrades.length, funds_adjusted: fundAdjusted, invest_deals: deals.length,
     fund_savings_trades: standIn.transfers, fund_returns_estimated: standIn.returns };
 }
 

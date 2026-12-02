@@ -33,8 +33,10 @@ const HEAD = ['Custom Statement', 'Oct 1, 2026 - Dec 2, 2026', 'Generated on the
 const report = (current, commodity = [], funds = []) => rows([
   ...HEAD,
   'Flexible Cash Funds Summaries',
-  'Flexible Cash Funds (EUR)', 'Fund ISIN | IE000AZVL3K0',
-  'Flexible Cash Funds (GBP)', 'Fund ISIN | IE0002RUHW32',
+  'Flexible Cash Funds (EUR)', 'Fund ISIN | IE000AZVL3K0', 'Deposit value', 'Opening balance | €6,955.37', 'Closing balance | €1,114.84',
+  'Flexible Cash Funds (GBP)', 'Fund ISIN | IE0002RUHW32', 'Deposit value', 'Opening balance | £2,315.20', 'Closing balance | £2,301.59',
+  // another product's closing (in euros) after the funds' isn't a fund's
+  'Crypto Summaries', 'Closing balance | €1.10',
   'Current Accounts Summaries',
   'Personal Account (EUR)',
   'Purpose of account | Personal | Days owned (in selected period) | 63',
@@ -138,6 +140,13 @@ check("the funds' daily returns, in each fund's own currency, with its ISIN", ()
   assert.deepEqual(p.funds.map(f => [f.currency, f.isin, f.day, f.gross, f.tax, f.fee, f.net]), [
     ['EUR', 'IE000AZVL3K0', '2026-11-27', 0.42, 0, 0.05, 0.37], ['EUR', 'IE000AZVL3K0', '2026-11-28', 0.42, 0, 0.05, 0.37],
     ['GBP', 'IE0002RUHW32', '2026-11-27', 0.27, 0, 0.03, 0.24]]);
+});
+
+check("each fund's closing balance, in its own currency", () => {
+  const p = plain(ctx.mpRevolutPdfParse({ rows: report(EUR, [], FUNDS) }));
+  assert.deepEqual(p.fundClosing, [{ currency: 'EUR', isin: 'IE000AZVL3K0', closing: 1114.84 }, { currency: 'GBP', isin: 'IE0002RUHW32', closing: 2301.59 }]);
+  const lines = ctx.mpRevolutReportCsv(ctx.mpRevolutPdfParse({ rows: report(EUR, [], FUNDS) })).split('\n');
+  assert.ok(lines.includes('"","","Closing balance","2301.59 GBP"'), 'in the CSV under the fund');
 });
 
 check("a fund's days not adding up to its total: not loaded", () => {

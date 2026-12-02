@@ -1003,7 +1003,7 @@ function mpRevolutPdfParse({ rows }) {
   const from = day(period[1]), to = day(period[2]);
   const HEAD = /^(Custom Statement|[A-Za-z]+ Statement|[A-Z][a-z]{2} \d{1,2}, \d{4} - |Generated on|Money in \||Date \| Description|\/out \||Transaction statement)/;
   let section = '', ccy = '', last = null, daysOwned = 0, fundCcy = '';
-  const txs = [], metals = [], problems = [], funds = [], fundIsin = {}, fundTotal = {};
+  const txs = [], metals = [], problems = [], funds = [], fundIsin = {}, fundTotal = {}, fundClosing = {};
   for (const r of rows) {
     const c = cellsOf(r), t = c.join(' | ');
     const owned = c.indexOf('Days owned (in selected period)');
@@ -1013,6 +1013,10 @@ function mpRevolutPdfParse({ rows }) {
     const fundHead = /^Flexible Cash Funds \(([A-Z]{3})\)$/.exec(t);
     if (fundHead) { fundCcy = fundHead[1]; continue; }
     if (c[0] === 'Fund ISIN' && fundCcy && /^[A-Z]{2}[A-Z0-9]{9}\d$/.test(c[1] || '')) fundIsin[fundCcy] = c[1];
+    if (/Summaries$/.test(t) && t !== 'Flexible Cash Funds Summaries') fundCcy = '';
+    // a fund's closing balance ("Closing balance | £2,301.59"), in its own currency
+    const sym = { EUR: '€', USD: '$', GBP: '£' }[fundCcy];
+    if (section !== 'current' && section !== 'funds' && sym && c[0] === 'Closing balance' && (c[1] || '').includes(sym)) fundClosing[fundCcy] = money(c[1]);
     if (t === 'Current Accounts Transaction Statements') { section = 'current'; continue; }
     if (t === 'Flexible Cash Funds Transaction Statements') { section = 'funds'; continue; }
     if (/Transaction Statements$/.test(t)) { section = /^Commodity/.test(t) ? 'commodity' : ''; last = null; continue; }
@@ -1089,7 +1093,8 @@ function mpRevolutPdfParse({ rows }) {
     if (Math.abs(sum('gross') - tot.gross) > 0.005 || Math.abs(sum('fee') - tot.fee) > 0.005) problems.push(`fund ${c}: the days don't add up to its total`);
     if (!fundIsin[c]) problems.push(`fund ${c}: no ISIN in its summary`);
   }
-  return { from, to, daysOwned, accounts, metals, problems, funds: funds.filter(f => fundIsin[f.currency]).map(f => ({ ...f, isin: fundIsin[f.currency] })) };
+  return { from, to, daysOwned, accounts, metals, problems, funds: funds.filter(f => fundIsin[f.currency]).map(f => ({ ...f, isin: fundIsin[f.currency] })),
+    fundClosing: Object.entries(fundClosing).filter(([c, v]) => fundIsin[c] && v !== null).map(([currency, closing]) => ({ currency, isin: fundIsin[currency], closing })) };
 }
 // ...as the report's CSV, as much of it as _shared/revolut_report.ts reads
 function mpRevolutReportCsv(p) {
@@ -1103,10 +1108,14 @@ function mpRevolutReportCsv(p) {
       line(['', '', 'Days owned (in selected period)', p.daysOwned]));
   }
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const fundCcys = [...new Set((p.funds || []).map(f => f.currency))];
+  const fundCcys = [...new Set([...(p.funds || []), ...(p.fundClosing || [])].map(f => f.currency))];
   if (fundCcys.length) {
     out.push(line(['Flexible Cash Funds Summaries']));
-    for (const c of fundCcys) out.push(line([`Flexible Cash Funds  (${c})`]), line(['Fund ISIN', p.funds.find(f => f.currency === c).isin]));
+    for (const c of fundCcys) {
+      const isin = [...(p.funds || []), ...(p.fundClosing || [])].find(f => f.currency === c).isin;
+      const close = (p.fundClosing || []).find(f => f.currency === c);
+      out.push(line([`Flexible Cash Funds  (${c})`]), line(['Fund ISIN', isin]), ...(close ? [line(['', '', 'Closing balance', amt(close.closing, c)])] : []));
+    }
   }
   out.push(line(['Current Accounts Transaction Statements']));
   for (const a of p.accounts) {
