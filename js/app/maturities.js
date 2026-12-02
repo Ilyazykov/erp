@@ -14,16 +14,19 @@ async function mpMoexBondDates(secids) {
   const today = new Date().toISOString().slice(0, 10);
   for (let i = 0; i < ids.length; i += 200) {
     const { data } = await sb.from('moex_bonds').select('secid, info').in('secid', ids.slice(i, i + 200)).not('info', 'is', null);
-    for (const { secid, info } of data || []) out[secid] = { ...info, offer: info.offer && info.offer >= today ? info.offer : null,
+    for (const { secid, info } of data || []) out[secid] = { ...info, name: mpBondName(info.name), offer: info.offer && info.offer >= today ? info.offer : null,
       coupons: (info.coupons || []).filter(c => c.day > today), face: (info.face || []).filter(a => a.day > today) };
   }
   const missing = ids.filter(s => !out[s]);
   return missing.length ? Object.assign(await mpMoexBondDatesLive(missing), out) : out;
 }
+// MOEX's short names end in a date of either form ("ОФЗ-ПД 26252 12/10/2033", "ОФЗ-ПД 26244 15/03/34"): the year
+// in full in each (02.12.2026)
+function mpBondName(s) { return String(s ?? '').replace(/\b(\d{2}\/\d{2}\/)(\d{2})(?!\d)/g, (_, dm, y) => `${dm}20${y}`); }
 // one list of update-moex-bonds' (moex_bond_lists: 'ofz', 'cny'); null if none yet
 async function mpMoexList(name) {
   const { data } = await sb.from('moex_bond_lists').select('list').eq('name', name).maybeSingle();
-  return data?.list?.length ? data.list : null;
+  return data?.list?.length ? data.list.map(b => ({ ...b, name: mpBondName(b.name) })) : null;
 }
 async function mpMoexBondDatesLive(secids) {
   let cache = {};
@@ -68,7 +71,7 @@ async function mpMoexBondDatesLive(secids) {
     // every coupon and amortisation, the past ones too: a purchase's yield (06.11.2026)
     const allC = raw.map(c => [c.coupondate, c.value ? Number(c.value) : null]);
     const allA = table('amortizations').map(a => [a.amortdate, Number(a.value)]);
-    cache[secid] = { at: today, name: desc.NAME || desc.SHORTNAME || secid, mat: desc.MATDATE || null, offer: offers[0] || null,
+    cache[secid] = { at: today, name: mpBondName(desc.NAME || desc.SHORTNAME || secid), mat: desc.MATDATE || null, offer: offers[0] || null,
       unit: (desc.FACEUNIT || 'RUB').replace('SUR', 'RUB'), coupons, face, floating, rate, allC, allA };
   };
   for (let i = 0; i < todo.length; i += 6) await Promise.all(todo.slice(i, i + 6).map(one));
@@ -259,7 +262,7 @@ async function mpOfzList() {
   if (!j) return [];
   const md = new Map((j.marketdata?.data || []).map(([id, y, v]) => [id, { y, v }]));
   const list = (j.securities?.data || []).filter(r => r[2] && (r[6] || 'SUR') === 'SUR').map(([secid, name, mat, face, price, accrued]) => ({
-    secid, name, mat, face: Number(face), price: Number(price), accrued: Number(accrued),
+    secid, name: mpBondName(name), mat, face: Number(face), price: Number(price), accrued: Number(accrued),
     yield: Number(md.get(secid)?.y) || 0, turnover: Number(md.get(secid)?.v) || 0,
     pd: /^SU2[56]\d{3}/.test(secid), pk: /^SU29\d{3}/.test(secid) }));
   try { localStorage.setItem(KEY, JSON.stringify({ at: today, list })); } catch { /* no storage */ }
@@ -285,7 +288,7 @@ async function mpCnyBondList() {
   if (!j) return [];
   const md = new Map((j.marketdata?.data || []).map(([id, y, v]) => [id, { y, v }]));
   const list = (j.securities?.data || []).filter(r => r[4] === 'CNY' && r[2] && MP_CNY_ISSUERS.test(r[1] || '')).map(([secid, name, mat, offer, , face, price, accrued]) => ({
-    secid, name, mat, offer, due: offer || mat, face: Number(face), price: Number(price) || 100, accrued: Number(accrued) || 0,
+    secid, name: mpBondName(name), mat, offer, due: offer || mat, face: Number(face), price: Number(price) || 100, accrued: Number(accrued) || 0,
     yield: Number(md.get(secid)?.y) || 0, turnover: Number(md.get(secid)?.v) || 0 }))
     .filter(b => b.yield >= 3 && b.yield <= 12);
   try { localStorage.setItem(KEY, JSON.stringify({ at: today, list })); } catch { /* no storage */ }
