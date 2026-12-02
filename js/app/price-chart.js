@@ -965,6 +965,14 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
         xanchor: nearEnd(p.day) ? 'right' : 'left', yanchor: up ? 'bottom' : 'top', xshift: nearEnd(p.day) ? -5 : 5, yshift: up ? 2 : -2,
         bgcolor: '#2d333b', font: { color: '#8b949e', size: 12 }, borderpad: 3 });
     }
+    // the face paid back (an amortisation, an early repayment): the price's fall that day is that, not a loss --
+    // a dashed line and its label at the bottom (03.12.2026)
+    for (const p of principal.filter(p => p.day >= from)) {
+      lines.push({ type: 'line', xref: 'x', yref: 'paper', x0: p.day, x1: p.day, y0: 0, y1: 1, line: { color: 'rgba(210,153,34,0.7)', width: 1, dash: 'dash' }, layer: 'below' });
+      notes.push({ x: p.day, xref: 'x', yref: 'paper', y: 0.02, xanchor: 'right', yanchor: 'bottom', xshift: -4, showarrow: false,
+        text: `amortisation ${p.day.split('-').reverse().join('.')}: ${p.amount.toLocaleString('en-US', { maximumFractionDigits: 2 })} ${p.ccy || ccy} face paid back`,
+        bgcolor: '#2d333b', font: { color: '#d29922', size: 12 }, borderpad: 3 });
+    }
     // to the right of the plot, a gap between (they melted into the line's end)
     const label = (y, text, bg, fg) => notes.push({ xref: 'paper', x: 1, xanchor: 'left', xshift: pol.length ? 52 : 10, yref: 'y', y, text, showarrow: false,
       bgcolor: bg, font: { color: fg, size: 12 }, borderpad: 3 });
@@ -1131,10 +1139,10 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
   rateBox.checked = true;
   if (policy.length) { dlg.querySelector('#mp_price_rate_box').style.display = ''; dlg.querySelector('#mp_price_rate_box span').textContent = policyName; }
   rateBox.onchange = draw;
-  // the average over the period shown, or over all time with the box -- off whenever the window opens (not
-  // remembered, the user's rule 23.11.2026); the box where there's an average to draw
+  // the average over the period shown, or over all time with the box -- on whenever the window opens (not
+  // remembered; off by default 23.11.2026, on 03.12.2026, the user's rule); the box where there's an average to draw
   const avgBox = dlg.querySelector('#mp_price_avg_all');
-  avgBox.checked = false;
+  avgBox.checked = true;
   const depositAvg = !!(rateNote && !opts.currency && moneyCcy && deals.length);
   if (fxDeals.length || (!rateNote && deals.length) || depositAvg) dlg.querySelector('#mp_price_avg_box').style.display = '';
   avgBox.onchange = draw;
