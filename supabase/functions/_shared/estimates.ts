@@ -22,7 +22,8 @@
 //     (savings_rates, migration ...113) or else the one its latest payments
 //     imply -- every day when the bank pays daily (Ozon, Yandex), else monthly
 //     on the payment's day of the month (or the one set) -- trades
-//     'estimate_deposit';
+//     'estimate_deposit'; a term deposit elsewhere (Ziraat) paying it all at its end (deposit_terms):
+//     that interest on that day, also 'estimate_deposit';
 //   - Telegram Wallet's daily earn rewards (GRAM, XAUT -- whichever the
 //     latest export still shows paid daily): the recent average every day --
 //     wallet_transactions estimated = true;
@@ -342,6 +343,41 @@ async function depositEstimates(db: any, userId: string, until: string) {
   return { trades, skipped };
 }
 
+// A term deposit that pays all its interest at the term's end (Ziraat's, 03.12.2026: not the Russian banks'
+// monthly capitalisation above): on that day (deposit_terms' end_day) the interest at the rate in its name,
+// simple, from the day in its name ("DEPOSIT:Ziraat Bank TRY 34% 23.11.2026") -- until the statement of that
+// day comes. Nothing before the end: the bank pays nothing before it.
+// deno-lint-ignore no-explicit-any
+async function termDepositEstimates(db: any, userId: string, until: string) {
+  const trades: Record<string, unknown>[] = [];
+  const skipped: string[] = [];
+  const { data: terms, error } = await db.from('deposit_terms').select('ticker, end_day').eq('user_id', userId).not('end_day', 'is', null);
+  if (error) throw new Error(error.message);
+  for (const { ticker, end_day: end } of (terms ?? []) as { ticker: string; end_day: string }[]) {
+    const named = /(\d+(?:[.,]\d+)?)%\s+(\d{2})\.(\d{2})\.(\d{4})/.exec(ticker);
+    if (!named || end > until) continue;
+    const { data: rows, error: tErr } = await db.from('trades').select('account, ticker, side, quantity::text, price::text, trade_date, currency, note, external_id')
+      .eq('user_id', userId).eq('ticker', ticker).or(`external_source.is.null,external_source.neq.${ESTIMATE_SOURCE.deposit}`).order('trade_date');
+    if (tErr) throw new Error(tErr.message);
+    const own: Trade[] = (rows ?? []).map((r: Trade) => ({ ...r, quantity: Number(r.quantity), price: Number(r.price) }));
+    if (!own.length) continue;
+    const account = own[0].account;
+    if (RU_BANKS.includes(account)) continue;   // capitalised monthly: depositEstimates
+    // the statement has the end (or the money's gone back) already: nothing to estimate
+    const stmt = await statementEnd(db, userId, account, ['ziraat_pdf', 'ziraat_xlsx', 'bank_csv']);
+    if ((stmt && stmt >= end) || own.some(r => r.side === 'buy' && /interest|faiz|процент/i.test(r.note ?? '')) || heldOn(own, addDays(end, -1)) < 0.005) continue;
+    const from = `${named[4]}-${named[3]}-${named[2]}`;
+    const principal = heldOn(own, addDays(end, -1));
+    const rate = Number(named[1].replace(',', '.')) / 100;
+    const amount = round2(principal * rate * daysBetween(from, end) / 365);
+    if (!(amount > 0)) { skipped.push(`${account} ${ticker}: no interest worked out`); continue; }
+    trades.push({ account, ticker, side: 'buy', quantity: amount, price: 1, trade_date: end, currency: own[0].currency,
+      note: `ESTIMATED: Deposit interest at the term's end (${(rate * 100).toFixed(2)}% a year on ${principal} from ${from}, ${daysBetween(from, end)} days), until the bank statement`,
+      external_id: `est:${account}:${ticker}:${end}:interest` });
+  }
+  return { trades, skipped };
+}
+
 // deno-lint-ignore no-explicit-any
 async function feeEstimates(db: any, userId: string, until: string) {
   const cash: Cash[] = [];
@@ -423,6 +459,8 @@ export async function rebuildEstimates(db: any, userId: string, until = addDays(
   const bonds = await bondEstimates(db, userId, until);
   const dividends = await dividendEstimates(db, userId, until);
   const deposits = await depositEstimates(db, userId, until);
+  // ...and the term deposits paying at their end (migration ...293's day: no daily accrual)
+  { const term = await termDepositEstimates(db, userId, until); deposits.trades.push(...term.trades); deposits.skipped.push(...term.skipped); }
   const fees = await feeEstimates(db, userId, until);
 
   const { error: tDel } = await db.from('trades').delete().eq('user_id', userId).in('external_source', [ESTIMATE_SOURCE.bond, ESTIMATE_SOURCE.dividend, ESTIMATE_SOURCE.deposit]);
