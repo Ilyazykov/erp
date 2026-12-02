@@ -943,13 +943,117 @@ function mpMagtiPayments(rows) {
   }
   return out;
 }
-// Revolut's PDF statement ("Custom Statement" / "EUR Statement", 02.12.2026): recognised, not loaded -- its rows have
-// a day and no time and wrap long descriptions, and a Revolut statement takes its days back from the Open Banking
-// rows (which have the time); Revolut's rows come from Open Banking and the app's CSV statements
+// Revolut's combined report of all accounts as a PDF ("Custom Statement", 02.12.2026) -- the same report as its
+// CSV (_shared/revolut_report.ts): read here into that CSV and sent the CSV's way (sync-openbanking ?action=revolut_report),
+// which writes only what neither the statement nor Open Banking has and puts the metal purchases' time on their rows.
+// Taken from it: the current accounts' rows (a day, no time; a foreign account's in its own currency, the line under
+// the euro one), each account's running balance checked row by row -- a day's rows aren't always listed in the order
+// they moved it, so each day's put in the order that leads through them all --, and the commodity purchases (to the
+// millisecond). The funds' daily returns aren't taken (the CSV's way doesn't take them either).
 function mpIsRevolutPdf(rows) {
   const text = rows.map(r => r.cells.map(c => c.s).join(' ')).join('\n');
   return /Statement\b/.test(rows[0]?.cells[0]?.s || '') && /Generated on/.test(text.slice(0, 2000))
-    && /Revolut (Bank|Securities|Digital Assets|Ltd)/.test(text);
+    && /Revolut (Bank|Securities|Digital Assets|Ltd)/.test(text) && /Current Accounts Transaction Statements/.test(text);
+}
+function mpRevolutPdfParse({ rows }) {
+  const MON = { Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06', Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12' };
+  const day = s => { const m = /^([A-Z][a-z]{2}) (\d{1,2}), (\d{4})$/.exec(s || ''); return m && MON[m[1]] ? `${m[3]}-${MON[m[1]]}-${m[2].padStart(2, '0')}` : null; };
+  const money = s => { const m = /^(-?)\D*?([\d,]+(?:\.\d+)?)(?: [A-Z]{3})?$/.exec(String(s || '').trim()); return m ? Number(`${m[1]}${m[2].replace(/,/g, '')}`) : null; };
+  // two amounts close together come as one piece ("-€4,467.43 €110.37"): split
+  const cellsOf = r => r.cells.flatMap(x => x.s.split(/\s+(?=-?[€$£₪]\d)/));
+  const period = (rows.slice(0, 5).map(r => cellsOf(r).join(' ')).map(t => /^([A-Z][a-z]{2} \d{1,2}, \d{4}) - ([A-Z][a-z]{2} \d{1,2}, \d{4})$/.exec(t)).find(Boolean));
+  if (!period) return { error: 'no period in it' };
+  const from = day(period[1]), to = day(period[2]);
+  const HEAD = /^(Custom Statement|[A-Za-z]+ Statement|[A-Z][a-z]{2} \d{1,2}, \d{4} - |Generated on|Money in \||Date \| Description|\/out \||Transaction statement)/;
+  let section = '', ccy = '', last = null, daysOwned = 0;
+  const txs = [], metals = [], problems = [];
+  for (const r of rows) {
+    const c = cellsOf(r), t = c.join(' | ');
+    const owned = c.indexOf('Days owned (in selected period)');
+    if (owned >= 0) daysOwned = Math.max(daysOwned, Number(c[owned + 1]) || 0);
+    if (t === 'Current Accounts Transaction Statements') { section = 'current'; continue; }
+    if (/Transaction Statements$/.test(t)) { section = /^Commodity/.test(t) ? 'commodity' : ''; last = null; continue; }
+    if (section === 'current') {
+      const acc = /^Personal Account \(([A-Z]{3})\)$/.exec(t);
+      if (acc) { ccy = acc[1]; last = null; continue; }
+      if (/^Information about/.test(t)) { section = ''; continue; }
+      if (/^Total \|/.test(t)) { last = null; continue; }
+      if (HEAD.test(t)) continue;
+      const d = day(c[0]);
+      if (d && c.length >= 8) {
+        // Money in/out, Balance, Tax withheld, Other taxes, Fees -- in euros; a foreign account's own line follows
+        last = { day: d, desc: c[1], category: c[2], ccy, amount: money(c[3]), balance: money(c[4]), fee: money(c[7]), own: ccy === 'EUR' };
+        txs.push(last);
+        continue;
+      }
+      if (c.every(x => money(x) !== null)) {
+        if (last && !last.own && c.length === 5) Object.assign(last, { amount: money(c[0]), balance: money(c[1]), fee: money(c[4]), own: true });
+        continue;   // else an empty account's totals
+      }
+      if (last && c.length === 1) { last.desc += ` ${c[0]}`; continue; }
+      problems.push(`a line not read: ${t.slice(0, 80)}`);
+    }
+    if (section === 'commodity' && /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/.test(c[0] || '') && c.length >= 7) {
+      metals.push({ at: c[0], metal: c[1], units: c[2], price: money(c[3]), value: money(c[4]), fee: c[5], type: c[6],
+        currency: { '€': 'EUR', '$': 'USD', '£': 'GBP' }[(/[€$£]/.exec(c[4]) || [])[0]] || 'EUR' });
+    }
+  }
+  const byCcy = new Map();
+  for (const x of txs) byCcy.set(x.ccy, [...(byCcy.get(x.ccy) || []), x]);
+  const near = (a, b) => Math.abs(a - b) < 0.005;
+  let steps = 0;
+  const chain = (start, list) => {
+    if (!list.length) return [];
+    if (++steps > 200000) return null;
+    for (let i = 0; i < list.length; i++) {
+      const x = list[i];
+      if (start !== null && !near(start + x.amount, x.balance)) continue;
+      const rest = chain(x.balance, list.filter((_, j) => j !== i));
+      if (rest) return [x, ...rest];
+    }
+    return null;
+  };
+  const accounts = [];
+  for (const [c, list] of byCcy) {
+    for (const x of list) if (!x.own) problems.push(`${c} ${x.day} ${x.desc}: no ${c} amount`);
+    const ordered = [];
+    let bal = null;
+    for (const d of [...new Set(list.map(x => x.day))]) {
+      const of = list.filter(x => x.day === d);
+      steps = 0;
+      const got = chain(bal, of);
+      if (!got) { problems.push(`${c} ${d}: the rows don't add up to their balances`); break; }
+      ordered.push(...got);
+      bal = got[got.length - 1].balance;
+    }
+    accounts.push({ currency: c, rows: ordered, closing: bal });
+  }
+  return { from, to, daysOwned, accounts, metals, problems };
+}
+// ...as the report's CSV, as much of it as _shared/revolut_report.ts reads
+function mpRevolutReportCsv(p) {
+  const q = v => `"${String(v).replace(/"/g, '""')}"`;
+  const line = cells => cells.map(q).join(',');
+  const amt = (n, c) => `${n.toFixed(2)} ${c}`;
+  const out = [line(['Current Accounts Summaries', '']), line(['Generated on', p.to.replace(/^(\d{4})-(\d{2})-(\d{2})$/, (_, y, m, d) =>
+    `${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1]} ${Number(d)}, ${y}`)])];
+  for (const a of p.accounts) {
+    out.push(line([`Personal Account (${a.currency})`]), line(['', '', 'Closing balance', amt(a.closing, a.currency)]),
+      line(['', '', 'Days owned (in selected period)', p.daysOwned]));
+  }
+  out.push(line(['Current Accounts Transaction Statements']));
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  for (const a of p.accounts) {
+    out.push(line([`Personal Account (${a.currency})`]), line(['Date', 'Description', 'Category', 'Money in/out', 'Balance', 'Fees']));
+    for (const x of a.rows) {
+      const [y, m, d] = x.day.split('-');
+      out.push(line([`${MON[m - 1]} ${Number(d)}, ${y}`, x.desc, x.category, amt(x.amount, a.currency), amt(x.balance, a.currency), amt(x.fee || 0, a.currency)]));
+    }
+  }
+  out.push(line(['Commodity Transaction Statements']),
+    line(['on Purchase date', 'Description & symbol', 'Units purchased', 'Unit price', 'Purchase value', 'Fees', 'Transaction type']));
+  for (const m of p.metals) out.push(line([m.at, m.metal, m.units, amt(m.price, m.currency), amt(m.value, m.currency), m.fee, m.type]));
+  return out.join('\n') + '\n';
 }
 // Cyprus Tax Department's payment receipt (taxportal.mof.gov.cy -> "Payment of Due Amount", paid
 // by card through JCC, printed to PDF, 26.11.2026) as a receipt CSV of one line: the payment, in
@@ -1496,8 +1600,12 @@ async function mpImportFiles(files) {
       docs = docs.filter(d => !revolutPdf.includes(d));
       for (const d of revolutPdf) {
         const rl = document.createElement('div');
-        rl.textContent = `${d.name}: Revolut statement (PDF) -- not loaded: no times in it; Revolut comes from Open Banking and the app's CSV statements.`;
         listEl.appendChild(rl);
+        const p = mpRevolutPdfParse(d);
+        if (p.error || p.problems.length) { rl.textContent = `${d.name}: Revolut report (PDF), ${p.error || p.problems.slice(0, 5).join('; ')} -- not loaded.`; continue; }
+        rl.textContent = `${d.name}: Revolut report (PDF), ${p.from} – ${p.to}: ${p.accounts.map(a => `${a.rows.length} ${a.currency}`).join(', ')} transaction(s)`
+          + ` (every balance checked), ${p.metals.length} metal purchase(s) -- sent as the report's CSV.`;
+        files.push(new File([mpRevolutReportCsv(p)], `revolut_report_${p.from}_${p.to}.csv`, { type: 'text/csv' }));
       }
       // Cyprus Tax Department's payment receipts: a receipt CSV, one line each
       const cyTax = docs.filter(d => mpIsCyTaxPdf(d.rows));

@@ -118,7 +118,7 @@ function shiftLocal(s: string, ms: number): string {
   return new Date(Date.parse(iso) + ms).toISOString().slice(0, 19).replace('T', ' ');
 }
 
-interface StoredRow { amount: unknown; currency: string; balance_after: unknown; tx_date: string; booked_at: string | null }
+interface StoredRow { amount: unknown; currency: string; balance_after: unknown; tx_date: string; booked_at: string | null; external_id?: string; description?: string | null }
 
 // The whole hours this export's clock is off from the rows already stored.
 // The export of 22.09.2026 (Cyprus time) and those of 06.10 / 17.10 (an hour
@@ -276,14 +276,14 @@ Deno.serve(async (req) => {
     // Onto the stored rows' clock (detectShifts), before any key is built.
     const completedRows = csvRows.filter(r => r.state === 'COMPLETED' && toIsoTimestamp(r.startedDate));
     let shifts = new Map<CsvRow, number>();
+    const stored: StoredRow[] = [];
     if (completedRows.length) {
       const times = completedRows.map(r => Date.parse(toIsoTimestamp(r.startedDate)!));
       const from = new Date(Math.min(...times) - 14 * HOUR).toISOString();
       const to = new Date(Math.max(...times) + 14 * HOUR).toISOString();
-      const stored: StoredRow[] = [];
       for (let page = 0; ; page++) {
         const { data, error } = await supabase.from('bank_transactions')
-          .select('amount, currency, balance_after, tx_date, booked_at')
+          .select('amount, currency, balance_after, tx_date, booked_at, external_id, description')
           .eq('external_source', 'revolut_csv').gte('tx_date', from).lte('tx_date', to)
           .order('id').range(page * 1000, page * 1000 + 999);
         if (error) return new Response(JSON.stringify({ error: error.message }), { status: 500, headers: corsHeaders });
@@ -358,6 +358,25 @@ Deno.serve(async (req) => {
     rows.forEach((r, i) => {
       if (r.booked_at && pos[i]) r.booked_at = new Date(Date.parse(r.booked_at) + pos[i]).toISOString();
     });
+
+    // A merchant Revolut renamed between two exports ("Food Park City" in the export of 06.10.2026, "Food Village" in
+    // the one of 20.11 -- the same payment of 03.10, written twice): a row stored at the same second, with the same
+    // currency, amount and running balance but another description is the same transaction -- its key is kept, so
+    // the upsert renames it rather than adding it again
+    const ownIds = new Set(rows.map(r => r.external_id));
+    const storedIds = new Set(stored.map(s => s.external_id));
+    const claimed = new Set<string>();
+    let renamed = 0;
+    for (const r of rows) {
+      if (r.balance_after === null || storedIds.has(r.external_id)) continue;
+      const same = stored.find(s => s.external_id && !claimed.has(s.external_id) && !ownIds.has(s.external_id)
+        && s.currency === r.currency && Number(s.amount) === r.amount && s.balance_after !== null && Number(s.balance_after) === r.balance_after
+        && Date.parse(s.tx_date) === Date.parse(r.tx_date) && s.description !== r.description);
+      if (!same) continue;
+      claimed.add(same.external_id!);
+      r.external_id = same.external_id!;
+      renamed++;
+    }
 
     if (!rows.length) {
       return new Response(JSON.stringify({
@@ -449,6 +468,7 @@ Deno.serve(async (req) => {
       imported: count ?? rows.length,
       imported_metal_trades: metalTrades.length,
       removed_open_banking_rows: removedOpenBanking,
+      renamed_merchants: renamed,
       removed_metal_estimates: removedMetalEstimates,
       metal_rows_without_price: metalWithoutPrice,
       removed_snowball_duplicates: removedSnowball,
