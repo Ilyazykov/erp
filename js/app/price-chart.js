@@ -966,13 +966,9 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
         bgcolor: '#2d333b', font: { color: '#8b949e', size: 12 }, borderpad: 3 });
     }
     // the face paid back (an amortisation, an early repayment): the price's fall that day is that, not a loss --
-    // a dashed line and its label at the bottom (03.12.2026)
-    for (const p of principal.filter(p => p.day >= from)) {
-      lines.push({ type: 'line', xref: 'x', yref: 'paper', x0: p.day, x1: p.day, y0: 0, y1: 1, line: { color: 'rgba(210,153,34,0.7)', width: 1, dash: 'dash' }, layer: 'below' });
-      notes.push({ x: p.day, xref: 'x', yref: 'paper', y: 0.02, xanchor: 'right', yanchor: 'bottom', xshift: -4, showarrow: false,
-        text: `amortisation ${p.day.split('-').reverse().join('.')}: ${p.amount.toLocaleString('en-US', { maximumFractionDigits: 2 })} ${p.ccy || ccy} face paid back`,
-        bgcolor: '#2d333b', font: { color: '#d29922', size: 12 }, borderpad: 3 });
-    }
+    // an orange line that day, no text (the user's way, 03.12.2026)
+    for (const p of principal.filter(p => p.day >= from))
+      lines.push({ type: 'line', xref: 'x', yref: 'paper', x0: p.day, x1: p.day, y0: 0, y1: 1, line: { color: 'rgba(210,153,34,0.8)', width: 1.5 }, layer: 'below' });
     // to the right of the plot, a gap between (they melted into the line's end)
     const label = (y, text, bg, fg) => notes.push({ xref: 'paper', x: 1, xanchor: 'left', xshift: pol.length ? 52 : 10, yref: 'y', y, text, showarrow: false,
       bgcolor: bg, font: { color: fg, size: 12 }, borderpad: 3 });

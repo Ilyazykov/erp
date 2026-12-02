@@ -444,7 +444,8 @@ async function mpRenderCryptoStrategy() {
         customdata: sellMarks.map(m => `${shareBefore(m.day).toFixed(1)}%${m.days.length > 1 ? ` (${m.days.join(', ')})` : ''}`),
         hovertemplate: '%{text} при доле %{customdata}' },
     ], { ...dark, title: 'Доля крипты в портфеле, %', yaxis: { gridcolor: '#1e2830', ticksuffix: '%', range: [0, yMax], zeroline: true, zerolinecolor: '#8b949e' },
-      xaxis: { gridcolor: '#1e2830' }, legend: { orientation: 'h', y: -0.15 },
+      // the x axis up to the last day exactly: the autorange's padding left an empty month on the right (03.12.2026)
+      xaxis: { gridcolor: '#1e2830', ...(shown.length ? { range: [shown[0].day, shown[shown.length - 1].day] } : {}) }, legend: { orientation: 'h', y: -0.15 },
       shapes: [...zoneShapes, hline(MP_AHR.target, '#8b949e'), hline(MP_AHR.floor, '#8b949e'),
         ...[[marks, '#58a6ff'], [sellMarks, '#e05252']].flatMap(([list, color]) =>
           list.map(m => ({ type: 'line', xref: 'x', yref: 'paper', x0: m.day, x1: m.day, y0: 0, y1: 1, line: { color, width: 1, dash: 'dot' }, opacity: 0.6 })))],
