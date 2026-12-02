@@ -287,7 +287,8 @@ function mpCurrencyChart(c) {
   if (MP_COIN_COLUMNS.has(c)) return [c, c, { also: Object.keys(MP_CHART_COIN_OF).filter(k => MP_CHART_COIN_OF[k] === c) }];
   return /^[A-Z]{3}$/.test(c) ? [`FX:${c}`, c, { currency: c }] : null;
 }
-function mpRenderBrokerPivot(wrap, data, categoryField, emptyMessage, fxByCurrency, everHeld = new Set(), money = mpFormatUsd) {
+// keep: columns shown even when empty (a switched-on daily spending at 0 stays, as 0)
+function mpRenderBrokerPivot(wrap, data, categoryField, emptyMessage, fxByCurrency, everHeld = new Set(), money = mpFormatUsd, keep = []) {
   if (!data.length) { wrap.innerHTML = `<p class="empty-note">${emptyMessage}</p>`; return; }
   // Zero balances (a closed account like UniCredit, a spent-down currency)
   // are left out, so an account whose every balance is zero gets no row.
@@ -308,7 +309,7 @@ function mpRenderBrokerPivot(wrap, data, categoryField, emptyMessage, fxByCurren
   const categories = fxByCurrency
     ? [...new Set(priced.map(r => r[categoryField]))].sort((a, b) =>
         rank(a) - rank(b) || (rank(a) === fiatRank ? usdOf[b] - usdOf[a] : 0) || (rank(a) === Infinity ? a.localeCompare(b) : 0))
-    : [...new Set(priced.map(r => r[categoryField]))].sort((a, b) => {
+    : [...new Set([...priced.map(r => r[categoryField]), ...keep])].sort((a, b) => {
         const ia = MP_ASSET_CLASS_COLUMN_ORDER.indexOf(a), ib = MP_ASSET_CLASS_COLUMN_ORDER.indexOf(b);
         if (ia === -1 && ib === -1) return a.localeCompare(b);
         if (ia === -1) return 1;
@@ -776,7 +777,8 @@ async function mpRenderBrokerAssetClass() {
   const withCushion = cushion || spending ? mpWithCushion(rows, { spending, cushion }) : rows;
   const shown = cushion || spending ? new Set([...everHeld].filter(k => !withCushion.emptied.has(k))) : everHeld;
   mpRenderBrokerPivot(wrap, withCushion,
-    'instrument_type', 'No holdings yet — import trades above.', undefined, shown, money);
+    'instrument_type', 'No holdings yet — import trades above.', undefined, shown, money,
+    [...(spending ? ['spending'] : []), ...(cushion ? ['cushion'] : [])]);
   if (cushion || spending) mpRenderCushionSources(wrap, withCushion, money, { spending, cushion });
 }
 
