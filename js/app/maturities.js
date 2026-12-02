@@ -76,6 +76,8 @@ async function mpMoexBondDatesLive(secids) {
   };
   for (let i = 0; i < todo.length; i += 6) await Promise.all(todo.slice(i, i + 6).map(one));
   try { localStorage.setItem(MP_MAT_CACHE, JSON.stringify(cache)); } catch { /* no storage */ }
+  // a name cached before the full year (02.12.2026) gets it too ("ОФЗ-ПД 26242 29/08/29" seen on 03.12.2026)
+  for (const v of Object.values(cache)) if (v && v.name) v.name = mpBondName(v.name);
   return cache;
 }
 // the switches over the chart by year: remembered, redraw the tab
