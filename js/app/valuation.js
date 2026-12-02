@@ -80,7 +80,8 @@ function erpFill(dates, values, above) {
 // this a chart spanning a century-plus of history (e.g. US ERP, 1871-2026)
 // stays scaled to a rare historical outlier even after zooming into a recent
 // decade with much smaller values.
-function autoFitYOnXChange(divId, traces) {
+// fit (optional): (yMin, yMax) -> the relayout update, for an axis of its own shape (a share in %: from 0)
+function autoFitYOnXChange(divId, traces, fit) {
   const el = document.getElementById(divId);
   let guard = false;
   let debounceTimer = null;
@@ -96,6 +97,8 @@ function autoFitYOnXChange(divId, traces) {
     if (guard) return;
     const x0 = ev['xaxis.range[0]'] || (ev['xaxis.range'] && ev['xaxis.range'][0]);
     const x1 = ev['xaxis.range[1]'] || (ev['xaxis.range'] && ev['xaxis.range'][1]);
+    // the whole period back (a double click): the axis as drawn
+    if (fit && ev['xaxis.autorange']) { guard = true; Plotly.relayout(divId, fit(null, null)).then(() => { guard = false; }); return; }
     if (!x0 || !x1) return; // not an x-range change (e.g. autosize, legend click)
     if (debounceTimer) clearTimeout(debounceTimer);
     debounceTimer = setTimeout(() => {
@@ -116,7 +119,7 @@ function autoFitYOnXChange(divId, traces) {
       if (!isFinite(yMin) || !isFinite(yMax)) return;
       const pad = (yMax - yMin) * 0.08 || 1;
       guard = true;
-      Plotly.relayout(divId, { 'yaxis.range': [yMin - pad, yMax + pad] }).then(() => { guard = false; });
+      Plotly.relayout(divId, fit ? fit(yMin, yMax) : { 'yaxis.range': [yMin - pad, yMax + pad] }).then(() => { guard = false; });
     }, 60);
   });
 }
@@ -285,6 +288,12 @@ function renderChart(id) {
         yaxis: Object.assign({}, LAYOUT_BASE.yaxis, { title: 'stocks, %', range: [0, 100], dtick: 10, ticksuffix: '%' }),
         hovermode: 'x unified',
       }), CONFIG);
+      // a part of the period picked (the slider, a zoom): the axis from 0 to the part's top, rounded up to 10%
+      // (the last months' 0-20% were a sliver of 0-100%, 02.12.2026); the whole period -- 0-100% again
+      autoFitYOnXChange('plot_alloc_history', DATA.ruAllocHistory, (lo, hi) => {
+        const top = hi == null ? 100 : Math.min(100, Math.max(10, Math.ceil((hi + 1) / 10) * 10));
+        return { 'yaxis.range': [0, top], 'yaxis.dtick': top <= 40 ? 5 : 10 };
+      });
     }
   } else if (id === 'layer2r') {
     Plotly.newPlot('plot_layer1i', DATA.layer1_individual,
