@@ -346,11 +346,12 @@ Deno.serve(async (req) => {
     const targetOnly = new Set<string>();
     for (const r of mpRows ?? []) if (['moex_share_or_etf', 'us_stock'].includes(r.asset_class) && !since.has(r.ticker)) { note(r.ticker, fiveYears); targetOnly.add(r.ticker); }
     // ...and every bond the Bonds & deposits tab may recommend (moex_bond_lists: the OFZ, the yuan ones), held or not
-    // (02.12.2026: ОФЗ 26241, recommended, not bought -- its chart had nothing)
+    // (02.12.2026: ОФЗ 26241, recommended, not bought -- its chart had nothing): a year of it
+    const oneYear = new Date(Date.now() - 365 * 86400_000).toISOString().slice(0, 10);
     const { data: bondLists } = await db.from('moex_bond_lists').select('list');
     for (const l of bondLists ?? []) for (const b of (Array.isArray(l.list) ? l.list : [])) {
       const t = String(b?.secid ?? '');
-      if (/^(SU|RU)[0-9A-Z]{10}$/.test(t) && !since.has(t)) { note(t, fiveYears); targetOnly.add(t); }
+      if (/^(SU|RU)[0-9A-Z]{10}$/.test(t) && !since.has(t)) { note(t, oneYear); targetOnly.add(t); }
     }
     const { data: srcRows } = await db.from('price_sources').select('*');
     const sources = new Map((srcRows ?? []).map(r => [r.ticker, r]));
