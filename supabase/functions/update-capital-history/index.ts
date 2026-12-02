@@ -374,11 +374,17 @@ Deno.serve(async (req) => {
       if (data?.[0]) lastDay.set(t, data[0].day);
       // ...whose history is only update-market-prices' days of late (a week at most): those go, the five
       // years come from the start (fetched on from the last day stored, it never went back)
-      if (targetOnly.has(t) && data?.[0]) {
+      if (data?.[0]) {
         const { data: f } = await db.from('price_history').select('day').eq('ticker', t).order('day').limit(1);
         const first = f?.[0]?.day;
-        if (first && first > addDays(since.get(t)!, 30) && Date.parse(data[0].day) - Date.parse(first) <= 7 * 86400_000) {
+        const recentOnly = !!first && Date.parse(data[0].day) - Date.parse(first) <= 7 * 86400_000;
+        if (targetOnly.has(t) && recentOnly && first > addDays(since.get(t)!, 30)) {
           await db.from('price_history').delete().eq('ticker', t);
+          lastDay.delete(t);
+        } else if (!targetOnly.has(t) && recentOnly && first > since.get(t)!) {
+          // A security just bought has the same (ОФЗ 29019, 26242, 26254, bought 30.11.2026: today's price
+          // alone, and today's day stored made the run skip it): its history from its first deal, the days
+          // stored overwritten
           lastDay.delete(t);
         }
       }
