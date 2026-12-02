@@ -1,4 +1,4 @@
--- migrations ...288 and ...289: a row with a day only (a savings statement, a broker report) pairs with a row with
+-- migrations ...288, ...289 and ...290: a row with a day only (a savings statement, a broker report) pairs with a row with
 -- a time when there is one -- money through a card: savings -> card 15:17 -> card out 15:34 -> ИИС, 30.11.2026 --
 -- and a pair of two day-only rows made the wrong way is undone and made again, also when it was made before the
 -- card's rows came; between rows with a time nothing changes
@@ -93,6 +93,9 @@ select pg_temp.check(position('either_timed' in pg_get_functiondef('match_intern
 
 \i supabase/migrations/20250101000289_transfer_pairs_redo_day_only.sql
 select pg_temp.check(position('migration ...289' in pg_get_functiondef('match_internal_transfers'::regproc)) > 0, '...289: the undoing patched in');
+\i supabase/migrations/20250101000290_transfer_pairs_redo_fast.sql
+select pg_temp.check(position('free as materialized' in pg_get_functiondef('match_internal_transfers'::regproc)) > 0
+  and position('x.out_id = f.external_id) or' in pg_get_functiondef('match_internal_transfers'::regproc)) = 0, '...290: the undoing''s query replaced');
 
 select match_internal_transfers(:u);
 select pg_temp.check(pg_temp.pairs() = 'card_out>iis d_out>d_in e_out>e_in sav>card_in t_out>t_hint',
@@ -114,6 +117,8 @@ select pg_temp.check((select count(*) from internal_transfers where out_id = 'sa
 
 \i supabase/migrations/20250101000288_transfer_pairs_prefer_timed.sql
 \i supabase/migrations/20250101000289_transfer_pairs_redo_day_only.sql
+\i supabase/migrations/20250101000290_transfer_pairs_redo_fast.sql
 select pg_temp.check((select count(*) from regexp_matches(pg_get_functiondef('match_internal_transfers'::regproc), 'either_timed desc', 'g')) = 2
-  and (select count(*) from regexp_matches(pg_get_functiondef('match_internal_transfers'::regproc), 'migration \.\.\.289', 'g')) = 1,
+  and (select count(*) from regexp_matches(pg_get_functiondef('match_internal_transfers'::regproc), 'migration \.\.\.289', 'g')) = 1
+  and (select count(*) from regexp_matches(pg_get_functiondef('match_internal_transfers'::regproc), 'free as materialized', 'g')) = 1,
   'run again: nothing patched twice');
