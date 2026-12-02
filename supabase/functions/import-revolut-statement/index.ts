@@ -56,7 +56,7 @@
 // leaves that metal out of later Snowball uploads.
 
 import { createClient } from 'jsr:@supabase/supabase-js@2';
-import { OPENBANKING_TRADE_SOURCE, removeOpenBankingRows, removeOpenBankingTrades } from '../_shared/openbanking_rows.ts';
+import { OPENBANKING_TRADE_SOURCE, REPORT_METAL_SOURCE, removeOpenBankingRows, removeOpenBankingTrades } from '../_shared/openbanking_rows.ts';
 import { orderWithinGroups } from '../_shared/day_order.ts';
 
 const METALS = new Set(['XAU', 'XAG', 'XPT', 'XPD']);
@@ -460,9 +460,12 @@ Deno.serve(async (req) => {
     }
     // a metal pocket's statement takes its days back from sync-openbanking's estimated buys
     let removedMetalEstimates = 0;
-    if (csvRows.some(r => METALS.has(r.currency)))
-      removedMetalEstimates = await removeOpenBankingTrades(supabase, user.id, OPENBANKING_TRADE_SOURCE.metal,
-        rows.reduce((m, r) => ((r.booked_at ?? r.tx_date) > m ? (r.booked_at ?? r.tx_date) : m), ''));
+    if (csvRows.some(r => METALS.has(r.currency))) {
+      const end = rows.reduce((m, r) => ((r.booked_at ?? r.tx_date) > m ? (r.booked_at ?? r.tx_date) : m), '');
+      removedMetalEstimates = await removeOpenBankingTrades(supabase, user.id, OPENBANKING_TRADE_SOURCE.metal, end)
+        // ...and the report's purchases (_shared/openbanking_rows.ts REPORT_METAL_SOURCE)
+        + await removeOpenBankingTrades(supabase, user.id, REPORT_METAL_SOURCE, end);
+    }
 
     return new Response(JSON.stringify({
       imported: count ?? rows.length,

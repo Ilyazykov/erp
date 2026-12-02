@@ -40,7 +40,7 @@
 
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { fromCron, notFromCron } from '../_shared/cron_auth.ts';
-import { OPENBANKING_INVEST_SOURCE, OPENBANKING_REPORT_SOURCE, OPENBANKING_SOURCE, OPENBANKING_TRADE_SOURCE, removeOpenBankingCash } from '../_shared/openbanking_rows.ts';
+import { OPENBANKING_INVEST_SOURCE, OPENBANKING_REPORT_SOURCE, OPENBANKING_SOURCE, OPENBANKING_TRADE_SOURCE, REPORT_METAL_SOURCE, removeOpenBankingCash } from '../_shared/openbanking_rows.ts';
 import { isRevolutReport, parseRevolutReport } from '../_shared/revolut_report.ts';
 
 const EB = 'https://api.enablebanking.com';
@@ -327,10 +327,13 @@ async function revolutStandIns(db: any, userId: string, write: Tx[]): Promise<{ 
   const { data: lastMetal } = await db.from('trades').select('trade_date').eq('user_id', userId)
     .eq('external_source', 'revolut_metal_csv').order('trade_date', { ascending: false }).limit(1);
   const metalEnd = lastMetal?.[0]?.trade_date ?? '';
+  const reported = await reportMetals(db, userId);
   for (const x of write) {
     const m = /^Exchanged to (XAU|XAG|XPT|XPD)\b/i.exec(x.desc);
     const metal = m ? m[1].toUpperCase() : /^Revolut Ltd$/i.test(x.desc) && x.code === 'EXCHANGE' ? 'XAU' : '';
     if (!metal || x.amount >= 0 || x.day <= metalEnd) continue;
+    // the report's own trade of it (REPORT_METAL_SOURCE) stands for it
+    if (reportMetalOf(reported, x)) continue;
     const base = `revolut:${x.ref || `${x.day}:${x.currency}:${x.amount}`}`;
     // the units the report's commodity statement gives: as they are (27.11.2026: 0.088597 XAU for
     // 300.80 EUR, the market price had made it 0.089572)
@@ -555,6 +558,24 @@ async function reconcileAccount(db: any, userId: string, bank: { label: string; 
 
 // ---- Revolut's combined report (_shared/revolut_report.ts) ----
 
+// The report's metal purchases (REPORT_METAL_SOURCE): the money paid, its currency, the day and the time.
+type ReportedMetal = { day: string; currency: string; paid: number; at: string };
+// deno-lint-ignore no-explicit-any
+async function reportMetals(db: any, userId: string): Promise<ReportedMetal[]> {
+  const { data, error } = await db.from('trades').select('trade_date, currency, quantity, price, external_id')
+    .eq('user_id', userId).eq('external_source', REPORT_METAL_SOURCE);
+  if (error) throw new Error(error.message);
+  return (data ?? []).map((t: { trade_date: string; currency: string; quantity: number; price: number; external_id: string }) => ({
+    day: String(t.trade_date).slice(0, 10), currency: t.currency, paid: round2(Number(t.quantity) * Number(t.price)),
+    at: /^report:([^Z]+Z)/.exec(t.external_id)?.[1] ?? `${String(t.trade_date).slice(0, 10)}T00:00:00.000Z`,
+  }));
+}
+// ...the one of an account's row: the same currency and money, a day apart at most (the report's time is UTC,
+// the API's day the bank's); the money from the trade's units x price, rounded -- within a cent
+const reportMetalOf = (reported: ReportedMetal[], x: { day: string; amount: number; currency: string }) =>
+  reported.find(r => r.currency === x.currency && Math.abs(r.paid + x.amount) <= 0.011
+    && Math.abs(Date.parse(r.day) - Date.parse(x.day)) <= 86400000);
+
 type ReportStored = { id: number; tx_date: string; amount: number; currency: string; description: string; note?: string | null };
 // the same transaction: the currency, the amount, at most 7 days apart -- a card's charge is in
 // Open Banking on the day it was made, in the report on the day it settled (Crypto.com's -162 and
@@ -700,6 +721,26 @@ async function revolutReport(db: any, userId: string, csv: string): Promise<Reco
     timed++;
   }
 
+  // The metal purchases themselves, after the metal statement: trades of their own (REPORT_METAL_SOURCE); an upload
+  // again rewrites its own days
+  const { data: lastMetal } = await db.from('trades').select('trade_date').eq('user_id', userId)
+    .eq('external_source', 'revolut_metal_csv').order('trade_date', { ascending: false }).limit(1);
+  const metalEnd = lastMetal?.[0]?.trade_date ?? '';
+  const { error: mdErr } = await db.from('trades').delete().eq('user_id', userId).eq('external_source', REPORT_METAL_SOURCE)
+    .gte('trade_date', rep.from).lte('trade_date', rep.to);
+  if (mdErr) throw new Error(mdErr.message);
+  const metalTrades = rep.metals.filter(m => m.at.slice(0, 10) > metalEnd && m.units > 0 && m.value < 0).map(m => ({
+    user_id: userId, account: 'Revolut', ticker: m.metal, side: 'buy', quantity: m.units,
+    price: Math.round(-m.value / m.units * 10000) / 10000, trade_date: m.at.slice(0, 10), currency: m.currency,
+    fee_tax: null, fee_currency: null, nkd: null, exchange: null, estimated: false,
+    note: `Exchanged to ${m.metal} (${m.value} ${m.currency}) at ${new Date(m.at).toISOString()} -- Revolut's combined report's commodity statement, until the metal statement comes`,
+    external_source: REPORT_METAL_SOURCE, external_id: `report:${new Date(m.at).toISOString()}:${m.metal}:${m.units}`,
+  }));
+  if (metalTrades.length) {
+    const { error } = await db.from('trades').upsert(metalTrades, { onConflict: 'user_id,external_source,external_id' });
+    if (error) throw new Error(error.message);
+  }
+
   // The brokerage (Invest) deals the report has, after the Invest statement's last row: stand-in trades
   // (their cash goes with the transfers' in revolutStandIns); an upload again rewrites its own days.
   const { data: lastInvest } = await db.from('bank_transactions').select('tx_date').eq('user_id', userId)
@@ -734,7 +775,7 @@ async function revolutReport(db: any, userId: string, csv: string): Promise<Reco
   const { error: rq } = await db.rpc('request_capital_refresh', { p_user: userId });
   if (rq) throw new Error(rq.message);
   return { report: `${rep.from}..${rep.to}`, after_statement: lastEnd, checked: { window: `${win.checkFrom}..${lastEnd}`, matched },
-    balances, in_open_banking: write.length - fresh.length, written: rows.length, metal_times: timed, invest_deals: deals.length,
+    balances, in_open_banking: write.length - fresh.length, written: rows.length, metal_times: timed, metal_trades: metalTrades.length, invest_deals: deals.length,
     fund_savings_trades: standIn.transfers, fund_returns_estimated: standIn.returns };
 }
 
@@ -834,12 +875,16 @@ async function syncBank(db: any, userId: string, jwt: string, bankKey: string, s
   if (dErr) throw new Error(dErr.message);
   const bal: Record<string, number> = {};
   const seen = new Map<string, number>();
+  // a metal purchase the report gave the time of (REPORT_METAL_SOURCE): that time, every sync
+  const reported = bankKey === 'revolut' ? await reportMetals(db, userId) : [];
   const rows = write.sort((p, q) => p.day.localeCompare(q.day)).map((x, i) => {
     bal[x.currency] = round2((bal[x.currency] ?? 0) + x.amount);
     const pend = x.status === 'PDNG';
     const id = (pend ? 'pending:' : '') + (x.ref ? `${bankKey}:${x.ref}` : `${bankKey}:${x.day}:${x.currency}:${x.amount}:${x.desc.slice(0, 60)}`);
     const n = seen.get(id) ?? 0; seen.set(id, n + 1);
-    const at = new Date(Date.parse(`${x.day}T00:00:00Z`) + i).toISOString();
+    const metalAt = !pend && x.amount < 0 && (/^Exchanged to (XAU|XAG|XPT|XPD)\b/i.test(x.desc) || /^Revolut Ltd$/i.test(x.desc))
+      ? reportMetalOf(reported, x)?.at : undefined;
+    const at = metalAt ?? new Date(Date.parse(`${x.day}T00:00:00Z`) + i).toISOString();
     // the day a card payment was made, when the bank books it days later
     // (BoC: "Card 4***7924 2026-10-29 4493.22 EUR ..." booked 02.11.2026) --
     // as import-boc-statement has it: the capital counts it from then, and

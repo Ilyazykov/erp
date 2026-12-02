@@ -25,6 +25,13 @@ export const OPENBANKING_SOURCE: Record<string, string> = {
 export const OPENBANKING_TRADE_SOURCE = { fund: 'openbanking_revolut_fund', savings: 'openbanking_revolut_savings', metal: 'openbanking_revolut_metal',
   invest: 'openbanking_revolut_invest_trade' };
 
+// A metal purchase as Revolut's combined report's commodity statement has it -- the units and the time to the
+// millisecond (27.11.2026: 0.088597 XAU for 300.80 EUR at 18:41:35; the stand-in at the day's market price had
+// made it 0.089847): a trade of its own, which the daily Open Banking sync leaves be (it rewrites its own rows and
+// stand-ins every time) and stands in for that purchase instead of an estimate; the metal statement takes its
+// period back (import-revolut-statement)
+export const REPORT_METAL_SOURCE = 'revolut_report_metal';
+
 // Its transfers to / from the brokerage (Invest) account stand in as that
 // account's cash (bank_transactions, a running balance per currency from 0 on
 // top of the Invest statement's) until the Invest statement comes.
