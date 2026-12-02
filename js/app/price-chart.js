@@ -261,13 +261,19 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
   const numbered = mpCodeLike(asset);   // a number or an ISIN: its name instead
   if (numbered && MP_SHORT_NAMES[asset]) title = MP_SHORT_NAMES[asset];
   const { dlg, note } = mpChartDialog('mp_price',
-    `<span id="mp_price_title">${mpEscapeHtml(title)}</span> <span id="mp_price_meta" style="color:#8b949e;font-weight:normal">${title !== asset && !numbered && !opts.currency ? `· ${mpEscapeHtml(dealTickers.join(' + '))}` : ''}</span>`,
+    `<span id="mp_price_title">${mpEscapeHtml(title)}</span> <span id="mp_price_meta" style="color:#8b949e;font-weight:normal">${title !== asset && !numbered && !opts.currency ? `· ${mpEscapeHtml(dealTickers.join(' + '))}` : ''}</span> <span id="mp_price_mat" style="color:#8b949e;font-weight:normal"></span>`,
     `<label style="margin-left:12px" id="mp_price_ccy_box"><input type="checkbox" id="mp_price_usd"> in USD</label>
       <label style="margin-left:12px;display:none" id="mp_price_via_box"><input type="checkbox" id="mp_price_via" checked> buys through funds</label>
       <label style="margin-left:12px;display:none" id="mp_price_pay_box" title="Marked on the chart and taken off the average: interest in coins or units adds them at no cost, a dividend or coupon takes its money off the price paid"><input type="checkbox" id="mp_price_pay" checked> payouts</label>
       <label style="margin-left:12px;display:none" id="mp_price_inv_box"><input type="checkbox" id="mp_price_inv"> <span></span></label>
       <label style="margin-left:12px;display:none" id="mp_price_rate_box"><input type="checkbox" id="mp_price_rate" checked> <span></span></label>
       <label style="margin-left:12px;display:none" id="mp_price_avg_box"><input type="checkbox" id="mp_price_avg_all"> avg over all time</label>`);
+  // a bond: its maturity (and offer) from update-moex-bonds' moex_bonds, beside the name (03.12.2026)
+  sb.from('moex_bonds').select('info').eq('secid', asset).maybeSingle().then(({ data }) => {
+    const i = data?.info, d = s => s.split('-').reverse().join('.');
+    if (!i?.mat) return;
+    dlg.querySelector('#mp_price_mat').textContent = `· matures ${d(i.mat)}${i.offer && i.offer >= new Date().toISOString().slice(0, 10) ? ` · offer ${d(i.offer)}` : ''}`;
+  }, () => { /* no date then */ });
   // the company, its country (a flag) and sector from the funds' lists (securities), instead of the
   // ticker again: "NVDA · NVIDIA Corp 🇺🇸 · Information Technology"
   let ccyReady = () => {};
