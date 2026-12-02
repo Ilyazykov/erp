@@ -38,6 +38,7 @@ function jsSeries(dates, values, name, color, opts) {
     type: 'scatter', mode: 'lines',
     line: { color: color, dash: opts.dash || 'solid', width: opts.width || 2 },
     visible: opts.visible === false ? 'legendonly' : true,
+    ...(opts.opacity != null ? { opacity: opts.opacity } : {}),
     hovertemplate: '%{x|%Y-%m}<br>' + name + ': <b>%{y:.2f}</b><extra></extra>',
   };
 }
@@ -875,9 +876,10 @@ function ruErpCharts(rows, eyRows, vkcoRows, vkcoRevenueRows, vkcoPredicted) {
   ];
 
   const layer2Alloc = [
-    jsSeries(dates, series('portfolio_z'), 'Portfolio Z', '#4da8c8'),
-    jsSeries(dates, series('ofz_z'), 'OFZ Z', '#f0b429'),
-    jsSeries(dates, series('composite_erp_z'), 'Composite ERP Z (Port − OFZ)', '#3dd68c', { width: 2.5 }),
+    // the decision's line is the green one: its two parts thin and faded (02.12.2026)
+    jsSeries(dates, series('portfolio_z'), 'Portfolio Z', '#4da8c8', { width: 1.2, opacity: 0.45 }),
+    jsSeries(dates, series('ofz_z'), 'OFZ Z', '#f0b429', { width: 1.2, opacity: 0.45 }),
+    jsSeries(dates, series('composite_erp_z'), 'Composite ERP Z (Port − OFZ)', '#3dd68c', { width: 3 }),
   ];
   return { layer1, layer1Individual, revYield, fcfYield, vkcoRevenueV2, layer2Rebal, layer2Alloc };
 }
