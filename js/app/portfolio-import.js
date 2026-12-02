@@ -943,6 +943,14 @@ function mpMagtiPayments(rows) {
   }
   return out;
 }
+// Revolut's PDF statement ("Custom Statement" / "EUR Statement", 02.12.2026): recognised, not loaded -- its rows have
+// a day and no time and wrap long descriptions, and a Revolut statement takes its days back from the Open Banking
+// rows (which have the time); Revolut's rows come from Open Banking and the app's CSV statements
+function mpIsRevolutPdf(rows) {
+  const text = rows.map(r => r.cells.map(c => c.s).join(' ')).join('\n');
+  return /Statement\b/.test(rows[0]?.cells[0]?.s || '') && /Generated on/.test(text.slice(0, 2000))
+    && /Revolut (Bank|Securities|Digital Assets|Ltd)/.test(text);
+}
 // Cyprus Tax Department's payment receipt (taxportal.mof.gov.cy -> "Payment of Due Amount", paid
 // by card through JCC, printed to PDF, 26.11.2026) as a receipt CSV of one line: the payment, in
 // euros, its category Government & taxes -- the whole purchase's (migration ...262), whatever the
@@ -1483,6 +1491,13 @@ async function mpImportFiles(files) {
             mpImportedSinceRefresh = true;
           }
         }
+      }
+      const revolutPdf = docs.filter(d => mpIsRevolutPdf(d.rows));
+      docs = docs.filter(d => !revolutPdf.includes(d));
+      for (const d of revolutPdf) {
+        const rl = document.createElement('div');
+        rl.textContent = `${d.name}: Revolut statement (PDF) -- not loaded: no times in it; Revolut comes from Open Banking and the app's CSV statements.`;
+        listEl.appendChild(rl);
       }
       // Cyprus Tax Department's payment receipts: a receipt CSV, one line each
       const cyTax = docs.filter(d => mpIsCyTaxPdf(d.rows));

@@ -216,10 +216,13 @@ const iso = (s: string | undefined) => {
 
 type Split = { day: string; ratio: number };
 
-function parse(bytes: Uint8Array, splits: Map<string, Split[]>) {
-  const rows: Row[] = xlsxRows(bytes);
-  const investor = rows.find(r => /^Инвестор:/.test(r.A || ''))?.A ?? '';
-  const agreement = investor.match(/\/\s*(\S+)\s+от\s+(\d{2}\.\d{2}\.\d{4})/);
+// "Инвестор: ЗЫКОВ ... / <agreement> от <date>"
+const agreementOf = (rows: Row[]) =>
+  (rows.find(r => /^Инвестор:/.test(r.A || ''))?.A ?? '').match(/\/\s*(\S+)\s+от\s+(\d{2}\.\d{2}\.\d{4})/);
+
+// stored: the tickers already stored for the report's agreement (null when none)
+function parse(rows: Row[], splits: Map<string, Split[]>, stored: Set<string> | null) {
+  const agreement = agreementOf(rows);
   const period = rows.find(r => /^Отчет о сделках и операциях за период/.test(r.A || ''))?.A
     ?.match(/(\d{2}\.\d{2}\.\d{4})\s*-\s*(\d{2}\.\d{2}\.\d{4})/);
   if (!agreement || !period) return null;
@@ -339,7 +342,15 @@ function parse(bytes: Uint8Array, splits: Map<string, Split[]>) {
   }
   const held = [...closing].filter(([, q]) => Math.abs(q) > 1e-9).map(([isin]) => isin);
   const blockedAgreement = held.length > 0 && held.every(isin => Math.abs(netDeals.get(isin) ?? 0) < 1e-9);
-  const heldTicker = (isin: string) => blockedAgreement && held.includes(isin) ? `BLOCKED:${tickerOf(isin)}` : tickerOf(isin);
+  // A month without deals reads the same as a blocked agreement (2284304029's November 2026 report: TBRU, TLCB, DOMRF
+  // held, nothing bought) -- for an agreement already stored, a security stays under the ticker it's stored under
+  const heldTicker = (isin: string) => {
+    const t = tickerOf(isin);
+    if (!held.includes(isin)) return t;
+    if (stored?.has(`BLOCKED:${t}`)) return `BLOCKED:${t}`;
+    if (stored?.has(t)) return t;
+    return blockedAgreement ? `BLOCKED:${t}` : t;
+  };
   const adjustments = [];
   const staleAdjustIds: string[] = [];
   for (const [isin, close] of closing) {
@@ -428,7 +439,7 @@ function parse(bytes: Uint8Array, splits: Map<string, Split[]>) {
   const cashCheck = Object.fromEntries(Object.entries(cashSummary).map(([c, s]) =>
     [c, { computed: balance[c] ?? s.open, reported: s.close, unlisted: snapshots.find(x => x.currency === c)?.amount ?? 0 }]));
   const holdings = Object.fromEntries([...closing].filter(([, q]) => q).map(([isin, q]) => [heldTicker(isin), q]));
-  return { blocked: blockedAgreement, agreement: agr, periodStart, periodEnd, trades, adjustments, staleAdjustIds, reconcile, bank, cashCheck, holdings };
+  return { blocked: held.some(isin => heldTicker(isin).startsWith('BLOCKED:')), agreement: agr, periodStart, periodEnd, trades, adjustments, staleAdjustIds, reconcile, bank, cashCheck, holdings };
 }
 
 Deno.serve(async (req) => {
@@ -451,7 +462,17 @@ Deno.serve(async (req) => {
     const splits = new Map<string, Split[]>();
     const { data: splitRows } = await supabase.from('stock_splits').select('ticker, day, ratio');
     for (const r of splitRows ?? []) splits.set(r.ticker, [...(splits.get(r.ticker) ?? []), { day: r.day, ratio: Number(r.ratio) }]);
-    const parsed = parse(new Uint8Array(await req.arrayBuffer()), splits);
+    const rows = xlsxRows(new Uint8Array(await req.arrayBuffer()));
+    const agr = agreementOf(rows)?.[1];
+    const stored = new Set<string>();
+    for (let from = 0; agr; from += 1000) {
+      const { data, error } = await supabase.from('trades').select('ticker').eq('user_id', user.id).eq('external_source', SOURCE)
+        .like('external_id', `${agr}:%`).range(from, from + 999);
+      if (error) return json({ error: error.message }, 500);
+      for (const r of data ?? []) stored.add(r.ticker);
+      if (!data || data.length < 1000) break;
+    }
+    const parsed = parse(rows, splits, stored.size ? stored : null);
     if (!parsed) return json({ error: 'Not a T-Bank broker report' }, 400);
 
     const all = [...parsed.trades, ...parsed.adjustments]
