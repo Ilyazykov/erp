@@ -1,7 +1,7 @@
 {
   "_comment": "Hand-set inputs of erp_valuation/quality_rating.py (the Quality tab). hand: [roce, debt, mgmt, moat] scores 0..2, used where the reports give no number (roce, debt) or always (moat); mgmt only where there are no mgmt_cells. mgmt_cells: the lecture's 'management that thinks like an owner' table, 4 columns (how the shares appeared, who runs it, the major shareholder's role, the founder today), colors B blue, D dark green, G green, Y yellow, O orange, P purple, R red; src slide = from the lecture's slide, own = graded by the same questions. moat: [kind, what it is].",
   "weights": {
-    "ru": {"roce": 0.30, "debt": 0.15, "mgmt": 0.20, "moat": 0.20, "politics": 0.15},
+    "ru": {"roce": 0.25, "debt": 0.15, "mgmt": 0.20, "moat": 0.15, "politics": 0.25},
     "us": {"roce": 0.35, "debt": 0.15, "mgmt": 0.15, "moat": 0.35},
     "eu": {"roce": 0.35, "debt": 0.15, "mgmt": 0.15, "moat": 0.35},
     "asia": {"roce": 0.35, "debt": 0.20, "mgmt": 0.20, "moat": 0.25}

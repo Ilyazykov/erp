@@ -2,11 +2,11 @@
  "updated": "2026-12-03",
  "weights": {
   "ru": {
-   "roce": 0.3,
+   "roce": 0.25,
    "debt": 0.15,
    "mgmt": 0.2,
-   "moat": 0.2,
-   "politics": 0.15
+   "moat": 0.15,
+   "politics": 0.25
   },
   "us": {
    "roce": 0.35,
@@ -8276,6 +8276,189 @@
  },
  "ru": [
   {
+   "ticker": "T",
+   "name": "T-Technologies",
+   "moat": [
+    "Brand and ecosystem",
+    "The strongest online bank, clients keep everything there"
+   ],
+   "kind": "ROE",
+   "ret": 29.1,
+   "debt": null,
+   "cash": null,
+   "net_debt": null,
+   "ebitda": null,
+   "nd_ebitda": null,
+   "year": "2025",
+   "debt_note": null,
+   "ccy": "RUB",
+   "basis": "ROE",
+   "capital": {
+    "ratio": 13.382,
+    "min": 10.0,
+    "what": "N1.0 of the bank (Bank of Russia, form 135)",
+    "date": "2026-11-01",
+    "source": "https://www.cbr.ru/banking_sector/credit/coinfo/f135/?regnum=2673",
+    "cbr_regnum": 2673
+   },
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "G",
+     "Manager with a small stake"
+    ],
+    [
+     "Y",
+     "Holds a stake"
+    ],
+    [
+     "P",
+     "Left the country"
+    ]
+   ],
+   "mgmt_src": "slide",
+   "moat_cells": [
+    [
+     "D",
+     "Switching costs"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "Y",
+     "Several strong"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "D",
+     "Strong gain"
+    ],
+    [
+     "B",
+     "Bank or heavy debt"
+    ],
+    [
+     "D",
+     "Strong gain"
+    ],
+    [
+     "D",
+     "Little risk"
+    ]
+   ],
+   "scores": {
+    "roce": 10.0,
+    "debt": 9.2479,
+    "mgmt": 5.3,
+    "moat": 7.2,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": 8.7
+   },
+   "signals": [],
+   "total": 82.0218
+  },
+  {
+   "ticker": "MDMG",
+   "name": "Mother & Child",
+   "moat": [
+    "Brand",
+    "Well-known chain of clinics, but private medicine is competitive"
+   ],
+   "kind": "ROCE",
+   "ebit": 10.8,
+   "cap": 39.6,
+   "cap_nocash": 36.87,
+   "roce": 27.2727,
+   "roce_nocash": 29.2921,
+   "debt": 3.1,
+   "cash": 2.73,
+   "net_debt": 0.37,
+   "ebitda": 13.6,
+   "nd_ebitda": 0.0272,
+   "year": "2025",
+   "debt_note": null,
+   "ccy": "RUB",
+   "ret": 29.2921,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "B",
+     "Founder"
+    ],
+    [
+     "B",
+     "Founder is the largest shareholder"
+    ],
+    [
+     "B",
+     "Runs the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "Y",
+     "5–10 years"
+    ],
+    [
+     "O",
+     "Many"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "Y",
+     "Some gain"
+    ],
+    [
+     "Y",
+     "Some debt"
+    ],
+    [
+     "Y",
+     "Some gain"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
+   "scores": {
+    "roce": 9.9995,
+    "debt": 9.8103,
+    "mgmt": 10.0,
+    "moat": 5.2,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": 4.6
+   },
+   "signals": [],
+   "total": 79.0141
+  },
+  {
    "ticker": "YDEX",
    "name": "Yandex",
    "moat": [
@@ -8371,280 +8554,7 @@
     "politics": 5.0
    },
    "signals": [],
-   "total": 82.345
-  },
-  {
-   "ticker": "MDMG",
-   "name": "Mother & Child",
-   "moat": [
-    "Brand",
-    "Well-known chain of clinics, but private medicine is competitive"
-   ],
-   "kind": "ROCE",
-   "ebit": 10.8,
-   "cap": 39.6,
-   "cap_nocash": 36.87,
-   "roce": 27.2727,
-   "roce_nocash": 29.2921,
-   "debt": 3.1,
-   "cash": 2.73,
-   "net_debt": 0.37,
-   "ebitda": 13.6,
-   "nd_ebitda": 0.0272,
-   "year": "2025",
-   "debt_note": null,
-   "ccy": "RUB",
-   "ret": 29.2921,
-   "basis": "without cash",
-   "mgmt_cells": [
-    [
-     "B",
-     "Built from scratch"
-    ],
-    [
-     "B",
-     "Founder"
-    ],
-    [
-     "B",
-     "Founder is the largest shareholder"
-    ],
-    [
-     "B",
-     "Runs the company"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "G",
-     "Brand, patents, licence"
-    ],
-    [
-     "Y",
-     "5–10 years"
-    ],
-    [
-     "O",
-     "Many"
-    ],
-    [
-     "D",
-     "Partly"
-    ]
-   ],
-   "politics_cells": [
-    [
-     "Y",
-     "Some gain"
-    ],
-    [
-     "Y",
-     "Some debt"
-    ],
-    [
-     "Y",
-     "Some gain"
-    ],
-    [
-     "B",
-     "Nobody comes back"
-    ]
-   ],
-   "scores": {
-    "roce": 9.9995,
-    "debt": 9.8103,
-    "mgmt": 10.0,
-    "moat": 5.2,
-    "debt_by_hand": false,
-    "roce_by_hand": false,
-    "politics": 4.6
-   },
-   "signals": [],
-   "total": 82.0138
-  },
-  {
-   "ticker": "T",
-   "name": "T-Technologies",
-   "moat": [
-    "Brand and ecosystem",
-    "The strongest online bank, clients keep everything there"
-   ],
-   "kind": "ROE",
-   "ret": 29.1,
-   "debt": null,
-   "cash": null,
-   "net_debt": null,
-   "ebitda": null,
-   "nd_ebitda": null,
-   "year": "2025",
-   "debt_note": null,
-   "ccy": "RUB",
-   "basis": "ROE",
-   "capital": {
-    "ratio": 13.382,
-    "min": 10.0,
-    "what": "N1.0 of the bank (Bank of Russia, form 135)",
-    "date": "2026-11-01",
-    "source": "https://www.cbr.ru/banking_sector/credit/coinfo/f135/?regnum=2673",
-    "cbr_regnum": 2673
-   },
-   "mgmt_cells": [
-    [
-     "B",
-     "Built from scratch"
-    ],
-    [
-     "G",
-     "Manager with a small stake"
-    ],
-    [
-     "Y",
-     "Holds a stake"
-    ],
-    [
-     "P",
-     "Left the country"
-    ]
-   ],
-   "mgmt_src": "slide",
-   "moat_cells": [
-    [
-     "D",
-     "Switching costs"
-    ],
-    [
-     "D",
-     "10–15 years"
-    ],
-    [
-     "Y",
-     "Several strong"
-    ],
-    [
-     "D",
-     "Partly"
-    ]
-   ],
-   "politics_cells": [
-    [
-     "D",
-     "Strong gain"
-    ],
-    [
-     "B",
-     "Bank or heavy debt"
-    ],
-    [
-     "D",
-     "Strong gain"
-    ],
-    [
-     "D",
-     "Little risk"
-    ]
-   ],
-   "scores": {
-    "roce": 10.0,
-    "debt": 9.2479,
-    "mgmt": 5.3,
-    "moat": 7.2,
-    "debt_by_hand": false,
-    "roce_by_hand": false,
-    "politics": 8.7
-   },
-   "signals": [],
-   "total": 81.9218
-  },
-  {
-   "ticker": "HEAD",
-   "name": "HeadHunter",
-   "moat": [
-    "Network effect",
-    "Most vacancies and CVs: employers go where the job seekers are, and back"
-   ],
-   "kind": "ROCE",
-   "ebit": 19.0,
-   "cap": 3.795,
-   "cap_nocash": -10.91,
-   "roce": 500.6588,
-   "roce_nocash": "inf",
-   "debt": 0.005,
-   "cash": 14.705,
-   "net_debt": -14.7,
-   "ebitda": 22.8,
-   "nd_ebitda": -0.6447,
-   "year": "2025",
-   "debt_note": null,
-   "ccy": "RUB",
-   "ret": 500.6588,
-   "basis": "plain: capital without cash <= 0",
-   "mgmt_cells": [
-    [
-     "B",
-     "Built from scratch"
-    ],
-    [
-     "G",
-     "Manager with a stake"
-    ],
-    [
-     "Y",
-     "Holds a stake"
-    ],
-    [
-     "O",
-     "Left the shareholders"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "B",
-     "Network effect / monopoly"
-    ],
-    [
-     "D",
-     "10–15 years"
-    ],
-    [
-     "D",
-     "2–3 players"
-    ],
-    [
-     "B",
-     "Raises prices above inflation"
-    ]
-   ],
-   "politics_cells": [
-    [
-     "O",
-     "Loses a little (a stronger rouble)"
-    ],
-    [
-     "D",
-     "Consumer demand, credit"
-    ],
-    [
-     "Y",
-     "Some gain"
-    ],
-    [
-     "D",
-     "Little risk"
-    ]
-   ],
-   "scores": {
-    "roce": 10.0,
-    "debt": 9.9498,
-    "mgmt": 5.3,
-    "moat": 9.1,
-    "debt_by_hand": false,
-    "roce_by_hand": false,
-    "politics": 5.0
-   },
-   "signals": [],
-   "total": 81.2247
+   "total": 78.0607
   },
   {
    "ticker": "CNRU",
@@ -8750,31 +8660,31 @@
      "url": "https://smart-lab.ru/blog/1371395.php"
     }
    ],
-   "total": 79.3878
+   "total": 77.7878
   },
   {
-   "ticker": "ASTR",
-   "name": "Astra Group",
+   "ticker": "HEAD",
+   "name": "HeadHunter",
    "moat": [
-    "Regulation",
-    "Astra Linux: certification and import substitution in the public sector"
+    "Network effect",
+    "Most vacancies and CVs: employers go where the job seekers are, and back"
    ],
    "kind": "ROCE",
-   "ebit": 6.26,
-   "cap": 14.55,
-   "cap_nocash": 13.3,
-   "roce": 43.0241,
-   "roce_nocash": 47.0677,
-   "debt": 3.35,
-   "cash": 1.25,
-   "net_debt": 2.1,
-   "ebitda": 8.37,
-   "nd_ebitda": 0.2509,
+   "ebit": 19.0,
+   "cap": 3.795,
+   "cap_nocash": -10.91,
+   "roce": 500.6588,
+   "roce_nocash": "inf",
+   "debt": 0.005,
+   "cash": 14.705,
+   "net_debt": -14.7,
+   "ebitda": 22.8,
+   "nd_ebitda": -0.6447,
    "year": "2025",
    "debt_note": null,
    "ccy": "RUB",
-   "ret": 47.0677,
-   "basis": "without cash",
+   "ret": 500.6588,
+   "basis": "plain: capital without cash <= 0",
    "mgmt_cells": [
     [
      "B",
@@ -8782,34 +8692,34 @@
     ],
     [
      "G",
-     "Manager and co-owner"
+     "Manager with a stake"
     ],
     [
-     "B",
-     "Founders are the largest shareholders"
+     "Y",
+     "Holds a stake"
     ],
     [
-     "B",
-     "On the management and board"
+     "O",
+     "Left the shareholders"
     ]
    ],
    "mgmt_src": "own",
    "moat_cells": [
     [
-     "G",
-     "Brand, patents, licence"
-    ],
-    [
-     "Y",
-     "5–10 years"
-    ],
-    [
-     "Y",
-     "Several strong"
+     "B",
+     "Network effect / monopoly"
     ],
     [
      "D",
-     "Partly"
+     "10–15 years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "B",
+     "Raises prices above inflation"
     ]
    ],
    "politics_cells": [
@@ -8818,34 +8728,29 @@
      "Loses a little (a stronger rouble)"
     ],
     [
-     "G",
-     "Growth stock"
+     "D",
+     "Consumer demand, credit"
     ],
     [
-     "O",
-     "Little"
+     "Y",
+     "Some gain"
     ],
     [
-     "R",
-     "Lives on import substitution"
+     "D",
+     "Little risk"
     ]
    ],
    "scores": {
     "roce": 10.0,
-    "debt": 9.7064,
-    "mgmt": 8.6,
-    "moat": 5.6,
+    "debt": 9.9498,
+    "mgmt": 5.3,
+    "moat": 9.1,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 3.2
+    "politics": 5.0
    },
-   "signals": [
-    {
-     "kind": "moat",
-     "text": "operating margin falling 3 years running: 52% → 43% → 32% → 31%"
-    }
-   ],
-   "total": 77.7596
+   "signals": [],
+   "total": 76.6747
   },
   {
    "ticker": "SBER",
@@ -8957,8 +8862,103 @@
     "politics": 9.0
    },
    "signals": [],
-   "total": 76.1589,
-   "total_strict": 71.9589
+   "total": 76.5282,
+   "total_strict": 72.3282
+  },
+  {
+   "ticker": "ASTR",
+   "name": "Astra Group",
+   "moat": [
+    "Regulation",
+    "Astra Linux: certification and import substitution in the public sector"
+   ],
+   "kind": "ROCE",
+   "ebit": 6.26,
+   "cap": 14.55,
+   "cap_nocash": 13.3,
+   "roce": 43.0241,
+   "roce_nocash": 47.0677,
+   "debt": 3.35,
+   "cash": 1.25,
+   "net_debt": 2.1,
+   "ebitda": 8.37,
+   "nd_ebitda": 0.2509,
+   "year": "2025",
+   "debt_note": null,
+   "ccy": "RUB",
+   "ret": 47.0677,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "G",
+     "Manager and co-owner"
+    ],
+    [
+     "B",
+     "Founders are the largest shareholders"
+    ],
+    [
+     "B",
+     "On the management and board"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "Y",
+     "5–10 years"
+    ],
+    [
+     "Y",
+     "Several strong"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "O",
+     "Loses a little (a stronger rouble)"
+    ],
+    [
+     "G",
+     "Growth stock"
+    ],
+    [
+     "O",
+     "Little"
+    ],
+    [
+     "R",
+     "Lives on import substitution"
+    ]
+   ],
+   "scores": {
+    "roce": 10.0,
+    "debt": 9.7064,
+    "mgmt": 8.6,
+    "moat": 5.6,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": 3.2
+   },
+   "signals": [
+    {
+     "kind": "moat",
+     "text": "operating margin falling 3 years running: 52% → 43% → 32% → 31%"
+    }
+   ],
+   "total": 73.1596
   },
   {
    "ticker": "MOEX",
@@ -9043,7 +9043,7 @@
     "politics": 7.1
    },
    "signals": [],
-   "total": 75.6964
+   "total": 73.1271
   },
   {
    "ticker": "X5",
@@ -9152,188 +9152,8 @@
     "politics": 6.8
    },
    "signals": [],
-   "total": 70.9484,
-   "total_strict": 66.7484
-  },
-  {
-   "ticker": "POSI",
-   "name": "Positive Technologies",
-   "moat": [
-    "Regulation",
-    "Cybersecurity: certification and the Western competitors gone"
-   ],
-   "kind": "ROCE",
-   "ebit": 9.33,
-   "cap": 48.3,
-   "cap_nocash": 45.5,
-   "roce": 19.3168,
-   "roce_nocash": 20.5055,
-   "debt": 24.0,
-   "cash": 2.8,
-   "net_debt": 21.2,
-   "ebitda": 12.3,
-   "nd_ebitda": 1.7236,
-   "year": "2025",
-   "debt_note": null,
-   "ccy": "RUB",
-   "ret": 20.5055,
-   "basis": "without cash",
-   "mgmt_cells": [
-    [
-     "B",
-     "Built from scratch"
-    ],
-    [
-     "G",
-     "Manager with a stake"
-    ],
-    [
-     "B",
-     "Founders are the largest shareholders"
-    ],
-    [
-     "G",
-     "On the board"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "G",
-     "Brand, patents, licence"
-    ],
-    [
-     "Y",
-     "5–10 years"
-    ],
-    [
-     "Y",
-     "Several strong"
-    ],
-    [
-     "D",
-     "Partly"
-    ]
-   ],
-   "politics_cells": [
-    [
-     "O",
-     "Loses a little (a stronger rouble)"
-    ],
-    [
-     "D",
-     "Consumer demand, credit"
-    ],
-    [
-     "O",
-     "Little"
-    ],
-    [
-     "R",
-     "Lives on import substitution"
-    ]
-   ],
-   "scores": {
-    "roce": 9.2446,
-    "debt": 6.348,
-    "mgmt": 8.0,
-    "moat": 5.6,
-    "debt_by_hand": false,
-    "roce_by_hand": false,
-    "politics": 3.9
-   },
-   "signals": [],
-   "total": 70.3058
-  },
-  {
-   "ticker": "GMKN",
-   "name": "Nornickel",
-   "moat": [
-    "Low costs",
-    "Unique palladium and nickel deposits, but these are commodities"
-   ],
-   "kind": "ROCE",
-   "ebit": 330.7,
-   "cap": 1722.1,
-   "cap_nocash": 1557.4,
-   "roce": 19.2033,
-   "roce_nocash": 21.2341,
-   "debt": 836.7,
-   "cash": 164.7,
-   "net_debt": 672.0,
-   "ebitda": 475.1,
-   "nd_ebitda": 1.4144,
-   "year": "2025",
-   "debt_note": null,
-   "ccy": "RUB",
-   "ret": 21.2341,
-   "basis": "without cash",
-   "mgmt_cells": [
-    [
-     "R",
-     "Loans-for-shares auction"
-    ],
-    [
-     "D",
-     "Largest shareholder"
-    ],
-    [
-     "B",
-     "President of the company"
-    ],
-    [
-     "R",
-     "Privatisation"
-    ]
-   ],
-   "mgmt_src": "slide",
-   "moat_cells": [
-    [
-     "Y",
-     "Low costs"
-    ],
-    [
-     "B",
-     "15+ years"
-    ],
-    [
-     "D",
-     "2–3 players"
-    ],
-    [
-     "R",
-     "Commodity"
-    ]
-   ],
-   "politics_cells": [
-    [
-     "O",
-     "Loses a little (a stronger rouble)"
-    ],
-    [
-     "Y",
-     "Some debt"
-    ],
-    [
-     "D",
-     "Strong gain"
-    ],
-    [
-     "B",
-     "Nobody comes back"
-    ]
-   ],
-   "scores": {
-    "roce": 9.5738,
-    "debt": 7.6335,
-    "mgmt": 6.3,
-    "moat": 5.3,
-    "debt_by_hand": false,
-    "roce_by_hand": false,
-    "politics": 4.4
-   },
-   "signals": [],
-   "total": 69.9715
+   "total": 70.7984,
+   "total_strict": 66.5984
   },
   {
    "ticker": "DOMRF",
@@ -9426,30 +9246,30 @@
     "politics": 8.3
    },
    "signals": [],
-   "total": 68.5681
+   "total": 68.2829
   },
   {
-   "ticker": "SNGSP",
-   "name": "Surgutneftegas",
+   "ticker": "GMKN",
+   "name": "Nornickel",
    "moat": [
-    "None",
-    "Ordinary oil production without an edge"
+    "Low costs",
+    "Unique palladium and nickel deposits, but these are commodities"
    ],
    "kind": "ROCE",
-   "ebit": 534.0,
-   "cap": 7086.0,
-   "cap_nocash": 1119.0,
-   "roce": 7.536,
-   "roce_nocash": 47.7212,
-   "debt": 0.0,
-   "cash": 5967.0,
-   "net_debt": -5967.0,
-   "ebitda": 635.6,
-   "nd_ebitda": -9.388,
-   "year": "2023",
+   "ebit": 330.7,
+   "cap": 1722.1,
+   "cap_nocash": 1557.4,
+   "roce": 19.2033,
+   "roce_nocash": 21.2341,
+   "debt": 836.7,
+   "cash": 164.7,
+   "net_debt": 672.0,
+   "ebitda": 475.1,
+   "nd_ebitda": 1.4144,
+   "year": "2025",
    "debt_note": null,
    "ccy": "RUB",
-   "ret": 47.7212,
+   "ret": 21.2341,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -9462,7 +9282,7 @@
     ],
     [
      "B",
-     "CEO"
+     "President of the company"
     ],
     [
      "R",
@@ -9472,16 +9292,16 @@
    "mgmt_src": "slide",
    "moat_cells": [
     [
-     "R",
-     "None"
+     "Y",
+     "Low costs"
+    ],
+    [
+     "B",
+     "15+ years"
     ],
     [
      "D",
-     "10–15 years"
-    ],
-    [
-     "R",
-     "Commodity market"
+     "2–3 players"
     ],
     [
      "R",
@@ -9494,8 +9314,8 @@
      "Loses a little (a stronger rouble)"
     ],
     [
-     "R",
-     "Loses: earns on its cash"
+     "Y",
+     "Some debt"
     ],
     [
      "D",
@@ -9507,16 +9327,106 @@
     ]
    ],
    "scores": {
-    "roce": 10.0,
-    "debt": 10.0,
+    "roce": 9.5738,
+    "debt": 7.6335,
     "mgmt": 6.3,
-    "moat": 2.0,
+    "moat": 5.3,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 3.0
+    "politics": 4.4
    },
    "signals": [],
-   "total": 66.1
+   "total": 66.9346
+  },
+  {
+   "ticker": "POSI",
+   "name": "Positive Technologies",
+   "moat": [
+    "Regulation",
+    "Cybersecurity: certification and the Western competitors gone"
+   ],
+   "kind": "ROCE",
+   "ebit": 9.33,
+   "cap": 48.3,
+   "cap_nocash": 45.5,
+   "roce": 19.3168,
+   "roce_nocash": 20.5055,
+   "debt": 24.0,
+   "cash": 2.8,
+   "net_debt": 21.2,
+   "ebitda": 12.3,
+   "nd_ebitda": 1.7236,
+   "year": "2025",
+   "debt_note": null,
+   "ccy": "RUB",
+   "ret": 20.5055,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "G",
+     "Manager with a stake"
+    ],
+    [
+     "B",
+     "Founders are the largest shareholders"
+    ],
+    [
+     "G",
+     "On the board"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "Y",
+     "5–10 years"
+    ],
+    [
+     "Y",
+     "Several strong"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "O",
+     "Loses a little (a stronger rouble)"
+    ],
+    [
+     "D",
+     "Consumer demand, credit"
+    ],
+    [
+     "O",
+     "Little"
+    ],
+    [
+     "R",
+     "Lives on import substitution"
+    ]
+   ],
+   "scores": {
+    "roce": 9.2446,
+    "debt": 6.348,
+    "mgmt": 8.0,
+    "moat": 5.6,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": 3.9
+   },
+   "signals": [],
+   "total": 66.7835
   },
   {
    "ticker": "MTSS",
@@ -9617,7 +9527,97 @@
     "politics": 7.0
    },
    "signals": [],
-   "total": 64.4461
+   "total": 64.5476
+  },
+  {
+   "ticker": "SNGSP",
+   "name": "Surgutneftegas",
+   "moat": [
+    "None",
+    "Ordinary oil production without an edge"
+   ],
+   "kind": "ROCE",
+   "ebit": 534.0,
+   "cap": 7086.0,
+   "cap_nocash": 1119.0,
+   "roce": 7.536,
+   "roce_nocash": 47.7212,
+   "debt": 0.0,
+   "cash": 5967.0,
+   "net_debt": -5967.0,
+   "ebitda": 635.6,
+   "nd_ebitda": -9.388,
+   "year": "2023",
+   "debt_note": null,
+   "ccy": "RUB",
+   "ret": 47.7212,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "R",
+     "Loans-for-shares auction"
+    ],
+    [
+     "D",
+     "Largest shareholder"
+    ],
+    [
+     "B",
+     "CEO"
+    ],
+    [
+     "R",
+     "Privatisation"
+    ]
+   ],
+   "mgmt_src": "slide",
+   "moat_cells": [
+    [
+     "R",
+     "None"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "R",
+     "Commodity market"
+    ],
+    [
+     "R",
+     "Commodity"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "O",
+     "Loses a little (a stronger rouble)"
+    ],
+    [
+     "R",
+     "Loses: earns on its cash"
+    ],
+    [
+     "D",
+     "Strong gain"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
+   "scores": {
+    "roce": 10.0,
+    "debt": 10.0,
+    "mgmt": 6.3,
+    "moat": 2.0,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": 3.0
+   },
+   "signals": [],
+   "total": 63.1
   },
   {
    "ticker": "OZON",
@@ -9715,80 +9715,68 @@
     "politics": 6.2
    },
    "signals": [],
-   "total": 62.607
+   "total": 61.545
   },
   {
-   "ticker": "PLZL",
-   "name": "Polyus",
+   "ticker": "LSRG",
+   "name": "LSR",
    "moat": [
-    "Low costs",
-    "Among the lowest gold-mining costs in the world, but gold is a commodity"
+    "Scale",
+    "Housing and building materials in St Petersburg and Moscow"
    ],
-   "kind": "ROCE",
-   "ebit": 418.1,
-   "cap": 1060.2,
-   "cap_nocash": 826.5,
-   "roce": 39.436,
-   "roce_nocash": 50.5868,
-   "debt": 788.3,
-   "cash": 233.7,
-   "net_debt": 554.6,
-   "ebitda": 517.8,
-   "nd_ebitda": 1.0711,
-   "year": "2025",
-   "debt_note": null,
+   "kind": null,
    "ccy": "RUB",
-   "ret": 50.5868,
-   "basis": "without cash",
+   "ret": null,
+   "basis": "by hand",
    "mgmt_cells": [
     [
-     "D",
-     "Spin-off of Nornickel"
+     "B",
+     "Built from scratch"
     ],
     [
-     "R",
-     "Hired manager, minimal stake"
+     "G",
+     "Manager with a stake"
+    ],
+    [
+     "B",
+     "The founder controls ~50% (Molchanov)"
+    ],
+    [
+     "B",
+     "Chairman of the board"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "O",
+     "Scale"
     ],
     [
      "Y",
-     "Holds a stake"
+     "5–10 years"
     ],
     [
      "O",
-     "Left the shareholders"
-    ]
-   ],
-   "mgmt_src": "slide",
-   "moat_cells": [
-    [
-     "Y",
-     "Low costs"
+     "Many"
     ],
     [
-     "D",
-     "10–15 years"
-    ],
-    [
-     "R",
-     "Commodity market"
-    ],
-    [
-     "R",
-     "Commodity"
+     "O",
+     "The market sets it"
     ]
    ],
    "politics_cells": [
     [
-     "R",
-     "Loses"
+     "G",
+     "Gain"
+    ],
+    [
+     "B",
+     "Bank or heavy debt"
     ],
     [
      "O",
-     "Little effect"
-    ],
-    [
-     "D",
-     "Strong gain"
+     "Little"
     ],
     [
      "B",
@@ -9796,106 +9784,16 @@
     ]
    ],
    "scores": {
-    "roce": 10.0,
-    "debt": 8.6505,
-    "mgmt": 2.9,
-    "moat": 3.2,
-    "debt_by_hand": false,
-    "roce_by_hand": false,
-    "politics": 2.9
+    "roce": 5,
+    "debt": 5,
+    "mgmt": 8.6,
+    "moat": 2.5,
+    "debt_by_hand": true,
+    "roce_by_hand": true,
+    "politics": 7.2
    },
    "signals": [],
-   "total": 59.5257
-  },
-  {
-   "ticker": "PHOR",
-   "name": "PhosAgro",
-   "moat": [
-    "Low costs",
-    "Own apatite, but fertilisers are a commodity"
-   ],
-   "kind": "ROCE",
-   "ebit": 135.6,
-   "cap": 568.4,
-   "cap_nocash": 553.7,
-   "roce": 23.8564,
-   "roce_nocash": 24.4898,
-   "debt": 328.8,
-   "cash": 14.7,
-   "net_debt": 314.1,
-   "ebitda": 176.3,
-   "nd_ebitda": 1.7816,
-   "year": "2025",
-   "debt_note": null,
-   "ccy": "RUB",
-   "ret": 24.4898,
-   "basis": "without cash",
-   "mgmt_cells": [
-    [
-     "O",
-     "Privatised plants merged into a new holding"
-    ],
-    [
-     "R",
-     "Hired manager, minimal stake"
-    ],
-    [
-     "Y",
-     "Holds a stake"
-    ],
-    [
-     "Y",
-     "Stepped back over sanctions"
-    ]
-   ],
-   "mgmt_src": "slide",
-   "moat_cells": [
-    [
-     "Y",
-     "Low costs"
-    ],
-    [
-     "D",
-     "10–15 years"
-    ],
-    [
-     "Y",
-     "Several strong"
-    ],
-    [
-     "R",
-     "Commodity"
-    ]
-   ],
-   "politics_cells": [
-    [
-     "O",
-     "Loses a little (a stronger rouble)"
-    ],
-    [
-     "Y",
-     "Some debt"
-    ],
-    [
-     "Y",
-     "Some gain"
-    ],
-    [
-     "B",
-     "Nobody comes back"
-    ]
-   ],
-   "scores": {
-    "roce": 9.9706,
-    "debt": 6.0749,
-    "mgmt": 2.3,
-    "moat": 4.0,
-    "debt_by_hand": false,
-    "roce_by_hand": false,
-    "politics": 3.8
-   },
-   "signals": [],
-   "total": 57.3239
+   "total": 58.95
   },
   {
    "ticker": "MGNT",
@@ -9985,68 +9883,80 @@
     "politics": 7.5
    },
    "signals": [],
-   "total": 55.8997
+   "total": 56.7183
   },
   {
-   "ticker": "LSRG",
-   "name": "LSR",
+   "ticker": "PLZL",
+   "name": "Polyus",
    "moat": [
-    "Scale",
-    "Housing and building materials in St Petersburg and Moscow"
+    "Low costs",
+    "Among the lowest gold-mining costs in the world, but gold is a commodity"
    ],
-   "kind": null,
+   "kind": "ROCE",
+   "ebit": 418.1,
+   "cap": 1060.2,
+   "cap_nocash": 826.5,
+   "roce": 39.436,
+   "roce_nocash": 50.5868,
+   "debt": 788.3,
+   "cash": 233.7,
+   "net_debt": 554.6,
+   "ebitda": 517.8,
+   "nd_ebitda": 1.0711,
+   "year": "2025",
+   "debt_note": null,
    "ccy": "RUB",
-   "ret": null,
-   "basis": "by hand",
+   "ret": 50.5868,
+   "basis": "without cash",
    "mgmt_cells": [
     [
-     "B",
-     "Built from scratch"
+     "D",
+     "Spin-off of Nornickel"
     ],
     [
-     "G",
-     "Manager with a stake"
-    ],
-    [
-     "B",
-     "The founder controls ~50% (Molchanov)"
-    ],
-    [
-     "B",
-     "Chairman of the board"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "O",
-     "Scale"
+     "R",
+     "Hired manager, minimal stake"
     ],
     [
      "Y",
-     "5–10 years"
+     "Holds a stake"
     ],
     [
      "O",
-     "Many"
+     "Left the shareholders"
+    ]
+   ],
+   "mgmt_src": "slide",
+   "moat_cells": [
+    [
+     "Y",
+     "Low costs"
     ],
     [
-     "O",
-     "The market sets it"
+     "D",
+     "10–15 years"
+    ],
+    [
+     "R",
+     "Commodity market"
+    ],
+    [
+     "R",
+     "Commodity"
     ]
    ],
    "politics_cells": [
     [
-     "G",
-     "Gain"
-    ],
-    [
-     "B",
-     "Bank or heavy debt"
+     "R",
+     "Loses"
     ],
     [
      "O",
-     "Little"
+     "Little effect"
+    ],
+    [
+     "D",
+     "Strong gain"
     ],
     [
      "B",
@@ -10054,16 +9964,106 @@
     ]
    ],
    "scores": {
-    "roce": 5,
-    "debt": 5,
-    "mgmt": 8.6,
-    "moat": 2.5,
-    "debt_by_hand": true,
-    "roce_by_hand": true,
-    "politics": 7.2
+    "roce": 10.0,
+    "debt": 8.6505,
+    "mgmt": 2.9,
+    "moat": 3.2,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": 2.9
    },
    "signals": [],
-   "total": 55.5
+   "total": 55.8257
+  },
+  {
+   "ticker": "PHOR",
+   "name": "PhosAgro",
+   "moat": [
+    "Low costs",
+    "Own apatite, but fertilisers are a commodity"
+   ],
+   "kind": "ROCE",
+   "ebit": 135.6,
+   "cap": 568.4,
+   "cap_nocash": 553.7,
+   "roce": 23.8564,
+   "roce_nocash": 24.4898,
+   "debt": 328.8,
+   "cash": 14.7,
+   "net_debt": 314.1,
+   "ebitda": 176.3,
+   "nd_ebitda": 1.7816,
+   "year": "2025",
+   "debt_note": null,
+   "ccy": "RUB",
+   "ret": 24.4898,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "O",
+     "Privatised plants merged into a new holding"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "Y",
+     "Holds a stake"
+    ],
+    [
+     "Y",
+     "Stepped back over sanctions"
+    ]
+   ],
+   "mgmt_src": "slide",
+   "moat_cells": [
+    [
+     "Y",
+     "Low costs"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "Y",
+     "Several strong"
+    ],
+    [
+     "R",
+     "Commodity"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "O",
+     "Loses a little (a stronger rouble)"
+    ],
+    [
+     "Y",
+     "Some debt"
+    ],
+    [
+     "Y",
+     "Some gain"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
+   "scores": {
+    "roce": 9.9706,
+    "debt": 6.0749,
+    "mgmt": 2.3,
+    "moat": 4.0,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": 3.8
+   },
+   "signals": [],
+   "total": 54.1387
   },
   {
    "ticker": "TRNFP",
@@ -10141,7 +10141,7 @@
     "politics": 4.2
    },
    "signals": [],
-   "total": 53.3
+   "total": 50.75
   },
   {
    "ticker": "VTBR",
@@ -10240,7 +10240,7 @@
      "url": "https://smart-lab.ru/blog/1380368.php"
     }
    ],
-   "total": 47.3855
+   "total": 50.4818
   },
   {
    "ticker": "NVTK",
@@ -10330,7 +10330,7 @@
     "politics": 4.0
    },
    "signals": [],
-   "total": 47.2147
+   "total": 49.6045
   },
   {
    "ticker": "CHMF",
@@ -10420,7 +10420,7 @@
     "politics": 7.7
    },
    "signals": [],
-   "total": 44.9358
+   "total": 49.377
   },
   {
    "ticker": "SMLT",
@@ -10498,175 +10498,7 @@
     "politics": 7.2
    },
    "signals": [],
-   "total": 43.8
-  },
-  {
-   "ticker": "LKOH",
-   "name": "Lukoil",
-   "moat": [
-    "Low costs",
-    "Cheap production, but oil is a commodity"
-   ],
-   "kind": "ROCE",
-   "ebit": 526.6,
-   "cap": 3676.0,
-   "cap_nocash": 3079.4,
-   "roce": 14.3254,
-   "roce_nocash": 17.1007,
-   "debt": 318.0,
-   "cash": 596.6,
-   "net_debt": -278.6,
-   "ebitda": 892.1,
-   "nd_ebitda": -0.3123,
-   "year": "2025",
-   "debt_note": null,
-   "ccy": "RUB",
-   "ret": 17.1007,
-   "basis": "without cash",
-   "mgmt_cells": [
-    [
-     "R",
-     "Privatisation"
-    ],
-    [
-     "R",
-     "Hired manager, minimal stake"
-    ],
-    [
-     "Y",
-     "Holds a stake"
-    ],
-    [
-     "R",
-     "Privatisation"
-    ]
-   ],
-   "mgmt_src": "slide",
-   "moat_cells": [
-    [
-     "Y",
-     "Low costs"
-    ],
-    [
-     "D",
-     "10–15 years"
-    ],
-    [
-     "R",
-     "Commodity market"
-    ],
-    [
-     "R",
-     "Commodity"
-    ]
-   ],
-   "politics_cells": [
-    [
-     "O",
-     "Loses a little (a stronger rouble)"
-    ],
-    [
-     "O",
-     "Little effect"
-    ],
-    [
-     "D",
-     "Strong gain"
-    ],
-    [
-     "B",
-     "Nobody comes back"
-    ]
-   ],
-   "scores": {
-    "roce": 4.1758,
-    "debt": 9.9029,
-    "mgmt": 1.4,
-    "moat": 3.2,
-    "debt_by_hand": false,
-    "roce_by_hand": false,
-    "politics": 3.7
-   },
-   "signals": [],
-   "total": 42.1317
-  },
-  {
-   "ticker": "RTKM",
-   "name": "Rostelecom",
-   "moat": [
-    "Licence",
-    "Fixed lines and state IT contracts, tariffs partly regulated"
-   ],
-   "kind": null,
-   "ccy": "RUB",
-   "ret": null,
-   "basis": "by hand",
-   "mgmt_cells": [
-    [
-     "R",
-     "Privatisation"
-    ],
-    [
-     "R",
-     "Hired manager, minimal stake"
-    ],
-    [
-     "R",
-     "State"
-    ],
-    [
-     "R",
-     "State"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "G",
-     "Brand, patents, licence"
-    ],
-    [
-     "B",
-     "15+ years"
-    ],
-    [
-     "D",
-     "2–3 players"
-    ],
-    [
-     "Y",
-     "Regulated"
-    ]
-   ],
-   "politics_cells": [
-    [
-     "Y",
-     "Some gain"
-    ],
-    [
-     "B",
-     "Bank or heavy debt"
-    ],
-    [
-     "Y",
-     "Some gain"
-    ],
-    [
-     "B",
-     "Nobody comes back"
-    ]
-   ],
-   "scores": {
-    "roce": 5,
-    "debt": 0,
-    "mgmt": 0.0,
-    "moat": 6.9,
-    "debt_by_hand": true,
-    "roce_by_hand": true,
-    "politics": 6.7
-   },
-   "signals": [],
-   "total": 38.85
+   "total": 47.25
   },
   {
    "ticker": "NLMK",
@@ -10756,7 +10588,97 @@
     "politics": 6.3
    },
    "signals": [],
-   "total": 38.533
+   "total": 43.0288
+  },
+  {
+   "ticker": "LKOH",
+   "name": "Lukoil",
+   "moat": [
+    "Low costs",
+    "Cheap production, but oil is a commodity"
+   ],
+   "kind": "ROCE",
+   "ebit": 526.6,
+   "cap": 3676.0,
+   "cap_nocash": 3079.4,
+   "roce": 14.3254,
+   "roce_nocash": 17.1007,
+   "debt": 318.0,
+   "cash": 596.6,
+   "net_debt": -278.6,
+   "ebitda": 892.1,
+   "nd_ebitda": -0.3123,
+   "year": "2025",
+   "debt_note": null,
+   "ccy": "RUB",
+   "ret": 17.1007,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "R",
+     "Privatisation"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "Y",
+     "Holds a stake"
+    ],
+    [
+     "R",
+     "Privatisation"
+    ]
+   ],
+   "mgmt_src": "slide",
+   "moat_cells": [
+    [
+     "Y",
+     "Low costs"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "R",
+     "Commodity market"
+    ],
+    [
+     "R",
+     "Commodity"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "O",
+     "Loses a little (a stronger rouble)"
+    ],
+    [
+     "O",
+     "Little effect"
+    ],
+    [
+     "D",
+     "Strong gain"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
+   "scores": {
+    "roce": 4.1758,
+    "debt": 9.9029,
+    "mgmt": 1.4,
+    "moat": 3.2,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": 3.7
+   },
+   "signals": [],
+   "total": 42.1438
   },
   {
    "ticker": "AFLT",
@@ -10834,7 +10756,85 @@
     "politics": 9.4
    },
    "signals": [],
-   "total": 36.5
+   "total": 41.55
+  },
+  {
+   "ticker": "RTKM",
+   "name": "Rostelecom",
+   "moat": [
+    "Licence",
+    "Fixed lines and state IT contracts, tariffs partly regulated"
+   ],
+   "kind": null,
+   "ccy": "RUB",
+   "ret": null,
+   "basis": "by hand",
+   "mgmt_cells": [
+    [
+     "R",
+     "Privatisation"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "R",
+     "State"
+    ],
+    [
+     "R",
+     "State"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "B",
+     "15+ years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "Y",
+     "Regulated"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "Y",
+     "Some gain"
+    ],
+    [
+     "B",
+     "Bank or heavy debt"
+    ],
+    [
+     "Y",
+     "Some gain"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
+   "scores": {
+    "roce": 5,
+    "debt": 0,
+    "mgmt": 0.0,
+    "moat": 6.9,
+    "debt_by_hand": true,
+    "roce_by_hand": true,
+    "politics": 6.7
+   },
+   "signals": [],
+   "total": 39.6
   },
   {
    "ticker": "IRAO",
@@ -10924,7 +10924,7 @@
     "politics": 2.7
    },
    "signals": [],
-   "total": 36.3899
+   "total": 35.2663
   },
   {
    "ticker": "AFKS",
@@ -11002,7 +11002,85 @@
     "politics": 7.1
    },
    "signals": [],
-   "total": 28.65
+   "total": 34.5
+  },
+  {
+   "ticker": "MTLR",
+   "name": "Mechel",
+   "moat": [
+    "Low costs",
+    "Own coal and steel, but a commodity and a crushing debt"
+   ],
+   "kind": null,
+   "ccy": "RUB",
+   "ret": null,
+   "basis": "by hand",
+   "mgmt_cells": [
+    [
+     "R",
+     "Privatisation"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "B",
+     "The largest holder chairs the board (Zyuzin)"
+    ],
+    [
+     "R",
+     "Privatisation"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "Y",
+     "Low costs"
+    ],
+    [
+     "Y",
+     "5–10 years"
+    ],
+    [
+     "R",
+     "Commodity market"
+    ],
+    [
+     "R",
+     "Commodity"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "G",
+     "Gain"
+    ],
+    [
+     "B",
+     "Bank or heavy debt"
+    ],
+    [
+     "D",
+     "Strong gain"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
+   "scores": {
+    "roce": 0,
+    "debt": 0,
+    "mgmt": 3.5,
+    "moat": 2.2,
+    "debt_by_hand": true,
+    "roce_by_hand": true,
+    "politics": 8.1
+   },
+   "signals": [],
+   "total": 30.55
   },
   {
    "ticker": "ROSN",
@@ -11092,14 +11170,14 @@
     "politics": 4.4
    },
    "signals": [],
-   "total": 24.6873
+   "total": 27.4844
   },
   {
-   "ticker": "MTLR",
-   "name": "Mechel",
+   "ticker": "ETLN",
+   "name": "Etalon",
    "moat": [
-    "Low costs",
-    "Own coal and steel, but a commodity and a crushing debt"
+    "Scale",
+    "A housing developer, many competitors"
    ],
    "kind": null,
    "ccy": "RUB",
@@ -11107,39 +11185,39 @@
    "basis": "by hand",
    "mgmt_cells": [
     [
-     "R",
-     "Privatisation"
+     "B",
+     "Built from scratch"
     ],
     [
      "R",
      "Hired manager, minimal stake"
     ],
     [
-     "B",
-     "The largest holder chairs the board (Zyuzin)"
+     "O",
+     "Holding company (AFK Sistema)"
     ],
     [
-     "R",
-     "Privatisation"
+     "O",
+     "Left the company"
     ]
    ],
    "mgmt_src": "own",
    "moat_cells": [
     [
-     "Y",
-     "Low costs"
+     "O",
+     "Scale"
     ],
     [
      "Y",
      "5–10 years"
     ],
     [
-     "R",
-     "Commodity market"
+     "O",
+     "Many"
     ],
     [
-     "R",
-     "Commodity"
+     "O",
+     "The market sets it"
     ]
    ],
    "politics_cells": [
@@ -11152,8 +11230,8 @@
      "Bank or heavy debt"
     ],
     [
-     "D",
-     "Strong gain"
+     "O",
+     "Little"
     ],
     [
      "B",
@@ -11163,14 +11241,14 @@
    "scores": {
     "roce": 0,
     "debt": 0,
-    "mgmt": 3.5,
-    "moat": 2.2,
+    "mgmt": 2.5,
+    "moat": 2.5,
     "debt_by_hand": true,
     "roce_by_hand": true,
-    "politics": 8.1
+    "politics": 7.2
    },
    "signals": [],
-   "total": 23.55
+   "total": 26.75
   },
   {
    "ticker": "VKCO",
@@ -11260,7 +11338,85 @@
     "politics": 5.9
    },
    "signals": [],
-   "total": 22.6063
+   "total": 26.1063
+  },
+  {
+   "ticker": "SGZH",
+   "name": "Segezha",
+   "moat": [
+    "Low costs",
+    "Own forests, but timber and paper are commodities"
+   ],
+   "kind": null,
+   "ccy": "RUB",
+   "ret": null,
+   "basis": "by hand",
+   "mgmt_cells": [
+    [
+     "O",
+     "Built inside AFK Sistema"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "O",
+     "Holding company (AFK Sistema)"
+    ],
+    [
+     "O",
+     "Left the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "Y",
+     "Low costs"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "R",
+     "Commodity market"
+    ],
+    [
+     "R",
+     "Commodity"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "O",
+     "Loses a little (a stronger rouble)"
+    ],
+    [
+     "B",
+     "Bank or heavy debt"
+    ],
+    [
+     "B",
+     "Under sanctions directly"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
+   "scores": {
+    "roce": 0,
+    "debt": 0,
+    "mgmt": 1.3,
+    "moat": 3.2,
+    "debt_by_hand": true,
+    "roce_by_hand": true,
+    "politics": 6.8
+   },
+   "signals": [],
+   "total": 24.4
   },
   {
    "ticker": "GAZP",
@@ -11350,163 +11506,7 @@
     "politics": 4.4
    },
    "signals": [],
-   "total": 20.8118
-  },
-  {
-   "ticker": "ETLN",
-   "name": "Etalon",
-   "moat": [
-    "Scale",
-    "A housing developer, many competitors"
-   ],
-   "kind": null,
-   "ccy": "RUB",
-   "ret": null,
-   "basis": "by hand",
-   "mgmt_cells": [
-    [
-     "B",
-     "Built from scratch"
-    ],
-    [
-     "R",
-     "Hired manager, minimal stake"
-    ],
-    [
-     "O",
-     "Holding company (AFK Sistema)"
-    ],
-    [
-     "O",
-     "Left the company"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "O",
-     "Scale"
-    ],
-    [
-     "Y",
-     "5–10 years"
-    ],
-    [
-     "O",
-     "Many"
-    ],
-    [
-     "O",
-     "The market sets it"
-    ]
-   ],
-   "politics_cells": [
-    [
-     "G",
-     "Gain"
-    ],
-    [
-     "B",
-     "Bank or heavy debt"
-    ],
-    [
-     "O",
-     "Little"
-    ],
-    [
-     "B",
-     "Nobody comes back"
-    ]
-   ],
-   "scores": {
-    "roce": 0,
-    "debt": 0,
-    "mgmt": 2.5,
-    "moat": 2.5,
-    "debt_by_hand": true,
-    "roce_by_hand": true,
-    "politics": 7.2
-   },
-   "signals": [],
-   "total": 20.8
-  },
-  {
-   "ticker": "SGZH",
-   "name": "Segezha",
-   "moat": [
-    "Low costs",
-    "Own forests, but timber and paper are commodities"
-   ],
-   "kind": null,
-   "ccy": "RUB",
-   "ret": null,
-   "basis": "by hand",
-   "mgmt_cells": [
-    [
-     "O",
-     "Built inside AFK Sistema"
-    ],
-    [
-     "R",
-     "Hired manager, minimal stake"
-    ],
-    [
-     "O",
-     "Holding company (AFK Sistema)"
-    ],
-    [
-     "O",
-     "Left the company"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "Y",
-     "Low costs"
-    ],
-    [
-     "D",
-     "10–15 years"
-    ],
-    [
-     "R",
-     "Commodity market"
-    ],
-    [
-     "R",
-     "Commodity"
-    ]
-   ],
-   "politics_cells": [
-    [
-     "O",
-     "Loses a little (a stronger rouble)"
-    ],
-    [
-     "B",
-     "Bank or heavy debt"
-    ],
-    [
-     "B",
-     "Under sanctions directly"
-    ],
-    [
-     "B",
-     "Nobody comes back"
-    ]
-   ],
-   "scores": {
-    "roce": 0,
-    "debt": 0,
-    "mgmt": 1.3,
-    "moat": 3.2,
-    "debt_by_hand": true,
-    "roce_by_hand": true,
-    "politics": 6.8
-   },
-   "signals": [],
-   "total": 19.2
+   "total": 23.3616
   },
   {
    "ticker": "RUAL",
@@ -11584,7 +11584,7 @@
     "politics": 4.7
    },
    "signals": [],
-   "total": 14.85
+   "total": 17.95
   }
  ],
  "us": [
