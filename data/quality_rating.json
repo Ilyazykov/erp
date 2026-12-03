@@ -9786,6 +9786,100 @@
    "total": 62.1
   },
   {
+   "ticker": "PLZL",
+   "name": "Polyus",
+   "moat": [
+    "Low costs",
+    "Among the lowest gold-mining costs in the world, but gold is a commodity"
+   ],
+   "kind": "ROCE",
+   "ebit": 418.1,
+   "cap": 1060.2,
+   "cap_nocash": 826.5,
+   "roce": 39.436,
+   "roce_nocash": 50.5868,
+   "debt": 788.3,
+   "cash": 233.7,
+   "net_debt": 554.6,
+   "ebitda": 517.8,
+   "nd_ebitda": 1.0711,
+   "year": "2025",
+   "debt_note": null,
+   "ccy": "RUB",
+   "ret": 50.5868,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "D",
+     "Spin-off of Nornickel"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "Y",
+     "Holds a stake"
+    ],
+    [
+     "O",
+     "Left the shareholders"
+    ],
+    [
+     "Y",
+     "Now and then: a dividend pause, a small new issue"
+    ]
+   ],
+   "mgmt_src": "slide",
+   "moat_cells": [
+    [
+     "Y",
+     "Low costs"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "R",
+     "Commodity market"
+    ],
+    [
+     "R",
+     "Commodity"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "O",
+     "Loses a little (a stronger rouble)"
+    ],
+    [
+     "O",
+     "Little effect"
+    ],
+    [
+     "B",
+     "Under sanctions directly"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
+   "scores": {
+    "roce": 10.0,
+    "debt": 8.6505,
+    "mgmt": 3.0,
+    "moat": 3.2,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": 4.0
+   },
+   "signals": [],
+   "total": 58.7757
+  },
+  {
    "ticker": "LSRG",
    "name": "LSR",
    "moat": [
@@ -10054,100 +10148,6 @@
    },
    "signals": [],
    "total": 56.3387
-  },
-  {
-   "ticker": "PLZL",
-   "name": "Polyus",
-   "moat": [
-    "Low costs",
-    "Among the lowest gold-mining costs in the world, but gold is a commodity"
-   ],
-   "kind": "ROCE",
-   "ebit": 418.1,
-   "cap": 1060.2,
-   "cap_nocash": 826.5,
-   "roce": 39.436,
-   "roce_nocash": 50.5868,
-   "debt": 788.3,
-   "cash": 233.7,
-   "net_debt": 554.6,
-   "ebitda": 517.8,
-   "nd_ebitda": 1.0711,
-   "year": "2025",
-   "debt_note": null,
-   "ccy": "RUB",
-   "ret": 50.5868,
-   "basis": "without cash",
-   "mgmt_cells": [
-    [
-     "D",
-     "Spin-off of Nornickel"
-    ],
-    [
-     "R",
-     "Hired manager, minimal stake"
-    ],
-    [
-     "Y",
-     "Holds a stake"
-    ],
-    [
-     "O",
-     "Left the shareholders"
-    ],
-    [
-     "Y",
-     "Now and then: a dividend pause, a small new issue"
-    ]
-   ],
-   "mgmt_src": "slide",
-   "moat_cells": [
-    [
-     "Y",
-     "Low costs"
-    ],
-    [
-     "D",
-     "10–15 years"
-    ],
-    [
-     "R",
-     "Commodity market"
-    ],
-    [
-     "R",
-     "Commodity"
-    ]
-   ],
-   "politics_cells": [
-    [
-     "R",
-     "Loses"
-    ],
-    [
-     "O",
-     "Little effect"
-    ],
-    [
-     "D",
-     "Strong gain"
-    ],
-    [
-     "B",
-     "Nobody comes back"
-    ]
-   ],
-   "scores": {
-    "roce": 10.0,
-    "debt": 8.6505,
-    "mgmt": 3.0,
-    "moat": 3.2,
-    "debt_by_hand": false,
-    "roce_by_hand": false,
-    "politics": 2.9
-   },
-   "signals": [],
-   "total": 56.0257
   },
   {
    "ticker": "TRNFP",
