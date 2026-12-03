@@ -30,10 +30,10 @@ function qTable(head, rows) {
 function qSignals(d) {
   const list = Q_MARKETS.filter(m => d[m]).flatMap(m => d[m].filter(r => (r.signals || []).length).map(r => ({ ...r, market: m })));
   if (!list.length) return '';
-  const area = k => k === 'mgmt' ? 'Management' : 'Moat';
-  return `<div class="section-title">To check by hand (${list.length})</div><p class="note">Signals that a hand grade may be stale. They don't change any score.</p>`
+  const area = k => ({ mgmt: 'Management', moat: 'Moat', data: 'Data' })[k] || k;
+  return `<div class="section-title">To check by hand (${list.length})</div><p class="note">Signals that a hand grade or a hand-set number may be stale: the data, and the last 30 days' filings (SEC) and news (smart-lab) about the management or the owners. They don't change any score.</p>`
     + qTable(['Company', 'Market', 'What changed'], list.map(r => `<tr>${qName(r)}<td>${qMarket(r.market)}</td><td class="q-text">${
-      r.signals.map(x => `<b>${area(x.kind)}</b>: ${x.text}`).join('<br>')}</td></tr>`));
+      r.signals.map(x => `<b>${area(x.kind)}</b>: ${x.url ? `<a href="${x.url}" target="_blank" rel="noopener">${x.text}</a>` : x.text}`).join('<br>')}</td></tr>`));
 }
 
 function qTotal(d) {

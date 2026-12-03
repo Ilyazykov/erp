@@ -8507,6 +8507,24 @@
    "insiders": 20.39
   }
  },
+ "cbr": {
+  "SBER": {
+   "ratio": 13.459,
+   "date": "2026-11-01"
+  },
+  "VTBR": {
+   "ratio": 10.035,
+   "date": "2026-11-01"
+  },
+  "T": {
+   "ratio": 13.382,
+   "date": "2026-11-01"
+  },
+  "DOMRF": {
+   "ratio": 12.044,
+   "date": "2026-11-01"
+  }
+ },
  "ru": [
   {
    "ticker": "YDEX",
@@ -8900,11 +8918,12 @@
    "ccy": "RUB",
    "basis": "ROE",
    "capital": {
-    "ratio": 12.9,
+    "ratio": 13.382,
     "min": 10.0,
-    "what": "total capital, IFRS group (N20.0 minimum)",
-    "date": "2026-06-30",
-    "source": "https://brokerkf.ru/invest/analytics/ideas/t-tekhnologii-silnoe-polugodie-i-otkrytyy-vopros-po-tsene-tochki/"
+    "what": "N1.0 of the bank (Bank of Russia, form 135)",
+    "date": "2026-11-01",
+    "source": "https://www.cbr.ru/banking_sector/credit/coinfo/f135/?regnum=2673",
+    "cbr_regnum": 2673
    },
    "mgmt_cells": [
     [
@@ -8945,14 +8964,14 @@
    ],
    "scores": {
     "roce": 10.0,
-    "debt": 8.6607,
+    "debt": 9.2479,
     "mgmt": 5.3,
     "moat": 7.2,
     "debt_by_hand": false,
     "roce_by_hand": false
    },
    "signals": [],
-   "total": 80.9213
+   "total": 82.0958
   },
   {
    "ticker": "MOEX",
@@ -9234,79 +9253,6 @@
    "total": 72.6
   },
   {
-   "ticker": "DOMRF",
-   "name": "DOM.RF",
-   "moat": [
-    "Monopoly",
-    "State institution: subsidised mortgages, securitisation"
-   ],
-   "kind": "ROE",
-   "ret": 21.6,
-   "debt": null,
-   "cash": null,
-   "net_debt": null,
-   "ebitda": null,
-   "nd_ebitda": null,
-   "year": "2025",
-   "debt_note": null,
-   "ccy": "RUB",
-   "basis": "ROE",
-   "capital": {
-    "ratio": 14.4,
-    "min": 11.5,
-    "what": "N20.0, group",
-    "date": "2026-03-31",
-    "source": "https://raexpert.ru/releases/2026/jun18"
-   },
-   "mgmt_cells": [
-    [
-     "G",
-     "State company IPO"
-    ],
-    [
-     "R",
-     "Hired manager, minimal stake"
-    ],
-    [
-     "R",
-     "State"
-    ],
-    [
-     "R",
-     "State"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "G",
-     "Brand, patents, licence"
-    ],
-    [
-     "B",
-     "15+ years"
-    ],
-    [
-     "B",
-     "Monopoly"
-    ],
-    [
-     "Y",
-     "Regulated"
-    ]
-   ],
-   "scores": {
-    "roce": 9.8705,
-    "debt": 8.6607,
-    "mgmt": 0.9,
-    "moat": 7.3,
-    "debt_by_hand": false,
-    "roce_by_hand": false
-   },
-   "signals": [],
-   "total": 71.9181
-  },
-  {
    "ticker": "SBER",
    "name": "Sberbank",
    "moat": [
@@ -9325,11 +9271,12 @@
    "ccy": "RUB",
    "basis": "ROE",
    "capital": {
-    "ratio": 13.2,
+    "ratio": 13.459,
     "min": 10.0,
-    "what": "N20.0, group",
-    "date": "2026-09-30",
-    "source": "https://smart-lab.ru/blog/1367765.php"
+    "what": "N1.0 of the bank (Bank of Russia, form 135)",
+    "date": "2026-11-01",
+    "source": "https://www.cbr.ru/banking_sector/credit/coinfo/f135/?regnum=1481",
+    "cbr_regnum": 1481
    },
    "mgmt_cells": [
     [
@@ -9370,14 +9317,14 @@
    ],
    "scores": {
     "roce": 9.9615,
-    "debt": 9.0608,
+    "debt": 9.3163,
     "mgmt": 0.0,
     "moat": 7.3,
     "debt_by_hand": false,
     "roce_by_hand": false
    },
    "signals": [],
-   "total": 71.2368
+   "total": 71.7478
   },
   {
    "ticker": "X5",
@@ -9449,6 +9396,80 @@
    },
    "signals": [],
    "total": 68.0812
+  },
+  {
+   "ticker": "DOMRF",
+   "name": "DOM.RF",
+   "moat": [
+    "Monopoly",
+    "State institution: subsidised mortgages, securitisation"
+   ],
+   "kind": "ROE",
+   "ret": 21.6,
+   "debt": null,
+   "cash": null,
+   "net_debt": null,
+   "ebitda": null,
+   "nd_ebitda": null,
+   "year": "2025",
+   "debt_note": null,
+   "ccy": "RUB",
+   "basis": "ROE",
+   "capital": {
+    "ratio": 12.044,
+    "min": 10.0,
+    "what": "N1.0 of the bank (Bank of Russia, form 135)",
+    "date": "2026-11-01",
+    "source": "https://www.cbr.ru/banking_sector/credit/coinfo/f135/?regnum=2312",
+    "cbr_regnum": 2312
+   },
+   "mgmt_cells": [
+    [
+     "G",
+     "State company IPO"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "R",
+     "State"
+    ],
+    [
+     "R",
+     "State"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "B",
+     "15+ years"
+    ],
+    [
+     "B",
+     "Monopoly"
+    ],
+    [
+     "Y",
+     "Regulated"
+    ]
+   ],
+   "scores": {
+    "roce": 9.8705,
+    "debt": 6.7378,
+    "mgmt": 0.9,
+    "moat": 7.3,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "signals": [],
+   "total": 68.0722
   },
   {
    "ticker": "PLZL",
@@ -9977,79 +9998,6 @@
    "total": 45.221
   },
   {
-   "ticker": "VTBR",
-   "name": "VTB",
-   "moat": [
-    "Scale",
-    "The second bank of the country, but no edge in returns"
-   ],
-   "kind": "ROE",
-   "ret": 18.3,
-   "debt": null,
-   "cash": null,
-   "net_debt": null,
-   "ebitda": null,
-   "nd_ebitda": null,
-   "year": "2025",
-   "debt_note": null,
-   "ccy": "RUB",
-   "basis": "ROE",
-   "capital": {
-    "ratio": 10.4,
-    "min": 10.0,
-    "what": "N20.0, group",
-    "date": "2026-09-01",
-    "source": "https://finuslugi.ru/navigator/investirovat/stat_vyplatit-li-vtb-dividendy-razbiraem-finansovyy-otchet-za-8-mesyatsev-2026-goda"
-   },
-   "mgmt_cells": [
-    [
-     "G",
-     "State company IPO"
-    ],
-    [
-     "R",
-     "Hired manager, minimal stake"
-    ],
-    [
-     "R",
-     "State"
-    ],
-    [
-     "R",
-     "State"
-    ]
-   ],
-   "mgmt_src": "slide",
-   "moat_cells": [
-    [
-     "O",
-     "Scale"
-    ],
-    [
-     "B",
-     "15+ years"
-    ],
-    [
-     "D",
-     "2–3 players"
-    ],
-    [
-     "O",
-     "The market sets it"
-    ]
-   ],
-   "scores": {
-    "roce": 6.6076,
-    "debt": 1.8745,
-    "mgmt": 0.9,
-    "moat": 5.2,
-    "debt_by_hand": false,
-    "roce_by_hand": false
-   },
-   "signals": [],
-   "total": 41.6755
-  },
-  {
    "ticker": "CHMF",
    "name": "Severstal",
    "moat": [
@@ -10190,6 +10138,80 @@
    },
    "signals": [],
    "total": 41.1629
+  },
+  {
+   "ticker": "VTBR",
+   "name": "VTB",
+   "moat": [
+    "Scale",
+    "The second bank of the country, but no edge in returns"
+   ],
+   "kind": "ROE",
+   "ret": 18.3,
+   "debt": null,
+   "cash": null,
+   "net_debt": null,
+   "ebitda": null,
+   "nd_ebitda": null,
+   "year": "2025",
+   "debt_note": null,
+   "ccy": "RUB",
+   "basis": "ROE",
+   "capital": {
+    "ratio": 10.035,
+    "min": 10.0,
+    "what": "N1.0 of the bank (Bank of Russia, form 135)",
+    "date": "2026-11-01",
+    "source": "https://www.cbr.ru/banking_sector/credit/coinfo/f135/?regnum=1000",
+    "cbr_regnum": 1000
+   },
+   "mgmt_cells": [
+    [
+     "G",
+     "State company IPO"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "R",
+     "State"
+    ],
+    [
+     "R",
+     "State"
+    ]
+   ],
+   "mgmt_src": "slide",
+   "moat_cells": [
+    [
+     "O",
+     "Scale"
+    ],
+    [
+     "B",
+     "15+ years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "O",
+     "The market sets it"
+    ]
+   ],
+   "scores": {
+    "roce": 6.6076,
+    "debt": 1.2419,
+    "mgmt": 0.9,
+    "moat": 5.2,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "signals": [],
+   "total": 40.4103
   },
   {
    "ticker": "NLMK",
@@ -19585,5 +19607,336 @@
    ],
    "mgmt": 0.0
   }
- ]
+ ],
+ "events": {
+  "NVDA": [
+   {
+    "kind": "mgmt",
+    "date": "2026-11-12",
+    "text": "8-K 5.02: a change touching the CEO",
+    "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000082/nvda-20261111.htm"
+   }
+  ],
+  "META": [],
+  "CPRT": [],
+  "VEEV": [],
+  "MSFT": [],
+  "GOOGL": [],
+  "ASML": [],
+  "TSM": [],
+  "COST": [],
+  "VRTX": [],
+  "MNST": [],
+  "ANET": [],
+  "MEDP": [],
+  "ODFL": [],
+  "PAYC": [],
+  "AAPL": [],
+  "V": [],
+  "MA": [],
+  "ADBE": [],
+  "LLY": [],
+  "KO": [],
+  "MCO": [],
+  "FAST": [],
+  "ISRG": [],
+  "FTNT": [],
+  "IBKR": [],
+  "UI": [],
+  "REGN": [],
+  "GRMN": [],
+  "TSLA": [],
+  "AMZN": [],
+  "SPGI": [],
+  "JPM": [],
+  "WMT": [],
+  "BKNG": [],
+  "MSCI": [],
+  "FICO": [],
+  "HOOD": [],
+  "HD": [],
+  "BRK-B": [
+   {
+    "kind": "mgmt",
+    "date": "2026-11-17",
+    "text": "SCHEDULE 13D/A: a 5%+ holder who means to influence the company",
+    "url": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526465884/xslSCHEDULE_13D_X02/primary_doc.xml"
+   }
+  ],
+  "XOM": [],
+  "INTC": [],
+  "NEE": [],
+  "CAT": [],
+  "LIN": [],
+  "GE": [],
+  "PLD": [],
+  "JNJ": [],
+  "ABBV": [],
+  "PG": [],
+  "SHEL": [],
+  "CVX": [],
+  "SHW": [],
+  "DUK": [],
+  "SO": [],
+  "AMT": [],
+  "SOFI": [],
+  "XYZ": [],
+  "SPCX": [],
+  "FCX": [],
+  "EQIX": [],
+  "ANT": [],
+  "AVGO": [],
+  "MU": [],
+  "AMD": [],
+  "CSCO": [],
+  "PLTR": [],
+  "BAC": [
+   {
+    "kind": "mgmt",
+    "date": "2026-11-10",
+    "text": "SCHEDULE 13D/A: a 5%+ holder who means to influence the company",
+    "url": "https://www.sec.gov/Archives/edgar/data/70858/000007085826000575/xslSCHEDULE_13D_X02/primary_doc.xml"
+   },
+   {
+    "kind": "mgmt",
+    "date": "2026-11-09",
+    "text": "SCHEDULE 13D/A: a 5%+ holder who means to influence the company",
+    "url": "https://www.sec.gov/Archives/edgar/data/70858/000007085826000570/xslSCHEDULE_13D_X02/primary_doc.xml"
+   },
+   {
+    "kind": "mgmt",
+    "date": "2026-11-03",
+    "text": "SCHEDULE 13D/A: a 5%+ holder who means to influence the company",
+    "url": "https://www.sec.gov/Archives/edgar/data/70858/000007085826000559/xslSCHEDULE_13D_X02/primary_doc.xml"
+   },
+   {
+    "kind": "mgmt",
+    "date": "2026-11-03",
+    "text": "SCHEDULE 13D/A: a 5%+ holder who means to influence the company",
+    "url": "https://www.sec.gov/Archives/edgar/data/70858/000007085826000558/xslSCHEDULE_13D_X02/primary_doc.xml"
+   },
+   {
+    "kind": "mgmt",
+    "date": "2026-11-03",
+    "text": "SCHEDULE 13D/A: a 5%+ holder who means to influence the company",
+    "url": "https://www.sec.gov/Archives/edgar/data/70858/000007085826000557/xslSCHEDULE_13D_X02/primary_doc.xml"
+   }
+  ],
+  "WFC": [],
+  "MS": [],
+  "GS": [],
+  "C": [],
+  "LRCX": [],
+  "AMAT": [],
+  "KLAC": [],
+  "MRK": [],
+  "UNH": [],
+  "NFLX": [],
+  "PANW": [],
+  "PM": [],
+  "RTX": [],
+  "ORCL": [],
+  "GEV": [],
+  "TXN": [],
+  "CRWD": [],
+  "SNDK": [],
+  "TMO": [],
+  "AMGN": [],
+  "IBM": [],
+  "CRM": [],
+  "VZ": [],
+  "APH": [],
+  "MRVL": [],
+  "STX": [],
+  "DIS": [],
+  "PEP": [],
+  "ABT": [],
+  "MCD": [],
+  "GILD": [],
+  "ROG": [],
+  "TSEM": [],
+  "AZN": [],
+  "SAP": [],
+  "SAN": [],
+  "SU": [],
+  "ALV": [
+   {
+    "kind": "mgmt",
+    "date": "2026-11-18",
+    "text": "SCHEDULE 13D/A: a 5%+ holder who means to influence the company",
+    "url": "https://www.sec.gov/Archives/edgar/data/1034670/000090266426004607/xslSCHEDULE_13D_X02/primary_doc.xml"
+   }
+  ],
+  "TTE": [],
+  "RR": [],
+  "BBVA": [],
+  "KSPI": [],
+  "MDMG": [],
+  "HEAD": [],
+  "ASTR": [
+   {
+    "kind": "mgmt",
+    "date": "2026-11-20",
+    "text": "Группа Астра увеличила долю в \"Астра ИИ\" с 26% до 80%, для расчетов по сделке были использованы акции Группы Астра» из квазиказначейского пакета — компания",
+    "url": "https://smart-lab.ru/blog/1377311.php"
+   }
+  ],
+  "CHMF": [],
+  "PHOR": [
+   {
+    "kind": "mgmt",
+    "date": "2026-11-17",
+    "text": "ФосАгро выкупила по оферте 9,625% выпуска облигаций серии БО-02-01 (2,92 млн бумаг) на сумму ₽2,92 млрд по цене 100% от номинала. Объём выпуска в обращении - ₽30,4 млрд",
+    "url": "https://smart-lab.ru/blog/1375879.php"
+   }
+  ],
+  "NLMK": [],
+  "PLZL": [],
+  "MOEX": [
+   {
+    "kind": "mgmt",
+    "date": "2026-12-02",
+    "text": "Европлан не считает делистинг вероятным после перевода бумаг на третий уровень листинга — РБК",
+    "url": "https://smart-lab.ru/blog/1382589.php"
+   },
+   {
+    "kind": "mgmt",
+    "date": "2026-12-01",
+    "text": "Набиуллина допустила размещения части акций НСПК, принадлежащих ЦБ, на бирже после продажи доли крупным инвесторам — Инвестиционный форум ВТБ \"Россия зовёт!\"",
+    "url": "https://smart-lab.ru/blog/1381847.php"
+   }
+  ],
+  "T": [
+   {
+    "kind": "mgmt",
+    "date": "2026-11-24",
+    "text": "Т-Технологии направили в ЦИАН оферту на выкуп до 100% акций компании по цене 993,05 руб за акцию",
+    "url": "https://smart-lab.ru/blog/1378920.php"
+   },
+   {
+    "kind": "mgmt",
+    "date": "2026-11-18",
+    "text": "Оферта Т-Технологий на выкуп акций Циана находится на рассмотрении в Банке России и ещё не поступила в саму компанию — Гендиректор Дмитрий Григорьев на Дне инвестора",
+    "url": "https://smart-lab.ru/blog/1376383.php"
+   },
+   {
+    "kind": "mgmt",
+    "date": "2026-11-10",
+    "text": "Финдиректор Т-Технологий: Никаких договоренностей с акционерами ЦИАНа нет, оферта публичная",
+    "url": "https://smart-lab.ru/blog/1372810.php"
+   },
+   {
+    "kind": "mgmt",
+    "date": "2026-11-06",
+    "text": "Т-Технологии объявляют о планах приобретения до 100% акций Циан по цене 993,05 руб за бумагу",
+    "url": "https://smart-lab.ru/blog/1371395.php"
+   }
+  ],
+  "SBER": [],
+  "YDEX": [
+   {
+    "kind": "mgmt",
+    "date": "2026-11-06",
+    "text": "Яндекс начал размещение акций в рамках допэмиссии по цене 3463,5 руб",
+    "url": "https://smart-lab.ru/blog/1371580.php"
+   },
+   {
+    "kind": "mgmt",
+    "date": "2026-11-05",
+    "text": "Яндекс: СД определил цену допэмиссии для программы мотивации - ₽3 463,5/акция (средневзвешенная цена на Мосбирже по итогам 2 ноября). Речь идёт о допвыпуске 11 млн акций — Раскрытие",
+    "url": "https://smart-lab.ru/blog/1371074.php"
+   }
+  ],
+  "NVTK": [],
+  "POSI": [],
+  "GMKN": [],
+  "LKOH": [],
+  "CNRU": [
+   {
+    "kind": "mgmt",
+    "date": "2026-11-30",
+    "text": "📉 Акции Циана упали более чем на 17% за два дня из-за неопределенности вокруг оферты Т-Технологий",
+    "url": "https://smart-lab.ru/blog/1381599.php"
+   },
+   {
+    "kind": "mgmt",
+    "date": "2026-11-25",
+    "text": "Леван Назаров подтвердил приобретение около 20% акций ЦИАН — Ъ",
+    "url": "https://smart-lab.ru/blog/1379638.php"
+   },
+   {
+    "kind": "mgmt",
+    "date": "2026-11-24",
+    "text": "Т-Технологии направили в ЦИАН оферту на выкуп до 100% акций компании по цене 993,05 руб за акцию",
+    "url": "https://smart-lab.ru/blog/1378920.php"
+   },
+   {
+    "kind": "mgmt",
+    "date": "2026-11-18",
+    "text": "Циан не получал официальной оферты от Альфа-Банка — Гендиректор Дмитрий Григорьев на Дне инвестора",
+    "url": "https://smart-lab.ru/blog/1376459.php"
+   },
+   {
+    "kind": "mgmt",
+    "date": "2026-11-18",
+    "text": "Гендиректор ЦИАН: Про оферту от Альфа-банка нам ничего неизвестно, мы знаем не больше, чем есть в новостях",
+    "url": "https://smart-lab.ru/blog/1376424.php"
+   },
+   {
+    "kind": "mgmt",
+    "date": "2026-11-18",
+    "text": "Оферта Т-Технологий на выкуп акций Циана находится на рассмотрении в Банке России и ещё не поступила в саму компанию — Гендиректор Дмитрий Григорьев на Дне инвестора",
+    "url": "https://smart-lab.ru/blog/1376383.php"
+   },
+   {
+    "kind": "mgmt",
+    "date": "2026-11-18",
+    "text": "Циан: по состоянию на 30 сентября было выкуплено 1 972 045 акций на сумму ₽1,2 млрд. С учетом обратного выкупа акций условное изменение фри-флоат составило 6 п.п.",
+    "url": "https://smart-lab.ru/blog/1376188.php"
+   },
+   {
+    "kind": "mgmt",
+    "date": "2026-11-10",
+    "text": "Финдиректор Т-Технологий: Никаких договоренностей с акционерами ЦИАНа нет, оферта публичная",
+    "url": "https://smart-lab.ru/blog/1372810.php"
+   },
+   {
+    "kind": "mgmt",
+    "date": "2026-11-06",
+    "text": "Т-Технологии объявляют о планах приобретения до 100% акций Циан по цене 993,05 руб за бумагу",
+    "url": "https://smart-lab.ru/blog/1371395.php"
+   }
+  ],
+  "DOMRF": [],
+  "IRAO": [],
+  "OZON": [],
+  "SNGSP": [],
+  "X5": [],
+  "MTSS": [
+   {
+    "kind": "mgmt",
+    "date": "2026-11-23",
+    "text": "МТС увеличила долю в кикшеринге Юрент до 95,1% — Ъ",
+    "url": "https://smart-lab.ru/blog/1378205.php"
+   }
+  ],
+  "MGNT": [],
+  "VTBR": [
+   {
+    "kind": "mgmt",
+    "date": "2026-11-27",
+    "text": "ВТБ запустил процедуру преимущественного права (по допэмиссии), которая завершится 30 ноября — пресс-служба",
+    "url": "https://smart-lab.ru/blog/1380444.php"
+   },
+   {
+    "kind": "mgmt",
+    "date": "2026-11-27",
+    "text": "Пьянов: ВТБ будет стараться закончить допэмиссию и закрыть сделку с RWB до конца года",
+    "url": "https://smart-lab.ru/blog/1380368.php"
+   }
+  ],
+  "VKCO": [],
+  "ROSN": [],
+  "GAZP": []
+ }
 }

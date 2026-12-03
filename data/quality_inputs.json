@@ -169,12 +169,12 @@
     "NOVO": {"ceo": "Mr. Maziar Mike Doustdar B.A.", "insiders": 5.27},
     "KSPI": {"ceo": "Mr. Mikheil N. Lomtadze", "insiders": 20.39}
   },
-  "_capital_adequacy": "Banks' total capital adequacy, the latest reported: ratio and the minimum with buffers, %. The debt score of a bank is its headroom over the minimum (center / width: an insurer's Solvency II on its own scale; US G-SIBs centre 0.5 pp -- their minimum already holds the Fed stress buffer and they keep 0.5-1 pp over it by policy). Update by hand after a bank's report.",
+  "_capital_adequacy": "Banks' total capital adequacy, the latest reported: ratio and the minimum with buffers, %. The debt score of a bank is its headroom over the minimum (cbr_regnum: fetched from the Bank of Russia -- the bank's own N1.0 (form 135), its minimum with buffers 10% for the systemically important; the rest by hand, a signal when over 6 months old; center / width: an insurer's Solvency II on its own scale; US G-SIBs centre 0.5 pp -- their minimum already holds the Fed stress buffer and they keep 0.5-1 pp over it by policy). Update by hand after a bank's report.",
   "capital_adequacy": {
-    "SBER": {"ratio": 13.2, "min": 10.0, "what": "N20.0, group", "date": "2026-09-30", "source": "https://smart-lab.ru/blog/1367765.php"},
-    "VTBR": {"ratio": 10.4, "min": 10.0, "what": "N20.0, group", "date": "2026-09-01", "source": "https://finuslugi.ru/navigator/investirovat/stat_vyplatit-li-vtb-dividendy-razbiraem-finansovyy-otchet-za-8-mesyatsev-2026-goda"},
-    "T": {"ratio": 12.9, "min": 10.0, "what": "total capital, IFRS group (N20.0 minimum)", "date": "2026-06-30", "source": "https://brokerkf.ru/invest/analytics/ideas/t-tekhnologii-silnoe-polugodie-i-otkrytyy-vopros-po-tsene-tochki/"},
-    "DOMRF": {"ratio": 14.4, "min": 11.5, "what": "N20.0, group", "date": "2026-03-31", "source": "https://raexpert.ru/releases/2026/jun18"},
+    "SBER": {"ratio": 13.2, "min": 10.0, "what": "N20.0, group", "date": "2026-09-30", "source": "https://smart-lab.ru/blog/1367765.php", "cbr_regnum": 1481},
+    "VTBR": {"ratio": 10.4, "min": 10.0, "what": "N20.0, group", "date": "2026-09-01", "source": "https://finuslugi.ru/navigator/investirovat/stat_vyplatit-li-vtb-dividendy-razbiraem-finansovyy-otchet-za-8-mesyatsev-2026-goda", "cbr_regnum": 1000},
+    "T": {"ratio": 12.9, "min": 10.0, "what": "total capital, IFRS group (N20.0 minimum)", "date": "2026-06-30", "source": "https://brokerkf.ru/invest/analytics/ideas/t-tekhnologii-silnoe-polugodie-i-otkrytyy-vopros-po-tsene-tochki/", "cbr_regnum": 2673},
+    "DOMRF": {"ratio": 14.4, "min": 10.0, "what": "N20.0, group", "date": "2026-03-31", "source": "https://raexpert.ru/releases/2026/jun18", "cbr_regnum": 2312},
     "KSPI": {"ratio": 14.1, "min": 12.0, "what": "k2, National Bank of Kazakhstan basis", "date": "2026-06-30", "source": "https://www.stocktitan.net/sec-filings/KSPI/6-k-joint-stock-co-kaspi-kz-current-report-foreign-issuer-1a2fdb74682c.html"},
     "SOFI": {"ratio": 17.0, "min": 10.5, "what": "total risk-based capital", "date": "2026-09-30", "source": "https://www.tikr.com/blog/sofi-says-its-2027-plan-needs-no-new-capital-so-why-is-its-capital-ratio-falling"},
     "BAC": {"ratio": 10.9, "min": 10.0, "what": "CET1, standardized", "date": "2026-09-30", "source": "https://www.sec.gov/Archives/edgar/data/0000070858/000007085826000548/bac-20260930.htm", "center": 0.5},

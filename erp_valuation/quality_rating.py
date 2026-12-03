@@ -40,7 +40,8 @@ The numbers:
     regulated or locked in long leases, a high debt is their norm -- the centre at 6.5x, where
     their risk starts as 2x is for the others, 0.75 wide (5 -> 8.8, 6.5 -> 5, 8 -> 1.2).
     Banks: debt is their raw material -- the capital adequacy ratio's headroom over its
-    minimum with buffers instead (quality_inputs.json, from their latest reports), a
+    minimum with buffers instead: Russian banks' own N1.0 fetched from the Bank of Russia (form 135,
+    monthly), the rest from their reports by hand (quality_inputs.json; a signal once over 6 months old), a
     sigmoid around 1.5 pp, 0.75 wide (0.4 pp -> 1.9, 2 pp -> 6.6, 3 pp -> 8.8); US G-SIBs
     around 0.5 pp (the Fed's stress buffer is in their minimum, they keep 0.5-1 pp over it).
     Telecoms: centre 3.5x, 0.6 wide (steady subscriptions). Caterpillar and IBM: the debt
@@ -179,6 +180,94 @@ def yahoo_people(ticker: str) -> dict | None:
     ceo = next((o.get("name") for o in officers if re.search(r"\bCEO\b|Chief Executive", o.get("title", ""))), None)
     ins = r.get("majorHoldersBreakdown", {}).get("insidersPercentHeld", {}).get("raw")
     return {"ceo": " ".join(ceo.split()) if ceo else None, "insiders": None if ins is None else round(100 * ins, 2)}
+
+
+def cbr_n10(regnum: int) -> dict | None:
+    """A Russian bank's own N1.0 (total capital adequacy) from the Bank of Russia's form 135, the latest
+    month published (it comes out with a ~1 month lag): {"ratio", "date"}."""
+    today = date.today()
+    for back in range(0, 4):
+        y, m = today.year, today.month - back
+        while m <= 0:
+            y, m = y - 1, m + 12
+        dt = f"{y}-{m:02d}-01"
+        html = fetch(f"https://www.cbr.ru/banking_sector/credit/coinfo/f135/?regnum={regnum}&dt={dt}")
+        text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html))
+        hit = re.search(r"Н1\.0 ([\d]+,[\d]+)", text)
+        if hit:
+            return {"ratio": float(hit.group(1).replace(",", ".")), "date": dt}
+    return None
+
+
+# ---- events: what may have changed a hand grade (management, owners) -- shown to check by hand ----
+EVENT_DAYS = 30
+SEC_UA = {"User-Agent": "erp-quality-rating research-script contact@example.com"}   # SEC asks for a contact
+# a change at the top or in the owners -- not any headline quoting the CEO
+_ROLE = r"(?:гендиректор\w*|генеральн\w+ директор\w*|председател\w+ (?:правления|совета)|президент\w* компании|CEO)"
+RU_EVENT_WORDS = re.compile(
+    r"(?:назнач\w*|покин\w*|покида\w*|уход\w*|уйд\w*|ушел|ушёл|отставк\w*|освобо\w*|избра\w*|сменит\w*|смена|новы\w+|нового)"
+    r"\W+(?:\w+\W+){0,3}" + _ROLE + r"|" + _ROLE + r"\W+(?:\w+\W+){0,3}(?:покида\w*|уход\w*|уйд\w*|ушел|ушёл|отставк\w*|назнач\w*|сменил\w*)|"
+    r"(?:купил\w*|приобр\w*|продал\w*|продаж\w*|увеличил\w*|сократил\w*|снизил\w*|нарастил\w*)\W+(?:\w+\W+){0,4}(?:дол\w+|пакет\w*|\d+[,.]?\d*\s*% акций)|"
+    r"оферт\w*|выкуп\w* (?:до|акций у)|допэмисси\w*|\bSPO\b|делистинг\w*|национализ\w*|смена (?:собственник|акционер|владельц)\w*|сменил\w* (?:собственник|акционер|владельц)\w*",
+    re.I)
+
+
+def sec_get(url: str) -> str:
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=SEC_UA), timeout=60) as r:
+                return r.read().decode("utf-8", errors="replace")
+        except Exception:
+            if attempt == 2:
+                raise
+            time.sleep(2)
+
+
+def sec_events(cik: int, since: date) -> list[dict]:
+    """A US company's filings since `since` that touch the management or the owners: an 8-K item 5.02
+    naming the CEO (a change of the chief executive), an 8-K item 2.01 (an acquisition done), a Schedule
+    13D (a holder of 5%+ who means to influence the company)."""
+    sub = json.loads(sec_get(f"https://data.sec.gov/submissions/CIK{cik:010d}.json"))["filings"]["recent"]
+    out = []
+    for form, day, items, acc, doc in zip(sub["form"], sub["filingDate"], sub["items"], sub["accessionNumber"], sub["primaryDocument"]):
+        if date.fromisoformat(day) < since:
+            break
+        url = f"https://www.sec.gov/Archives/edgar/data/{cik}/{acc.replace('-', '')}/{doc}"
+        if form == "8-K" and "5.02" in (items or ""):
+            # 5.02 is also every director and pay plan: only the ones about the chief executive
+            text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", sec_get(url))).replace("&#8217;", "'").replace("&#160;", " ")
+            # "Chief Executive Officer" next to a change of the person (not a pay plan naming the CEO); the
+            # sentence itself goes into the signal: a departure and a return read differently
+            hit = re.search(r"(?:appoint|reappoint|reinstat|return|resign|retire|succe(?:ed|ssor)|step(?:ped|s)? down|depart|named|elect|promot)\w*\W+(?:\w+\W+){0,12}(?:as\s+)?(?:the\s+)?(?:Company's\s+)?(?:\w+'s\s+)?(?:President and\s+|President,\s+)?Chief Executive Officer"
+                            r"|Chief Executive Officer\W+(?:\w+\W+){0,8}(?:will\s+)?(?:resign|retire|step(?:ped|s)? down|depart)", text, re.I)
+            if hit:
+                start = max(text.rfind(". ", 0, hit.start()) + 2, hit.start() - 250)
+                end = text.find(". ", hit.end())
+                sentence = text[start:end + 1 if end > 0 else hit.end() + 150].strip()
+                out.append({"kind": "mgmt", "date": day, "text": "8-K 5.02: " + sentence[:300], "url": url})
+            time.sleep(0.15)
+        elif form == "8-K" and "2.01" in (items or ""):
+            out.append({"kind": "moat", "date": day, "text": "8-K 2.01: an acquisition or a sale completed", "url": url})
+        elif form in ("SC 13D", "SCHEDULE 13D", "SC 13D/A", "SCHEDULE 13D/A"):
+            out.append({"kind": "mgmt", "date": day, "text": f"{form}: a 5%+ holder who means to influence the company", "url": url})
+    return out
+
+
+def smartlab_events(ticker: str, since: date) -> list[dict]:
+    """A Russian company's news on smart-lab since `since` whose headline is about the management or the
+    owners (a new CEO or chairman, a stake bought or sold, an offer, an SPO, sanctions)."""
+    html = fetch(f"https://smart-lab.ru/forum/news/{ticker}/")
+    out, today = [], date.today()
+    for d, m, href, title in re.findall(r'(\d{2})/(\d{2})\s*<a href="(/blog/[^"]+)" title="([^"]+)"', html):
+        day = date(today.year, int(m), int(d))
+        if day > today:   # the list shows day/month only: a later date is last year's
+            day = date(today.year - 1, int(m), int(d))
+        if day < since:
+            continue
+        title = title.replace("&quot;", '"').replace("&laquo;", "«").replace("&raquo;", "»")
+        if RU_EVENT_WORDS.search(title):
+            out.append({"kind": "mgmt", "date": day.isoformat(), "text": title[:200], "url": "https://smart-lab.ru" + href})
+    return out
 
 
 def roce_score(r):   # 0..10
@@ -368,7 +457,37 @@ def main():
                 print(f"people {t}: {e} -- the previous run's kept", file=sys.stderr)
                 people[t] = old.get("people", {}).get(t)
             time.sleep(0.4)
-    out = {"updated": date.today().isoformat(), "weights": cfg["weights"], "raw": raw, "people": people}
+    cbr = old.get("cbr", {}) if offline else {}
+    if not offline:
+        for t, ca in cfg["capital_adequacy"].items():
+            if ca.get("cbr_regnum"):
+                try:
+                    cbr[t] = cbr_n10(ca["cbr_regnum"]) or old.get("cbr", {}).get(t)
+                except Exception as e:
+                    print(f"cbr {t}: {e} -- the previous run's kept", file=sys.stderr)
+                    cbr[t] = old.get("cbr", {}).get(t)
+    events = old.get("events", {}) if offline else {}
+    if not offline:
+        since = date.today().fromordinal(date.today().toordinal() - EVENT_DAYS)
+        try:
+            ciks = {v["ticker"]: v["cik_str"] for v in json.loads(sec_get("https://www.sec.gov/files/company_tickers.json")).values()}
+        except Exception as e:
+            print(f"sec tickers: {e}", file=sys.stderr)
+            ciks = {}
+        for t in cfg["us"]:
+            if t in ciks:
+                try:
+                    events[t] = sec_events(ciks[t], since)
+                except Exception as e:
+                    print(f"sec {t}: {e}", file=sys.stderr)
+                time.sleep(0.15)
+        for t, c in cfg["ru"].items():
+            try:
+                events[t] = smartlab_events(c.get("smartlab", t), since)
+            except Exception as e:
+                print(f"smart-lab news {t}: {e}", file=sys.stderr)
+            time.sleep(0.5)
+    out = {"updated": date.today().isoformat(), "weights": cfg["weights"], "raw": raw, "people": people, "cbr": cbr, "events": events}
     for market in ("ru", "us"):
         rows = []
         for t, c in cfg[market].items():
@@ -407,6 +526,10 @@ def main():
                     s_roce = 10 / (1 + math.exp(-(val - sub["center"]) / sub["width"]))
             nd = row.get("nd_ebitda")
             ca = cfg["capital_adequacy"].get(t)
+            if ca and ca.get("cbr_regnum") and cbr.get(t):
+                # the Bank of Russia's monthly figure over the hand-set one
+                ca = {**ca, **cbr[t], "what": "N1.0 of the bank (Bank of Russia, form 135)",
+                      "source": f"https://www.cbr.ru/banking_sector/credit/coinfo/f135/?regnum={ca['cbr_regnum']}"}
             if ca:   # a bank: debt is its raw material -- its capital cushion instead
                 row["capital"] = ca
                 s_debt = capital_score(ca["ratio"] - ca["min"], ca.get("center", 1.5), ca.get("width", 0.75))
@@ -439,6 +562,11 @@ def main():
             row["scores"] = {"roce": s_roce, "debt": s_debt, "mgmt": s_mgmt, "moat": s_moat,
                              "debt_by_hand": nd is None and not ca, "roce_by_hand": row["ret"] is None}
             row["signals"] = signals(t, c, r, people.get(t) if market == "us" else None, cfg)
+            # filings and news of the last 30 days about the management or the owners
+            row["signals"] += [{"kind": e["kind"], "text": f"{e['date']}: {e['text']}", "url": e["url"]} for e in events.get(t, [])]
+            if row.get("capital") and (date.today() - date.fromisoformat(row["capital"]["date"])).days > 183:
+                # a hand-set capital ratio over half a year old: time to take the bank's latest report
+                row["signals"].append({"kind": "data", "text": f"capital adequacy as of {row['capital']['date']}: over 6 months old, update quality_inputs.json"})
             row["total"] = 10 * (w["roce"] * s_roce + w["debt"] * s_debt + w["mgmt"] * s_mgmt + w["moat"] * s_moat)
             rows.append(row)
         rows.sort(key=lambda x: -x["total"])
