@@ -15,9 +15,10 @@ const qRoceClass = r => r == null ? 'q-R' : r === 'inf' || r >= 30 ? 'q-B' : r >
 const qDebtClass = x => x == null ? '' : x <= 0 ? 'q-B' : x < 1 ? 'q-G' : x < 2 ? 'q-Y' : x < 3 ? 'q-O' : 'q-R';
 const qNum = (x, d = 1) => x == null ? '—' : Number(x).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 const qPct = r => r == null ? '—' : r === 'inf' ? 'capital ≤ 0' : `${Math.round(r)}%`;
-const qName = r => `<td class="ticker">${r.name} <span class="q-tk">${r.ticker}</span>${r.ccy && !['USD', 'RUB'].includes(r.ccy) ? ` <span class="q-own" title="The report's sums are in ${r.ccy}">${r.ccy}</span>` : ''}${r.weights_as === 'ru' ? ' <span class="q-own" title="Judged as a CIS company: the Russian weights and ROE scale">RU weights</span>' : ''}${r.mgmt_src === 'own' ? ' <span class="q-own" title="Not on the lecture\'s slide: graded by the same questions">own grade</span>' : ''}</td>`;
+const qName = r => `<td class="ticker">${r.name} <span class="q-tk">${r.ticker}</span>${r.weights_as === 'ru' ? ' <span class="q-own" title="Judged as a CIS company: the Russian weights and ROE scale">RU weights</span>' : ''}</td>`;
 const qScore = s => s == null ? '<td class="q-c" title="REIT / utility: ROCE does not apply, its weight spread over the rest">n/a</td>' : `<td class="q-c ${qScoreClass(s)}">${qNum(s)}</td>`;
 const Q_MARKETS = ['ru', 'us', 'eu', 'asia'];
+const qYear = r => `${r.year || '—'}${r.ccy && !['USD', 'RUB'].includes(r.ccy) ? `<br><span class="q-sub">sums in ${r.ccy}</span>` : ''}`;
 const qMarket = m => ({ ru: 'Russia', us: 'US', eu: 'Europe', asia: 'Asia and CIS' })[m];
 // the sums are in each report's currency outside Russia and the US (marked on the row)
 const qCcy = m => m === 'ru' ? 'bn ₽' : m === 'us' ? 'bn $' : 'bn';
@@ -66,12 +67,12 @@ function qRoce(d) {
     return `<div class="section-title">${qMarket(m)}</div>` + qTable(
       ['Company', `EBIT, ${ccy}`, `Capital employed<br><span class="q-sub">${cap}</span>`, 'ROCE', 'Capital without cash', 'ROCE without cash', 'Report', 'Score'],
       roce.map(r => `<tr>${qName(r)}<td>${qNum(r.ebit)}</td><td>${qNum(r.cap)}</td><td class="q-c ${qRoceClass(r.roce)}">${qPct(r.roce)}</td>`
-        + `<td>${qNum(r.cap_nocash)}</td><td class="q-c ${qRoceClass(r.roce_nocash)}">${qPct(r.roce_nocash)}</td><td>${r.year}</td>`
+        + `<td>${qNum(r.cap_nocash)}</td><td class="q-c ${qRoceClass(r.roce_nocash)}">${qPct(r.roce_nocash)}</td><td>${qYear(r)}</td>`
         + `<td title="${r.basis}"><b>${qNum(r.scores.roce)}</b><br><span class="q-sub"${r.bank_funds ? ` title="${r.bank_funds.what}: ${qNum(r.bank_funds.value)} bn ₽ (${r.bank_funds.date}) out of the debt"` : ''}>${r.roce_sub ? `${r.roce_sub.label}: ${qNum(r.roce_sub.value)}%` : r.roce_exbank != null ? `${r.basis}: ${qPct(r.roce_exbank)}` : r.basis}</span></td></tr>`))
       + (subs.length ? `<p class="note">REITs and utilities: ROCE is low by design for them -- their industry's measure instead, against ~their cost of capital.</p>` + qTable(
         ['Company', 'Measure', 'Value', 'Centre', 'ROCE (for reference)', 'Report', 'Score'],
         subs.map(r => `<tr>${qName(r)}<td class="q-text">${r.roce_sub.label}</td><td class="q-c ${qScoreClass(r.scores.roce)}">${qNum(r.roce_sub.value)}%</td>`
-          + `<td>~${qNum(r.roce_sub.center)}%</td><td>${qPct(r.roce)}</td><td>${r.year}</td><td><b>${qNum(r.scores.roce)}</b></td></tr>`)) : '')
+          + `<td>~${qNum(r.roce_sub.center)}%</td><td>${qPct(r.roce)}</td><td>${qYear(r)}</td><td><b>${qNum(r.scores.roce)}</b></td></tr>`)) : '')
       + (roe.length ? `<p class="note">Banks and exchanges: ROE instead of ROCE.</p>` + qTable(['Company', 'ROE', 'Report', 'Score'],
         roe.map(r => `<tr>${qName(r)}<td class="q-c ${qRoceClass(r.ret)}">${qPct(r.ret)}</td><td>${r.year || '—'}</td><td><b>${qNum(r.scores.roce)}</b></td></tr>`)) : '');
   }).join('');
@@ -87,7 +88,7 @@ function qDebt(d) {
     return `<div class="section-title">${qMarket(m)}</div>` + qTable(
       ['Company', `Debt, ${ccy}`, 'Cash', 'Net debt', 'EBITDA', 'Net debt / EBITDA', 'Report', 'Score'],
       rows.map(r => `<tr>${qName(r)}<td${r.debt_note ? ` title="${r.debt_note}"` : ''}>${qNum(r.debt)}${r.debt_note ? '*' : ''}</td><td>${qNum(r.cash)}</td>`
-        + `<td>${qNum(r.net_debt)}</td><td>${qNum(r.ebitda)}</td><td class="q-c ${r.debt_regulated || r.debt_telecom ? '' : qDebtClass(r.nd_ebitda)}">${qNum(r.nd_ebitda)}${r.debt_regulated ? '<br><span class="q-sub">REIT / utility</span>' : r.debt_telecom ? '<br><span class="q-sub">telecom</span>' : ''}</td><td>${r.year}</td>`
+        + `<td>${qNum(r.net_debt)}</td><td>${qNum(r.ebitda)}</td><td class="q-c ${r.debt_regulated || r.debt_telecom ? '' : qDebtClass(r.nd_ebitda)}">${qNum(r.nd_ebitda)}${r.debt_regulated ? '<br><span class="q-sub">REIT / utility</span>' : r.debt_telecom ? '<br><span class="q-sub">telecom</span>' : ''}</td><td>${qYear(r)}</td>`
         + `<td><b>${qNum(r.scores.debt)}</b></td></tr>`))
       + (banks.length ? `<p class="note">Banks: debt is their raw material. Instead: capital adequacy over its minimum with buffers.</p>` + qTable(
         ['Bank', 'Capital adequacy', 'Minimum', 'Headroom, pp', 'Ratio', 'As of', 'Score'],

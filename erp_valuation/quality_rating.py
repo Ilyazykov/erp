@@ -212,6 +212,17 @@ RU_EVENT_WORDS = re.compile(
     re.I)
 
 
+# the company's names in Russian headlines: smart-lab's feed of a ticker carries the market's news too
+RU_STEMS = {
+    "SBER": r"Сбер", "VTBR": r"ВТБ", "T": r"Т-Технолог|Т-Банк|ТБанк|Тинькофф", "DOMRF": r"ДОМ\.?РФ", "MOEX": r"Мосбирж|Московск\w+ бирж",
+    "YDEX": r"Яндекс", "OZON": r"Озон|Ozon", "MTSS": r"МТС", "MGNT": r"Магнит", "X5": r"X5|Икс 5|ИКС 5|Пятёрочк|Пятерочк",
+    "HEAD": r"HeadHunter|Хедхантер|hh\.ru", "CNRU": r"Циан|ЦИАН", "POSI": r"Positive|Позитив", "ASTR": r"Астра",
+    "MDMG": r"Мать и дитя|МД Медикал|MD Medical", "PLZL": r"Полюс", "GMKN": r"Норникел|Норильск", "PHOR": r"ФосАгро",
+    "CHMF": r"Северстал", "NLMK": r"НЛМК", "LKOH": r"Лукойл|ЛУКОЙЛ", "ROSN": r"Роснефт", "GAZP": r"Газпром(?!\s*нефт)",
+    "NVTK": r"Новатэк|НОВАТЭК", "SNGSP": r"Сургут", "IRAO": r"Интер РАО", "VKCO": r"\bVK\b|ВКонтакте",
+}
+
+
 def sec_get(url: str) -> str:
     for attempt in range(3):
         try:
@@ -223,7 +234,7 @@ def sec_get(url: str) -> str:
             time.sleep(2)
 
 
-def sec_events(cik: int, since: date) -> list[dict]:
+def sec_events(cik: int, since: date, name: str = "") -> list[dict]:
     """A US company's filings since `since` that touch the management or the owners: an 8-K item 5.02
     naming the CEO (a change of the chief executive), an 8-K item 2.01 (an acquisition done), a Schedule
     13D (a holder of 5%+ who means to influence the company)."""
@@ -248,12 +259,17 @@ def sec_events(cik: int, since: date) -> list[dict]:
             time.sleep(0.15)
         elif form == "8-K" and "2.01" in (items or ""):
             out.append({"kind": "moat", "date": day, "text": "8-K 2.01: an acquisition or a sale completed", "url": url})
-        elif form in ("SC 13D", "SCHEDULE 13D", "SC 13D/A", "SCHEDULE 13D/A"):
-            out.append({"kind": "mgmt", "date": day, "text": f"{form}: a 5%+ holder who means to influence the company", "url": url})
+        elif form in ("SC 13D", "SCHEDULE 13D"):
+            # a new 5%+ holder who means to influence -- only if this company is the issuer, not the filer
+            # (a bank or Berkshire files 13Ds about the companies it holds); amendments are left out
+            head = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", sec_get(url)))[:6000]
+            if name and re.search(re.escape(name.split()[0]), head, re.I) and re.search(r"Name of Issuer|issuer", head, re.I):
+                out.append({"kind": "mgmt", "date": day, "text": f"{form}: a new 5%+ holder who means to influence the company", "url": url})
+            time.sleep(0.15)
     return out
 
 
-def smartlab_events(ticker: str, since: date) -> list[dict]:
+def smartlab_events(ticker: str, since: date, stems: str = "") -> list[dict]:
     """A Russian company's news on smart-lab since `since` whose headline is about the management or the
     owners (a new CEO or chairman, a stake bought or sold, an offer, an SPO, sanctions)."""
     html = fetch(f"https://smart-lab.ru/forum/news/{ticker}/")
@@ -265,7 +281,8 @@ def smartlab_events(ticker: str, since: date) -> list[dict]:
         if day < since:
             continue
         title = title.replace("&quot;", '"').replace("&laquo;", "«").replace("&raquo;", "»")
-        if RU_EVENT_WORDS.search(title):
+        if RU_EVENT_WORDS.search(title) and not re.search(r"облигац|купон", title, re.I) and (
+                not stems or re.search(stems, title, re.I)):
             out.append({"kind": "mgmt", "date": day.isoformat(), "text": title[:200], "url": "https://smart-lab.ru" + href})
     return out
 
@@ -477,13 +494,13 @@ def main():
         for t in cfg["us"]:
             if t in ciks:
                 try:
-                    events[t] = sec_events(ciks[t], since)
+                    events[t] = sec_events(ciks[t], since, cfg["us"][t]["name"])
                 except Exception as e:
                     print(f"sec {t}: {e}", file=sys.stderr)
                 time.sleep(0.15)
         for t, c in cfg["ru"].items():
             try:
-                events[t] = smartlab_events(c.get("smartlab", t), since)
+                events[t] = smartlab_events(c.get("smartlab", t), since, RU_STEMS.get(t, ""))
             except Exception as e:
                 print(f"smart-lab news {t}: {e}", file=sys.stderr)
             time.sleep(0.5)
