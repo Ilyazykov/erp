@@ -362,7 +362,8 @@ try { qrState = { ...QR_DEFAULT, ...JSON.parse(localStorage.getItem('qrsel_state
 const QR_GICS = { Financials: 'Financials', 'Oil & gas': 'Energy', 'Metals & materials': 'Materials', 'Internet & telecom': 'Communication Services',
   IT: 'Information Technology', Consumer: 'Consumer Discretionary', 'Health care': 'Health Care', Power: 'Utilities', 'Real estate': 'Real Estate',
   'Industrials & transport': 'Industrials' };
-let qrBase = null;     // the remembered variant; null: today's base weights
+let qrBase = null;     // what "was" compares with: the tab as it opened, or what Remember kept
+let qrVsBase = false;  // "Compare with today's base" pressed: today's base weights instead
 let qrNow = null;      // today's base weights of the Russian stocks (target_weights_base.json), the funds out, to 100%
 const QR_FUNDS = new Set(['TRND', 'AKME', 'AKFN']);
 
@@ -418,12 +419,13 @@ function qRuSelection(d) {
   const c = qrCompute(d);
   const nowSec = {};
   d.ru.forEach(r => { if (r.sector) nowSec[r.sector] = (nowSec[r.sector] || 0) + (c.now[r.ticker] || 0); });
-  const was = qrBase || { stk: c.now, sec: nowSec };
   window.__qrNow = { stk: Object.fromEntries(c.live.map(x => [x.t, x.w])), sec: { ...c.secW } };
+  if (!qrBase) qrBase = window.__qrNow;
+  const was = qrVsBase ? { stk: c.now, sec: nowSec } : qrBase;
   const fw = w => (w < 1 ? w.toFixed(2) : w.toFixed(1)) + '%';
   const bar = Object.entries(QR_OPTS).map(([k, [lbl, vals]]) => `<span class="qs-opt"><span>${lbl}:</span>${vals.map(([v, n]) =>
     `<button type="button" class="btn${qrState[k] === v ? ' primary' : ''}" data-qr="${k}" data-v="${v}">${n}</button>`).join('')}</span>`).join('')
-    + `<span class="qs-opt"><button type="button" class="btn" id="qr_remember">Remember for comparison</button><button type="button" class="btn" id="qr_vsbase">Compare with today's base</button><button type="button" class="btn" id="qr_reset">Defaults</button></span>`;
+    + `<span class="qs-opt"><button type="button" class="btn" id="qr_remember">Remember for comparison</button><button type="button" class="btn" id="qr_vsbase">${qrVsBase ? 'Compare with what was' : "Compare with today's base"}</button><button type="button" class="btn" id="qr_reset">Defaults</button></span>`;
   const stk = c.live.slice().sort((a, b) => b.w - a.w);
   const secs = Object.entries(c.secW).sort((a, b) => b[1] - a[1]);
   // the site's sector colours, each Russian sector by its GICS counterpart (QR_GICS)
@@ -434,7 +436,7 @@ function qRuSelection(d) {
   const colOf = Object.fromEntries(stk.map((x, i) => [x.t, col(i)]));
   const stkParts = stk.map((x, i) => ({ k: x.t, label: `${x.t}${x.held ? ' · held' : ''}`, w: x.w, col: col(i),
     tip: `<b>${x.r.name}</b> (${x.t}): ${fw(x.w)}<br>${x.sec}, quality ${Math.round(x.q)}${x.rel ? `, price ×${x.rel.toFixed(2)} vs usual` : ''}` }));
-  const head = `<div class="section-title">Portfolio: ${stk.length} stocks, ${secs.length} sectors <span class="q-sub">· "was": ${qrBase ? 'the remembered variant' : "today's base weights (no funds, to 100%)"}</span></div>`;
+  const head = `<div class="section-title">Portfolio: ${stk.length} stocks, ${secs.length} sectors <span class="q-sub">· "was": ${qrVsBase ? "today's base weights (no funds, to 100%)" : 'as the tab opened, or as remembered'}</span></div>`;
   const rings = `<div class="qs-rings">${qsRing('By sector', secParts, `${secs.length} sectors`, was.sec)}${qsRing('By stock', stkParts, `${stk.length} stocks`, was.stk)}</div>`;
   const note = `<p class="note">The Russian companies of the rating. The share by the quality curve (the total with politics)${qrState.tilt ? ', tilted by the price: the earnings yield at today\'s MOEX price against the median of its measure (' + Object.entries(c.med).map(([k, v]) => `${k} ${v.toFixed(1)}%`).join(', ') + '); a loss counts as the dearest' : ''}. The filters never drop what's in today's base; "at least in a sector" makes the count up with the best of the filtered-out; then each sector up to the minimum, taken from the others pro rata. An experiment: the base weights are not changed.</p>`;
   const sections = secs.map(([sec, sw]) => {
@@ -467,8 +469,8 @@ function qrBind() {
     qDraw();
   }));
   const on = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
-  on('qr_remember', () => { qrBase = window.__qrNow; qDraw(); });
-  on('qr_vsbase', () => { qrBase = null; qDraw(); });
+  on('qr_remember', () => { qrBase = window.__qrNow; qrVsBase = false; qDraw(); });
+  on('qr_vsbase', () => { qrVsBase = !qrVsBase; qDraw(); });
   on('qr_reset', () => { qrState = { ...QR_DEFAULT }; try { localStorage.removeItem('qrsel_state'); } catch (e) { /* fine */ } qDraw(); });
 }
 
