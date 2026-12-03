@@ -170,8 +170,8 @@ _crumb = None
 _opener = None
 
 
-def yahoo_people(ticker: str) -> dict | None:
-    """The CEO's name and the insiders' share, from Yahoo's quote summary (needs a cookie and a crumb)."""
+def yahoo_summary(ticker: str, modules: str) -> dict:
+    """Yahoo's quote summary (needs a cookie and a crumb, got once)."""
     global _crumb, _opener
     import http.cookiejar
     if _opener is None:
@@ -181,8 +181,32 @@ def yahoo_people(ticker: str) -> dict | None:
         except Exception:
             pass   # a 404 that still sets the cookie
         _crumb = _opener.open(urllib.request.Request("https://query1.finance.yahoo.com/v1/test/getcrumb", headers=UA), timeout=30).read().decode()
-    url = f"https://query2.finance.yahoo.com/v10/finance/quoteSummary/{ticker}?modules=assetProfile,majorHoldersBreakdown&crumb={_crumb}"
-    r = json.loads(_opener.open(urllib.request.Request(url, headers=UA), timeout=30).read())["quoteSummary"]["result"][0]
+    url = f"https://query2.finance.yahoo.com/v10/finance/quoteSummary/{ticker}?modules={modules}&crumb={_crumb}"
+    return json.loads(_opener.open(urllib.request.Request(url, headers=UA), timeout=30).read())["quoteSummary"]["result"][0]
+
+
+def yahoo_price(ticker: str) -> dict | None:
+    """The market cap now, bn, in its quote currency (an ADR's in USD while its report is in TWD)."""
+    pr = yahoo_summary(ticker, "price").get("price", {})
+    mcap, ccy = (pr.get("marketCap") or {}).get("raw"), pr.get("currency")
+    if not mcap or not ccy:
+        return None
+    # London quotes in pence, but Yahoo's market cap there is in pounds already (Rolls-Royce: 116 bn)
+    ccy = {"GBp": "GBP", "GBX": "GBP", "ZAc": "ZAR", "ILA": "ILS"}.get(ccy, ccy)
+    return {"mcap": mcap / 1e9, "ccy": ccy, "date": date.today().isoformat()}
+
+
+def fx_rate(a: str, b: str) -> float:
+    """How many b one a buys, Yahoo's last close."""
+    if a == b:
+        return 1.0
+    d = json.loads(fetch(f"https://query1.finance.yahoo.com/v8/finance/chart/{a}{b}=X?range=5d&interval=1d"))
+    return d["chart"]["result"][0]["meta"]["regularMarketPrice"]
+
+
+def yahoo_people(ticker: str) -> dict | None:
+    """The CEO's name and the insiders' share, from Yahoo's quote summary."""
+    r = yahoo_summary(ticker, "assetProfile,majorHoldersBreakdown")
     officers = r.get("assetProfile", {}).get("companyOfficers", [])
     ceo = next((o.get("name") for o in officers if re.search(r"\bCEO\b|Chief Executive", o.get("title", ""))), None)
     ins = r.get("majorHoldersBreakdown", {}).get("insidersPercentHeld", {}).get("raw")
@@ -445,6 +469,27 @@ def signals(t, c, raw_r, people, cfg):
     return out
 
 
+def value(t, r, row, pr, cfg, fx):
+    """The earnings yield at today's price, %: what the business earns per unit of what it costs.
+    EBIT / EV (EV = market cap + debt - cash, in the report's currency); a bank or insurer: net income /
+    market cap (its debt is its raw material); a REIT or utility: EBITDA / EV (depreciation is their big cost
+    that isn't a cash one)."""
+    k = (pr["ccy"], row["ccy"])
+    if k not in fx:
+        fx[k] = fx_rate(*k)
+    mcap = pr["mcap"] * fx[k]
+    debt, cash = row.get("debt") or 0, row.get("cash") or 0
+    ev = mcap + debt - cash
+    if row.get("kind") == "ROE":
+        metric, earn, base = "E/P", r.get("NetIncome"), mcap
+    elif any(t in g["tickers"] for g in cfg["roce_substitute"].values()):
+        metric, earn, base = "EBITDA/EV", r.get("EBITDA"), ev
+    else:
+        metric, earn, base = "EBIT/EV", r.get("EBIT"), ev
+    return {"metric": metric, "mcap": mcap, "ev": ev, "price_date": pr["date"],
+            "yield": 100 * earn / base if earn is not None and base and base > 0 else None}
+
+
 def mgmt_from_cells(cells, cfg):   # 0..10
     v = cfg["mgmt_cell_values"]
     return 10 * sum(w * v[c] for w, (c, _) in zip(cfg["mgmt_column_weights"], cells))
@@ -515,6 +560,16 @@ def main():
                 except Exception as e:
                     print(f"cbr {t}: {e} -- the previous run's kept", file=sys.stderr)
                     cbr[t] = old.get("cbr", {}).get(t)
+    # the price: each foreign company's market cap now (for the earnings yield against its quality)
+    prices = old.get("prices", {}) if offline else {}
+    if not offline:
+        for t in cfg["us"]:
+            try:
+                prices[t] = yahoo_price(cfg["us"][t].get("yahoo", t)) or old.get("prices", {}).get(t)
+            except Exception as e:
+                print(f"price {t}: {e} -- the previous run's kept", file=sys.stderr)
+                prices[t] = old.get("prices", {}).get(t)
+            time.sleep(0.3)
     events = old.get("events", {}) if offline else {}
     if not offline:
         since = date.today().fromordinal(date.today().toordinal() - EVENT_DAYS)
@@ -536,7 +591,8 @@ def main():
             except Exception as e:
                 print(f"smart-lab news {t}: {e}", file=sys.stderr)
             time.sleep(0.5)
-    out = {"updated": date.today().isoformat(), "weights": cfg["weights"], "weights_without_politics": cfg["weights_without_politics"], "raw": raw, "people": people, "cbr": cbr, "events": events}
+    fx = {}
+    out = {"updated": date.today().isoformat(), "weights": cfg["weights"], "weights_without_politics": cfg["weights_without_politics"], "raw": raw, "people": people, "cbr": cbr, "events": events, "prices": prices}
     for market in ("ru", "us"):
         rows = []
         for t, c in cfg[market].items():
@@ -641,8 +697,18 @@ def main():
                 # a hand-set capital ratio over half a year old: time to take the bank's latest report
                 row["signals"].append({"kind": "data", "text": f"capital adequacy as of {row['capital']['date']}: over 6 months old, update quality_inputs.json"})
             row["scores"]["politics"] = s_pol
+            if market == "us":   # the GICS sector (the Foreign selection view splits the basket's sector shares)
+                row["sector"] = next((k for k, v in cfg["gics_sector"].items() if t in v), None)
+            pr = prices.get(t) if market == "us" else None
+            if pr and r and row.get("ccy"):
+                row["value"] = value(t, r, row, pr, cfg, fx)
             row["total"] = 10 * (w["roce"] * s_roce + w["debt"] * s_debt + w["mgmt"] * s_mgmt + w["moat"] * s_moat
                                  + w.get("politics", 0) * (s_pol or 0))
+            cr = next((dict(v, country=k) for k, v in cfg["country_risk"].items() if not k.startswith("_") and t in v["tickers"]), None)
+            if cr:
+                # a country where the owner's rights themselves are at risk (China): points off the total, not a score
+                row["country_risk"] = {"country": cr["country"], "points": cr["points"], "why": cr["why"]}
+                row["total"] -= cr["points"]
             if "mgmt_strict" in row:
                 row["total_strict"] = row["total"] - 10 * w["mgmt"] * (s_mgmt - row["mgmt_strict"])
             rows.append(row)
