@@ -46,12 +46,15 @@ The numbers:
     around 0.5 pp (the Fed's stress buffer is in their minimum, they keep 0.5-1 pp over it).
     Telecoms: centre 3.5x, 0.6 wide (steady subscriptions). Caterpillar and IBM: the debt
     without their lending arms (finance_arm in the inputs).
-  - Management: the lecture's table (RU), the same four questions answered for the US,
+  - Management: the lecture's table (RU), the same four questions answered for the US; a hired CEO in
+    office 8+ years with a ROCE / ROE score 8+ (long_ceo in the inputs) gets yellow, not red, for "who runs it";
     each cell by its colour (blue 1 .. red 0), columns weighted 15/35/35/15 (who runs it
     and who controls it now weigh most).
   - Politics (Russia only, 15%): the end of the war and of the sanctions -- a scenario bet, not quality.
-    Three questions by hand, a colour each: the key rate and the risk premium falling (50%), the sanctions
-    lifted (30%), Western competitors coming back (20%; red: lives on import substitution).
+    Four questions by hand, a colour each: the end of the fighting directly (30%: routes reopening,
+    rebuilding, the labour shortage easing; a stronger rouble for exporters), the key rate and the risk
+    premium falling (30%), the sanctions lifted (25%), Western competitors coming back (15%; red: lives on
+    import substitution).
   - Moat: four questions by hand, a colour each like the management's -- the source of the
     edge (network effect / monopoly best .. none), how long it holds, competitors (monopoly ..
     commodity market), pricing power (raises prices above inflation .. commodity), weighted
@@ -584,8 +587,19 @@ def main():
                 else:
                     s_debt = debt_score(nd) if nd is not None else 5 * h_debt
             if c.get("mgmt_cells"):
-                row["mgmt_cells"], row["mgmt_src"] = c["mgmt_cells"], c["src"]
-                s_mgmt = mgmt_from_cells(c["mgmt_cells"], cfg)
+                cells = [list(x) for x in c["mgmt_cells"]]
+                lc = cfg["long_ceo"].get(t)
+                ceo_now = ((people.get(t) or {}).get("ceo") or "") if market == "us" else ""
+                if (lc and cells[1][0] == "R" and date.today().year - lc["since"] >= 8 and s_roce >= 8
+                        and (not ceo_now or lc["name"].lower() in ceo_now.lower().replace("é", "e").replace("ç", "c"))):
+                    # a hired CEO long at the helm with the returns to show for it: not an owner, but not nobody
+                    cells[1] = ["Y", f"Long-serving CEO with results ({lc['name']}, since {lc['since']})"]
+                row["mgmt_cells"], row["mgmt_src"] = cells, c["src"]
+                s_mgmt = mgmt_from_cells(cells, cfg)
+                if cells != [list(x) for x in c["mgmt_cells"]]:
+                    # the page's switch: the lecture's rule as it is (the hired CEO red) side by side
+                    row["mgmt_cells_strict"] = [list(x) for x in c["mgmt_cells"]]
+                    row["mgmt_strict"] = mgmt_from_cells(c["mgmt_cells"], cfg)
             else:
                 s_mgmt = 5 * h_mgmt
             if c.get("moat_cells"):
@@ -615,6 +629,8 @@ def main():
             row["scores"]["politics"] = s_pol
             row["total"] = 10 * (w["roce"] * s_roce + w["debt"] * s_debt + w["mgmt"] * s_mgmt + w["moat"] * s_moat
                                  + w.get("politics", 0) * (s_pol or 0))
+            if "mgmt_strict" in row:
+                row["total_strict"] = row["total"] - 10 * w["mgmt"] * (s_mgmt - row["mgmt_strict"])
             rows.append(row)
         rows.sort(key=lambda x: -x["total"])
         if market == "ru":
