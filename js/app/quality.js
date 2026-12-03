@@ -254,7 +254,8 @@ function qsRing(title, parts, center, was) {
   let a0 = -Math.PI / 2, s = '';
   for (const x of parts) {
     const a1 = a0 + 2 * Math.PI * x.w / 100, big = a1 - a0 > Math.PI ? 1 : 0;
-    s += `<path d="M${p(R, a0)} A${R},${R} 0 ${big} 1 ${p(R, a1)} L${p(r, a1)} A${r},${r} 0 ${big} 0 ${p(r, a0)} Z" fill="${x.col}" stroke="#0d1117" stroke-width="1"><title>${x.k}: ${x.w.toFixed(1)}%</title></path>`;
+    const tip = (x.tip || `${x.k}: ${x.w.toFixed(1)}%`).replace(/"/g, '&quot;');
+    s += `<path class="qs-slice" data-tip="${tip}" d="M${p(R, a0)} A${R},${R} 0 ${big} 1 ${p(R, a1)} L${p(r, a1)} A${r},${r} 0 ${big} 0 ${p(r, a0)} Z" fill="${x.col}" stroke="#0d1117" stroke-width="1"></path>`;
     a0 = a1;
   }
   const li = parts.map(x => {
@@ -278,8 +279,11 @@ function qSelection(d) {
     `<button type="button" class="btn${qsState[k] === v ? ' primary' : ''}" data-qs="${k}" data-v="${v}">${n}</button>`).join('')}</span>`).join('')
     + `<span class="qs-opt"><button type="button" class="btn" id="qs_remember">Remember for comparison</button><button type="button" class="btn" id="qs_reset">Defaults</button></span>`;
   const col = i => `hsl(${(i * 137.508 + 210) % 360}, 62%, 56%)`;
-  const secParts = c.secW.map(y => ({ k: y.k, w: y.w, col: MP_SECTOR_COLORS[y.k] || '#5c6470' }));
-  const stkParts = c.stk.map((y, i) => ({ k: y.t, label: `${y.t}${y.x.mine ? ' · held' : ''}`, w: y.w, col: col(i) }));
+  const fw = w => (w < 1 ? w.toFixed(2) : w.toFixed(1)) + '%';
+  const secParts = c.secW.map(y => ({ k: y.k, w: y.w, col: MP_SECTOR_COLORS[y.k] || '#5c6470',
+    tip: `<b>${y.k}</b>: ${fw(y.w)}<br>` + c.stk.filter(z => z.sec === y.k).map(z => `${z.t} ${fw(z.w)}`).join('<br>') }));
+  const stkParts = c.stk.map((y, i) => ({ k: y.t, label: `${y.t}${y.x.mine ? ' · held' : ''}`, w: y.w, col: col(i),
+    tip: `<b>${y.x.r.name}</b> (${y.t})${y.x.mine ? ' · held' : ''}: ${fw(y.w)}<br>${y.sec}, quality ${Math.round(y.x.q)}${y.x.rel ? `, price ×${y.x.rel.toFixed(2)} vs usual` : ''}` }));
   const head = `<div class="section-title">Portfolio: ${c.stk.length} stocks${qsBase.n !== c.stk.length ? ` (was ${qsBase.n})` : ''}, ${c.secW.length} sectors`
     + (c.gone.length ? ` <span class="q-sub">· no company left in ${c.gone.join(', ')}: its ${c.gone.map(k => c.budget[k]).join(', ')}% of the basket shared out</span>` : '') + '</div>';
   const rings = `<div class="qs-rings">${qsRing('By sector', secParts, `${c.secW.length} sectors`, was && was.sec)}${qsRing('By stock', stkParts, `${c.stk.length} stocks`, was && was.stk)}</div>`;
@@ -308,6 +312,13 @@ function qSelection(d) {
 }
 
 function qsBind() {
+  let tip = document.getElementById('qs_tip');
+  if (!tip) { tip = document.createElement('div'); tip.id = 'qs_tip'; tip.className = 'qs-tip'; document.body.appendChild(tip); }
+  document.querySelectorAll('#quality_body .qs-slice').forEach(el => {
+    el.addEventListener('mousemove', e => { tip.innerHTML = el.dataset.tip; tip.style.display = 'block';
+      const x = Math.min(e.clientX + 14, window.innerWidth - tip.offsetWidth - 8); tip.style.left = x + 'px'; tip.style.top = (e.clientY + 14) + 'px'; });
+    el.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+  });
   document.querySelectorAll('#quality_body [data-qs]').forEach(b => b.addEventListener('click', () => {
     const k = b.dataset.qs, v = b.dataset.v;
     qsState[k] = k === 'curve' ? v : Number(v);
