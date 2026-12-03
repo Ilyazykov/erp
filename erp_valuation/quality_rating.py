@@ -52,10 +52,10 @@ The numbers:
     each cell by its colour (blue 1 .. red 0), columns weighted 15/35/35/15 (who runs it
     and who controls it now weigh most).
   - Politics (Russia only, 15%): the end of the war and of the sanctions -- a scenario bet, not quality.
-    Four questions by hand, a colour each: the end of the fighting directly (30%: routes reopening,
+    Four questions by hand, a colour each: the end of the fighting directly (40%: routes reopening,
     rebuilding, the labour shortage easing; a stronger rouble for exporters), the key rate and the risk
-    premium falling (30%), the sanctions lifted (25%), Western competitors coming back (15%; red: lives on
-    import substitution).
+    premium falling (35%), the sanctions lifted (15%), Western competitors coming back (10%; red: lives on
+    import substitution) -- the last two much less likely than the fighting stopping.
   - Moat: four questions by hand, a colour each like the management's -- the source of the
     edge (network effect / monopoly best .. none), how long it holds, competitors (monopoly ..
     commodity market), pricing power (raises prices above inflation .. commodity), weighted
@@ -530,7 +530,7 @@ def main():
             except Exception as e:
                 print(f"smart-lab news {t}: {e}", file=sys.stderr)
             time.sleep(0.5)
-    out = {"updated": date.today().isoformat(), "weights": cfg["weights"], "raw": raw, "people": people, "cbr": cbr, "events": events}
+    out = {"updated": date.today().isoformat(), "weights": cfg["weights"], "weights_without_politics": cfg["weights_without_politics"], "raw": raw, "people": people, "cbr": cbr, "events": events}
     for market in ("ru", "us"):
         rows = []
         for t, c in cfg[market].items():

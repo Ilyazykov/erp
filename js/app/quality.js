@@ -12,8 +12,18 @@ let qualityShowReviewed = false;
 // the switch: a long-serving hired CEO with results counted (yellow) or the lecture's rule as it is (red)
 let qualityLongCeo = true;
 try { qualityLongCeo = localStorage.getItem('quality_long_ceo') !== '0'; } catch (e) { /* no storage: on */ }
-const qM = r => !qualityLongCeo && r.mgmt_strict != null
-  ? { ...r, total: r.total_strict, mgmt_cells: r.mgmt_cells_strict, scores: { ...r.scores, mgmt: r.mgmt_strict } } : r;
+// the second switch: Russia's politics criterion (a bet on the end of the war) counted or not
+let qualityPolitics = true;
+try { qualityPolitics = localStorage.getItem('quality_politics') !== '0'; } catch (e) { /* no storage: on */ }
+const qW = (d, m) => (!qualityPolitics && d.weights_without_politics && d.weights_without_politics[m]) || d.weights[m];
+// a row as the switches have it: the management cells and score, and the total from the weights in force
+const qM = (r, d, m) => {
+  const strict = !qualityLongCeo && r.mgmt_strict != null;
+  const scores = strict ? { ...r.scores, mgmt: r.mgmt_strict } : r.scores;
+  const w = d && m ? qW(d, m) : null;
+  const total = w ? 10 * ['roce', 'debt', 'mgmt', 'moat', 'politics'].reduce((t, k) => t + (w[k] || 0) * (scores[k] || 0), 0) : r.total;
+  return { ...r, total, scores, mgmt_cells: strict ? r.mgmt_cells_strict : r.mgmt_cells };
+};
 const qKey = (r, x) => `${r.ticker}|${x.kind}|${x.url || x.text}`;
 const qOpen = r => (r.signals || []).filter(x => !qualityReviewed.has(qKey(r, x)));
 
@@ -61,8 +71,8 @@ function qSignals(d, kinds) {
 
 function qTotal(d) {
   return Q_MARKETS.filter(m => d[m]).map(m => {
-    const rowsM = d[m].map(qM).sort((a, b) => b.total - a.total);
-    const w = d.weights[m], p = k => `<br><span class="q-sub">${Math.round(w[k] * 100)}%</span>`;
+    const rowsM = d[m].map(r => qM(r, d, m)).sort((a, b) => b.total - a.total);
+    const w = qW(d, m), p = k => `<br><span class="q-sub">${Math.round(w[k] * 100)}%</span>`;
     return `<div class="section-title">${qMarket(m)}</div>` + qTable(
       ['Company', 'ROCE' + p('roce'), 'Debt' + p('debt'), 'Management' + p('mgmt'), 'Moat' + p('moat'), ...(w.politics ? ['Politics' + p('politics')] : []), 'Total'],
       rowsM.map(r => `<tr>${qName(r).replace('</td>', qOpen(r).length ? ' <span class="q-check" title="' + qOpen(r).map(x => x.text.replace(/"/g, '&quot;')).join('; ') + '">check</span></td>' : '</td>')}${qScore(r.scores.roce)}${qScore(r.scores.debt)}${qScore(r.scores.mgmt)}${qScore(r.scores.moat)}${w.politics ? qScore(r.scores.politics) : ''}<td><b>${Math.round(r.total)}</b></td></tr>`), [24, ...['roce', 'debt', 'mgmt', 'moat', ...(w.politics ? ['politics'] : [])].map(k => 68 * w[k]), 8])
@@ -74,7 +84,7 @@ function qMgmt(d) {
     'Major shareholder<br><span class="q-sub">35%</span>', 'Founder today<br><span class="q-sub">15%</span>', 'Score'];
   const table = rows => qTable(head, rows.sort((a, b) => b.mgmt - a.mgmt).map(r =>
     `<tr>${qName(r)}${r.mgmt_cells.map(([c, t]) => `<td class="q-cell q-${c}">${t}</td>`).join('')}<td><b>${qNum(r.mgmt)}</b></td></tr>`));
-  const withCells = m => d[m].filter(r => r.mgmt_cells).map(qM).map(r => ({ ...r, mgmt: r.scores.mgmt }));
+  const withCells = m => d[m].filter(r => r.mgmt_cells).map(r => qM(r)).map(r => ({ ...r, mgmt: r.scores.mgmt }));
   return qSignals(d, ['mgmt']) + `<p class="note">The lecture's table; the rest of the world answered by the same questions. Cell colour: blue 1, dark green 0.8, green 0.6, yellow 0.4, orange and purple 0.2, red 0; columns weighted 15 / 35 / 35 / 15.</p>`
     + `<div class="section-title">Russia</div>` + table([...withCells('ru'), ...d.ru_slide_only])
     + ['us', 'eu', 'asia'].filter(m => d[m]).map(m => `<div class="section-title">${qMarket(m)}</div>` + table(withCells(m))).join('');
@@ -136,8 +146,8 @@ function qMoat(d) {
 
 // Russia only: what the end of the war and of the sanctions would bring -- a scenario bet, not quality
 function qPolitics(d) {
-  const head = ['Company', 'The fighting stops<br><span class="q-sub">30%</span>', 'Key rate and risk premium falling<br><span class="q-sub">30%</span>',
-    'Sanctions lifted<br><span class="q-sub">25%</span>', 'Western competitors back<br><span class="q-sub">15%</span>', 'Score'];
+  const head = ['Company', 'The fighting stops<br><span class="q-sub">40%</span>', 'Key rate and risk premium falling<br><span class="q-sub">35%</span>',
+    'Sanctions lifted<br><span class="q-sub">15%</span>', 'Western competitors back<br><span class="q-sub">10%</span>', 'Score'];
   return `<p class="note">Russia only, 15% of the total: a bet on the end of the war and of the sanctions, not quality. By hand, a colour each (blue 1 … red 0).</p>`
     + `<div class="section-title">Russia</div>` + qTable(head, [...d.ru].filter(r => r.politics_cells).sort((a, b) => b.scores.politics - a.scores.politics).map(r =>
       `<tr>${qName(r)}${r.politics_cells.map(([c, t]) => `<td class="q-cell q-${c}">${t}</td>`).join('')}<td><b>${qNum(r.scores.politics)}</b></td></tr>`));
@@ -185,6 +195,12 @@ async function mpRenderQuality() {
     document.querySelectorAll('#quality_views .btn').forEach(b => b.addEventListener('click', () => { qualityView = b.dataset.view; qDraw(); }));
     const views = document.getElementById('quality_views');
     views.insertAdjacentHTML('beforeend', `<label style="margin-left:12px" title="A hired CEO 8+ years at the helm with a ROCE / ROE score 8+ (yellow), or one who rebuilt the company and runs it like an owner (green: Gref at Sber, Nadella at Microsoft…), instead of red for who runs it. Off: the lecture's rule as it is."><input type="checkbox" id="quality_long_ceo"${qualityLongCeo ? ' checked' : ''}> count long-serving CEOs with results</label>`);
+    views.insertAdjacentHTML('beforeend', `<label style="margin-left:12px" title="Russia: the end of the war and of the sanctions, 15% of the total. Off: Russia's weights as before it (ROCE 35, moat 25, management 20, debt 20)."><input type="checkbox" id="quality_politics"${qualityPolitics ? ' checked' : ''}> count politics (Russia)</label>`);
+    document.getElementById('quality_politics').addEventListener('change', e => {
+      qualityPolitics = e.target.checked;
+      try { localStorage.setItem('quality_politics', qualityPolitics ? '1' : '0'); } catch (err) { /* no storage */ }
+      qDraw();
+    });
     document.getElementById('quality_long_ceo').addEventListener('change', e => {
       qualityLongCeo = e.target.checked;
       try { localStorage.setItem('quality_long_ceo', qualityLongCeo ? '1' : '0'); } catch (err) { /* no storage */ }

@@ -6,14 +6,16 @@
     "eu": {"roce": 0.35, "debt": 0.15, "mgmt": 0.15, "moat": 0.35},
     "asia": {"roce": 0.35, "debt": 0.20, "mgmt": 0.20, "moat": 0.25}
   },
+  "_weights_without_politics": "The page's politics switch off: Russia's weights as they were before the politics criterion.",
+  "weights_without_politics": {"ru": {"roce": 0.35, "debt": 0.20, "mgmt": 0.20, "moat": 0.25}},
   "_region": "The non-Russian companies' sections: Europe -- the US weights (minorities protected alike); Asia and CIS -- the Russian ones (chaebols, the Chinese state, Kazakhstan: management and debt weigh more). The rest: the US.",
   "region": {"eu": ["ASML", "SHEL", "HSBA", "ROG", "NOVN", "AZN", "NESN", "SIE", "SAP", "SAN", "SU", "ALV", "TTE", "RR", "BBVA", "UBSG", "ABBN", "IBE", "UCG", "SAF", "ULVR", "NOVO"], "asia": ["KSPI", "TENCENT", "SAMSUNG", "SKHYNIX", "TSM"]},
   "_weights_as": "Shown in the world section, judged with another market's weights and ROE scale: Kaspi as a CIS company -- the Russian ones.",
   "weights_as": {},
   "mgmt_cell_values": {"B": 1, "D": 0.8, "G": 0.6, "Y": 0.4, "O": 0.2, "P": 0.2, "R": 0},
   "mgmt_column_weights": [0.15, 0.35, 0.35, 0.15],
-  "_politics_cells": "Russia only: what the end of the war and of the sanctions would bring -- a scenario bet, not quality, hence a moderate weight. Four questions, a colour each (values as mgmt_cell_values): the end of the fighting directly (routes, rebuilding, the labour shortage easing, a stronger rouble for exporters) / the key rate and the risk premium falling / the sanctions lifted / Western competitors coming back (red: lives on import substitution).",
-  "politics_column_weights": [0.3, 0.3, 0.25, 0.15],
+  "_politics_cells": "Russia only: what the end of the war and of the sanctions would bring -- a scenario bet, not quality, hence a moderate weight. Four questions, a colour each (values as mgmt_cell_values; the sanctions and the competitors' return weigh less: the sanctions are much less likely to go than the fighting to stop): the end of the fighting directly (routes, rebuilding, the labour shortage easing, a stronger rouble for exporters) / the key rate and the risk premium falling / the sanctions lifted / Western competitors coming back (red: lives on import substitution).",
+  "politics_column_weights": [0.4, 0.35, 0.15, 0.1],
   "politics_labels": [
     {"B": "Big direct gain", "D": "Strong gain", "G": "Gain", "Y": "Some gain", "O": "Loses a little (a stronger rouble)", "R": "Loses"},
     {"B": "Bank or heavy debt", "D": "Consumer demand, credit", "G": "Growth stock", "Y": "Some debt", "O": "Little effect", "R": "Loses: earns on its cash"},
