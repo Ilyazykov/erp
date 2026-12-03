@@ -714,7 +714,7 @@ const US_SECTORS_BASE = {
   'Real Estate': ['PLD', 'AMT', 'EQIX'],
 };
 // the Russian basket likewise; the funds are split by what they hold (sectorSplit)
-const RU_SECTORS = {
+const RU_SECTORS_BASE = {
   Financials: ['SBER', 'T', 'DOMRF', 'VTBR'],
   'Communication Services': ['YDEX', 'VKCO'],
   'Consumer Discretionary': ['OZON'],
@@ -735,6 +735,8 @@ const US_COLORS = [
   '#fca5a5','#67e8f9','#d9f99d','#f0abfc','#93c5fd','#fed7aa','#99f6e4','#ddd6fe',
 ];
 // the Russian portfolio's tickers' colours (the target weights donut, the pies)
+// the Russian basket the RU Stocks tab, the pies and the purchase plan go by: today's, or the quality selection
+let RU_SECTORS = RU_SECTORS_BASE;
 const TICKER_COLORS = {
   SBER: '#4da8c8', YDEX: '#f0b429', T: '#3dd68c', DOMRF: '#22d3ee',
   TRND: '#c084fc', OZON: '#e05252', AKME: '#60a5fa', AKFN: '#facc15',
@@ -899,6 +901,53 @@ function ruErpCharts(rows, eyRows, vkcoRows, vkcoRevenueRows, vkcoPredicted) {
 }
 
 let usRaw = null;
+let ruRaw = null;
+// each Russian ticker's latest Z-score, as calc_target_weights.py reads it: the last month with any (composite_valuation.csv),
+// VKCO's from vkco_zscore.csv; as us_zscore.csv-like rows for usTargetFromBase
+function ruZRows() {
+  const agg = new Set(['portfolio_z', 'ofz_z', 'composite_erp_z']);
+  const has = r => Object.keys(r).some(k => k.endsWith('_z') && !agg.has(k) && r[k] !== '' && r[k] != null);
+  const last = ruRaw.rows.slice().reverse().find(has) || {};
+  const out = Object.keys(last).filter(k => k.endsWith('_z') && !agg.has(k) && last[k] !== '' && last[k] != null)
+    .map(k => ({ ticker: k.slice(0, -2), date: last.date || '', z_score: last[k] }));
+  const v = (ruRaw.vkcoRows || []).filter(r => r.z_score !== '' && r.z_score != null).pop();
+  if (v) out.push({ ticker: 'VKCO', date: v.date || '', z_score: v.z_score });
+  return out;
+}
+const ruSelectionOn = () => { try { return localStorage.getItem('ru_use_selection') === '1'; } catch (e) { return false; } };
+// the checkbox: the stocks from Stock quality's Russian selection, the funds at their base, or today's base
+async function ruUseSelection(on) {
+  if (!DATA || !ruRaw) return;
+  let tw = ruRaw.targetWeightsData, sectors = RU_SECTORS_BASE;
+  if (on) {
+    if (!qualityData) qualityData = await (await fetch('data/quality_rating.json', { cache: 'no-cache' })).json();
+    await qrLoadBase();
+    const c = qrCompute(qualityData);
+    const funds = ruRaw.targetWeightsData.weights.filter(r => RU_SECTORS_BASE.Funds.includes(r.ticker)).map(r => [r.ticker, r.base]);
+    const fundTotal = funds.reduce((a, [, w]) => a + w, 0);
+    // a held stock never below 0.1% (at 0 it would drop out of the My Portfolio table)
+    const list = [...c.live.slice().sort((a, b) => b.w - a.w).map(x => [x.t, Math.max(x.held ? 0.1 : 0, Math.round(x.w * (100 - fundTotal)) / 100)]).filter(([, w]) => w > 0), ...funds];
+    tw = usTargetFromBase(list, ruZRows());
+    sectors = { Funds: RU_SECTORS_BASE.Funds };
+    c.live.forEach(x => { (sectors[QR_GICS[x.sec] || x.sec] ??= []).push(x.t); });
+    list.forEach(([t], i) => { if (!TICKER_COLORS[t]) TICKER_COLORS[t] = US_COLORS[(i + 14) % US_COLORS.length]; });
+  }
+  RU_SECTORS = sectors;
+  if (typeof ruBasketRefresh === 'function') ruBasketRefresh();
+  const ruT = ruTargetCharts(tw, ruRaw.targetAllocationData, ruRaw.fundSectors);
+  Object.assign(DATA, { targetWeights: ruT.targetWeights, targetWeightsLayout: ruT.targetWeightsLayout,
+    ruSectors: ruT.ruSectors, ruSectorsLayout: ruT.ruSectorsLayout, ruTargetWeightsRaw: ruT.twRows });
+  if (rendered.layer2r) renderChart('layer2r');
+  if (mpIsSignedIn) mpRenderPortfolioPies();
+}
+{
+  const cb = document.getElementById('ru_use_selection');
+  if (cb) {
+    cb.checked = ruSelectionOn();
+    cb.addEventListener('change', () => { try { localStorage.setItem('ru_use_selection', cb.checked ? '1' : '0'); } catch (e) { /* no storage */ } ruUseSelection(cb.checked); });
+  }
+}
+
 // zscore_weights.py's correction, as calc_us_target_weights.py applies it: past |Z| 1.5 a cheap one gains
 // 3·√(Z−1.5) pp, a dear one shrinks toward 20% of its base on a bell curve; then all to 100%
 function usTargetFromBase(baseList, zRows) {
@@ -922,7 +971,8 @@ async function usUseSelection(on) {
     if (!qualityData) qualityData = await (await fetch('data/quality_rating.json', { cache: 'no-cache' })).json();
     await qsLoadHeld();
     const c = qsCompute(qualityData);
-    list = c.stk.map(y => [y.t, Math.round(y.w * 100) / 100]);
+    // a held stock never below 0.1%: at 0 it would drop out of the My Portfolio table, though it's held
+    list = c.stk.map(y => [y.t, Math.max(y.x.mine ? 0.1 : 0, Math.round(y.w * 100) / 100)]).filter(([, w]) => w > 0);
     sectors = {};
     c.stk.forEach(y => (sectors[y.sec] ??= []).push(y.t));
     tw = usTargetFromBase(list, usRaw.usZscoreRows);
@@ -1331,7 +1381,7 @@ function ruTargetCharts(targetWeightsData, targetAllocationData, fundSectors) {
     sector shares one common dotted <b>base reference circle</b>. The sector's <b>radial extent</b>
     shows its <b>target</b> weight after the Z-score correction
     (<code>base + 3&middot;sqrt(|Z|&minus;1.5)&middot;sign(Z)</code>, applied only when |Z| &gt; 1.5,
-    then renormalized across all 10 positions to sum to 100%), relative to base.<br>
+    then renormalized across all ${twRows.length} positions to sum to 100%), relative to base.<br>
     Sector extends past the dotted circle → overweight vs base. Sector ends short of it → underweight vs base.<br>
     Data as of ${targetWeightsData.date} (updated ${targetWeightsData.updated}).
   `;
@@ -1395,6 +1445,7 @@ async function loadData() {
   ]);
   // kept raw: the checkbox rebuilds the US Stocks tab from them
   usRaw = { usZscoreRows, usTargetWeightsData, usTargetAllocationData };
+  ruRaw = { rows, vkcoRows, targetWeightsData, targetAllocationData };
   const usHist = await usAllocHistoryChart();
   const ruHist = await ruAllocHistoryChart();
   const ru = ruErpCharts(rows, eyRows, vkcoRows, vkcoRevenueRows, vkcoPredicted);
@@ -1403,6 +1454,7 @@ async function loadData() {
   const usT = usTargetCharts(usTargetWeightsData, usTargetAllocationData);
   const sig = await sigmoidCharts(usdRubRows, usdRubStats, usdRub5yRows);
   const fundSectors = await fundSectorWeights(RU_SECTORS.Funds).catch(() => ({}));
+  ruRaw.fundSectors = fundSectors;
   const ruT = ruTargetCharts(targetWeightsData, targetAllocationData, fundSectors);
 
   return { fundSectors, layer1: ru.layer1, layer1_individual: ru.layer1Individual, layer2_rebal: ru.layer2Rebal,

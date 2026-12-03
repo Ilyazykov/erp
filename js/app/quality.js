@@ -358,6 +358,10 @@ const QR_OPTS = {
 const QR_DEFAULT = { curve: 'E', smin: 2, red: 1, orange: 1, th: 70, minN: 3, tilt: 1 };
 let qrState = { ...QR_DEFAULT };
 try { qrState = { ...QR_DEFAULT, ...JSON.parse(localStorage.getItem('qrsel_state') || '{}') }; } catch (e) { /* defaults */ }
+// each Russian sector's GICS counterpart: the site's sector colours, the RU Stocks sector donut
+const QR_GICS = { Financials: 'Financials', 'Oil & gas': 'Energy', 'Metals & materials': 'Materials', 'Internet & telecom': 'Communication Services',
+  IT: 'Information Technology', Consumer: 'Consumer Discretionary', 'Health care': 'Health Care', Power: 'Utilities', 'Real estate': 'Real Estate',
+  'Industrials & transport': 'Industrials' };
 let qrBase = null;     // the remembered variant; null: today's base weights
 let qrNow = null;      // today's base weights of the Russian stocks (target_weights_base.json), the funds out, to 100%
 const QR_FUNDS = new Set(['TRND', 'AKME', 'AKFN']);
@@ -422,10 +426,7 @@ function qRuSelection(d) {
     + `<span class="qs-opt"><button type="button" class="btn" id="qr_remember">Remember for comparison</button><button type="button" class="btn" id="qr_vsbase">Compare with today's base</button><button type="button" class="btn" id="qr_reset">Defaults</button></span>`;
   const stk = c.live.slice().sort((a, b) => b.w - a.w);
   const secs = Object.entries(c.secW).sort((a, b) => b[1] - a[1]);
-  // the site's sector colours, each Russian sector by its GICS counterpart
-  const QR_GICS = { Financials: 'Financials', 'Oil & gas': 'Energy', 'Metals & materials': 'Materials', 'Internet & telecom': 'Communication Services',
-    IT: 'Information Technology', Consumer: 'Consumer Discretionary', 'Health care': 'Health Care', Power: 'Utilities', 'Real estate': 'Real Estate',
-    'Industrials & transport': 'Industrials' };
+  // the site's sector colours, each Russian sector by its GICS counterpart (QR_GICS)
   const scol = {};
   [...new Set(d.ru.map(r => r.sector))].forEach(s => { scol[s] = MP_SECTOR_COLORS[QR_GICS[s]] || '#5c6470'; });
   const col = i => `hsl(${(i * 137.508 + 200) % 360}, 60%, 55%)`;

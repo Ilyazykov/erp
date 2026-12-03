@@ -97,6 +97,7 @@
 </p>
 <div id="plot_vkco_revenue_v2" style="height:480px; margin-top:8px"></div>
 <p class="note"><b>EXPERIMENTAL</b> — VKCO revenue: <b>dotted</b> — held flat between reports, <b>solid</b> — a spline with the next year predicted (<b>pink star</b>).</p>
+<label style="display:block;margin:8px 0 4px" title="The stocks from Stock quality → Russian selection, with its switches as set there; the funds at their base; the same Z-score correction on top (stocks without a Z-score keep their base). Off: the base as it is."><input type="checkbox" id="ru_use_selection"> Use the quality selection as the base (Stock quality → Russian selection)</label>
 <div id="plot_layer2r" style="height:480px; margin-top:8px"></div>
 <p class="note">Z-score vs each stock's own 3 years. <b>Above +1.5</b> — buy, <b>below −1.5</b> — trim.</p>
 <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:16px; margin-top:8px">
@@ -625,8 +626,8 @@
 </div>
 
 <script src="./js/app/common.js?v=20261121b"></script>
-<script src="./js/app/valuation.js?v=20261204u"></script>
-<script src="./js/app/quality.js?v=20261204x"></script>
+<script src="./js/app/valuation.js?v=20261204z"></script>
+<script src="./js/app/quality.js?v=20261204y"></script>
 <script src="./js/app/portfolio-import.js?v=20261202e"></script>
 <script src="./js/app/exports.js?v=20261124a"></script>
 <script src="./js/app/portfolio-tables.js?v=20261202a"></script>
@@ -634,7 +635,7 @@
 <script src="./js/app/maturities.js?v=20261203a"></script>
 <script src="./js/app/crypto-strategy.js?v=20261203a"></script>
 <script src="./js/app/salary-plan.js?v=20261127d"></script>
-<script src="./js/app/portfolio-pies.js?v=20261204u"></script>
+<script src="./js/app/portfolio-pies.js?v=20261204y"></script>
 <script src="./js/app/automation.js?v=20261121b"></script>
 <script src="./js/app/reminders-auth.js?v=20261201b"></script>
 <script src="./js/app/expenses-data.js?v=20261201a"></script>
@@ -644,7 +645,7 @@
 <script src="./js/app/price-chart.js?v=20261203d"></script>
 <script src="./js/app/account-transactions.js?v=20261201a"></script>
 <script src="./js/app/capital.js?v=20261127a"></script>
-<script src="./js/app/boot.js?v=20261204u"></script>
+<script src="./js/app/boot.js?v=20261204y"></script>
 <script type="module">
 import { RU_ACCOUNTS, FUND_INDEX_GROUPS, isRuInfra, netCreditIntoLiquid, periodIrr, portfolioCapital } from './js/lookthrough_treemap.js?v=20261127b';
 window.mpFundIndexGroups = FUND_INDEX_GROUPS;

@@ -7,6 +7,7 @@ loadData().then(data => {
   DATA = data;
   // the US basket as the checkbox on the US Stocks tab left it
   if (usSelectionOn()) usUseSelection(true);
+  if (ruSelectionOn()) ruUseSelection(true);
   renderChart('sigmoid');
   rendered.sigmoid = true;
   // If the user was already signed in before this finished loading,

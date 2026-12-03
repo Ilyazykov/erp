@@ -114,6 +114,20 @@ const TARGET_UNIVERSE_TICKERS = [
   'INTC', 'SPCX', 'FCX', 'SO', 'EQIX',
   // Alfa's yuan funds, for the salary plan's brokers' cash (index.html MP_RU_BROKER_FUNDS)
   'AKGP', 'AKMC',
+  // every company of the quality rating (data/quality_inputs.json): the Stock quality tab's selections can make
+  // any of them a base (the US / RU Stocks tabs' checkboxes) -- Russian ones on MOEX:
+  'MDMG', 'GEMC', 'PRMD', 'OZPH', 'APTK', 'HEAD', 'ASTR', 'CHMF', 'PHOR', 'NLMK', 'MOEX', 'NVTK',
+  'POSI', 'LKOH', 'CNRU', 'NMTP', 'ELFV', 'LSNGP', 'MRKC', 'SNGSP', 'X5', 'MTSS', 'MGNT', 'GAZP',
+  'TRNFP', 'SMLT', 'AFKS', 'RUAL', 'MTLR', 'SGZH', 'ETLN', 'RTKM', 'LSRG', 'AFLT',
+  // and foreign ones on Yahoo (a listing outside the US through FOREIGN_STOCK_YAHOO):
+  'CPRT', 'VEEV', 'ASML', 'TSM', 'COST', 'VRTX', 'MNST', 'ANET', 'MEDP', 'ODFL', 'PAYC', 'ADBE',
+  'MCO', 'FAST', 'ISRG', 'FTNT', 'IBKR', 'UI', 'REGN', 'GRMN', 'SPGI', 'BKNG', 'MSCI', 'FICO',
+  'NBIS', 'PSA', 'AEP', 'ADI', 'ECL', 'AI', 'GIVN', 'SHINETSU', 'ANT', 'AVGO', 'MU', 'AMD',
+  'CSCO', 'PLTR', 'BAC', 'WFC', 'MS', 'GS', 'C', 'LRCX', 'AMAT', 'KLAC', 'MRK', 'UNH',
+  'NFLX', 'PANW', 'PM', 'RTX', 'ORCL', 'GEV', 'TXN', 'CRWD', 'SNDK', 'TMO', 'AMGN', 'IBM',
+  'CRM', 'VZ', 'APH', 'MRVL', 'STX', 'DIS', 'PEP', 'ABT', 'MCD', 'GILD', 'SAMSUNG', 'HSBA',
+  'ROG', 'SKHYNIX', 'NOVN', 'TSEM', 'AZN', 'NESN', 'SIE', 'SAP', 'SAN', 'SU', 'ALV', 'TTE',
+  'RR', 'BBVA', 'UBSG', 'TENCENT', 'ABBN', 'IBE', 'UCG', 'SAF', 'ULVR', 'NOVO', 'KSPI',
 ];
 
 // Bootstrap/offline-dev ticker set only -- used solely as a fallback when
@@ -780,8 +794,39 @@ async function yahooFetchSymbol(symbol: string): Promise<YahooHit | null> {
   return { price: Number(price), currency: meta.currency ?? null, as_of: asOf, symbol: meta.symbol };
 }
 
+// a stock listed outside the US: its Yahoo symbol (the quality rating's, data/quality_inputs.json "yahoo"); a bare
+// ticker would be another company there (AI is C3.ai, Air Liquide is AI.PA). The currency is converted below.
+const FOREIGN_STOCK_YAHOO: Record<string, string> = {
+  AI: 'AI.PA',
+  GIVN: 'GIVN.SW',
+  SHINETSU: '4063.T',
+  SAMSUNG: '005930.KS',
+  HSBA: 'HSBA.L',
+  ROG: 'RO.SW',
+  SKHYNIX: '000660.KS',
+  NOVN: 'NOVN.SW',
+  AZN: 'AZN.L',
+  NESN: 'NESN.SW',
+  SIE: 'SIE.DE',
+  SAP: 'SAP.DE',
+  SAN: 'SAN.MC',
+  SU: 'SU.PA',
+  ALV: 'ALV.DE',
+  TTE: 'TTE.PA',
+  RR: 'RR.L',
+  BBVA: 'BBVA.MC',
+  UBSG: 'UBSG.SW',
+  TENCENT: '0700.HK',
+  ABBN: 'ABBN.SW',
+  IBE: 'IBE.MC',
+  UCG: 'UCG.MI',
+  SAF: 'SAF.PA',
+  ULVR: 'ULVR.L',
+  NOVO: 'NOVO-B.CO',
+};
+
 function fetchUsStockPrice(ticker: string): Promise<YahooHit | null> {
-  return yahooFetchSymbol(ticker);
+  return yahooFetchSymbol(FOREIGN_STOCK_YAHOO[ticker.toUpperCase()] ?? ticker);
 }
 
 // Crypto: Bybit's spot USDT pair first (its last price), Yahoo only for what Bybit doesn't list. Metals stay on Yahoo.

@@ -8,7 +8,13 @@
 // target-list funds TRND/AKME/AKFN). Must include every row shown in the
 // Russian-stocks donut, otherwise Actual%/New% are computed against a
 // smaller denominator than the RUB columns.
-const RU_STOCK_TICKERS = ['SBER', 'YDEX', 'T', 'DOMRF', 'TRND', 'OZON', 'AKME', 'AKFN', 'ROSN', 'VTBR', 'GMKN', 'PLZL', 'IRAO', 'VKCO'];
+let RU_STOCK_TICKERS = ['SBER', 'YDEX', 'T', 'DOMRF', 'TRND', 'OZON', 'AKME', 'AKFN', 'ROSN', 'VTBR', 'GMKN', 'PLZL', 'IRAO', 'VKCO'];
+const RU_STOCK_TICKERS_BASE = RU_STOCK_TICKERS;
+// the RU Stocks tab's checkbox switched the basket (valuation.js, ruUseSelection): its tickers, the funds among them;
+// the held ones stay counted, so what's held and not in the new base shows as something to trim
+function ruBasketRefresh() {
+  RU_STOCK_TICKERS = [...new Set([...Object.values(RU_SECTORS).flat(), ...RU_STOCK_TICKERS_BASE])];
+}
 // the US basket's tickers (valuation.js's US_TICKERS, without the weights)
 let US_STOCK_TICKERS = US_TICKERS.map(([t]) => t);
 let MP_US_SECTOR_OF = Object.fromEntries(Object.entries(US_SECTORS).flatMap(([s, ts]) => ts.map(t => [t, s])));
