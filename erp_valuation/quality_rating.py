@@ -49,6 +49,9 @@ The numbers:
   - Management: the lecture's table (RU), the same four questions answered for the US,
     each cell by its colour (blue 1 .. red 0), columns weighted 15/35/35/15 (who runs it
     and who controls it now weigh most).
+  - Politics (Russia only, 15%): the end of the war and of the sanctions -- a scenario bet, not quality.
+    Three questions by hand, a colour each: the key rate and the risk premium falling (50%), the sanctions
+    lifted (30%), Western competitors coming back (20%; red: lives on import substitution).
   - Moat: four questions by hand, a colour each like the management's -- the source of the
     edge (network effect / monopoly best .. none), how long it holds, competitors (monopoly ..
     commodity market), pricing power (raises prices above inflation .. commodity), weighted
@@ -592,6 +595,12 @@ def main():
             else:
                 s_moat = 5 * h_moat
             # a company listed in the world section but judged as a CIS one (Kaspi): the Russian weights and ROE scale
+            s_pol = None
+            if c.get("politics_cells"):
+                # Russia: the end of the war and of the sanctions -- a scenario bet with a moderate weight
+                v = cfg["mgmt_cell_values"]
+                row["politics_cells"] = [[ch, cfg["politics_labels"][i][ch]] for i, ch in enumerate(c["politics_cells"])]
+                s_pol = 10 * sum(w_ * v[ch] for w_, ch in zip(cfg["politics_column_weights"], c["politics_cells"]))
             w = cfg["weights"][cfg["weights_as"].get(t, sect(t, market))]
             if t in cfg["weights_as"]:
                 row["weights_as"] = cfg["weights_as"][t]
@@ -603,7 +612,9 @@ def main():
             if row.get("capital") and (date.today() - date.fromisoformat(row["capital"]["date"])).days > 183:
                 # a hand-set capital ratio over half a year old: time to take the bank's latest report
                 row["signals"].append({"kind": "data", "text": f"capital adequacy as of {row['capital']['date']}: over 6 months old, update quality_inputs.json"})
-            row["total"] = 10 * (w["roce"] * s_roce + w["debt"] * s_debt + w["mgmt"] * s_mgmt + w["moat"] * s_moat)
+            row["scores"]["politics"] = s_pol
+            row["total"] = 10 * (w["roce"] * s_roce + w["debt"] * s_debt + w["mgmt"] * s_mgmt + w["moat"] * s_moat
+                                 + w.get("politics", 0) * (s_pol or 0))
             rows.append(row)
         rows.sort(key=lambda x: -x["total"])
         if market == "ru":

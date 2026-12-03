@@ -2,10 +2,11 @@
  "updated": "2026-12-03",
  "weights": {
   "ru": {
-   "roce": 0.35,
-   "debt": 0.2,
+   "roce": 0.3,
+   "debt": 0.15,
    "mgmt": 0.2,
-   "moat": 0.25
+   "moat": 0.2,
+   "politics": 0.15
   },
   "us": {
    "roce": 0.35,
@@ -8267,6 +8268,92 @@
  },
  "ru": [
   {
+   "ticker": "HEAD",
+   "name": "HeadHunter",
+   "moat": [
+    "Network effect",
+    "Most vacancies and CVs: employers go where the job seekers are, and back"
+   ],
+   "kind": "ROCE",
+   "ebit": 19.0,
+   "cap": 3.795,
+   "cap_nocash": -10.91,
+   "roce": 500.6588,
+   "roce_nocash": "inf",
+   "debt": 0.005,
+   "cash": 14.705,
+   "net_debt": -14.7,
+   "ebitda": 22.8,
+   "nd_ebitda": -0.6447,
+   "year": "2025",
+   "debt_note": null,
+   "ccy": "RUB",
+   "ret": 500.6588,
+   "basis": "plain: capital without cash <= 0",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "G",
+     "Manager with a stake"
+    ],
+    [
+     "Y",
+     "Holds a stake"
+    ],
+    [
+     "O",
+     "Left the shareholders"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "B",
+     "Network effect / monopoly"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "B",
+     "Raises prices above inflation"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "D",
+     "Consumer demand, credit"
+    ],
+    [
+     "Y",
+     "Some gain"
+    ],
+    [
+     "D",
+     "Little risk"
+    ]
+   ],
+   "scores": {
+    "roce": 10.0,
+    "debt": 9.9498,
+    "mgmt": 5.3,
+    "moat": 9.1,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": 6.8
+   },
+   "signals": [],
+   "total": 83.9247
+  },
+  {
    "ticker": "YDEX",
    "name": "Yandex",
    "moat": [
@@ -8334,87 +8421,31 @@
      "Partly"
     ]
    ],
+   "politics_cells": [
+    [
+     "G",
+     "Growth stock"
+    ],
+    [
+     "G",
+     "Gain"
+    ],
+    [
+     "Y",
+     "Real risk"
+    ]
+   ],
    "scores": {
     "roce": 9.9685,
     "debt": 9.5596,
     "mgmt": 6.7,
     "moat": 8.6,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": 5.6
    },
    "signals": [],
-   "total": 88.909
-  },
-  {
-   "ticker": "HEAD",
-   "name": "HeadHunter",
-   "moat": [
-    "Network effect",
-    "Most vacancies and CVs: employers go where the job seekers are, and back"
-   ],
-   "kind": "ROCE",
-   "ebit": 19.0,
-   "cap": 3.795,
-   "cap_nocash": -10.91,
-   "roce": 500.6588,
-   "roce_nocash": "inf",
-   "debt": 0.005,
-   "cash": 14.705,
-   "net_debt": -14.7,
-   "ebitda": 22.8,
-   "nd_ebitda": -0.6447,
-   "year": "2025",
-   "debt_note": null,
-   "ccy": "RUB",
-   "ret": 500.6588,
-   "basis": "plain: capital without cash <= 0",
-   "mgmt_cells": [
-    [
-     "B",
-     "Built from scratch"
-    ],
-    [
-     "G",
-     "Manager with a stake"
-    ],
-    [
-     "Y",
-     "Holds a stake"
-    ],
-    [
-     "O",
-     "Left the shareholders"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "B",
-     "Network effect / monopoly"
-    ],
-    [
-     "D",
-     "10–15 years"
-    ],
-    [
-     "D",
-     "2–3 players"
-    ],
-    [
-     "B",
-     "Raises prices above inflation"
-    ]
-   ],
-   "scores": {
-    "roce": 10.0,
-    "debt": 9.9498,
-    "mgmt": 5.3,
-    "moat": 9.1,
-    "debt_by_hand": false,
-    "roce_by_hand": false
-   },
-   "signals": [],
-   "total": 88.2496
+   "total": 83.245
   },
   {
    "ticker": "MDMG",
@@ -8476,179 +8507,31 @@
      "Partly"
     ]
    ],
+   "politics_cells": [
+    [
+     "Y",
+     "Some debt"
+    ],
+    [
+     "Y",
+     "Some gain"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
    "scores": {
     "roce": 9.9995,
     "debt": 9.8103,
     "mgmt": 10.0,
     "moat": 5.2,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": 5.2
    },
    "signals": [],
-   "total": 87.6187
-  },
-  {
-   "ticker": "ASTR",
-   "name": "Astra Group",
-   "moat": [
-    "Regulation",
-    "Astra Linux: certification and import substitution in the public sector"
-   ],
-   "kind": "ROCE",
-   "ebit": 6.26,
-   "cap": 14.55,
-   "cap_nocash": 13.3,
-   "roce": 43.0241,
-   "roce_nocash": 47.0677,
-   "debt": 3.35,
-   "cash": 1.25,
-   "net_debt": 2.1,
-   "ebitda": 8.37,
-   "nd_ebitda": 0.2509,
-   "year": "2025",
-   "debt_note": null,
-   "ccy": "RUB",
-   "ret": 47.0677,
-   "basis": "without cash",
-   "mgmt_cells": [
-    [
-     "B",
-     "Built from scratch"
-    ],
-    [
-     "G",
-     "Manager and co-owner"
-    ],
-    [
-     "B",
-     "Founders are the largest shareholders"
-    ],
-    [
-     "B",
-     "On the management and board"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "G",
-     "Brand, patents, licence"
-    ],
-    [
-     "Y",
-     "5–10 years"
-    ],
-    [
-     "Y",
-     "Several strong"
-    ],
-    [
-     "D",
-     "Partly"
-    ]
-   ],
-   "scores": {
-    "roce": 10.0,
-    "debt": 9.7064,
-    "mgmt": 8.6,
-    "moat": 5.6,
-    "debt_by_hand": false,
-    "roce_by_hand": false
-   },
-   "signals": [
-    {
-     "kind": "moat",
-     "text": "operating margin falling 3 years running: 52% → 43% → 32% → 31%"
-    }
-   ],
-   "total": 85.6127
-  },
-  {
-   "ticker": "CNRU",
-   "name": "Cian",
-   "moat": [
-    "Network effect",
-    "Property listings, but Avito and DomClick are next to it"
-   ],
-   "kind": "ROCE",
-   "ebit": 2.73,
-   "cap": 5.22,
-   "cap_nocash": -0.9,
-   "roce": 52.2989,
-   "roce_nocash": "inf",
-   "debt": 0.0,
-   "cash": 6.12,
-   "net_debt": -6.12,
-   "ebitda": 3.93,
-   "nd_ebitda": -1.5573,
-   "year": "2025",
-   "debt_note": null,
-   "ccy": "RUB",
-   "ret": 52.2989,
-   "basis": "plain: capital without cash <= 0",
-   "mgmt_cells": [
-    [
-     "B",
-     "Built from scratch"
-    ],
-    [
-     "G",
-     "Manager with a stake"
-    ],
-    [
-     "Y",
-     "Two investors, ~25% each (Nazarov, Aton; 11.2026)"
-    ],
-    [
-     "O",
-     "Left the shareholders"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "B",
-     "Network effect / monopoly"
-    ],
-    [
-     "Y",
-     "5–10 years"
-    ],
-    [
-     "Y",
-     "Several strong"
-    ],
-    [
-     "D",
-     "Partly"
-    ]
-   ],
-   "scores": {
-    "roce": 10.0,
-    "debt": 9.9919,
-    "mgmt": 5.3,
-    "moat": 6.8,
-    "debt_by_hand": false,
-    "roce_by_hand": false
-   },
-   "signals": [
-    {
-     "kind": "mgmt",
-     "text": "2026-11-25: Леван Назаров подтвердил приобретение около 20% акций ЦИАН — Ъ",
-     "url": "https://smart-lab.ru/blog/1379638.php"
-    },
-    {
-     "kind": "mgmt",
-     "text": "2026-11-24: Т-Технологии направили в ЦИАН оферту на выкуп до 100% акций компании по цене 993,05 руб за акцию",
-     "url": "https://smart-lab.ru/blog/1378920.php"
-    },
-    {
-     "kind": "mgmt",
-     "text": "2026-11-06: Т-Технологии объявляют о планах приобретения до 100% акций Циан по цене 993,05 руб за бумагу",
-     "url": "https://smart-lab.ru/blog/1371395.php"
-    }
-   ],
-   "total": 82.5837
+   "total": 82.9138
   },
   {
    "ticker": "T",
@@ -8713,16 +8596,224 @@
      "Partly"
     ]
    ],
+   "politics_cells": [
+    [
+     "B",
+     "Bank or heavy debt"
+    ],
+    [
+     "D",
+     "Strong gain"
+    ],
+    [
+     "D",
+     "Little risk"
+    ]
+   ],
    "scores": {
     "roce": 10.0,
     "debt": 9.2479,
     "mgmt": 5.3,
     "moat": 7.2,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": 9.0
    },
    "signals": [],
-   "total": 82.0958
+   "total": 82.3718
+  },
+  {
+   "ticker": "CNRU",
+   "name": "Cian",
+   "moat": [
+    "Network effect",
+    "Property listings, but Avito and DomClick are next to it"
+   ],
+   "kind": "ROCE",
+   "ebit": 2.73,
+   "cap": 5.22,
+   "cap_nocash": -0.9,
+   "roce": 52.2989,
+   "roce_nocash": "inf",
+   "debt": 0.0,
+   "cash": 6.12,
+   "net_debt": -6.12,
+   "ebitda": 3.93,
+   "nd_ebitda": -1.5573,
+   "year": "2025",
+   "debt_note": null,
+   "ccy": "RUB",
+   "ret": 52.2989,
+   "basis": "plain: capital without cash <= 0",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "G",
+     "Manager with a stake"
+    ],
+    [
+     "Y",
+     "Two investors, ~25% each (Nazarov, Aton; 11.2026)"
+    ],
+    [
+     "O",
+     "Left the shareholders"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "B",
+     "Network effect / monopoly"
+    ],
+    [
+     "Y",
+     "5–10 years"
+    ],
+    [
+     "Y",
+     "Several strong"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "D",
+     "Consumer demand, credit"
+    ],
+    [
+     "Y",
+     "Some gain"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
+   "scores": {
+    "roce": 10.0,
+    "debt": 9.9919,
+    "mgmt": 5.3,
+    "moat": 6.8,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": 7.2
+   },
+   "signals": [
+    {
+     "kind": "mgmt",
+     "text": "2026-11-25: Леван Назаров подтвердил приобретение около 20% акций ЦИАН — Ъ",
+     "url": "https://smart-lab.ru/blog/1379638.php"
+    },
+    {
+     "kind": "mgmt",
+     "text": "2026-11-24: Т-Технологии направили в ЦИАН оферту на выкуп до 100% акций компании по цене 993,05 руб за акцию",
+     "url": "https://smart-lab.ru/blog/1378920.php"
+    },
+    {
+     "kind": "mgmt",
+     "text": "2026-11-06: Т-Технологии объявляют о планах приобретения до 100% акций Циан по цене 993,05 руб за бумагу",
+     "url": "https://smart-lab.ru/blog/1371395.php"
+    }
+   ],
+   "total": 79.9878
+  },
+  {
+   "ticker": "ASTR",
+   "name": "Astra Group",
+   "moat": [
+    "Regulation",
+    "Astra Linux: certification and import substitution in the public sector"
+   ],
+   "kind": "ROCE",
+   "ebit": 6.26,
+   "cap": 14.55,
+   "cap_nocash": 13.3,
+   "roce": 43.0241,
+   "roce_nocash": 47.0677,
+   "debt": 3.35,
+   "cash": 1.25,
+   "net_debt": 2.1,
+   "ebitda": 8.37,
+   "nd_ebitda": 0.2509,
+   "year": "2025",
+   "debt_note": null,
+   "ccy": "RUB",
+   "ret": 47.0677,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "G",
+     "Manager and co-owner"
+    ],
+    [
+     "B",
+     "Founders are the largest shareholders"
+    ],
+    [
+     "B",
+     "On the management and board"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "Y",
+     "5–10 years"
+    ],
+    [
+     "Y",
+     "Several strong"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "G",
+     "Growth stock"
+    ],
+    [
+     "O",
+     "Little"
+    ],
+    [
+     "R",
+     "Lives on import substitution"
+    ]
+   ],
+   "scores": {
+    "roce": 10.0,
+    "debt": 9.7064,
+    "mgmt": 8.6,
+    "moat": 5.6,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": 3.6
+   },
+   "signals": [
+    {
+     "kind": "moat",
+     "text": "operating margin falling 3 years running: 52% → 43% → 32% → 31%"
+    }
+   ],
+   "total": 78.3596
   },
   {
    "ticker": "MOEX",
@@ -8779,87 +8870,31 @@
      "Partly"
     ]
    ],
+   "politics_cells": [
+    [
+     "Y",
+     "Some debt"
+    ],
+    [
+     "B",
+     "Under sanctions directly"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
    "scores": {
     "roce": 9.8387,
     "debt": 9.8201,
     "mgmt": 0.9,
     "moat": 9.5,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": 7.0
    },
    "signals": [],
-   "total": 79.6259
-  },
-  {
-   "ticker": "POSI",
-   "name": "Positive Technologies",
-   "moat": [
-    "Regulation",
-    "Cybersecurity: certification and the Western competitors gone"
-   ],
-   "kind": "ROCE",
-   "ebit": 9.33,
-   "cap": 48.3,
-   "cap_nocash": 45.5,
-   "roce": 19.3168,
-   "roce_nocash": 20.5055,
-   "debt": 24.0,
-   "cash": 2.8,
-   "net_debt": 21.2,
-   "ebitda": 12.3,
-   "nd_ebitda": 1.7236,
-   "year": "2025",
-   "debt_note": null,
-   "ccy": "RUB",
-   "ret": 20.5055,
-   "basis": "without cash",
-   "mgmt_cells": [
-    [
-     "B",
-     "Built from scratch"
-    ],
-    [
-     "G",
-     "Manager with a stake"
-    ],
-    [
-     "B",
-     "Founders are the largest shareholders"
-    ],
-    [
-     "G",
-     "On the board"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "G",
-     "Brand, patents, licence"
-    ],
-    [
-     "Y",
-     "5–10 years"
-    ],
-    [
-     "Y",
-     "Several strong"
-    ],
-    [
-     "D",
-     "Partly"
-    ]
-   ],
-   "scores": {
-    "roce": 9.2446,
-    "debt": 6.348,
-    "mgmt": 8.0,
-    "moat": 5.6,
-    "debt_by_hand": false,
-    "roce_by_hand": false
-   },
-   "signals": [],
-   "total": 75.0521
+   "total": 75.5464
   },
   {
    "ticker": "GMKN",
@@ -8921,87 +8956,31 @@
      "Commodity"
     ]
    ],
+   "politics_cells": [
+    [
+     "Y",
+     "Some debt"
+    ],
+    [
+     "D",
+     "Strong gain"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
    "scores": {
     "roce": 9.5738,
     "debt": 7.6335,
     "mgmt": 6.3,
     "moat": 5.3,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": 6.4
    },
    "signals": [],
-   "total": 74.6251
-  },
-  {
-   "ticker": "SNGSP",
-   "name": "Surgutneftegas",
-   "moat": [
-    "None",
-    "Ordinary oil production without an edge"
-   ],
-   "kind": "ROCE",
-   "ebit": 534.0,
-   "cap": 7086.0,
-   "cap_nocash": 1119.0,
-   "roce": 7.536,
-   "roce_nocash": 47.7212,
-   "debt": 0.0,
-   "cash": 5967.0,
-   "net_debt": -5967.0,
-   "ebitda": 635.6,
-   "nd_ebitda": -9.388,
-   "year": "2023",
-   "debt_note": null,
-   "ccy": "RUB",
-   "ret": 47.7212,
-   "basis": "without cash",
-   "mgmt_cells": [
-    [
-     "R",
-     "Loans-for-shares auction"
-    ],
-    [
-     "D",
-     "Largest shareholder"
-    ],
-    [
-     "B",
-     "CEO"
-    ],
-    [
-     "R",
-     "Privatisation"
-    ]
-   ],
-   "mgmt_src": "slide",
-   "moat_cells": [
-    [
-     "R",
-     "None"
-    ],
-    [
-     "D",
-     "10–15 years"
-    ],
-    [
-     "R",
-     "Commodity market"
-    ],
-    [
-     "R",
-     "Commodity"
-    ]
-   ],
-   "scores": {
-    "roce": 10.0,
-    "debt": 10.0,
-    "mgmt": 6.3,
-    "moat": 2.0,
-    "debt_by_hand": false,
-    "roce_by_hand": false
-   },
-   "signals": [],
-   "total": 72.6
+   "total": 72.9715
   },
   {
    "ticker": "SBER",
@@ -9066,39 +9045,54 @@
      "Partly"
     ]
    ],
+   "politics_cells": [
+    [
+     "B",
+     "Bank or heavy debt"
+    ],
+    [
+     "B",
+     "Under sanctions directly"
+    ],
+    [
+     "D",
+     "Little risk"
+    ]
+   ],
    "scores": {
     "roce": 9.9615,
     "debt": 9.3163,
     "mgmt": 0.0,
     "moat": 7.3,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": 9.6
    },
    "signals": [],
-   "total": 71.7478
+   "total": 72.8589
   },
   {
-   "ticker": "X5",
-   "name": "X5",
+   "ticker": "POSI",
+   "name": "Positive Technologies",
    "moat": [
-    "Scale",
-    "The largest retailer, logistics, but chains compete on price"
+    "Regulation",
+    "Cybersecurity: certification and the Western competitors gone"
    ],
    "kind": "ROCE",
-   "ebit": 160.8,
-   "cap": 503.9,
-   "cap_nocash": 325.4,
-   "roce": 31.9111,
-   "roce_nocash": 49.4161,
-   "debt": 407.0,
-   "cash": 178.5,
-   "net_debt": 228.5,
-   "ebitda": 285.0,
-   "nd_ebitda": 0.8018,
+   "ebit": 9.33,
+   "cap": 48.3,
+   "cap_nocash": 45.5,
+   "roce": 19.3168,
+   "roce_nocash": 20.5055,
+   "debt": 24.0,
+   "cash": 2.8,
+   "net_debt": 21.2,
+   "ebitda": 12.3,
+   "nd_ebitda": 1.7236,
    "year": "2025",
    "debt_note": null,
    "ccy": "RUB",
-   "ret": 49.4161,
+   "ret": 20.5055,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -9106,47 +9100,62 @@
      "Built from scratch"
     ],
     [
-     "R",
-     "Hired manager, minimal stake"
+     "G",
+     "Manager with a stake"
     ],
     [
-     "O",
-     "Dispersed after Alfa left"
+     "B",
+     "Founders are the largest shareholders"
     ],
     [
-     "O",
-     "Left the shareholders"
+     "G",
+     "On the board"
     ]
    ],
    "mgmt_src": "own",
    "moat_cells": [
     [
-     "O",
-     "Scale"
+     "G",
+     "Brand, patents, licence"
     ],
     [
-     "D",
-     "10–15 years"
+     "Y",
+     "5–10 years"
     ],
     [
      "Y",
      "Several strong"
     ],
     [
+     "D",
+     "Partly"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "D",
+     "Consumer demand, credit"
+    ],
+    [
      "O",
-     "The market sets it"
+     "Little"
+    ],
+    [
+     "R",
+     "Lives on import substitution"
     ]
    ],
    "scores": {
-    "roce": 10.0,
-    "debt": 9.1656,
-    "mgmt": 2.5,
-    "moat": 3.9,
+    "roce": 9.2446,
+    "debt": 6.348,
+    "mgmt": 8.0,
+    "moat": 5.6,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": 4.6
    },
    "signals": [],
-   "total": 68.0812
+   "total": 71.3558
   },
   {
    "ticker": "DOMRF",
@@ -9211,63 +9220,78 @@
      "Regulated"
     ]
    ],
+   "politics_cells": [
+    [
+     "B",
+     "Bank or heavy debt"
+    ],
+    [
+     "Y",
+     "Some gain"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
    "scores": {
     "roce": 9.8705,
     "debt": 6.7378,
     "mgmt": 0.9,
     "moat": 7.3,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": 8.2
    },
    "signals": [],
-   "total": 68.0722
+   "total": 68.4181
   },
   {
-   "ticker": "PLZL",
-   "name": "Polyus",
+   "ticker": "SNGSP",
+   "name": "Surgutneftegas",
    "moat": [
-    "Low costs",
-    "Among the lowest gold-mining costs in the world, but gold is a commodity"
+    "None",
+    "Ordinary oil production without an edge"
    ],
    "kind": "ROCE",
-   "ebit": 418.1,
-   "cap": 1060.2,
-   "cap_nocash": 826.5,
-   "roce": 39.436,
-   "roce_nocash": 50.5868,
-   "debt": 788.3,
-   "cash": 233.7,
-   "net_debt": 554.6,
-   "ebitda": 517.8,
-   "nd_ebitda": 1.0711,
-   "year": "2025",
+   "ebit": 534.0,
+   "cap": 7086.0,
+   "cap_nocash": 1119.0,
+   "roce": 7.536,
+   "roce_nocash": 47.7212,
+   "debt": 0.0,
+   "cash": 5967.0,
+   "net_debt": -5967.0,
+   "ebitda": 635.6,
+   "nd_ebitda": -9.388,
+   "year": "2023",
    "debt_note": null,
    "ccy": "RUB",
-   "ret": 50.5868,
+   "ret": 47.7212,
    "basis": "without cash",
    "mgmt_cells": [
     [
+     "R",
+     "Loans-for-shares auction"
+    ],
+    [
      "D",
-     "Spin-off of Nornickel"
+     "Largest shareholder"
+    ],
+    [
+     "B",
+     "CEO"
     ],
     [
      "R",
-     "Hired manager, minimal stake"
-    ],
-    [
-     "Y",
-     "Holds a stake"
-    ],
-    [
-     "O",
-     "Left the shareholders"
+     "Privatisation"
     ]
    ],
    "mgmt_src": "slide",
    "moat_cells": [
     [
-     "Y",
-     "Low costs"
+     "R",
+     "None"
     ],
     [
      "D",
@@ -9282,16 +9306,117 @@
      "Commodity"
     ]
    ],
+   "politics_cells": [
+    [
+     "R",
+     "Loses: earns on its cash"
+    ],
+    [
+     "D",
+     "Strong gain"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
    "scores": {
     "roce": 10.0,
-    "debt": 8.6505,
-    "mgmt": 2.9,
-    "moat": 3.2,
+    "debt": 10.0,
+    "mgmt": 6.3,
+    "moat": 2.0,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": 4.4
    },
    "signals": [],
-   "total": 66.1009
+   "total": 68.2
+  },
+  {
+   "ticker": "X5",
+   "name": "X5",
+   "moat": [
+    "Scale",
+    "The largest retailer, logistics, but chains compete on price"
+   ],
+   "kind": "ROCE",
+   "ebit": 160.8,
+   "cap": 503.9,
+   "cap_nocash": 325.4,
+   "roce": 31.9111,
+   "roce_nocash": 49.4161,
+   "debt": 407.0,
+   "cash": 178.5,
+   "net_debt": 228.5,
+   "ebitda": 285.0,
+   "nd_ebitda": 0.8018,
+   "year": "2025",
+   "debt_note": null,
+   "ccy": "RUB",
+   "ret": 49.4161,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "O",
+     "Dispersed after Alfa left"
+    ],
+    [
+     "O",
+     "Left the shareholders"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "O",
+     "Scale"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "Y",
+     "Several strong"
+    ],
+    [
+     "O",
+     "The market sets it"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "D",
+     "Consumer demand, credit"
+    ],
+    [
+     "Y",
+     "Some gain"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
+   "scores": {
+    "roce": 10.0,
+    "debt": 9.1656,
+    "mgmt": 2.5,
+    "moat": 3.9,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": 7.2
+   },
+   "signals": [],
+   "total": 67.3484
   },
   {
    "ticker": "MTSS",
@@ -9364,16 +9489,117 @@
      "Partly"
     ]
    ],
+   "politics_cells": [
+    [
+     "B",
+     "Bank or heavy debt"
+    ],
+    [
+     "G",
+     "Gain"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
    "scores": {
     "roce": 7.5971,
     "debt": 9.5699,
     "mgmt": 2.2,
     "moat": 6.2,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": 8.8
    },
    "signals": [],
-   "total": 65.6296
+   "total": 67.1461
+  },
+  {
+   "ticker": "PLZL",
+   "name": "Polyus",
+   "moat": [
+    "Low costs",
+    "Among the lowest gold-mining costs in the world, but gold is a commodity"
+   ],
+   "kind": "ROCE",
+   "ebit": 418.1,
+   "cap": 1060.2,
+   "cap_nocash": 826.5,
+   "roce": 39.436,
+   "roce_nocash": 50.5868,
+   "debt": 788.3,
+   "cash": 233.7,
+   "net_debt": 554.6,
+   "ebitda": 517.8,
+   "nd_ebitda": 1.0711,
+   "year": "2025",
+   "debt_note": null,
+   "ccy": "RUB",
+   "ret": 50.5868,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "D",
+     "Spin-off of Nornickel"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "Y",
+     "Holds a stake"
+    ],
+    [
+     "O",
+     "Left the shareholders"
+    ]
+   ],
+   "mgmt_src": "slide",
+   "moat_cells": [
+    [
+     "Y",
+     "Low costs"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "R",
+     "Commodity market"
+    ],
+    [
+     "R",
+     "Commodity"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "O",
+     "Little effect"
+    ],
+    [
+     "D",
+     "Strong gain"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
+   "scores": {
+    "roce": 10.0,
+    "debt": 8.6505,
+    "mgmt": 2.9,
+    "moat": 3.2,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": 5.4
+   },
+   "signals": [],
+   "total": 63.2757
   },
   {
    "ticker": "OZON",
@@ -9443,16 +9669,31 @@
      "Partly"
     ]
    ],
+   "politics_cells": [
+    [
+     "D",
+     "Consumer demand, credit"
+    ],
+    [
+     "Y",
+     "Some gain"
+    ],
+    [
+     "Y",
+     "Real risk"
+    ]
+   ],
    "scores": {
     "roce": 5.9241,
     "debt": 7.9565,
     "mgmt": 3.2,
     "moat": 8.6,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": 6.0
    },
    "signals": [],
-   "total": 64.5473
+   "total": 62.307
   },
   {
    "ticker": "PHOR",
@@ -9514,16 +9755,31 @@
      "Commodity"
     ]
    ],
+   "politics_cells": [
+    [
+     "Y",
+     "Some debt"
+    ],
+    [
+     "Y",
+     "Some gain"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
    "scores": {
     "roce": 9.9706,
     "debt": 6.0749,
     "mgmt": 2.3,
     "moat": 4.0,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": 5.2
    },
    "signals": [],
-   "total": 61.6467
+   "total": 59.4239
   },
   {
    "ticker": "MGNT",
@@ -9585,16 +9841,31 @@
      "The market sets it"
     ]
    ],
+   "politics_cells": [
+    [
+     "B",
+     "Bank or heavy debt"
+    ],
+    [
+     "Y",
+     "Some gain"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
    "scores": {
     "roce": 9.4629,
     "debt": 1.3741,
     "mgmt": 3.2,
     "moat": 3.9,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": 8.2
    },
    "signals": [],
-   "total": 52.0182
+   "total": 56.9497
   },
   {
    "ticker": "NVTK",
@@ -9656,229 +9927,31 @@
      "Commodity"
     ]
    ],
+   "politics_cells": [
+    [
+     "O",
+     "Little effect"
+    ],
+    [
+     "B",
+     "Under sanctions directly"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
    "scores": {
     "roce": 0.0205,
     "debt": 9.8356,
     "mgmt": 10.0,
     "moat": 3.2,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": 6.0
    },
    "signals": [],
-   "total": 47.7427
-  },
-  {
-   "ticker": "LKOH",
-   "name": "Lukoil",
-   "moat": [
-    "Low costs",
-    "Cheap production, but oil is a commodity"
-   ],
-   "kind": "ROCE",
-   "ebit": 526.6,
-   "cap": 3676.0,
-   "cap_nocash": 3079.4,
-   "roce": 14.3254,
-   "roce_nocash": 17.1007,
-   "debt": 318.0,
-   "cash": 596.6,
-   "net_debt": -278.6,
-   "ebitda": 892.1,
-   "nd_ebitda": -0.3123,
-   "year": "2025",
-   "debt_note": null,
-   "ccy": "RUB",
-   "ret": 17.1007,
-   "basis": "without cash",
-   "mgmt_cells": [
-    [
-     "R",
-     "Privatisation"
-    ],
-    [
-     "R",
-     "Hired manager, minimal stake"
-    ],
-    [
-     "Y",
-     "Holds a stake"
-    ],
-    [
-     "R",
-     "Privatisation"
-    ]
-   ],
-   "mgmt_src": "slide",
-   "moat_cells": [
-    [
-     "Y",
-     "Low costs"
-    ],
-    [
-     "D",
-     "10–15 years"
-    ],
-    [
-     "R",
-     "Commodity market"
-    ],
-    [
-     "R",
-     "Commodity"
-    ]
-   ],
-   "scores": {
-    "roce": 4.1758,
-    "debt": 9.9029,
-    "mgmt": 1.4,
-    "moat": 3.2,
-    "debt_by_hand": false,
-    "roce_by_hand": false
-   },
-   "signals": [],
-   "total": 45.221
-  },
-  {
-   "ticker": "CHMF",
-   "name": "Severstal",
-   "moat": [
-    "Low costs",
-    "Own ore and coal, but steel is a commodity"
-   ],
-   "kind": "ROCE",
-   "ebit": 90.2,
-   "cap": 587.2,
-   "cap_nocash": 548.8,
-   "roce": 15.361,
-   "roce_nocash": 16.4359,
-   "debt": 60.1,
-   "cash": 38.4,
-   "net_debt": 21.7,
-   "ebitda": 137.6,
-   "nd_ebitda": 0.1577,
-   "year": "2025",
-   "debt_note": null,
-   "ccy": "RUB",
-   "ret": 16.4359,
-   "basis": "without cash",
-   "mgmt_cells": [
-    [
-     "R",
-     "Privatisation"
-    ],
-    [
-     "R",
-     "Hired manager, minimal stake"
-    ],
-    [
-     "Y",
-     "Holds a stake"
-    ],
-    [
-     "R",
-     "Privatisation"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "Y",
-     "Low costs"
-    ],
-    [
-     "D",
-     "10–15 years"
-    ],
-    [
-     "O",
-     "Many"
-    ],
-    [
-     "R",
-     "Commodity"
-    ]
-   ],
-   "scores": {
-    "roce": 2.9177,
-    "debt": 9.7551,
-    "mgmt": 1.4,
-    "moat": 3.6,
-    "debt_by_hand": false,
-    "roce_by_hand": false
-   },
-   "signals": [],
-   "total": 41.5222
-  },
-  {
-   "ticker": "IRAO",
-   "name": "Inter RAO",
-   "moat": [
-    "Monopoly",
-    "Electricity export and import, but the state sets the tariffs"
-   ],
-   "kind": "ROCE",
-   "ebit": 106.8,
-   "cap": 1128.56,
-   "cap_nocash": 672.9,
-   "roce": 9.4634,
-   "roce_nocash": 15.8716,
-   "debt": 5.56,
-   "cash": 455.66,
-   "net_debt": -450.1,
-   "ebitda": 181.5,
-   "nd_ebitda": -2.4799,
-   "year": "2025",
-   "debt_note": null,
-   "ccy": "RUB",
-   "ret": 15.8716,
-   "basis": "without cash",
-   "mgmt_cells": [
-    [
-     "R",
-     "Split-off of RAO UES"
-    ],
-    [
-     "R",
-     "Hired manager, minimal stake"
-    ],
-    [
-     "R",
-     "State"
-    ],
-    [
-     "R",
-     "State"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "G",
-     "Brand, patents, licence"
-    ],
-    [
-     "D",
-     "10–15 years"
-    ],
-    [
-     "Y",
-     "Several strong"
-    ],
-    [
-     "Y",
-     "Regulated"
-    ]
-   ],
-   "scores": {
-    "roce": 2.0473,
-    "debt": 9.9987,
-    "mgmt": 0.0,
-    "moat": 5.6,
-    "debt_by_hand": false,
-    "roce_by_hand": false
-   },
-   "signals": [],
-   "total": 41.1629
+   "total": 50.2147
   },
   {
    "ticker": "VTBR",
@@ -9943,13 +10016,28 @@
      "The market sets it"
     ]
    ],
+   "politics_cells": [
+    [
+     "B",
+     "Bank or heavy debt"
+    ],
+    [
+     "B",
+     "Under sanctions directly"
+    ],
+    [
+     "D",
+     "Little risk"
+    ]
+   ],
    "scores": {
     "roce": 6.6076,
     "debt": 1.2419,
     "mgmt": 0.9,
     "moat": 5.2,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": 9.6
    },
    "signals": [
     {
@@ -9958,7 +10046,179 @@
      "url": "https://smart-lab.ru/blog/1380368.php"
     }
    ],
-   "total": 40.4103
+   "total": 48.2855
+  },
+  {
+   "ticker": "CHMF",
+   "name": "Severstal",
+   "moat": [
+    "Low costs",
+    "Own ore and coal, but steel is a commodity"
+   ],
+   "kind": "ROCE",
+   "ebit": 90.2,
+   "cap": 587.2,
+   "cap_nocash": 548.8,
+   "roce": 15.361,
+   "roce_nocash": 16.4359,
+   "debt": 60.1,
+   "cash": 38.4,
+   "net_debt": 21.7,
+   "ebitda": 137.6,
+   "nd_ebitda": 0.1577,
+   "year": "2025",
+   "debt_note": null,
+   "ccy": "RUB",
+   "ret": 16.4359,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "R",
+     "Privatisation"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "Y",
+     "Holds a stake"
+    ],
+    [
+     "R",
+     "Privatisation"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "Y",
+     "Low costs"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "O",
+     "Many"
+    ],
+    [
+     "R",
+     "Commodity"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "D",
+     "Consumer demand, credit"
+    ],
+    [
+     "B",
+     "Under sanctions directly"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
+   "scores": {
+    "roce": 2.9177,
+    "debt": 9.7551,
+    "mgmt": 1.4,
+    "moat": 3.6,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": 9.0
+   },
+   "signals": [],
+   "total": 46.8858
+  },
+  {
+   "ticker": "LKOH",
+   "name": "Lukoil",
+   "moat": [
+    "Low costs",
+    "Cheap production, but oil is a commodity"
+   ],
+   "kind": "ROCE",
+   "ebit": 526.6,
+   "cap": 3676.0,
+   "cap_nocash": 3079.4,
+   "roce": 14.3254,
+   "roce_nocash": 17.1007,
+   "debt": 318.0,
+   "cash": 596.6,
+   "net_debt": -278.6,
+   "ebitda": 892.1,
+   "nd_ebitda": -0.3123,
+   "year": "2025",
+   "debt_note": null,
+   "ccy": "RUB",
+   "ret": 17.1007,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "R",
+     "Privatisation"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "Y",
+     "Holds a stake"
+    ],
+    [
+     "R",
+     "Privatisation"
+    ]
+   ],
+   "mgmt_src": "slide",
+   "moat_cells": [
+    [
+     "Y",
+     "Low costs"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "R",
+     "Commodity market"
+    ],
+    [
+     "R",
+     "Commodity"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "O",
+     "Little effect"
+    ],
+    [
+     "D",
+     "Strong gain"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
+   "scores": {
+    "roce": 4.1758,
+    "debt": 9.9029,
+    "mgmt": 1.4,
+    "moat": 3.2,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": 5.4
+   },
+   "signals": [],
+   "total": 44.6817
   },
   {
    "ticker": "NLMK",
@@ -10020,16 +10280,117 @@
      "Commodity"
     ]
    ],
+   "politics_cells": [
+    [
+     "Y",
+     "Some debt"
+    ],
+    [
+     "B",
+     "Under sanctions directly"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
    "scores": {
     "roce": 0.0083,
     "debt": 9.9053,
     "mgmt": 3.5,
     "moat": 3.6,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": 7.0
    },
    "signals": [],
-   "total": 35.8398
+   "total": 39.583
+  },
+  {
+   "ticker": "IRAO",
+   "name": "Inter RAO",
+   "moat": [
+    "Monopoly",
+    "Electricity export and import, but the state sets the tariffs"
+   ],
+   "kind": "ROCE",
+   "ebit": 106.8,
+   "cap": 1128.56,
+   "cap_nocash": 672.9,
+   "roce": 9.4634,
+   "roce_nocash": 15.8716,
+   "debt": 5.56,
+   "cash": 455.66,
+   "net_debt": -450.1,
+   "ebitda": 181.5,
+   "nd_ebitda": -2.4799,
+   "year": "2025",
+   "debt_note": null,
+   "ccy": "RUB",
+   "ret": 15.8716,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "R",
+     "Split-off of RAO UES"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "R",
+     "State"
+    ],
+    [
+     "R",
+     "State"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "Y",
+     "Several strong"
+    ],
+    [
+     "Y",
+     "Regulated"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "R",
+     "Loses: earns on its cash"
+    ],
+    [
+     "G",
+     "Gain"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
+   "scores": {
+    "roce": 2.0473,
+    "debt": 9.9987,
+    "mgmt": 0.0,
+    "moat": 5.6,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": 3.8
+   },
+   "signals": [],
+   "total": 38.0399
   },
   {
    "ticker": "ROSN",
@@ -10091,16 +10452,31 @@
      "Commodity"
     ]
    ],
+   "politics_cells": [
+    [
+     "Y",
+     "Some debt"
+    ],
+    [
+     "D",
+     "Strong gain"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
    "scores": {
     "roce": 0.0058,
     "debt": 6.58,
     "mgmt": 0.9,
     "moat": 3.2,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": 6.4
    },
    "signals": [],
-   "total": 22.9802
+   "total": 27.6873
   },
   {
    "ticker": "GAZP",
@@ -10162,16 +10538,31 @@
      "The market sets it"
     ]
    ],
+   "politics_cells": [
+    [
+     "Y",
+     "Some debt"
+    ],
+    [
+     "D",
+     "Strong gain"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
    "scores": {
     "roce": 0.0004,
     "debt": 4.5404,
     "mgmt": 0.0,
     "moat": 3.7,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": 6.4
    },
    "signals": [],
-   "total": 18.3322
+   "total": 23.8118
   },
   {
    "ticker": "VKCO",
@@ -10233,16 +10624,31 @@
      "The market sets it"
     ]
    ],
+   "politics_cells": [
+    [
+     "B",
+     "Bank or heavy debt"
+    ],
+    [
+     "Y",
+     "Some gain"
+    ],
+    [
+     "O",
+     "Big risk"
+    ]
+   ],
    "scores": {
     "roce": 0.0,
     "debt": 0.3709,
     "mgmt": 1.8,
     "moat": 4.8,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": 6.6
    },
    "signals": [],
-   "total": 16.3418
+   "total": 23.6563
   }
  ],
  "us": [
@@ -10313,7 +10719,8 @@
     "mgmt": 10.0,
     "moat": 9.1,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 96.5684
@@ -10385,7 +10792,8 @@
     "mgmt": 10.0,
     "moat": 8.5,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [
     {
@@ -10468,7 +10876,8 @@
     "mgmt": 6.5,
     "moat": 9.6,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 93.3474
@@ -10540,7 +10949,8 @@
     "mgmt": 9.3,
     "moat": 8.5,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 92.8295
@@ -10612,7 +11022,8 @@
     "mgmt": 10.0,
     "moat": 7.7,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 91.95
@@ -10684,7 +11095,8 @@
     "mgmt": 10.0,
     "moat": 7.7,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 91.95
@@ -10756,7 +11168,8 @@
     "mgmt": 4.0,
     "moat": 9.6,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 89.1482
@@ -10828,7 +11241,8 @@
     "mgmt": 4.0,
     "moat": 9.6,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 89.0167
@@ -10900,7 +11314,8 @@
     "mgmt": 8.7,
     "moat": 7.4,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 88.9191
@@ -10972,7 +11387,8 @@
     "mgmt": 6.5,
     "moat": 8.5,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 88.5363
@@ -11044,7 +11460,8 @@
     "mgmt": 4.6,
     "moat": 9.0,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 88.1764
@@ -11116,7 +11533,8 @@
     "mgmt": 4.6,
     "moat": 9.0,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 88.0476
@@ -11188,7 +11606,8 @@
     "mgmt": 4.6,
     "moat": 8.8,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 87.302
@@ -11260,7 +11679,8 @@
     "mgmt": 3.5,
     "moat": 9.1,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 86.971
@@ -11332,7 +11752,8 @@
     "mgmt": 4.6,
     "moat": 8.6,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 86.5626
@@ -11404,7 +11825,8 @@
     "mgmt": 4.6,
     "moat": 8.5,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 86.516
@@ -11482,7 +11904,8 @@
     "mgmt": 4.6,
     "moat": 9.1,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 86.0672
@@ -11554,7 +11977,8 @@
     "mgmt": 4.6,
     "moat": 8.3,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 85.9082
@@ -11626,7 +12050,8 @@
     "mgmt": 6.7,
     "moat": 7.4,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 85.9023
@@ -11698,7 +12123,8 @@
     "mgmt": 5.5,
     "moat": 8.5,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 84.4725
@@ -11770,7 +12196,8 @@
     "mgmt": 4.3,
     "moat": 8.4,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 83.0682
@@ -11842,7 +12269,8 @@
     "mgmt": 4.6,
     "moat": 7.9,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 82.6737
@@ -11914,7 +12342,8 @@
     "mgmt": 4.6,
     "moat": 7.4,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 82.621
@@ -11986,7 +12415,8 @@
     "mgmt": 4.6,
     "moat": 7.4,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 82.6003
@@ -12058,7 +12488,8 @@
     "mgmt": 8.6,
     "moat": 5.6,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 82.4988
@@ -12130,7 +12561,8 @@
     "mgmt": 3.4,
     "moat": 7.9,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 82.3798
@@ -12202,7 +12634,8 @@
     "mgmt": 7.9,
     "moat": 5.9,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 82.1174
@@ -12274,7 +12707,8 @@
     "mgmt": 10.0,
     "moat": 4.9,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 82.1027
@@ -12346,7 +12780,8 @@
     "mgmt": 4.6,
     "moat": 8.4,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 82.0781
@@ -12420,7 +12855,8 @@
     "mgmt": 3.4,
     "moat": 8.5,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 81.8657
@@ -12492,7 +12928,8 @@
     "mgmt": 10.0,
     "moat": 4.8,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 81.6648
@@ -12564,7 +13001,8 @@
     "mgmt": 4.6,
     "moat": 7.3,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 81.6057
@@ -12636,7 +13074,8 @@
     "mgmt": 4.6,
     "moat": 7.2,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 81.1007
@@ -12708,7 +13147,8 @@
     "mgmt": 3.4,
     "moat": 9.0,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 80.9121
@@ -12780,7 +13220,8 @@
     "mgmt": 4.6,
     "moat": 7.4,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 80.6289
@@ -12852,7 +13293,8 @@
     "mgmt": 4.6,
     "moat": 7.9,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 79.9806
@@ -12918,7 +13360,8 @@
     "mgmt": 8.6,
     "moat": 5.0,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 79.7775
@@ -12990,7 +13433,8 @@
     "mgmt": 10.0,
     "moat": 4.2,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 79.6667
@@ -13062,7 +13506,8 @@
     "mgmt": 10.0,
     "moat": 4.2,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 79.6299
@@ -13134,7 +13579,8 @@
     "mgmt": 4.6,
     "moat": 6.5,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 79.5994
@@ -13206,7 +13652,8 @@
     "mgmt": 4.6,
     "moat": 6.6,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 79.2561
@@ -13278,7 +13725,8 @@
     "mgmt": 4.6,
     "moat": 6.6,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 79.0048
@@ -13350,7 +13798,8 @@
     "mgmt": 10.0,
     "moat": 4.0,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 78.8871
@@ -13424,7 +13873,8 @@
     "mgmt": 5.5,
     "moat": 6.5,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 78.2622
@@ -13496,7 +13946,8 @@
     "mgmt": 4.6,
     "moat": 6.2,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 77.8793
@@ -13568,7 +14019,8 @@
     "mgmt": 6.4,
     "moat": 9.0,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 77.8395
@@ -13640,7 +14092,8 @@
     "mgmt": 4.6,
     "moat": 6.6,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 77.7666
@@ -13712,7 +14165,8 @@
     "mgmt": 3.5,
     "moat": 6.5,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 77.7481
@@ -13784,7 +14238,8 @@
     "mgmt": 3.4,
     "moat": 8.5,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 76.2642
@@ -13856,7 +14311,8 @@
     "mgmt": 4.4,
     "moat": 5.6,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 76.1773
@@ -13934,7 +14390,8 @@
     "mgmt": 3.4,
     "moat": 7.3,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 76.1655
@@ -14012,7 +14469,8 @@
     "mgmt": 4.3,
     "moat": 8.5,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 76.1023
@@ -14084,7 +14542,8 @@
     "mgmt": 4.6,
     "moat": 6.1,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [
     {
@@ -14161,7 +14620,8 @@
     "mgmt": 4.6,
     "moat": 5.6,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 75.8231
@@ -14233,7 +14693,8 @@
     "mgmt": 3.4,
     "moat": 7.7,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 75.7621
@@ -14305,7 +14766,8 @@
     "mgmt": 4.6,
     "moat": 9.5,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 75.568
@@ -14371,7 +14833,8 @@
     "mgmt": 10.0,
     "moat": 3.2,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 75.2602
@@ -14449,7 +14912,8 @@
     "mgmt": 3.4,
     "moat": 7.3,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 74.8432
@@ -14521,7 +14985,8 @@
     "mgmt": 4.6,
     "moat": 5.2,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 74.8273
@@ -14595,7 +15060,8 @@
     "mgmt": 4.6,
     "moat": 7.9,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 74.7952
@@ -14667,7 +15133,8 @@
     "mgmt": 4.3,
     "moat": 8.5,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [
     {
@@ -14744,7 +15211,8 @@
     "mgmt": 9.3,
     "moat": 5.1,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 74.5624
@@ -14816,7 +15284,8 @@
     "mgmt": 4.6,
     "moat": 8.4,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 73.6459
@@ -14888,7 +15357,8 @@
     "mgmt": 5.6,
     "moat": 5.0,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 73.0766
@@ -14960,7 +15430,8 @@
     "mgmt": 4.6,
     "moat": 7.9,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 73.0362
@@ -15032,7 +15503,8 @@
     "mgmt": 4.3,
     "moat": 7.9,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 73.0318
@@ -15104,7 +15576,8 @@
     "mgmt": 8.6,
     "moat": 9.0,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 73.0078
@@ -15176,7 +15649,8 @@
     "mgmt": 4.6,
     "moat": 4.6,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 72.6783
@@ -15248,7 +15722,8 @@
     "mgmt": 4.6,
     "moat": 5.1,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 72.0997
@@ -15320,7 +15795,8 @@
     "mgmt": 4.6,
     "moat": 7.1,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 71.4866
@@ -15392,7 +15868,8 @@
     "mgmt": 3.4,
     "moat": 7.7,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 70.8269
@@ -15464,7 +15941,8 @@
     "mgmt": 4.6,
     "moat": 3.7,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 69.7148
@@ -15536,7 +16014,8 @@
     "mgmt": 4.3,
     "moat": 3.7,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 69.2638
@@ -15608,7 +16087,8 @@
     "mgmt": 4.6,
     "moat": 6.6,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 68.0093
@@ -15680,7 +16160,8 @@
     "mgmt": 4.6,
     "moat": 6.2,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 67.376
@@ -15752,7 +16233,8 @@
     "mgmt": 4.0,
     "moat": 7.1,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 66.2459
@@ -15830,7 +16312,8 @@
     "mgmt": 5.8,
     "moat": 5.9,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 64.6003
@@ -15896,7 +16379,8 @@
     "mgmt": 8.0,
     "moat": 6.5,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 64.3643
@@ -15969,7 +16453,8 @@
     "mgmt": 3.4,
     "moat": 4.7,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 63.9219
@@ -16041,7 +16526,8 @@
     "mgmt": 4.6,
     "moat": 9.0,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [
     {
@@ -16118,7 +16604,8 @@
     "mgmt": 4.6,
     "moat": 4.2,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [
     {
@@ -16201,7 +16688,8 @@
     "mgmt": 3.4,
     "moat": 7.3,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 61.313
@@ -16275,7 +16763,8 @@
     "mgmt": 3.4,
     "moat": 5.0,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 59.2868
@@ -16347,7 +16836,8 @@
     "mgmt": 10.0,
     "moat": 7.8,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 57.1573
@@ -16421,7 +16911,8 @@
     "mgmt": 3.4,
     "moat": 6.5,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 55.0704
@@ -16493,7 +16984,8 @@
     "mgmt": 9.3,
     "moat": 7.2,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 54.15
@@ -16565,7 +17057,8 @@
     "mgmt": 4.3,
     "moat": 5.1,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 52.5057
@@ -16637,7 +17130,8 @@
     "mgmt": 7.3,
     "moat": 7.2,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 51.0468
@@ -16709,7 +17203,8 @@
     "mgmt": 10.0,
     "moat": 3.2,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [
     {
@@ -16787,7 +17282,8 @@
     "mgmt": 6.7,
     "moat": 3.7,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 40.1731
@@ -16861,7 +17357,8 @@
     "mgmt": 3.4,
     "moat": 4.4,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 36.9976
@@ -16933,7 +17430,8 @@
     "mgmt": 4.3,
     "moat": 4.2,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 36.8667
@@ -17005,7 +17503,8 @@
     "mgmt": 4.3,
     "moat": 3.2,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 32.1829
@@ -17077,7 +17576,8 @@
     "mgmt": 3.4,
     "moat": 3.2,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 32.0855
@@ -17150,7 +17650,8 @@
     "mgmt": 7.9,
     "moat": 3.6,
     "debt_by_hand": true,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 31.95
@@ -17222,7 +17723,8 @@
     "mgmt": 4.3,
     "moat": 3.2,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 31.3355
@@ -17294,7 +17796,8 @@
     "mgmt": 3.2,
     "moat": 1.9,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 25.5252
@@ -17368,7 +17871,8 @@
     "mgmt": 4.3,
     "moat": 10.0,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 91.3841
@@ -17440,7 +17944,8 @@
     "mgmt": 3.5,
     "moat": 9.0,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 86.5645
@@ -17512,7 +18017,8 @@
     "mgmt": 3.1,
     "moat": 9.0,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 85.9745
@@ -17584,7 +18090,8 @@
     "mgmt": 2.0,
     "moat": 9.0,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 84.2923
@@ -17656,7 +18163,8 @@
     "mgmt": 2.0,
     "moat": 8.5,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 82.2196
@@ -17728,7 +18236,8 @@
     "mgmt": 4.6,
     "moat": 8.5,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 82.1132
@@ -17806,7 +18315,8 @@
     "mgmt": 5.5,
     "moat": 7.3,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 82.0634
@@ -17878,7 +18388,8 @@
     "mgmt": 5.6,
     "moat": 7.1,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 81.9649
@@ -17950,7 +18461,8 @@
     "mgmt": 3.5,
     "moat": 8.5,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 81.8041
@@ -18025,7 +18537,8 @@
     "mgmt": 4.6,
     "moat": 6.5,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 78.5603
@@ -18098,7 +18611,8 @@
     "mgmt": 7.0,
     "moat": 6.5,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 76.3
@@ -18170,7 +18684,8 @@
     "mgmt": 3.4,
     "moat": 6.6,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 76.266
@@ -18243,7 +18758,8 @@
     "mgmt": 3.4,
     "moat": 6.5,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 75.9716
@@ -18315,7 +18831,8 @@
     "mgmt": 3.4,
     "moat": 6.6,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 75.5963
@@ -18387,7 +18904,8 @@
     "mgmt": 2.5,
     "moat": 6.4,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 75.1206
@@ -18460,7 +18978,8 @@
     "mgmt": 3.4,
     "moat": 6.0,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 74.3481
@@ -18532,7 +19051,8 @@
     "mgmt": 3.4,
     "moat": 7.1,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 72.2502
@@ -18604,7 +19124,8 @@
     "mgmt": 3.4,
     "moat": 7.1,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 66.1892
@@ -18677,7 +19198,8 @@
     "mgmt": 4.6,
     "moat": 6.5,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 64.897
@@ -18750,7 +19272,8 @@
     "mgmt": 3.4,
     "moat": 7.1,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 56.0133
@@ -18822,7 +19345,8 @@
     "mgmt": 3.4,
     "moat": 3.2,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 38.6087
@@ -18894,7 +19418,8 @@
     "mgmt": 3.4,
     "moat": 3.2,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 33.6031
@@ -18968,7 +19493,8 @@
     "mgmt": 7.2,
     "moat": 9.1,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 91.8276
@@ -19041,7 +19567,8 @@
     "mgmt": 9.4,
     "moat": 9.0,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [
     {
@@ -19118,7 +19645,8 @@
     "mgmt": 2.6,
     "moat": 8.3,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 80.869
@@ -19190,7 +19718,8 @@
     "mgmt": 1.3,
     "moat": 6.4,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 73.3369
@@ -19262,7 +19791,8 @@
     "mgmt": 4.4,
     "moat": 4.7,
     "debt_by_hand": false,
-    "roce_by_hand": false
+    "roce_by_hand": false,
+    "politics": null
    },
    "signals": [],
    "total": 50.5677

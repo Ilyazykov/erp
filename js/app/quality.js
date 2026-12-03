@@ -12,7 +12,7 @@ let qualityShowReviewed = false;
 const qKey = (r, x) => `${r.ticker}|${x.kind}|${x.url || x.text}`;
 const qOpen = r => (r.signals || []).filter(x => !qualityReviewed.has(qKey(r, x)));
 
-const Q_VIEWS = [['total', 'Total'], ['mgmt', 'Management'], ['roce', 'ROCE'], ['debt', 'Debt'], ['moat', 'Moat']];
+const Q_VIEWS = [['total', 'Total'], ['mgmt', 'Management'], ['roce', 'ROCE'], ['debt', 'Debt'], ['moat', 'Moat'], ['politics', 'Politics']];
 
 // slide-like colours: 8..10 blue, 6..8 green, 4..6 yellow, 2..4 orange, 0..2 red
 const qScoreClass = s => s >= 8 ? 'q-B' : s >= 6 ? 'q-G' : s >= 4 ? 'q-Y' : s >= 2 ? 'q-O' : 'q-R';
@@ -56,8 +56,8 @@ function qTotal(d) {
   return Q_MARKETS.filter(m => d[m]).map(m => {
     const w = d.weights[m], p = k => `<br><span class="q-sub">${Math.round(w[k] * 100)}%</span>`;
     return `<div class="section-title">${qMarket(m)}</div>` + qTable(
-      ['Company', 'ROCE' + p('roce'), 'Debt' + p('debt'), 'Management' + p('mgmt'), 'Moat' + p('moat'), 'Total'],
-      d[m].map(r => `<tr>${qName(r).replace('</td>', qOpen(r).length ? ' <span class="q-check" title="' + qOpen(r).map(x => x.text.replace(/"/g, '&quot;')).join('; ') + '">check</span></td>' : '</td>')}${qScore(r.scores.roce)}${qScore(r.scores.debt)}${qScore(r.scores.mgmt)}${qScore(r.scores.moat)}<td><b>${Math.round(r.total)}</b></td></tr>`));
+      ['Company', 'ROCE' + p('roce'), 'Debt' + p('debt'), 'Management' + p('mgmt'), 'Moat' + p('moat'), ...(w.politics ? ['Politics' + p('politics')] : []), 'Total'],
+      d[m].map(r => `<tr>${qName(r).replace('</td>', qOpen(r).length ? ' <span class="q-check" title="' + qOpen(r).map(x => x.text.replace(/"/g, '&quot;')).join('; ') + '">check</span></td>' : '</td>')}${qScore(r.scores.roce)}${qScore(r.scores.debt)}${qScore(r.scores.mgmt)}${qScore(r.scores.moat)}${w.politics ? qScore(r.scores.politics) : ''}<td><b>${Math.round(r.total)}</b></td></tr>`));
   }).join('');
 }
 
@@ -126,10 +126,19 @@ function qMoat(d) {
         + `<td><b>${qNum(r.scores.moat)}</b></td></tr>`))).join('');
 }
 
+// Russia only: what the end of the war and of the sanctions would bring -- a scenario bet, not quality
+function qPolitics(d) {
+  const head = ['Company', 'Key rate and risk premium falling<br><span class="q-sub">50%</span>', 'Sanctions lifted<br><span class="q-sub">30%</span>',
+    'Western competitors back<br><span class="q-sub">20%</span>', 'Score'];
+  return `<p class="note">Russia only, 15% of the total: a bet on the end of the war and of the sanctions, not quality. By hand, a colour each (blue 1 … red 0).</p>`
+    + `<div class="section-title">Russia</div>` + qTable(head, [...d.ru].filter(r => r.politics_cells).sort((a, b) => b.scores.politics - a.scores.politics).map(r =>
+      `<tr>${qName(r)}${r.politics_cells.map(([c, t]) => `<td class="q-cell q-${c}">${t}</td>`).join('')}<td><b>${qNum(r.scores.politics)}</b></td></tr>`));
+}
+
 function qDraw() {
   const d = qualityData;
   document.querySelectorAll('#quality_views .btn').forEach(b => b.classList.toggle('primary', b.dataset.view === qualityView));
-  const body = { total: qTotal, mgmt: qMgmt, roce: qRoce, debt: qDebt, moat: qMoat }[qualityView](d);
+  const body = { total: qTotal, mgmt: qMgmt, roce: qRoce, debt: qDebt, moat: qMoat, politics: qPolitics }[qualityView](d);
   document.getElementById('quality_body').innerHTML = body;
   const t = document.getElementById('quality_show_reviewed');
   if (t) t.addEventListener('click', () => { qualityShowReviewed = !qualityShowReviewed; qDraw(); });
