@@ -603,7 +603,8 @@ def main():
                 n = us_numbers(t, r, fin, cfg) if (market == "us" or t in cfg["yahoo_for_ru"]) else ru_numbers(t, r, cfg)
             h_roce, h_debt, h_mgmt, h_moat = c["hand"]
             row = {"ticker": t, "name": c["name"], "moat": c["moat"], **(n or {"kind": None})}
-            row["ccy"] = (r or {}).get("currency") or ("RUB" if market == "ru" and t not in cfg["yahoo_for_ru"] else "USD")
+            # report_ccy: where Yahoo labels the report wrong (Nebius: "RUB", a leftover of Yandex N.V.; the sums are dollars)
+            row["ccy"] = c.get("report_ccy") or (r or {}).get("currency") or ("RUB" if market == "ru" and t not in cfg["yahoo_for_ru"] else "USD")
             if c.get("debt_hand_note"):
                 row["debt_hand_note"] = c["debt_hand_note"]
             if n and n["kind"] == "ROE":
