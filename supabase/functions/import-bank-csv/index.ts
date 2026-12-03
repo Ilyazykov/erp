@@ -541,15 +541,26 @@ async function carryLabels(db: any, userId: string, rows: { external_source: str
     }
     const fileIds = new Set(rows.filter(r => r.external_source === src).map(r => r.external_id));
     const target = new Map(all.filter(t => fileIds.has(t.external_id)).map(t => [t.external_id, t]));
-    // a transfer linked by hand points at the row's key too (05.10.2026 Alfa's broker top-up: the link
-    // kept "Пополнение брокерского счёта" after the report renamed it "Перевод: из АО ...", 03.12.2026)
-    const { data: links, error: lErr } = await db.from('internal_transfers').select('id, out_source, out_id, in_source, in_id')
-      .eq('user_id', userId).eq('matched_by', 'manual').or(`out_source.eq."${src}",in_source.eq."${src}"`);
-    if (lErr) throw new Error(lErr.message);
+    // Other tables point at a row by its key: a transfer linked by hand (05.10.2026 Alfa's broker top-up kept
+    // "Пополнение брокерского счёта" after the report renamed it "Перевод: из АО ...", 03.12.2026), a receipt,
+    // a person, a chain, an exclusion. A renamed row takes them along with its labels.
+    const REFS: [string, string, string, boolean][] = [
+      ['internal_transfers', 'out_source', 'out_id', true], ['internal_transfers', 'in_source', 'in_id', true],
+      ['receipts', 'tx_source', 'tx_external_id', false], ['person_transactions', 'external_source', 'external_id', false],
+      ['expense_chains', 'external_source', 'external_id', false], ['holding_exclusions', 'external_source', 'external_id', false],
+    ];
+    // (keys carry quotes and commas -- the account's references are read whole, not filtered by key)
+    const gone = new Set(all.filter(t => !fileIds.has(t.external_id)).map(t => t.external_id));
     const linked = new Set<string>();
-    for (const l of links ?? []) {
-      if (l.out_source === src) linked.add(l.out_id);
-      if (l.in_source === src) linked.add(l.in_id);
+    for (const [table, srcCol, idCol, manualOnly] of gone.size ? REFS : []) {
+      for (let off = 0; ; off += 1000) {
+        let q = db.from(table).select(idCol).eq('user_id', userId).eq(srcCol, src);
+        if (manualOnly) q = q.eq('matched_by', 'manual');
+        const { data, error } = await q.order(idCol).range(off, off + 999);
+        if (error) throw new Error(`${table}: ${error.message}`);
+        for (const r of data ?? []) if (gone.has(r[idCol])) linked.add(r[idCol]);
+        if (!data || data.length < 1000) break;
+      }
     }
     const stale = all.filter(t => !fileIds.has(t.external_id) && (hasLabel(t) || linked.has(t.external_id)))
       .sort((a, b) => (a.tx_date < b.tx_date ? -1 : a.tx_date > b.tx_date ? 1 : 0));
@@ -563,10 +574,12 @@ async function carryLabels(db: any, userId: string, rows: { external_source: str
       if (!t) continue;
       taken.add(pick.external_id);
       if (linked.has(s.external_id)) {
-        for (const [side, srcCol] of [['out_id', 'out_source'], ['in_id', 'in_source']] as const) {
-          const { error } = await db.from('internal_transfers').update({ [side]: pick.external_id })
-            .eq('user_id', userId).eq('matched_by', 'manual').eq(srcCol, src).eq(side, s.external_id);
-          if (error) throw new Error(error.message);
+        for (const [table, srcCol, idCol, manualOnly] of REFS) {
+          let q = db.from(table).update({ [idCol]: pick.external_id }).eq('user_id', userId).eq(srcCol, src).eq(idCol, s.external_id);
+          if (manualOnly) q = q.eq('matched_by', 'manual');
+          const { error } = await q;
+          // the new row has that link already: the old one is left to the stale row's cleanup
+          if (error && error.code !== '23505') throw new Error(`${table}: ${error.message}`);
         }
         carried++;
       }
