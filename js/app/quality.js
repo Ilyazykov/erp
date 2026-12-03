@@ -15,20 +15,33 @@ const qRoceClass = r => r == null ? 'q-R' : r === 'inf' || r >= 30 ? 'q-B' : r >
 const qDebtClass = x => x == null ? '' : x <= 0 ? 'q-B' : x < 1 ? 'q-G' : x < 2 ? 'q-Y' : x < 3 ? 'q-O' : 'q-R';
 const qNum = (x, d = 1) => x == null ? '—' : Number(x).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 const qPct = r => r == null ? '—' : r === 'inf' ? 'capital ≤ 0' : `${Math.round(r)}%`;
-const qName = r => `<td class="ticker">${r.name} <span class="q-tk">${r.ticker}</span>${r.mgmt_src === 'own' ? ' <span class="q-own" title="Not on the lecture\'s slide: graded by the same questions">own grade</span>' : ''}</td>`;
-const qScore = s => `<td class="q-c ${qScoreClass(s)}">${qNum(s)}</td>`;
-const qMarket = m => m === 'ru' ? 'Russia' : 'US';
+const qName = r => `<td class="ticker">${r.name} <span class="q-tk">${r.ticker}</span>${r.ccy && !['USD', 'RUB'].includes(r.ccy) ? ` <span class="q-own" title="The report's sums are in ${r.ccy}">${r.ccy}</span>` : ''}${r.weights_as === 'ru' ? ' <span class="q-own" title="Judged as a CIS company: the Russian weights and ROE scale">RU weights</span>' : ''}${r.mgmt_src === 'own' ? ' <span class="q-own" title="Not on the lecture\'s slide: graded by the same questions">own grade</span>' : ''}</td>`;
+const qScore = s => s == null ? '<td class="q-c" title="REIT / utility: ROCE does not apply, its weight spread over the rest">n/a</td>' : `<td class="q-c ${qScoreClass(s)}">${qNum(s)}</td>`;
+const Q_MARKETS = ['ru', 'us', 'eu', 'asia'];
+const qMarket = m => ({ ru: 'Russia', us: 'US', eu: 'Europe', asia: 'Asia and CIS' })[m];
+// the sums are in each report's currency outside Russia and the US (marked on the row)
+const qCcy = m => m === 'ru' ? 'bn ₽' : m === 'us' ? 'bn $' : 'bn';
 
 function qTable(head, rows) {
   return `<div style="overflow-x:auto"><table class="data-table q-table"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
 }
 
+// what may have made a hand grade stale (erp_valuation/quality_rating.py: signals): to check by hand
+function qSignals(d) {
+  const list = Q_MARKETS.filter(m => d[m]).flatMap(m => d[m].filter(r => (r.signals || []).length).map(r => ({ ...r, market: m })));
+  if (!list.length) return '';
+  const area = k => k === 'mgmt' ? 'Management' : 'Moat';
+  return `<div class="section-title">To check by hand (${list.length})</div><p class="note">Signals that a hand grade may be stale. They don't change any score.</p>`
+    + qTable(['Company', 'Market', 'What changed'], list.map(r => `<tr>${qName(r)}<td>${qMarket(r.market)}</td><td class="q-text">${
+      r.signals.map(x => `<b>${area(x.kind)}</b>: ${x.text}`).join('<br>')}</td></tr>`));
+}
+
 function qTotal(d) {
-  return ['ru', 'us'].map(m => {
+  return qSignals(d) + Q_MARKETS.filter(m => d[m]).map(m => {
     const w = d.weights[m], p = k => `<br><span class="q-sub">${Math.round(w[k] * 100)}%</span>`;
     return `<div class="section-title">${qMarket(m)}</div>` + qTable(
       ['Company', 'ROCE' + p('roce'), 'Debt' + p('debt'), 'Management' + p('mgmt'), 'Moat' + p('moat'), 'Total'],
-      d[m].map(r => `<tr>${qName(r)}${qScore(r.scores.roce)}${qScore(r.scores.debt)}${qScore(r.scores.mgmt)}${qScore(r.scores.moat)}<td><b>${Math.round(r.total)}</b></td></tr>`));
+      d[m].map(r => `<tr>${qName(r).replace('</td>', (r.signals || []).length ? ' <span class="q-own" title="' + r.signals.map(x => x.text).join('; ') + '">check</span></td>' : '</td>')}${qScore(r.scores.roce)}${qScore(r.scores.debt)}${qScore(r.scores.mgmt)}${qScore(r.scores.moat)}<td><b>${Math.round(r.total)}</b></td></tr>`));
   }).join('');
 }
 
@@ -38,30 +51,35 @@ function qMgmt(d) {
   const table = rows => qTable(head, rows.sort((a, b) => b.mgmt - a.mgmt).map(r =>
     `<tr>${qName(r)}${r.mgmt_cells.map(([c, t]) => `<td class="q-cell q-${c}">${t}</td>`).join('')}<td><b>${qNum(r.mgmt)}</b></td></tr>`));
   const withCells = m => d[m].filter(r => r.mgmt_cells).map(r => ({ ...r, mgmt: r.scores.mgmt }));
-  return `<p class="note">The lecture's table; the US answered by the same questions. Cell colour: blue 1, dark green 0.8, green 0.6, yellow 0.4, orange and purple 0.2, red 0; columns weighted 15 / 35 / 35 / 15.</p>`
+  return `<p class="note">The lecture's table; the rest of the world answered by the same questions. Cell colour: blue 1, dark green 0.8, green 0.6, yellow 0.4, orange and purple 0.2, red 0; columns weighted 15 / 35 / 35 / 15.</p>`
     + `<div class="section-title">Russia</div>` + table([...withCells('ru'), ...d.ru_slide_only])
-    + `<div class="section-title">US</div>` + table(withCells('us'));
+    + ['us', 'eu', 'asia'].filter(m => d[m]).map(m => `<div class="section-title">${qMarket(m)}</div>` + table(withCells(m))).join('');
 }
 
 function qRoce(d) {
-  return ['ru', 'us'].map(m => {
-    const ccy = m === 'ru' ? 'bn ₽' : 'bn $';
-    const cap = m === 'ru' ? 'equity + debt' : 'assets − current liabilities';
-    const roce = d[m].filter(r => r.kind === 'ROCE').sort((a, b) => b.scores.roce - a.scores.roce);
+  return Q_MARKETS.filter(m => d[m]).map(m => {
+    const ccy = qCcy(m);
+    const cap = m === 'ru' ? 'equity + debt' : 'assets − current liabilities − goodwill';
+    const roce = d[m].filter(r => r.kind === 'ROCE' && !r.roce_sub).sort((a, b) => (b.scores.roce ?? -1) - (a.scores.roce ?? -1));
+    const subs = d[m].filter(r => r.roce_sub).sort((a, b) => b.scores.roce - a.scores.roce);
     const roe = d[m].filter(r => r.kind !== 'ROCE').sort((a, b) => b.scores.roce - a.scores.roce);
     return `<div class="section-title">${qMarket(m)}</div>` + qTable(
       ['Company', `EBIT, ${ccy}`, `Capital employed<br><span class="q-sub">${cap}</span>`, 'ROCE', 'Capital without cash', 'ROCE without cash', 'Report', 'Score'],
       roce.map(r => `<tr>${qName(r)}<td>${qNum(r.ebit)}</td><td>${qNum(r.cap)}</td><td class="q-c ${qRoceClass(r.roce)}">${qPct(r.roce)}</td>`
         + `<td>${qNum(r.cap_nocash)}</td><td class="q-c ${qRoceClass(r.roce_nocash)}">${qPct(r.roce_nocash)}</td><td>${r.year}</td>`
-        + `<td title="${r.basis}"><b>${qNum(r.scores.roce)}</b><br><span class="q-sub">${r.basis}</span></td></tr>`))
+        + `<td title="${r.basis}"><b>${qNum(r.scores.roce)}</b><br><span class="q-sub"${r.bank_funds ? ` title="${r.bank_funds.what}: ${qNum(r.bank_funds.value)} bn ₽ (${r.bank_funds.date}) out of the debt"` : ''}>${r.roce_sub ? `${r.roce_sub.label}: ${qNum(r.roce_sub.value)}%` : r.roce_exbank != null ? `${r.basis}: ${qPct(r.roce_exbank)}` : r.basis}</span></td></tr>`))
+      + (subs.length ? `<p class="note">REITs and utilities: ROCE is low by design for them -- their industry's measure instead, against ~their cost of capital.</p>` + qTable(
+        ['Company', 'Measure', 'Value', 'Centre', 'ROCE (for reference)', 'Report', 'Score'],
+        subs.map(r => `<tr>${qName(r)}<td class="q-text">${r.roce_sub.label}</td><td class="q-c ${qScoreClass(r.scores.roce)}">${qNum(r.roce_sub.value)}%</td>`
+          + `<td>~${qNum(r.roce_sub.center)}%</td><td>${qPct(r.roce)}</td><td>${r.year}</td><td><b>${qNum(r.scores.roce)}</b></td></tr>`)) : '')
       + (roe.length ? `<p class="note">Banks and exchanges: ROE instead of ROCE.</p>` + qTable(['Company', 'ROE', 'Report', 'Score'],
         roe.map(r => `<tr>${qName(r)}<td class="q-c ${qRoceClass(r.ret)}">${qPct(r.ret)}</td><td>${r.year || '—'}</td><td><b>${qNum(r.scores.roce)}</b></td></tr>`)) : '');
   }).join('');
 }
 
 function qDebt(d) {
-  return ['ru', 'us'].map(m => {
-    const ccy = m === 'ru' ? 'bn ₽' : 'bn $';
+  return Q_MARKETS.filter(m => d[m]).map(m => {
+    const ccy = qCcy(m);
     const rows = d[m].filter(r => !r.capital && !r.scores.debt_by_hand).sort((a, b) => (a.nd_ebitda ?? 99) - (b.nd_ebitda ?? 99));
     const banks = d[m].filter(r => r.capital).sort((a, b) => b.scores.debt - a.scores.debt);
     const hand = d[m].filter(r => r.scores.debt_by_hand);
@@ -69,7 +87,7 @@ function qDebt(d) {
     return `<div class="section-title">${qMarket(m)}</div>` + qTable(
       ['Company', `Debt, ${ccy}`, 'Cash', 'Net debt', 'EBITDA', 'Net debt / EBITDA', 'Report', 'Score'],
       rows.map(r => `<tr>${qName(r)}<td${r.debt_note ? ` title="${r.debt_note}"` : ''}>${qNum(r.debt)}${r.debt_note ? '*' : ''}</td><td>${qNum(r.cash)}</td>`
-        + `<td>${qNum(r.net_debt)}</td><td>${qNum(r.ebitda)}</td><td class="q-c ${r.debt_regulated ? '' : qDebtClass(r.nd_ebitda)}">${qNum(r.nd_ebitda)}${r.debt_regulated ? '<br><span class="q-sub">REIT / utility</span>' : ''}</td><td>${r.year}</td>`
+        + `<td>${qNum(r.net_debt)}</td><td>${qNum(r.ebitda)}</td><td class="q-c ${r.debt_regulated || r.debt_telecom ? '' : qDebtClass(r.nd_ebitda)}">${qNum(r.nd_ebitda)}${r.debt_regulated ? '<br><span class="q-sub">REIT / utility</span>' : r.debt_telecom ? '<br><span class="q-sub">telecom</span>' : ''}</td><td>${r.year}</td>`
         + `<td><b>${qNum(r.scores.debt)}</b></td></tr>`))
       + (banks.length ? `<p class="note">Banks: debt is their raw material. Instead: capital adequacy over its minimum with buffers.</p>` + qTable(
         ['Bank', 'Capital adequacy', 'Minimum', 'Headroom, pp', 'Ratio', 'As of', 'Score'],
@@ -78,14 +96,14 @@ function qDebt(d) {
           + `<td><a href="${r.capital.source}" target="_blank" rel="noopener">${r.capital.date}</a></td><td><b>${qNum(r.scores.debt)}</b></td></tr>`)) : '')
       + (hand.length ? `<p class="note">No numbers in the reports: scored by hand.</p>` + qTable(['Company', 'Why', 'Score'],
         hand.map(r => `<tr>${qName(r)}<td class="q-text">${r.debt_hand_note || ''}</td><td><b>${qNum(r.scores.debt)}</b></td></tr>`)) : '');
-  }).join('') + `<p class="note">REITs and utilities: income regulated or in long leases, so the score's centre is 5.5× EBITDA, not 2×. * see the cell's tooltip.</p>`;
+  }).join('') + `<p class="note">REITs and utilities: income regulated or in long leases, so the score's centre is 6.5× EBITDA, not 2×; telecoms 3.5×. Caterpillar, IBM: without their lending arms. US banks: centre 0.5 pp (the Fed's stress buffer is in their minimum). * see the cell's tooltip.</p>`;
 }
 
 function qMoat(d) {
   const head = ['Company', 'What it is', 'Source of the edge<br><span class="q-sub">30%</span>', 'How long it holds<br><span class="q-sub">25%</span>',
     'Competitors<br><span class="q-sub">20%</span>', 'Pricing power<br><span class="q-sub">25%</span>', 'Score'];
   return `<p class="note">By hand: reports have no moat. Four questions, a colour each (blue 1, dark green 0.8, green 0.6, yellow 0.4, orange 0.2, red 0), weighted 30 / 25 / 20 / 25.</p>`
-    + ['ru', 'us'].map(m => `<div class="section-title">${qMarket(m)}</div>` + qTable(head,
+    + Q_MARKETS.filter(m => d[m]).map(m => `<div class="section-title">${qMarket(m)}</div>` + qTable(head,
       [...d[m]].sort((a, b) => b.scores.moat - a.scores.moat || a.name.localeCompare(b.name)).map(r =>
         `<tr>${qName(r)}<td class="q-text"><b>${r.moat[0]}</b>: ${r.moat[1]}</td>`
         + (r.moat_cells || []).map(([c, t]) => `<td class="q-cell q-${c}">${t}</td>`).join('')

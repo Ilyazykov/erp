@@ -14,23 +14,37 @@ Output: data/quality_rating.json, read by js/app/quality.js.
 
 The numbers:
   - ROCE = EBIT / capital employed. Capital employed by the lecture's formula: US --
-    total assets - current liabilities; RU -- equity + debt (smart-lab has no long-term
+    total assets - current liabilities - goodwill and acquired intangibles (as Greenblatt's tangible
+    capital: an acquisition's price is not capital the business runs on; pharma (goodwill_only in the
+    inputs) goodwill only -- the drug rights it bought earn the revenue; smart-lab has no goodwill); RU -- equity + debt (smart-lab has no long-term
     liabilities, all borrowings stand in for them). The rating takes it without the cash
     on the accounts (Greenblatt: cash earns nothing in the business), except
-      * a company with its own bank (Ozon, Yandex, MTS): its cash is largely the clients';
+      * a company with its own bank (Ozon, Yandex, MTS): its cash is largely the clients' -- the plain
+        one, with the bank's client funds (bank_client_funds in the inputs, from the reports) out of
+        the debt: the ROCE of the business itself;
       * capital without the cash <= 0 (HeadHunter, Cian, Booking): the plain one.
-    Banks and exchanges: ROE instead (no EBIT or capital employed in the usual sense).
-  - Score: a sigmoid around the lecture's 20%, its centre at 19%, 3 points wide --
-    15% -> 2.1, 19% -> 5, 21% -> 6.6, 25% -> 8.8 (a cliff at 20% made 19% and 21% 30
-    points of the total apart; a straight line made the threshold nothing).
+    Banks and exchanges: ROE instead (no EBIT or capital employed in the usual sense), on a scale of its
+    own -- a good bank's ROE scores close to 10, with little between them: Russia centre 17.7%, 0.9 wide
+    (20%+ about 9.3-10, 18% about 6.6: a bit under the ~20% cost of equity, not a failure), the US centre 10%, 2 wide (15-20% about 9.5-10).
+  - REITs and utilities (roce_substitute in the inputs): ROCE is low by design for them (capital-heavy,
+    returns set by the regulator or long leases) -- their industry's measure instead, against its own
+    centre near their cost of capital: utilities the earned ROE vs the ~9.5% regulators allow, REITs
+    EBITDA / total assets (a rough yield on the properties: Yahoo has no FFO) vs ~7%; 1 point wide.
+  - Score: a sigmoid for the lecture's "ROCE > 20%", centre 17.5%, 1.2 wide -- 20% and up close to
+    the top (20% -> 8.9, 22% -> 9.8), just under it 6-7 (18% -> 6), 15% -> 1.1; as the banks' ROE
+    (a cliff at 20% made 19% and 21% 30 points of the total apart; a straight line made the
+    threshold nothing).
   - Net debt / EBITDA, a sigmoid around 2, 0.5 wide: a small debt is harmless, the risk
     comes past 2-2.5x (0 -> 9.8, 1 -> 8.8, 2 -> 5, 3 -> 1.2). The exchange, brokers and
     Berkshire the same way (their own borrowings and cash). REITs and utilities: income
-    regulated or locked in long leases, a high debt is their norm -- the centre at 5.5x,
-    0.75 wide (4 -> 8.8, 5.5 -> 5, 7 -> 1.2).
+    regulated or locked in long leases, a high debt is their norm -- the centre at 6.5x, where
+    their risk starts as 2x is for the others, 0.75 wide (5 -> 8.8, 6.5 -> 5, 8 -> 1.2).
     Banks: debt is their raw material -- the capital adequacy ratio's headroom over its
     minimum with buffers instead (quality_inputs.json, from their latest reports), a
-    sigmoid around 1.5 pp, 0.75 wide (0.4 pp -> 1.9, 2 pp -> 6.6, 3 pp -> 8.8).
+    sigmoid around 1.5 pp, 0.75 wide (0.4 pp -> 1.9, 2 pp -> 6.6, 3 pp -> 8.8); US G-SIBs
+    around 0.5 pp (the Fed's stress buffer is in their minimum, they keep 0.5-1 pp over it).
+    Telecoms: centre 3.5x, 0.6 wide (steady subscriptions). Caterpillar and IBM: the debt
+    without their lending arms (finance_arm in the inputs).
   - Management: the lecture's table (RU), the same four questions answered for the US,
     each cell by its colour (blue 1 .. red 0), columns weighted 15/35/35/15 (who runs it
     and who controls it now weigh most).
@@ -93,7 +107,7 @@ def smartlab(ticker: str) -> dict | None:
         return None
     cols = [re.sub(r"<[^>]+>", "", c).strip() for c in re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", head.group(1), re.S)]
     years: dict[str, dict] = {}
-    for field in ("operating_income", "net_assets", "debt", "net_debt", "ebitda", "roe", "net_income"):
+    for field in ("operating_income", "net_assets", "debt", "net_debt", "ebitda", "roe", "net_income", "revenue"):
         m = re.search(rf'<tr[^>]*field="{field}"[^>]*>(.*?)</tr>', html, re.S)
         if not m:
             continue
@@ -103,30 +117,72 @@ def smartlab(ticker: str) -> dict | None:
             if re.fullmatch(r"\d{4}", c):
                 years.setdefault(c, {})[field] = num(v)
     full = sorted(y for y, r in years.items() if r.get("net_income") is not None)
-    return {"year": full[-1], **years[full[-1]]} if full else None
+    if not full:
+        return None
+    # the years before, for the moat's signals (margin and ROCE over time)
+    hist = {y: {"revenue": r.get("revenue"), "ebit": r.get("operating_income"), "capital": (r.get("net_assets") or 0) + (r.get("debt") or 0),
+                "capital_nocash": (r.get("net_assets") or 0) + (r.get("net_debt") if r.get("net_debt") is not None else (r.get("debt") or 0))}
+            for y, r in years.items() if r.get("net_income") is not None}
+    return {"year": full[-1], **years[full[-1]], "hist": hist}
 
 
 def yahoo(ticker: str) -> dict | None:
     """The last annual report from Yahoo, bn of the reporting currency."""
     types = ",".join("annual" + t for t in ("EBIT", "TotalAssets", "CurrentLiabilities", "StockholdersEquity", "TotalDebt",
                                             "CashCashEquivalentsAndShortTermInvestments", "EBITDA", "NetIncome",
-                                            "LongTermDebtAndCapitalLeaseObligation", "CurrentDebtAndCapitalLeaseObligation"))
+                                            "LongTermDebtAndCapitalLeaseObligation", "CurrentDebtAndCapitalLeaseObligation",
+                                            "TotalRevenue", "GrossProfit", "GoodwillAndOtherIntangibleAssets", "Goodwill"))
     p2 = int(time.time())
     p1 = p2 - 6 * 365 * 86400
     data = json.loads(fetch(f"https://query2.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/{ticker}"
                             f"?symbol={ticker}&type={types}&period1={p1}&period2={p2}"))
     by: dict[str, dict] = {}
+    ccy = None
     for s in data.get("timeseries", {}).get("result", []):
         t = s["meta"]["type"][0]
         for it in s.get(t) or []:
             if it:
                 by.setdefault(it["asOfDate"], {})[t[6:]] = it["reportedValue"]["raw"] / 1e9
+                ccy = ccy or it.get("currencyCode")
     dates = sorted(d for d, r in by.items() if r.get("NetIncome") is not None and r.get("TotalAssets") is not None)
-    return {"end": dates[-1], **by[dates[-1]]} if dates else None
+    if not dates:
+        return None
+    # the capital before goodwill: which part of it comes out depends on the company (signals())
+    hist = {d[:4]: {"revenue": r.get("TotalRevenue"), "gross": r.get("GrossProfit"), "ebit": r.get("EBIT"),
+                    "capital": r["TotalAssets"] - (r.get("CurrentLiabilities") or 0) if r.get("TotalAssets") is not None else None,
+                    "capital_nocash": r["TotalAssets"] - (r.get("CurrentLiabilities") or 0) - (r.get("CashCashEquivalentsAndShortTermInvestments") or 0)
+                    if r.get("TotalAssets") is not None else None,
+                    "gw_all": r.get("GoodwillAndOtherIntangibleAssets") or r.get("Goodwill") or 0, "gw": r.get("Goodwill") or 0}
+            for d, r in by.items()}
+    # the reporting currency (TSMC in TWD, ASML in EUR, Kaspi in KZT): the ratios don't depend on it, the sums do
+    return {"end": dates[-1], **by[dates[-1]], "hist": hist, "currency": ccy}
+
+
+_crumb = None
+_opener = None
+
+
+def yahoo_people(ticker: str) -> dict | None:
+    """The CEO's name and the insiders' share, from Yahoo's quote summary (needs a cookie and a crumb)."""
+    global _crumb, _opener
+    import http.cookiejar
+    if _opener is None:
+        _opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+        try:
+            _opener.open(urllib.request.Request("https://fc.yahoo.com", headers=UA), timeout=30)
+        except Exception:
+            pass   # a 404 that still sets the cookie
+        _crumb = _opener.open(urllib.request.Request("https://query1.finance.yahoo.com/v1/test/getcrumb", headers=UA), timeout=30).read().decode()
+    url = f"https://query2.finance.yahoo.com/v10/finance/quoteSummary/{ticker}?modules=assetProfile,majorHoldersBreakdown&crumb={_crumb}"
+    r = json.loads(_opener.open(urllib.request.Request(url, headers=UA), timeout=30).read())["quoteSummary"]["result"][0]
+    officers = r.get("assetProfile", {}).get("companyOfficers", [])
+    ceo = next((o.get("name") for o in officers if re.search(r"\bCEO\b|Chief Executive", o.get("title", ""))), None)
+    ins = r.get("majorHoldersBreakdown", {}).get("insidersPercentHeld", {}).get("raw")
+    return {"ceo": " ".join(ceo.split()) if ceo else None, "insiders": None if ins is None else round(100 * ins, 2)}
 
 
 def roce_score(r):   # 0..10
-    return 10.0 if r == INF else 10 / (1 + math.exp(-(r - 19) / 3))
+    return 10.0 if r == INF else 10 / (1 + math.exp(-(r - 17.5) / 1.2))
 
 
 def debt_score(x, center=2.0, width=0.5):   # 0..10
@@ -141,7 +197,8 @@ def pct(ebit, cap):
 
 def ru_numbers(t, r, cfg):
     debt, nd, note = r.get("debt"), r.get("net_debt"), None
-    if t in cfg["debt_fix"]:
+    # only while smart-lab has no debt for the year: once it does, the report's own
+    if t in cfg["debt_fix"] and debt is None:
         fx = cfg["debt_fix"][t]
         debt, nd, note = fx["debt"], fx["net_debt"], fx["note"]
     debt_part = {"debt": debt, "cash": None if debt is None or nd is None else debt - nd, "net_debt": nd, "ebitda": r.get("ebitda"),
@@ -151,8 +208,21 @@ def ru_numbers(t, r, cfg):
     ebit = r.get("operating_income")
     cap = (r.get("net_assets") or 0) + (debt or 0)
     cap_nc = (r.get("net_assets") or 0) + (nd if nd is not None else (debt or 0))
-    return {"kind": "ROCE", "ebit": ebit, "cap": cap, "cap_nocash": cap_nc, "roce": pct(ebit, cap), "roce_nocash": pct(ebit, cap_nc),
-            **debt_part}
+    out = {"kind": "ROCE", "ebit": ebit, "cap": cap, "cap_nocash": cap_nc, "roce": pct(ebit, cap), "roce_nocash": pct(ebit, cap_nc),
+           **debt_part}
+    bank = cfg["bank_client_funds"].get(t)
+    if bank:
+        # an own bank: its clients' money out of the debt -- the business' own capital; the cash stays in
+        # (a marketplace's cash is largely the sellers' money too)
+        out["cap_exbank"] = cap - bank["value"]
+        out["roce_exbank"] = pct(ebit, out["cap_exbank"])
+        out["bank_funds"] = bank
+        if bank.get("net_debt_ex_bank") is not None and out.get("ebitda"):
+            # the company's own net debt without its bank (MTS reports it): the bank's deposits and cash both out
+            out["net_debt"] = bank["net_debt_ex_bank"]
+            out["nd_ebitda"] = bank["net_debt_ex_bank"] / out["ebitda"]
+            out["debt_note"] = "net debt without the bank, as the company reports it"
+    return out
 
 
 def us_numbers(t, r, fin, cfg):
@@ -167,28 +237,74 @@ def us_numbers(t, r, fin, cfg):
     if debt is None and t in cfg["no_debt"]:   # no borrowings at all: Yahoo shows none
         debt = 0.0
     e = r.get("EBITDA") or ebit
-    nd = None if debt is None else debt - cash
-    debt_part = {"debt": debt, "cash": cash, "net_debt": nd, "ebitda": e,
+    dcash = cash
+    fa = cfg["finance_arm"].get(t)
+    if fa:
+        # a lending arm's debt funds its loans to clients: the company's own debt and cash without it
+        debt, dcash = fa["debt"], fa.get("cash", cash)
+        note = fa["what"]
+    nd = None if debt is None else debt - dcash
+    debt_part = {"debt": debt, "cash": dcash, "net_debt": nd, "ebitda": e,
                  "nd_ebitda": nd / e if nd is not None and e and e > 0 else None, "year": r["end"][:7], "debt_note": note}
     if t in fin:
         eq = r.get("StockholdersEquity")
         return {"kind": "ROE", "ret": 100 * r["NetIncome"] / eq if eq else None, **debt_part}
-    cap = r["TotalAssets"] - (r.get("CurrentLiabilities") or 0)
-    return {"kind": "ROCE", "ebit": ebit, "cap": cap, "cap_nocash": cap - cash, "roce": pct(ebit, cap), "roce_nocash": pct(ebit, cap - cash),
+    # goodwill and acquired intangibles out, as Greenblatt's tangible capital: a big acquisition's price
+    # (Linde-Praxair, S&P-IHS Markit, AbbVie-Allergan) isn't capital the business runs on
+    # pharma: goodwill only -- the drug rights bought with a company are what earns the revenue
+    goodwill = (r.get("Goodwill") or 0) if t in cfg["goodwill_only"] else (r.get("GoodwillAndOtherIntangibleAssets") or r.get("Goodwill") or 0)
+    cap = r["TotalAssets"] - (r.get("CurrentLiabilities") or 0) - goodwill
+    return {"kind": "ROCE", "goodwill": goodwill, "ebit": ebit, "cap": cap, "cap_nocash": cap - cash, "roce": pct(ebit, cap), "roce_nocash": pct(ebit, cap - cash),
             **debt_part}
 
 
-def capital_score(headroom):   # 0..10: a bank's capital ratio above its minimum with buffers, pp
-    return 10 / (1 + math.exp(-(headroom - 1.5) / 0.75))
+def capital_score(headroom, center=1.5, width=0.75):   # 0..10: a bank's capital ratio above its minimum with buffers, pp
+    return 10 / (1 + math.exp(-(headroom - center) / width))
 
 
 def pick(t, n, cfg):
     """The ROCE the rating takes, and why."""
+    if n.get("roce_exbank") is not None:
+        return n["roce_exbank"], "without the bank's client funds"
     if t in cfg["own_bank"]:
         return n["roce"], "plain: own bank"
     if n["cap_nocash"] <= 0:
         return n["roce"], "plain: capital without cash <= 0"
     return n["roce_nocash"], "without cash"
+
+
+def signals(t, c, raw_r, people, cfg):
+    """What may have made a hand grade stale -- shown on the tab to check by hand, never changes a score.
+    Moat: the operating margin (EBIT / revenue) falling three years running; the ROCE (as the rating takes it)
+    under 15% in most of the last four years while the moat is graded 8+ (a moat keeps returns high).
+    Management (US, Yahoo): the CEO is not the one the grade was made with; the insiders' share fell by a
+    quarter or more."""
+    out = []
+    hist = (raw_r or {}).get("hist") or {}
+    ys = sorted(y for y, h in hist.items() if h.get("revenue") and h.get("ebit") is not None)[-5:]
+    m = [100 * hist[y]["ebit"] / hist[y]["revenue"] for y in ys]
+    if len(m) >= 4 and m[-1] < m[-2] < m[-3] < m[-4]:
+        out.append({"kind": "moat", "text": f"operating margin falling 3 years running: {' → '.join(f'{x:.0f}%' for x in m[-4:])}"})
+    cells = c.get("moat_cells")
+    if cells:
+        moat = 10 * sum(w * cfg["mgmt_cell_values"][ch] for w, ch in zip(cfg["moat_column_weights"], cells))
+        # the ROCE the rating takes: without the cash, but the plain one for an own bank or no capital without the cash
+        def roce_y(h):
+            g = h.get("gw", 0) if t in cfg["goodwill_only"] else h.get("gw_all", 0)
+            nc = h["capital_nocash"] - g if h.get("capital_nocash") is not None else None
+            cap = (h["capital"] - g if h.get("capital") is not None else None) if t in cfg["own_bank"] or not nc or nc <= 0 else nc
+            return 100 * h["ebit"] / cap if h.get("ebit") is not None and cap and cap > 0 else None
+        rs = [x for x in (roce_y(hist[y]) for y in sorted(hist)[-4:]) if x is not None]
+        if moat >= 8 and len(rs) >= 3 and sum(r < 15 for r in rs) > len(rs) / 2:
+            out.append({"kind": "moat", "text": f"moat graded {moat:.1f}, but ROCE under 15% in {sum(r < 15 for r in rs)} of {len(rs)} years"})
+    base = cfg.get("people_baseline", {}).get(t)
+    if people and base:
+        if base.get("ceo") and people.get("ceo") and people["ceo"] != base["ceo"]:
+            out.append({"kind": "mgmt", "text": f"new CEO: {people['ceo']} (graded with {base['ceo']})"})
+        bi, ni = base.get("insiders"), people.get("insiders")
+        if bi and ni is not None and bi - ni >= 1 and ni <= 0.75 * bi:
+            out.append({"kind": "mgmt", "text": f"insiders' share fell: {bi:.1f}% → {ni:.1f}%"})
+    return out
 
 
 def mgmt_from_cells(cells, cfg):   # 0..10
@@ -207,6 +323,19 @@ def clean(x):
     return x
 
 
+_cfg = None
+
+
+def sect(t, market, cfg=None):
+    """The section a company is shown and weighted in: ru, us, eu (Europe), asia (Asia and CIS)."""
+    global _cfg
+    cfg = cfg or _cfg or json.loads(INPUTS.read_text())
+    _cfg = cfg
+    if market == "ru":
+        return "ru"
+    return next((k for k, v in cfg["region"].items() if t in v), "us")
+
+
 def main():
     """--offline: the scores recomputed from the last run's reports (after editing quality_inputs.json)."""
     cfg = json.loads(INPUTS.read_text())
@@ -222,7 +351,7 @@ def main():
                    else list(cfg["us"]) + cfg["yahoo_for_ru"])
         for t in tickers:
             try:
-                r = fn(cfg[market][t].get("smartlab", t) if market == "ru" else t)
+                r = fn(cfg[market][t].get("smartlab", t) if market == "ru" else cfg["us"].get(t, {}).get("yahoo", t))
             except Exception as e:
                 print(f"{market} {t}: {e} -- the previous run's numbers kept", file=sys.stderr)
                 r = old_raw.get(market, {}).get(t)
@@ -230,7 +359,16 @@ def main():
             print(market, t, "ok" if r else "no data", flush=True)
             time.sleep(0.7)
 
-    out = {"updated": date.today().isoformat(), "weights": cfg["weights"], "raw": raw}
+    people = old.get("people", {}) if offline else {}
+    if not offline:
+        for t in cfg["us"]:
+            try:
+                people[t] = yahoo_people(cfg["us"][t].get("yahoo", t))
+            except Exception as e:
+                print(f"people {t}: {e} -- the previous run's kept", file=sys.stderr)
+                people[t] = old.get("people", {}).get(t)
+            time.sleep(0.4)
+    out = {"updated": date.today().isoformat(), "weights": cfg["weights"], "raw": raw, "people": people}
     for market in ("ru", "us"):
         rows = []
         for t, c in cfg[market].items():
@@ -241,6 +379,7 @@ def main():
                 n = us_numbers(t, r, fin, cfg) if (market == "us" or t in cfg["yahoo_for_ru"]) else ru_numbers(t, r, cfg)
             h_roce, h_debt, h_mgmt, h_moat = c["hand"]
             row = {"ticker": t, "name": c["name"], "moat": c["moat"], **(n or {"kind": None})}
+            row["ccy"] = (r or {}).get("currency") or ("RUB" if market == "ru" and t not in cfg["yahoo_for_ru"] else "USD")
             if c.get("debt_hand_note"):
                 row["debt_hand_note"] = c["debt_hand_note"]
             if n and n["kind"] == "ROE":
@@ -250,17 +389,36 @@ def main():
             else:
                 row["ret"], row["basis"] = None, "by hand"
             s_roce = roce_score(row["ret"]) if row["ret"] is not None else 5 * h_roce
+            if row.get("kind") == "ROE" and row["ret"] is not None:
+                # a bank's ROE on its own scale: a good one (RU 20-30%, US 15-20%) close to 10
+                rs = cfg["roe_scale"][cfg["weights_as"].get(t, sect(t, market))]
+                s_roce = 10 / (1 + math.exp(-(row["ret"] - rs["center"]) / rs["width"]))
+            sub = next((g for g in cfg["roce_substitute"].values() if t in g["tickers"]), None)
+            if sub and r:
+                # REITs and utilities: their industry's measure against its own centre instead of ROCE
+                if sub["metric"] == "roe":
+                    eq = r.get("StockholdersEquity")
+                    val = 100 * r["NetIncome"] / eq if eq and eq > 0 else None
+                else:
+                    val = 100 * r["EBITDA"] / r["TotalAssets"] if r.get("EBITDA") and r.get("TotalAssets") else None
+                if val is not None:
+                    row["roce_sub"] = {"value": val, "label": sub["label"], "center": sub["center"]}
+                    row["basis"] = sub["label"]
+                    s_roce = 10 / (1 + math.exp(-(val - sub["center"]) / sub["width"]))
             nd = row.get("nd_ebitda")
             ca = cfg["capital_adequacy"].get(t)
             if ca:   # a bank: debt is its raw material -- its capital cushion instead
                 row["capital"] = ca
-                s_debt = capital_score(ca["ratio"] - ca["min"])
+                s_debt = capital_score(ca["ratio"] - ca["min"], ca.get("center", 1.5), ca.get("width", 0.75))
                 row["nd_ebitda"] = None
             else:
-                rd = cfg["regulated_debt"]
+                rd, td = cfg["regulated_debt"], cfg["telecom_debt"]
                 if t in rd["tickers"]:   # REITs and utilities: a high debt is their norm
                     row["debt_regulated"] = True
                     s_debt = debt_score(nd, rd["center"], rd["width"]) if nd is not None else 5 * h_debt
+                elif t in td["tickers"]:   # telecoms: steady subscription income
+                    row["debt_telecom"] = True
+                    s_debt = debt_score(nd, td["center"], td["width"]) if nd is not None else 5 * h_debt
                 else:
                     s_debt = debt_score(nd) if nd is not None else 5 * h_debt
             if c.get("mgmt_cells"):
@@ -274,13 +432,21 @@ def main():
                 s_moat = 10 * sum(w * v[ch] for w, ch in zip(cfg["moat_column_weights"], c["moat_cells"]))
             else:
                 s_moat = 5 * h_moat
-            w = cfg["weights"][market]
+            # a company listed in the world section but judged as a CIS one (Kaspi): the Russian weights and ROE scale
+            w = cfg["weights"][cfg["weights_as"].get(t, sect(t, market))]
+            if t in cfg["weights_as"]:
+                row["weights_as"] = cfg["weights_as"][t]
             row["scores"] = {"roce": s_roce, "debt": s_debt, "mgmt": s_mgmt, "moat": s_moat,
                              "debt_by_hand": nd is None and not ca, "roce_by_hand": row["ret"] is None}
+            row["signals"] = signals(t, c, r, people.get(t) if market == "us" else None, cfg)
             row["total"] = 10 * (w["roce"] * s_roce + w["debt"] * s_debt + w["mgmt"] * s_mgmt + w["moat"] * s_moat)
             rows.append(row)
         rows.sort(key=lambda x: -x["total"])
-        out[market] = rows
+        if market == "ru":
+            out["ru"] = rows
+        else:   # the world: the US, Europe, Asia and CIS
+            for sec in ("us", "eu", "asia"):
+                out[sec] = [x for x in rows if sect(x["ticker"], "us") == sec]
     out["ru_slide_only"] = [{"ticker": t, "name": c["name"], "mgmt_cells": c["mgmt_cells"], "mgmt": mgmt_from_cells(c["mgmt_cells"], cfg)}
                             for t, c in cfg["ru_slide_only"].items()]
     out = clean(out)
