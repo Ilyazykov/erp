@@ -229,7 +229,7 @@
     "MOEX": {"name": "Moscow Exchange", "hand": [2, 2, 0, 2], "moat": ["Monopoly", "The only large exchange in Russia"], "moat_cells": "BBBD", "politics_cells": "DYBB",
              "mgmt_cells": [["G", "State company IPO"], ["R", "Hired manager, minimal stake"], ["R", "State (central bank, state banks)"], ["R", "State"]], "src": "own"},
     "T": {"name": "T-Technologies", "hand": [2, 1, 1, 2], "moat": ["Brand and ecosystem", "The strongest online bank, clients keep everything there"], "moat_cells": "DDYD", "politics_cells": "DBDD",
-          "mgmt_cells": [["B", "Built from scratch"], ["G", "Manager with a small stake"], ["Y", "Holds a stake"], ["P", "Left the country"]], "src": "slide"},
+          "mgmt_cells": [["B", "Built from scratch"], ["R", "Hired manager, a stake not confirmed (Bliznyuk; the slide says a small one)"], ["Y", "Holds a stake (Interros, 41.4%)"], ["P", "Left the country (Tinkov sold all in 2022)"]], "src": "slide"},
     "SBER": {"name": "Sberbank", "hand": [2, 1, 0, 2], "moat": ["Network effect and scale", "A third of the market, the cheapest funding, an ecosystem clients live in"], "moat_cells": "BBDD", "politics_cells": "DBBD",
              "mgmt_cells": [["R", "Privatisation"], ["R", "Hired manager, minimal stake"], ["R", "State"], ["R", "State"]], "src": "slide"},
     "YDEX": {"name": "Yandex", "hand": [1, 1, 1, 2], "moat": ["Network effect", "Search, taxi, maps, delivery: the leader in each, data and scale"], "moat_cells": "BDDD", "politics_cells": "YGGY",
