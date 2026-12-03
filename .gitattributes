@@ -1,0 +1,6 @@
+# data/quality_rating.json is written by erp_valuation/quality_rating.py, both here and by the
+# weekly workflow (quality_rating_update.yml): a conflict in it is never worth resolving by hand.
+# The "take-mine" driver keeps the commit being applied -- under `git pull --rebase`, the local one
+# (%B); a push that touches the inputs or the script reruns the workflow, which writes it afresh.
+# Set it up once per clone:  git config merge.take-mine.driver "cp %B %A"
+data/quality_rating.json merge=take-mine
