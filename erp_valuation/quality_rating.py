@@ -212,6 +212,16 @@ RU_EVENT_WORDS = re.compile(
     re.I)
 
 
+# headlines that match the words above but change nothing about the owners or the management
+RU_EVENT_NOISE = re.compile(
+    r"облигац|купон|"                                                        # bonds
+    r"(?:увеличил|нарастил|приобр[её]л|купил|довел|довёл)\w*\s+(?:\w+\s+){0,2}дол\w*\s+в\b|"      # buying into a subsidiary
+    r"—\s*(?:ген|фин)?директор|^(?:ген|фин)директор[^:]{0,60}:|—\s*пресс-служб|"      # a quote, not an event
+    r"акци\w+ [\w-]+ (?:упали|выросли|подорожали|подешевели|растут|падают)|"         # the price moving
+    r"мотивац|в рамках допэмиссии по цене|обратн\w+ выкуп|выкуплено|"         # incentive shares, buybacks
+    r"не получал|ничего неизвестно",
+    re.I)
+
 # the company's names in Russian headlines: smart-lab's feed of a ticker carries the market's news too
 RU_STEMS = {
     "SBER": r"Сбер", "VTBR": r"ВТБ", "T": r"Т-Технолог|Т-Банк|ТБанк|Тинькофф", "DOMRF": r"ДОМ\.?РФ", "MOEX": r"Мосбирж|Московск\w+ бирж",
@@ -281,8 +291,11 @@ def smartlab_events(ticker: str, since: date, stems: str = "") -> list[dict]:
         if day < since:
             continue
         title = title.replace("&quot;", '"').replace("&laquo;", "«").replace("&raquo;", "»")
-        if RU_EVENT_WORDS.search(title) and not re.search(r"облигац|купон", title, re.I) and (
-                not stems or re.search(stems, title, re.I)):
+        own = re.search(stems, title, re.I) if stems else None
+        # another rated company named after this one: this one is acting on it (T-Technologies' offer for
+        # Cian is Cian's news, not T's)
+        acted_on = own and any(re.search(s, title[own.end():], re.I) for k, s in RU_STEMS.items() if s != stems)
+        if RU_EVENT_WORDS.search(title) and not RU_EVENT_NOISE.search(title) and (not stems or own) and not acted_on:
             out.append({"kind": "mgmt", "date": day.isoformat(), "text": title[:200], "url": "https://smart-lab.ru" + href})
     return out
 
