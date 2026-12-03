@@ -10883,11 +10883,6 @@
    "signals": [
     {
      "kind": "mgmt",
-     "text": "2026-12-02: Европлан не считает делистинг вероятным после перевода бумаг на третий уровень листинга — РБК",
-     "url": "https://smart-lab.ru/blog/1382589.php"
-    },
-    {
-     "kind": "mgmt",
      "text": "2026-11-24: ЛСР установила цену выкупа акций при делистинге на уровне 710,2 руб. — компания",
      "url": "https://smart-lab.ru/blog/1379066.php"
     },
@@ -12473,11 +12468,6 @@
      "kind": "mgmt",
      "text": "2026-12-01: Силуанов: SPO Аэрофлота и Совкомфлота запланированы на 2027 год",
      "url": "https://smart-lab.ru/blog/1382093.php"
-    },
-    {
-     "kind": "mgmt",
-     "text": "2026-12-01: Иностранные авиакомпании увеличили долю международных перевозок в России почти до 50%. Российские перевозчики призывают ограничить дальнейшее расширение конкурентов — Ведомости",
-     "url": "https://smart-lab.ru/blog/1381663.php"
     }
    ],
    "total": 58.5491
@@ -14452,21 +14442,98 @@
     "Salvage car auctions: the most buyers and yards"
    ],
    "kind": "ROCE",
-   "goodwill": 0,
-   "ebit": 1.414,
-   "cap": 7.7248,
-   "cap_nocash": 0.5478,
-   "roce": 18.3048,
-   "roce_nocash": 258.1412,
-   "debt": 0.2293,
-   "cash": 7.177,
-   "net_debt": -6.9477,
-   "ebitda": 1.4402,
-   "nd_ebitda": -4.8243,
-   "year": "2025-12",
+   "goodwill": 0.5618,
+   "ebit": 1.6526,
+   "cap": 8.7623,
+   "cap_nocash": 4.2725,
+   "roce": 18.8602,
+   "roce_nocash": 38.6798,
+   "debt": 0.0884,
+   "cash": 4.4898,
+   "net_debt": -4.4014,
+   "ebitda": 1.8911,
+   "nd_ebitda": -2.3275,
+   "year": "2026-07",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 258.1412,
+   "ret": 38.6798,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "G",
+     "Manager with a stake"
+    ],
+    [
+     "Y",
+     "The founder's family holds a stake"
+    ],
+    [
+     "B",
+     "Chairman of the board"
+    ],
+    [
+     "D",
+     "No history of hurting minorities"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "B",
+     "Network effect / monopoly"
+    ],
+    [
+     "B",
+     "15+ years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "B",
+     "Raises prices above inflation"
+    ]
+   ],
+   "scores": {
+    "roce": 10.0,
+    "debt": 9.9983,
+    "mgmt": 6.6,
+    "moat": 9.6,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": null
+   },
+   "signals": [],
+   "total": 93.4974
+  },
+  {
+   "ticker": "CRM",
+   "name": "Salesforce",
+   "moat": [
+    "Switching costs",
+    "The standard CRM: sales teams live in it"
+   ],
+   "kind": "ROCE",
+   "goodwill": 64.756,
+   "ebit": 8.917,
+   "cap": 10.431,
+   "cap_nocash": 0.866,
+   "roce": 85.4856,
+   "roce_nocash": 1029.6767,
+   "debt": 17.176,
+   "cash": 9.565,
+   "net_debt": 7.611,
+   "ebitda": 12.548,
+   "nd_ebitda": 0.6066,
+   "year": "2026-01",
+   "debt_note": null,
+   "ccy": "USD",
+   "ret": 1029.6767,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -14731,17 +14798,17 @@
    "ebit": 1.414,
    "cap": 7.7248,
    "cap_nocash": 0.5478,
-   "roce": 18.3047,
-   "roce_nocash": 258.1234,
+   "roce": 18.3048,
+   "roce_nocash": 258.1412,
    "debt": 0.2293,
    "cash": 7.177,
    "net_debt": -6.9477,
    "ebitda": 1.4402,
-   "nd_ebitda": -4.8241,
+   "nd_ebitda": -4.8243,
    "year": "2025-12",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 258.1234,
+   "ret": 258.1412,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -15381,8 +15448,8 @@
    "debt": 19.293,
    "cash": 17.203,
    "net_debt": 2.09,
-   "ebitda": 8.449,
-   "nd_ebitda": 0.2474,
+   "ebitda": 9.217,
+   "nd_ebitda": 0.2268,
    "year": "2025-12",
    "debt_note": null,
    "ccy": "USD",
@@ -15523,7 +15590,7 @@
    ],
    "scores": {
     "roce": 10.0,
-    "debt": 9.7084,
+    "debt": 9.7198,
     "mgmt": 6.4,
     "moat": 8.6,
     "debt_by_hand": false,
@@ -15533,16 +15600,8 @@
     "growth_by_hand": false
    },
    "signals": [],
-   "growth": {
-    "metric": "revenue",
-    "from": "2022",
-    "to": "2025",
-    "cagr": 9.5368,
-    "last": 10.6989,
-    "inflation": 3,
-    "score": 6.6811
-   },
-   "total": 86.7501
+   "total": 89.2797,
+   "total_strict": 87.4797
   },
   {
    "ticker": "AAPL",
@@ -15631,10 +15690,10 @@
    "kind": "ROCE",
    "goodwill": 2.7109,
    "ebit": 2.4194,
-   "cap": 5.8302,
-   "cap_nocash": 3.065,
-   "roce": 41.4977,
-   "roce_nocash": 78.9364,
+   "cap": 5.8303,
+   "cap_nocash": 3.0651,
+   "roce": 41.4965,
+   "roce_nocash": 78.9335,
    "debt": 0.0,
    "cash": 2.7652,
    "net_debt": -2.7652,
@@ -15643,7 +15702,7 @@
    "year": "2025-12",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 78.9364,
+   "ret": 78.9335,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -15774,83 +15833,6 @@
    },
    "signals": [],
    "total": 88.6863
-  },
-  {
-   "ticker": "ISRG",
-   "name": "Intuitive Surgical",
-   "moat": [
-    "Switching costs",
-    "da Vinci robots: surgeons are trained on them, hospitals don't switch"
-   ],
-   "kind": "ROCE",
-   "goodwill": 0.3814,
-   "ebit": 2.9455,
-   "cap": 18.0711,
-   "cap_nocash": 12.1362,
-   "roce": 16.2995,
-   "roce_nocash": 24.2704,
-   "debt": 0.0,
-   "cash": 5.9349,
-   "net_debt": -5.9349,
-   "ebitda": 3.6226,
-   "nd_ebitda": -1.6383,
-   "year": "2025-12",
-   "debt_note": null,
-   "ccy": "USD",
-   "ret": 24.2704,
-   "basis": "without cash",
-   "mgmt_cells": [
-    [
-     "B",
-     "Built from scratch"
-    ],
-    [
-     "R",
-     "Hired manager, minimal stake"
-    ],
-    [
-     "D",
-     "None (dispersed)"
-    ],
-    [
-     "O",
-     "Left the company"
-    ],
-    [
-     "D",
-     "No history of hurting minorities"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "D",
-     "Switching costs"
-    ],
-    [
-     "D",
-     "10–15 years"
-    ],
-    [
-     "D",
-     "2–3 players"
-    ],
-    [
-     "B",
-     "Raises prices above inflation"
-    ]
-   ],
-   "scores": {
-    "roce": 9.9647,
-    "debt": 9.9931,
-    "mgmt": 5.2,
-    "moat": 8.5,
-    "debt_by_hand": false,
-    "roce_by_hand": false,
-    "politics": null
-   },
-   "signals": [],
-   "total": 87.416
   },
   {
    "ticker": "EQIX",
@@ -18389,8 +18371,496 @@
     "inflation": 3,
     "score": 9.8571
    },
-   "total": 78.375,
-   "total_strict": 76.575
+   "signals": [],
+   "total": 83.5737
+  },
+  {
+   "ticker": "MS",
+   "name": "Morgan Stanley",
+   "moat": [
+    "Switching costs",
+    "Wealth management: clients rarely move their money"
+   ],
+   "kind": "ROE",
+   "ret": 15.1041,
+   "debt": 370.538,
+   "cash": 0,
+   "net_debt": 370.538,
+   "ebitda": null,
+   "nd_ebitda": null,
+   "year": "2025-12",
+   "debt_note": null,
+   "ccy": "USD",
+   "basis": "ROE",
+   "capital": {
+    "ratio": 14.9,
+    "min": 11.8,
+    "what": "CET1, standardized",
+    "date": "2026-09-30",
+    "source": "https://www.sec.gov/Archives/edgar/data/0000895421/000089542126000288/a3q26msearningsrelease.htm",
+    "center": 0.5
+   },
+   "mgmt_cells": [
+    [
+     "O",
+     "Merger with Dean Witter"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "D",
+     "No controlling holder (MUFG ~20%, passive)"
+    ],
+    [
+     "O",
+     "Left the company"
+    ],
+    [
+     "D",
+     "No history of hurting minorities"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "D",
+     "Switching costs"
+    ],
+    [
+     "B",
+     "15+ years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "scores": {
+    "roce": 9.2771,
+    "debt": 9.6972,
+    "mgmt": 4.4,
+    "moat": 8.5,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": null
+   },
+   "signals": [],
+   "total": 83.3657
+  },
+  {
+   "ticker": "LLY",
+   "name": "Eli Lilly",
+   "moat": [
+    "Patents",
+    "Diabetes and obesity drugs (Mounjaro, Zepbound)"
+   ],
+   "kind": "ROCE",
+   "goodwill": 5.898,
+   "ebit": 29.696,
+   "cap": 71.35,
+   "cap_nocash": 64.082,
+   "roce": 41.6202,
+   "roce_nocash": 46.3406,
+   "debt": 42.503,
+   "cash": 7.268,
+   "net_debt": 35.235,
+   "ebitda": 31.693,
+   "nd_ebitda": 1.1118,
+   "year": "2025-12",
+   "debt_note": null,
+   "ccy": "USD",
+   "ret": 46.3406,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "Y",
+     "Long-serving CEO with results (Ricks, since 2017)"
+    ],
+    [
+     "D",
+     "No controlling holder (Lilly Endowment ~10%, passive)"
+    ],
+    [
+     "O",
+     "Left the company"
+    ],
+    [
+     "D",
+     "No history of hurting minorities"
+    ]
+   ],
+   "mgmt_src": "own",
+   "mgmt_cells_strict": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "D",
+     "No controlling holder (Lilly Endowment ~10%, passive)"
+    ],
+    [
+     "O",
+     "Left the company"
+    ],
+    [
+     "D",
+     "No history of hurting minorities"
+    ]
+   ],
+   "mgmt_strict": 5.2,
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "scores": {
+    "roce": 10.0,
+    "debt": 8.5526,
+    "mgmt": 6.4,
+    "moat": 7.4,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": null
+   },
+   "signals": [],
+   "total": 83.3289,
+   "total_strict": 81.5289
+  },
+  {
+   "ticker": "SPGI",
+   "name": "S&P Global",
+   "moat": [
+    "Oligopoly",
+    "S&P ratings and indices"
+   ],
+   "kind": "ROCE",
+   "goodwill": 52.746,
+   "ebit": 6.514,
+   "cap": 0.817,
+   "cap_nocash": -0.984,
+   "roce": 797.3072,
+   "roce_nocash": "inf",
+   "debt": 13.582,
+   "cash": 1.801,
+   "net_debt": 11.781,
+   "ebitda": 7.693,
+   "nd_ebitda": 1.5314,
+   "year": "2025-12",
+   "debt_note": null,
+   "ccy": "USD",
+   "ret": 797.3072,
+   "basis": "plain: capital without cash <= 0",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "O",
+     "Left the company"
+    ],
+    [
+     "D",
+     "No history of hurting minorities"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "B",
+     "15+ years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "B",
+     "Raises prices above inflation"
+    ]
+   ],
+   "scores": {
+    "roce": 10.0,
+    "debt": 7.1854,
+    "mgmt": 5.2,
+    "moat": 8.4,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": null
+   },
+   "signals": [],
+   "total": 82.9781
+  },
+  {
+   "ticker": "LIN",
+   "name": "Linde",
+   "moat": [
+    "Oligopoly",
+    "Industrial gases: three players, long contracts, plants at the clients"
+   ],
+   "kind": "ROCE",
+   "goodwill": 39.798,
+   "ebit": 9.361,
+   "cap": 31.821,
+   "cap_nocash": 26.765,
+   "roce": 29.4177,
+   "roce_nocash": 34.9748,
+   "debt": 28.069,
+   "cash": 5.056,
+   "net_debt": 23.013,
+   "ebitda": 13.124,
+   "nd_ebitda": 1.7535,
+   "year": "2025-12",
+   "debt_note": null,
+   "ccy": "USD",
+   "ret": 34.9748,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "O",
+     "Merger of Linde and Praxair"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "O",
+     "Left the company"
+    ],
+    [
+     "D",
+     "No history of hurting minorities"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "D",
+     "Switching costs"
+    ],
+    [
+     "B",
+     "15+ years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "B",
+     "Raises prices above inflation"
+    ]
+   ],
+   "scores": {
+    "roce": 10.0,
+    "debt": 6.2081,
+    "mgmt": 4.4,
+    "moat": 9.0,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": null
+   },
+   "signals": [],
+   "total": 82.4121
+  },
+  {
+   "ticker": "ANET",
+   "name": "Arista Networks",
+   "moat": [
+    "Technology",
+    "Data-centre networking, but Cisco and Nvidia are next to it"
+   ],
+   "kind": "ROCE",
+   "goodwill": 0.4161,
+   "ebit": 3.8561,
+   "cap": 13.656,
+   "cap_nocash": 2.913,
+   "roce": 28.2374,
+   "roce_nocash": 132.3756,
+   "debt": 0.0,
+   "cash": 10.743,
+   "net_debt": -10.743,
+   "ebitda": 3.9287,
+   "nd_ebitda": -2.7345,
+   "year": "2025-12",
+   "debt_note": null,
+   "ccy": "USD",
+   "ret": 132.3756,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "G",
+     "Manager with a stake (Ullal)"
+    ],
+    [
+     "B",
+     "The largest holder chairs the board (Bechtolsheim)"
+    ],
+    [
+     "B",
+     "Chairman and chief architect"
+    ],
+    [
+     "D",
+     "No history of hurting minorities"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "Y",
+     "5–10 years"
+    ],
+    [
+     "Y",
+     "Several strong"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "scores": {
+    "roce": 10.0,
+    "debt": 9.9992,
+    "mgmt": 8.4,
+    "moat": 5.6,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": null
+   },
+   "signals": [],
+   "total": 82.1988
+  },
+  {
+   "ticker": "NFLX",
+   "name": "Netflix",
+   "moat": [
+    "Scale",
+    "The most subscribers: spends the most on content, raises prices"
+   ],
+   "kind": "ROCE",
+   "goodwill": 32.7784,
+   "ebit": 13.4991,
+   "cap": 11.8377,
+   "cap_nocash": 2.7753,
+   "roce": 114.0348,
+   "roce_nocash": 486.398,
+   "debt": 14.4628,
+   "cash": 9.0624,
+   "net_debt": 5.4005,
+   "ebitda": 30.2546,
+   "nd_ebitda": 0.1785,
+   "year": "2025-12",
+   "debt_note": null,
+   "ccy": "USD",
+   "ret": 486.398,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "G",
+     "Managers with stakes"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "B",
+     "Executive chairman (Hastings)"
+    ],
+    [
+     "D",
+     "No history of hurting minorities"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "O",
+     "Scale"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "Y",
+     "Several strong"
+    ],
+    [
+     "B",
+     "Raises prices above inflation"
+    ]
+   ],
+   "scores": {
+    "roce": 10.0,
+    "debt": 9.7449,
+    "mgmt": 7.8,
+    "moat": 5.9,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": null
+   },
+   "signals": [],
+   "total": 81.9674
   },
   {
    "ticker": "XYZ",
@@ -19201,8 +19671,8 @@
    "kind": "ROCE",
    "goodwill": 0.6958,
    "ebit": 0.5349,
-   "cap": -0.064,
-   "cap_nocash": -0.561,
+   "cap": -0.0641,
+   "cap_nocash": -0.5611,
    "roce": "inf",
    "roce_nocash": "inf",
    "debt": 0.1136,
@@ -19280,8 +19750,8 @@
    "ebit": 1.3616,
    "cap": 4.9863,
    "cap_nocash": 4.8662,
-   "roce": 27.3068,
-   "roce_nocash": 27.9808,
+   "roce": 27.3072,
+   "roce_nocash": 27.9811,
    "debt": 0.04,
    "cash": 0.1201,
    "net_debt": -0.0801,
@@ -19290,7 +19760,7 @@
    "year": "2025-12",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 27.9808,
+   "ret": 27.9811,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -19433,9 +19903,9 @@
    "goodwill": 0.9586,
    "ebit": 1.8761,
    "cap": 8.315,
-   "cap_nocash": 5.5772,
-   "roce": 22.5628,
-   "roce_nocash": 33.6387,
+   "cap_nocash": 5.5771,
+   "roce": 22.5626,
+   "roce_nocash": 33.6386,
    "debt": 0.1648,
    "cash": 2.7378,
    "net_debt": -2.573,
@@ -19444,7 +19914,7 @@
    "year": "2025-12",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 33.6387,
+   "ret": 33.6386,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -19636,17 +20106,17 @@
    "ebit": 1.7041,
    "cap": 0.1169,
    "cap_nocash": -0.3948,
-   "roce": 1457.7417,
+   "roce": 1458.1419,
    "roce_nocash": "inf",
    "debt": 6.3098,
    "cash": 0.5117,
-   "net_debt": 5.7981,
+   "net_debt": 5.7982,
    "ebitda": 1.9227,
    "nd_ebitda": 3.0156,
    "year": "2025-12",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 1457.7417,
+   "ret": 1458.1419,
    "basis": "plain: capital without cash <= 0",
    "mgmt_cells": [
     [
@@ -19691,7 +20161,7 @@
    ],
    "scores": {
     "roce": 10.0,
-    "debt": 1.1597,
+    "debt": 1.1596,
     "mgmt": 6.8,
     "moat": 9.0,
     "debt_by_hand": false,
@@ -19812,19 +20282,19 @@
    "kind": "ROCE",
    "goodwill": 0.0017,
    "ebit": 1.1854,
-   "cap": 1.5699,
-   "cap_nocash": 0.9587,
-   "roce": 75.508,
-   "roce_nocash": 123.6466,
+   "cap": 1.5698,
+   "cap_nocash": 0.9586,
+   "roce": 75.5143,
+   "roce_nocash": 123.6605,
    "debt": 0.08,
    "cash": 0.6112,
    "net_debt": -0.5312,
    "ebitda": 1.2044,
-   "nd_ebitda": -0.441,
+   "nd_ebitda": -0.4411,
    "year": "2026-06",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 123.6466,
+   "ret": 123.6605,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -19887,109 +20357,21 @@
     "The FICO credit score is the US standard"
    ],
    "kind": "ROCE",
-   "goodwill": 3.7559,
-   "ebit": 1.7041,
-   "cap": 0.1169,
-   "cap_nocash": -0.3948,
-   "roce": 1458.1419,
-   "roce_nocash": "inf",
-   "debt": 6.3098,
-   "cash": 0.5117,
-   "net_debt": 5.7982,
-   "ebitda": 1.9227,
-   "nd_ebitda": 3.0156,
-   "year": "2025-12",
+   "goodwill": 0.7919,
+   "ebit": 1.3234,
+   "cap": 0.3635,
+   "cap_nocash": 0.1459,
+   "roce": 364.1007,
+   "roce_nocash": 907.2713,
+   "debt": 5.2779,
+   "cash": 0.2176,
+   "net_debt": 5.0603,
+   "ebitda": 1.3401,
+   "nd_ebitda": 3.7761,
+   "year": "2026-09",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 1458.1419,
-   "basis": "plain: capital without cash <= 0",
-   "mgmt_cells": [
-    [
-     "D",
-     "Spin-off of Morgan Stanley"
-    ],
-    [
-     "G",
-     "Manager with a stake (Fernandez)"
-    ],
-    [
-     "D",
-     "None (dispersed)"
-    ],
-    [
-     "O",
-     "Morgan Stanley left"
-    ],
-    [
-     "D",
-     "No history of hurting minorities"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "D",
-     "Switching costs"
-    ],
-    [
-     "B",
-     "15+ years"
-    ],
-    [
-     "D",
-     "2–3 players"
-    ],
-    [
-     "B",
-     "Raises prices above inflation"
-    ]
-   ],
-   "scores": {
-    "roce": 10.0,
-    "debt": 1.1596,
-    "mgmt": 6.8,
-    "moat": 9.0,
-    "debt_by_hand": false,
-    "roce_by_hand": false,
-    "politics": null,
-    "growth": 7.0816,
-    "growth_by_hand": false
-   },
-   "signals": [],
-   "growth": {
-    "metric": "revenue",
-    "from": "2022",
-    "to": "2025",
-    "cagr": 11.7078,
-    "last": 9.745,
-    "inflation": 3,
-    "score": 7.0816
-   },
-   "total": 76.021
-  },
-  {
-   "ticker": "MU",
-   "name": "Micron",
-   "moat": [
-    "Scale",
-    "One of three memory makers, but memory prices swing with the cycle"
-   ],
-   "kind": "ROCE",
-   "goodwill": 1.15,
-   "ebit": 99.777,
-   "cap": 167.256,
-   "cap_nocash": 123.822,
-   "roce": 59.6553,
-   "roce_nocash": 80.581,
-   "debt": 5.179,
-   "cash": 43.434,
-   "net_debt": -38.255,
-   "ebitda": 109.28,
-   "nd_ebitda": -0.3501,
-   "year": "2026-08",
-   "debt_note": null,
-   "ccy": "USD",
-   "ret": 80.581,
+   "ret": 907.2713,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -20057,7 +20439,7 @@
    ],
    "scores": {
     "roce": 10.0,
-    "debt": 0.2787,
+    "debt": 0.2786,
     "mgmt": 6.4,
     "moat": 9.5,
     "debt_by_hand": false,
@@ -20065,8 +20447,8 @@
     "politics": null
    },
    "signals": [],
-   "total": 78.268,
-   "total_strict": 76.468
+   "total": 78.2679,
+   "total_strict": 76.4679
   },
   {
    "ticker": "RTX",
@@ -22134,6 +22516,70 @@
    "total": 70.3138
   },
   {
+   "ticker": "ISRG",
+   "name": "Intuitive Surgical",
+   "moat": [
+    "Switching costs",
+    "da Vinci robots: surgeons are trained on them, hospitals don't switch"
+   ],
+   "kind": null,
+   "ccy": "USD",
+   "ret": null,
+   "basis": "by hand",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "O",
+     "Left the company"
+    ],
+    [
+     "D",
+     "No history of hurting minorities"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "D",
+     "Switching costs"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "B",
+     "Raises prices above inflation"
+    ]
+   ],
+   "scores": {
+    "roce": 5,
+    "debt": 10,
+    "mgmt": 5.2,
+    "moat": 8.5,
+    "debt_by_hand": true,
+    "roce_by_hand": true,
+    "politics": null
+   },
+   "signals": [],
+   "total": 70.05
+  },
+  {
    "ticker": "HD",
    "name": "Home Depot",
    "moat": [
@@ -23052,17 +23498,17 @@
    "ebit": -0.099,
    "cap": 5.4025,
    "cap_nocash": 0.1724,
-   "roce": -1.8325,
-   "roce_nocash": -57.4246,
+   "roce": -1.8319,
+   "roce_nocash": -57.4157,
    "debt": 0.8201,
    "cash": 5.2301,
    "net_debt": -4.41,
    "ebitda": 0.1825,
-   "nd_ebitda": -24.1644,
+   "nd_ebitda": -24.1669,
    "year": "2026-01",
    "debt_note": null,
    "ccy": "USD",
-   "ret": -57.4246,
+   "ret": -57.4157,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -23429,197 +23875,7 @@
     "politics": null
    },
    "signals": [],
-   "growth": {
-    "metric": "revenue",
-    "from": "2022",
-    "to": "2025",
-    "cagr": 31.9303,
-    "last": 38.3186,
-    "inflation": 3,
-    "score": 9.9981
-   },
-   "total": 48.4581
-  },
-  {
-   "ticker": "TSLA",
-   "name": "Tesla",
-   "moat": [
-    "Brand",
-    "Brand and chargers, but Chinese competitors are cheaper"
-   ],
-   "kind": "ROCE",
-   "goodwill": 1.389,
-   "ebit": 5.616,
-   "cap": 104.703,
-   "cap_nocash": 60.644,
-   "roce": 5.3637,
-   "roce_nocash": 9.2606,
-   "debt": 14.719,
-   "cash": 44.059,
-   "net_debt": -29.34,
-   "ebitda": 11.764,
-   "nd_ebitda": -2.494,
-   "year": "2025-12",
-   "debt_note": null,
-   "ccy": "USD",
-   "ret": 9.2606,
-   "basis": "without cash",
-   "mgmt_cells": [
-    [
-     "B",
-     "Built from scratch"
-    ],
-    [
-     "B",
-     "Co-founder (Musk)"
-    ],
-    [
-     "B",
-     "The CEO is the largest holder"
-    ],
-    [
-     "B",
-     "Runs the company"
-    ],
-    [
-     "D",
-     "No history of hurting minorities"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "G",
-     "Brand, patents, licence"
-    ],
-    [
-     "O",
-     "Under 5 years"
-    ],
-    [
-     "O",
-     "Many"
-    ],
-    [
-     "O",
-     "The market sets it"
-    ]
-   ],
-   "scores": {
-    "roce": 0.0104,
-    "debt": 9.9988,
-    "mgmt": 9.6,
-    "moat": 3.2,
-    "debt_by_hand": false,
-    "roce_by_hand": false,
-    "politics": null,
-    "growth": 1.5368,
-    "growth_by_hand": false
-   },
-   "signals": [
-    {
-     "kind": "moat",
-     "text": "operating margin falling 3 years running: 17% → 10% → 10% → 6%"
-    }
-   ],
-   "growth": {
-    "metric": "revenue",
-    "from": "2022",
-    "to": "2025",
-    "cagr": 5.1943,
-    "last": -2.9307,
-    "inflation": 3,
-    "score": 1.5368
-   },
-   "total": 40.5662
-  },
-  {
-   "ticker": "TSEM",
-   "name": "Tower Semiconductor",
-   "moat": [
-    "Technology",
-    "Specialty foundry, many competitors"
-   ],
-   "kind": "ROCE",
-   "goodwill": 0.011,
-   "ebit": 0.244,
-   "cap": 3.0476,
-   "cap_nocash": 1.8957,
-   "roce": 8.0077,
-   "roce_nocash": 12.8737,
-   "debt": 0.1615,
-   "cash": 1.1519,
-   "net_debt": -0.9904,
-   "ebitda": 0.5472,
-   "nd_ebitda": -1.8101,
-   "year": "2025-12",
-   "debt_note": null,
-   "ccy": "USD",
-   "ret": 12.8737,
-   "basis": "without cash",
-   "mgmt_cells": [
-    [
-     "D",
-     "Spin-off of National Semiconductor"
-    ],
-    [
-     "R",
-     "Hired manager, minimal stake"
-    ],
-    [
-     "D",
-     "None (dispersed)"
-    ],
-    [
-     "O",
-     "Left the company"
-    ],
-    [
-     "D",
-     "No history of hurting minorities"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "G",
-     "Brand, patents, licence"
-    ],
-    [
-     "Y",
-     "5–10 years"
-    ],
-    [
-     "O",
-     "Many"
-    ],
-    [
-     "Y",
-     "Regulated"
-    ]
-   ],
-   "scores": {
-    "roce": 0.2073,
-    "debt": 9.9951,
-    "mgmt": 5.0,
-    "moat": 4.2,
-    "debt_by_hand": false,
-    "roce_by_hand": false,
-    "politics": null,
-    "growth": 3.0915,
-    "growth_by_hand": false
-   },
-   "signals": [],
-   "growth": {
-    "metric": "revenue",
-    "from": "2022",
-    "to": "2025",
-    "cagr": -2.2666,
-    "last": 9.0509,
-    "inflation": 3,
-    "score": 3.0915
-   },
-   "total": 38.806
+   "total": 40.6232
   },
   {
    "ticker": "C",
@@ -23712,17 +23968,17 @@
    "ebit": 0.244,
    "cap": 3.0476,
    "cap_nocash": 1.8957,
-   "roce": 8.0063,
-   "roce_nocash": 12.8712,
+   "roce": 8.0077,
+   "roce_nocash": 12.8737,
    "debt": 0.1615,
    "cash": 1.1519,
    "net_debt": -0.9904,
    "ebitda": 0.5472,
-   "nd_ebitda": -1.8099,
+   "nd_ebitda": -1.8101,
    "year": "2025-12",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 12.8712,
+   "ret": 12.8737,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -23766,7 +24022,7 @@
     ]
    ],
    "scores": {
-    "roce": 0.2069,
+    "roce": 0.2073,
     "debt": 9.9951,
     "mgmt": 5.0,
     "moat": 4.2,
@@ -23775,7 +24031,7 @@
     "politics": null
    },
    "signals": [],
-   "total": 37.9167
+   "total": 37.9182
   },
   {
    "ticker": "FCX",
@@ -23874,7 +24130,7 @@
    "ebitda": 67.864,
    "nd_ebitda": 0.4841,
    "year": "2025-12",
-   "debt_note": "long-term + current borrowings (no total in Yahoo)",
+   "debt_note": null,
    "ccy": "USD",
    "ret": 11.4411,
    "basis": "without cash",
@@ -24832,11 +25088,11 @@
    ],
    "kind": "ROCE",
    "goodwill": 22.24,
-   "ebit": 10.27,
+   "ebit": null,
    "cap": 110.179,
    "cap_nocash": 104.828,
-   "roce": 9.3212,
-   "roce_nocash": 9.797,
+   "roce": null,
+   "roce_nocash": null,
    "debt": 57.231,
    "cash": 5.351,
    "net_debt": 51.88,
@@ -24845,7 +25101,7 @@
    "year": "2025-12",
    "debt_note": null,
    "ccy": "EUR",
-   "ret": 9.797,
+   "ret": null,
    "basis": "ROE vs the ~9.5% regulators allow",
    "roce_sub": {
     "value": 12.5529,
@@ -24900,7 +25156,7 @@
     "mgmt": 6.2,
     "moat": 7.3,
     "debt_by_hand": false,
-    "roce_by_hand": false,
+    "roce_by_hand": true,
     "politics": null
    },
    "signals": [],
@@ -25934,12 +26190,12 @@
     "Food and coffee brands everywhere"
    ],
    "kind": "ROCE",
-   "goodwill": 44.308,
+   "goodwill": 27.636,
    "ebit": 12.574,
-   "cap": 42.149,
-   "cap_nocash": 36.219,
-   "roce": 29.8323,
-   "roce_nocash": 34.7166,
+   "cap": 58.821,
+   "cap_nocash": 52.891,
+   "roce": 21.3767,
+   "roce_nocash": 23.7734,
    "debt": 57.852,
    "cash": 5.93,
    "net_debt": 51.922,
@@ -25948,7 +26204,7 @@
    "year": "2025-12",
    "debt_note": null,
    "ccy": "CHF",
-   "ret": 34.7166,
+   "ret": 23.7734,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -25992,7 +26248,7 @@
     ]
    ],
    "scores": {
-    "roce": 10.0,
+    "roce": 9.9466,
     "debt": 0.8261,
     "mgmt": 4.4,
     "moat": 7.1,
@@ -26001,7 +26257,7 @@
     "politics": null
    },
    "signals": [],
-   "total": 67.6892
+   "total": 67.5024
   },
   {
    "ticker": "HSBA",
