@@ -162,7 +162,7 @@ def fetch_daily_prices(ticker: str, range_str: str = "5y") -> list[tuple[str, fl
 
 def fetch_annual_fundamentals(ticker: str) -> list[dict]:
     """Returns list of {year, revenue_bln, net_income_bln, fcf_bln, diluted_shares_bln}."""
-    types = "annualTotalRevenue,annualNetIncome,annualFreeCashFlow,annualDilutedAverageShares"
+    types = "annualTotalRevenue,annualNetIncome,annualFreeCashFlow,annualDilutedAverageShares,annualOrdinarySharesNumber"
     p1 = int(time.time()) - 10 * 365 * 24 * 3600
     p2 = int(time.time())
     url = (
@@ -176,6 +176,7 @@ def fetch_annual_fundamentals(ticker: str) -> list[dict]:
         "annualNetIncome": "net_income_bln",
         "annualFreeCashFlow": "fcf_bln",
         "annualDilutedAverageShares": "diluted_shares_bln",
+        "annualOrdinarySharesNumber": "ordinary_shares_bln",
     }
     for series in data.get("timeseries", {}).get("result", []):
         stype = series["meta"]["type"][0]
@@ -187,6 +188,12 @@ def fetch_annual_fundamentals(ticker: str) -> list[dict]:
             raw = item["reportedValue"]["raw"]
             entry = by_year.setdefault(year, {"year": year, "end_date": item["asOfDate"]})
             entry[field] = raw / 1e9
+    # Yahoo stopped giving the diluted average count (03.12.2026: empty for every ticker): the year-end count of
+    # ordinary shares instead -- the market cap is price x shares, and the two differ by a few per cent at most
+    for entry in by_year.values():
+        ordinary = entry.pop("ordinary_shares_bln", None)
+        if entry.get("diluted_shares_bln") is None and ordinary:
+            entry["diluted_shares_bln"] = ordinary
     return sorted(by_year.values(), key=lambda r: r["year"])
 
 

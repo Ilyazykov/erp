@@ -196,6 +196,26 @@ def yahoo_price(ticker: str) -> dict | None:
     return {"mcap": mcap / 1e9, "ccy": ccy, "date": date.today().isoformat()}
 
 
+def moex_caps() -> dict:
+    """Every share's market cap on MOEX's main board now, bn RUB (MOEX ISS: the Russian root, russian_ca.py)."""
+    from russian_ca import open_url
+    url = ("https://iss.moex.com/iss/engines/stock/markets/shares/boards/TQBR/securities.json"
+           "?iss.meta=off&iss.only=marketdata&marketdata.columns=SECID,ISSUECAPITALIZATION")
+    with open_url(urllib.request.Request(url, headers=UA), timeout=30) as r:
+        data = json.loads(r.read())
+    return {sec: cap / 1e9 for sec, cap in data["marketdata"]["data"] if cap}
+
+
+def ru_cap(t, caps, cfg):
+    """A company's market cap: its share classes summed (Sberbank's ordinary and pref); a class not traded
+    (Transneft's ordinary) by a scale on the traded one."""
+    m = cfg["moex_classes"].get(t, t)
+    secids, scale = (m["secids"], m["scale"]) if isinstance(m, dict) else ([m] if isinstance(m, str) else m, 1)
+    if not all(caps.get(x) for x in secids):
+        return None
+    return scale * sum(caps[x] for x in secids)
+
+
 def fx_rate(a: str, b: str) -> float:
     """How many b one a buys, Yahoo's last close."""
     if a == b:
@@ -263,6 +283,8 @@ RU_STEMS = {
     "NVTK": r"Новатэк|НОВАТЭК", "SNGSP": r"Сургут", "IRAO": r"Интер РАО", "VKCO": r"\bVK\b|ВКонтакте",
     "TRNFP": r"Транснефт", "SMLT": r"Самол[её]т", "AFKS": r"АФК|Систем[аы]\b", "RUAL": r"Русал|РУСАЛ", "MTLR": r"Мечел",
     "SGZH": r"Сегеж", "ETLN": r"Эталон", "RTKM": r"Ростелеком", "LSRG": r"\bЛСР\b|\bLSR\b", "AFLT": r"Аэрофлот",
+    "NMTP": r"НМТП|Новороссийск\w* морск", "ELFV": r"ЭЛ5|Энел", "LSNGP": r"Ленэнерго", "MRKC": r"Россети Центр",
+    "GEMC": r"\bЕМС\b|Юнайтед Медикал|\bEMC\b", "PRMD": r"Промомед", "OZPH": r"Озон Фарм", "APTK": r"36[,.]6",
 }
 
 
@@ -570,6 +592,13 @@ def main():
                 print(f"price {t}: {e} -- the previous run's kept", file=sys.stderr)
                 prices[t] = old.get("prices", {}).get(t)
             time.sleep(0.3)
+    caps_ru = old.get("caps_ru", {}) if offline else {}
+    if not offline:
+        try:
+            caps_ru = moex_caps()
+        except Exception as e:
+            print(f"moex caps: {e} -- the previous run's kept", file=sys.stderr)
+            caps_ru = old.get("caps_ru", {})
     events = old.get("events", {}) if offline else {}
     if not offline:
         since = date.today().fromordinal(date.today().toordinal() - EVENT_DAYS)
@@ -592,7 +621,7 @@ def main():
                 print(f"smart-lab news {t}: {e}", file=sys.stderr)
             time.sleep(0.5)
     fx = {}
-    out = {"updated": date.today().isoformat(), "weights": cfg["weights"], "weights_without_politics": cfg["weights_without_politics"], "raw": raw, "people": people, "cbr": cbr, "events": events, "prices": prices}
+    out = {"updated": date.today().isoformat(), "weights": cfg["weights"], "weights_without_politics": cfg["weights_without_politics"], "raw": raw, "people": people, "cbr": cbr, "events": events, "prices": prices, "caps_ru": caps_ru}
     for market in ("ru", "us"):
         rows = []
         for t, c in cfg[market].items():
@@ -700,9 +729,23 @@ def main():
             row["scores"]["politics"] = s_pol
             if market == "us":   # the GICS sector (the Foreign selection view splits the basket's sector shares)
                 row["sector"] = next((k for k, v in cfg["gics_sector"].items() if t in v), None)
+            else:                # the Russian selection view's sectors
+                row["sector"] = next((k for k, v in cfg["ru_sector"].items() if t in v), None)
             pr = prices.get(t) if market == "us" else None
             if pr and r and row.get("ccy"):
                 row["value"] = value(t, r, row, pr, cfg, fx)
+            cap = ru_cap(t, caps_ru, cfg) if market == "ru" and r and t not in cfg["yahoo_for_ru"] else None
+            if cap:
+                # EV without a bank's client money (Ozon, Yandex: their deposits are in the debt, not the business's)
+                nd = row.get("net_debt") or 0
+                if row.get("bank_funds") and not row["bank_funds"].get("net_debt_ex_bank"):
+                    nd -= row["bank_funds"]["value"]
+                if row.get("kind") == "ROE":
+                    metric, earn, base_ = "E/P", r.get("net_income"), cap
+                else:
+                    metric, earn, base_ = "EBIT/EV", r.get("operating_income"), cap + nd
+                row["value"] = {"metric": metric, "mcap": cap, "ev": cap + nd,
+                                "yield": 100 * earn / base_ if earn is not None and base_ and base_ > 0 else None}
             row["total"] = 10 * (w["roce"] * s_roce + w["debt"] * s_debt + w["mgmt"] * s_mgmt + w["moat"] * s_moat
                                  + w.get("politics", 0) * (s_pol or 0))
             cr = next((dict(v, country=k) for k, v in cfg["country_risk"].items() if not k.startswith("_") and t in v["tickers"]), None)

@@ -337,14 +337,143 @@ function qsBind() {
   if (rs) rs.addEventListener('click', () => { qsState = { ...QS_DEFAULT }; try { localStorage.removeItem('qsel_state'); } catch (e) { /* fine */ } qDraw(); });
 }
 
+// ---------- Russian selection: the Russian companies of the rating turned into base weights ----------
+// Step 1: the share of each by a curve of its quality (the total with politics), optionally tilted by the price
+// (earnings yield at today's MOEX price against the median of its measure over the Russian companies: × √, ×0.5..×2,
+// a loss ×0.5). Filters (red < 2, orange < 4, a minimal quality) never drop what's in today's base; at least N a
+// sector, made up by the best of the filtered-out. Step 2: every sector up to a minimal share, taken from the
+// sectors above it pro rata to their excess. "was": today's base weights (the funds out, the stocks to 100%) or
+// what Remember kept.
+const QR_OPTS = {
+  curve: ['Quality curve', QS_CURVES.map(([k, n]) => [k, `${k === 'EQ' ? '' : k + ' '}${n}`])],
+  smin: ['Sector minimum', [[0, 'none'], [1, '1%'], [2, '2%'], [3, '3%'], [4, '4%'], [5, '5%']]],
+  red: ['Drop red (< 2)', [[0, 'no'], [1, 'yes']]],
+  orange: ['Drop orange (< 4)', [[0, 'no'], [1, 'yes']]],
+  th: ['Quality at least', [[0, 'any'], [50, '50'], [60, '60'], [70, '70'], [75, '75']]],
+  minN: ['At least in a sector', [[0, 'none'], [1, '1'], [2, '2'], [3, '3']]],
+  tilt: ['Price tilt', [[0, 'off'], [1, 'on: × √(vs usual), ×0.5..×2']]],
+};
+// the chosen variant (03.12.2026)
+const QR_DEFAULT = { curve: 'E', smin: 2, red: 1, orange: 1, th: 70, minN: 3, tilt: 1 };
+let qrState = { ...QR_DEFAULT };
+try { qrState = { ...QR_DEFAULT, ...JSON.parse(localStorage.getItem('qrsel_state') || '{}') }; } catch (e) { /* defaults */ }
+let qrBase = null;     // the remembered variant; null: today's base weights
+let qrNow = null;      // today's base weights of the Russian stocks (target_weights_base.json), the funds out, to 100%
+const QR_FUNDS = new Set(['TRND', 'AKME', 'AKFN']);
+
+async function qrLoadBase() {
+  if (qrNow) return;
+  try {
+    const b = await (await fetch('data/target_weights_base.json', { cache: 'no-cache' })).json();
+    const st = Object.entries(b).filter(([t]) => !QR_FUNDS.has(t)), tot = st.reduce((a, [, w]) => a + w, 0);
+    qrNow = Object.fromEntries(st.map(([t, w]) => [t, 100 * w / tot]));
+  } catch (e) { qrNow = {}; }
+}
+
+function qrCompute(d) {
+  const K = ['roce', 'debt', 'mgmt', 'moat', 'politics'];
+  const now = qrNow || {};
+  const ys = {};
+  d.ru.forEach(r => { const v = r.value; if (v && v.yield > 0) (ys[v.metric] ??= []).push(v.yield); });
+  const med = Object.fromEntries(Object.entries(ys).map(([k, v]) => { v.sort((a, b) => a - b); const n = v.length; return [k, n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2]; }));
+  const rows = d.ru.filter(r => r.sector).map(r => {
+    const v = r.value, y = v ? v.yield : null;
+    const why = [...(qrState.red ? K.filter(k => qsRed(r.scores[k])).map(() => 'red') : []), ...(qrState.orange ? K.filter(k => qsOrange(r.scores[k])).map(() => 'orange') : []),
+      ...(qrState.th && r.total < qrState.th ? [`quality < ${qrState.th}`] : [])];
+    return { r, t: r.ticker, q: r.total, sec: r.sector, held: (now[r.ticker] || 0) > 0, why: [...new Set(why)], y, m: v && v.metric, rel: y > 0 && med[v.metric] ? y / med[v.metric] : null };
+  });
+  const pass = new Set(rows.filter(x => x.held || !x.why.length));
+  rows.forEach(x => { x.filled = false; });
+  if (qrState.minN) for (const s of new Set(rows.map(x => x.sec))) {
+    const inS = rows.filter(x => x.sec === s), have = inS.filter(x => pass.has(x)).length;
+    inS.filter(x => !pass.has(x)).sort((a, b) => b.q - a.q).slice(0, Math.max(0, qrState.minN - have)).forEach(x => { pass.add(x); x.filled = true; });
+  }
+  const live = rows.filter(x => pass.has(x));
+  const f = QS_CURVES.find(c => c[0] === qrState.curve)[2];
+  const tilt = x => !qrState.tilt || x.y == null ? 1 : x.y <= 0 ? 0.5 : Math.min(2, Math.max(0.5, Math.sqrt(x.rel)));
+  const raw = live.map(x => f(x.q) * tilt(x)), sum = raw.reduce((a, b) => a + b, 0);
+  live.forEach((x, i) => { x.w = 100 * raw[i] / sum; });
+  const secs = [...new Set(live.map(x => x.sec))];
+  const S = Object.fromEntries(secs.map(s => [s, live.filter(x => x.sec === s).reduce((a, x) => a + x.w, 0)]));
+  const T = { ...S };
+  if (qrState.smin) for (let i = 0; i < 50; i++) {
+    const low = secs.filter(s => T[s] < qrState.smin - 1e-9);
+    if (!low.length) break;
+    const need = low.reduce((a, s) => a + qrState.smin - T[s], 0);
+    low.forEach(s => { T[s] = qrState.smin; });
+    const high = secs.filter(s => T[s] > qrState.smin + 1e-9), ex = high.reduce((a, s) => a + T[s] - qrState.smin, 0);
+    if (ex <= 0) break;
+    high.forEach(s => { T[s] -= need * (T[s] - qrState.smin) / ex; });
+  }
+  live.forEach(x => { x.w = x.w * T[x.sec] / S[x.sec]; });
+  return { live, out: rows.filter(x => !pass.has(x)), secW: T, med, now };
+}
+
+function qRuSelection(d) {
+  const c = qrCompute(d);
+  const nowSec = {};
+  d.ru.forEach(r => { if (r.sector) nowSec[r.sector] = (nowSec[r.sector] || 0) + (c.now[r.ticker] || 0); });
+  const was = qrBase || { stk: c.now, sec: nowSec };
+  window.__qrNow = { stk: Object.fromEntries(c.live.map(x => [x.t, x.w])), sec: { ...c.secW } };
+  const fw = w => (w < 1 ? w.toFixed(2) : w.toFixed(1)) + '%';
+  const bar = Object.entries(QR_OPTS).map(([k, [lbl, vals]]) => `<span class="qs-opt"><span>${lbl}:</span>${vals.map(([v, n]) =>
+    `<button type="button" class="btn${qrState[k] === v ? ' primary' : ''}" data-qr="${k}" data-v="${v}">${n}</button>`).join('')}</span>`).join('')
+    + `<span class="qs-opt"><button type="button" class="btn" id="qr_remember">Remember for comparison</button><button type="button" class="btn" id="qr_vsbase">Compare with today's base</button><button type="button" class="btn" id="qr_reset">Defaults</button></span>`;
+  const stk = c.live.slice().sort((a, b) => b.w - a.w);
+  const secs = Object.entries(c.secW).sort((a, b) => b[1] - a[1]);
+  const scol = {};
+  [...new Set(d.ru.map(r => r.sector))].forEach((s, i) => { scol[s] = `hsl(${(i * 47 + 20) % 360}, 55%, 55%)`; });
+  const col = i => `hsl(${(i * 137.508 + 200) % 360}, 60%, 55%)`;
+  const secParts = secs.map(([k, w]) => ({ k, w, col: scol[k], tip: `<b>${k}</b>: ${fw(w)}<br>` + stk.filter(x => x.sec === k).map(x => `${x.t} ${fw(x.w)}`).join('<br>') }));
+  const stkParts = stk.map((x, i) => ({ k: x.t, label: `${x.t}${x.held ? ' · held' : ''}`, w: x.w, col: col(i),
+    tip: `<b>${x.r.name}</b> (${x.t}): ${fw(x.w)}<br>${x.sec}, quality ${Math.round(x.q)}${x.rel ? `, price ×${x.rel.toFixed(2)} vs usual` : ''}` }));
+  const head = `<div class="section-title">Portfolio: ${stk.length} stocks, ${secs.length} sectors <span class="q-sub">· "was": ${qrBase ? 'the remembered variant' : "today's base weights (no funds, to 100%)"}</span></div>`;
+  const rings = `<div class="qs-rings">${qsRing('By sector', secParts, `${secs.length} sectors`, was.sec)}${qsRing('By stock', stkParts, `${stk.length} stocks`, was.stk)}</div>`;
+  const note = `<p class="note">The Russian companies of the rating. The share by the quality curve (the total with politics)${qrState.tilt ? ', tilted by the price: the earnings yield at today\'s MOEX price against the median of its measure (' + Object.entries(c.med).map(([k, v]) => `${k} ${v.toFixed(1)}%`).join(', ') + '); a loss counts as the dearest' : ''}. The filters never drop what's in today's base; "at least in a sector" makes the count up with the best of the filtered-out; then each sector up to the minimum, taken from the others pro rata. An experiment: the base weights are not changed.</p>`;
+  const sections = secs.map(([sec, sw]) => {
+    const list = stk.filter(x => x.sec === sec).sort((a, b) => b.q - a.q);
+    const cols = list.map((x, i) => col(i + 3));
+    const parts = list.map((x, i) => ({ k: x.t, w: 100 * x.w / sw, col: cols[i], tip: `<b>${x.r.name}</b> (${x.t}): ${(100 * x.w / sw).toFixed(1)}% of the sector, ${fw(x.w)} in all` }));
+    const rowsH = list.map((x, i) => {
+      const b = was.stk[x.t], dd = b == null ? null : x.w - b;
+      const em = b == null ? '' : Math.abs(dd) < 0.05 ? '' : ` <em class="${dd > 0 ? 'up' : 'down'}">${dd > 0 ? '+' : ''}${dd.toFixed(1)}</em>`;
+      const tag = (x.held ? ' <span class="q-own">held</span>' : '') + (x.filled ? ' <span class="q-own">to make up the sector</span>' : '');
+      return `<tr>${qName(x.r).replace('<td class="ticker">', `<td class="ticker"><i style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;background:${cols[i]}"></i>`).replace('</td>', tag + '</td>')}`
+        + ['roce', 'debt', 'mgmt', 'moat', 'politics'].map(k => qScore(x.r.scores[k])).join('') + `<td><b>${Math.round(x.q)}</b></td>`
+        + `<td title="${x.m || ''}">${x.y == null ? '—' : x.y.toFixed(1) + '%'}</td><td class="${x.rel >= 1.3 ? 'pos' : (x.rel != null && x.rel <= 0.7) || (x.y != null && x.y <= 0) ? 'neg' : ''}">${x.rel != null ? '×' + x.rel.toFixed(2) : x.y != null && x.y <= 0 ? 'loss' : '—'}</td>`
+        + `<td><b>${fw(x.w)}</b></td><td class="qs-w">${b == null ? '—' : fw(b)}${em}</td></tr>`;
+    }).join('');
+    const bsec = was.sec[sec];
+    return `<div class="section-title">${sec} <span class="q-sub">${list.length} · ${fw(sw)}${bsec != null ? ` (was ${fw(bsec)})` : ''}</span></div>`
+      + `<div class="qs-sec">${qsRing('', parts, list.length ? list.slice().sort((a, b) => b.w - a.w)[0].t : '', null)}<div style="min-width:0">`
+      + qTable(['Company', 'ROCE', 'Debt', 'Management', 'Moat', 'Politics', 'Total', 'Yield', 'vs usual', 'Share', 'Was'], [rowsH], [25, 7, 7, 8, 7, 7, 6, 8, 7, 7, 11]) + '</div></div>';
+  }).join('');
+  const outH = c.out.length ? `<div class="section-title">Out <span class="q-sub">${c.out.length}</span></div><p class="note">${c.out.sort((a, b) => b.q - a.q).map(x => `${x.r.name} ${Math.round(x.q)} (${x.why.join(', ')})`).join('; ')}</p>` : '';
+  return `<div class="qs-bar">${bar}</div>` + head + rings + note + sections + outH;
+}
+
+function qrBind() {
+  document.querySelectorAll('#quality_body [data-qr]').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.qr, v = b.dataset.v;
+    qrState[k] = k === 'curve' ? v : Number(v);
+    try { localStorage.setItem('qrsel_state', JSON.stringify(qrState)); } catch (e) { /* no storage */ }
+    qDraw();
+  }));
+  const on = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
+  on('qr_remember', () => { qrBase = window.__qrNow; qDraw(); });
+  on('qr_vsbase', () => { qrBase = null; qDraw(); });
+  on('qr_reset', () => { qrState = { ...QR_DEFAULT }; try { localStorage.removeItem('qrsel_state'); } catch (e) { /* fine */ } qDraw(); });
+}
+
 function qDraw() {
   const d = qualityData;
   document.querySelectorAll('#quality_views .btn').forEach(b => b.classList.toggle('primary', b.dataset.view === qualityView));
   // the rating's own switches don't apply to the selection
-  document.querySelectorAll('#quality_views label').forEach(l => { l.style.display = qualityView === 'selection' ? 'none' : ''; });
-  const body = { total: qTotal, mgmt: qMgmt, roce: qRoce, debt: qDebt, moat: qMoat, politics: qPolitics, selection: qSelection }[qualityView](d);
+  document.querySelectorAll('#quality_views label').forEach(l => { l.style.display = qualityView === 'selection' || qualityView === 'ru_selection' ? 'none' : ''; });
+  const body = { total: qTotal, mgmt: qMgmt, roce: qRoce, debt: qDebt, moat: qMoat, politics: qPolitics, selection: qSelection, ru_selection: qRuSelection }[qualityView](d);
   document.getElementById('quality_body').innerHTML = body;
-  if (qualityView === 'selection') qsBind();
+  if (qualityView === 'selection' || qualityView === 'ru_selection') qsBind();
+  if (qualityView === 'ru_selection') qrBind();
   const t = document.getElementById('quality_show_reviewed');
   if (t) t.addEventListener('click', () => { qualityShowReviewed = !qualityShowReviewed; qDraw(); });
   document.querySelectorAll('#quality_body .q-review').forEach(b => b.addEventListener('click', () => qReview(b.dataset.key, !b.dataset.done)));
@@ -380,7 +509,7 @@ async function mpRenderQuality() {
     }
     // the selection apart from the rating's tabs: an experiment built on it, not one of its criteria
     document.getElementById('quality_views').innerHTML = Q_VIEWS.map(([k, t]) => `<button class="btn" type="button" data-view="${k}">${t}</button>`).join('')
-      + '<span class="qs-sep" aria-hidden="true"></span><button class="btn" type="button" data-view="selection">Foreign selection</button>';
+      + '<span class="qs-sep" aria-hidden="true"></span><button class="btn" type="button" data-view="selection">Foreign selection</button><button class="btn" type="button" data-view="ru_selection">Russian selection</button>';
     document.querySelectorAll('#quality_views .btn').forEach(b => b.addEventListener('click', () => { qualityView = b.dataset.view; qDraw(); }));
     const views = document.getElementById('quality_views');
     views.insertAdjacentHTML('beforeend', `<label style="margin-left:12px" title="A hired CEO 8+ years at the helm with a ROCE / ROE score 8+ (yellow), or one who rebuilt the company and runs it like an owner (green: Gref at Sber, Nadella at Microsoft…), instead of red for who runs it. Off: the lecture's rule as it is."><input type="checkbox" id="quality_long_ceo"${qualityLongCeo ? ' checked' : ''}> count long-serving CEOs with results</label>`);
@@ -399,5 +528,6 @@ async function mpRenderQuality() {
   }
   await qLoadReviewed();
   await qsLoadHeld();
+  await qrLoadBase();
   qDraw();
 }
