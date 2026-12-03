@@ -80,12 +80,13 @@ function qTotal(d) {
 }
 
 function qMgmt(d) {
-  const head = ['Company', 'How the shares appeared<br><span class="q-sub">15%</span>', 'Who runs it<br><span class="q-sub">35%</span>',
-    'Major shareholder<br><span class="q-sub">35%</span>', 'Founder today<br><span class="q-sub">15%</span>', 'Score'];
+  const head = ['Company', 'How the shares appeared<br><span class="q-sub">10%</span>', 'Who runs it<br><span class="q-sub">30%</span>',
+    'Major shareholder<br><span class="q-sub">30%</span>', 'Founder today<br><span class="q-sub">10%</span>',
+    'How minorities were treated<br><span class="q-sub">20%</span>', 'Score'];
   const table = rows => qTable(head, rows.sort((a, b) => b.mgmt - a.mgmt).map(r =>
     `<tr>${qName(r)}${r.mgmt_cells.map(([c, t]) => `<td class="q-cell q-${c}">${t}</td>`).join('')}<td><b>${qNum(r.mgmt)}</b></td></tr>`));
   const withCells = m => d[m].filter(r => r.mgmt_cells).map(r => qM(r)).map(r => ({ ...r, mgmt: r.scores.mgmt }));
-  return qSignals(d, ['mgmt']) + `<p class="note">The lecture's table; the rest of the world answered by the same questions. Cell colour: blue 1, dark green 0.8, green 0.6, yellow 0.4, orange and purple 0.2, red 0; columns weighted 15 / 35 / 35 / 15.</p>`
+  return qSignals(d, ['mgmt']) + `<p class="note">The lecture's table; the rest of the world answered by the same questions. Cell colour: blue 1, dark green 0.8, green 0.6, yellow 0.4, orange and purple 0.2, red 0; columns weighted 10 / 30 / 30 / 10 / 20.</p>`
     + `<div class="section-title">Russia</div>` + table([...withCells('ru'), ...d.ru_slide_only])
     + ['us', 'eu', 'asia'].filter(m => d[m]).map(m => `<div class="section-title">${qMarket(m)}</div>` + table(withCells(m))).join('');
 }
