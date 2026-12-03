@@ -21,13 +21,13 @@ const qM = (r, d, m) => {
   const strict = !qualityLongCeo && r.mgmt_strict != null;
   const scores = strict ? { ...r.scores, mgmt: r.mgmt_strict } : r.scores;
   const w = d && m ? qW(d, m) : null;
-  const total = w ? 10 * ['roce', 'debt', 'mgmt', 'moat', 'politics'].reduce((t, k) => t + (w[k] || 0) * (scores[k] || 0), 0) : r.total;
+  const total = w ? 10 * ['roce', 'debt', 'mgmt', 'moat', 'politics', 'growth'].reduce((t, k) => t + (w[k] || 0) * (scores[k] || 0), 0) : r.total;
   return { ...r, total, scores, mgmt_cells: strict ? r.mgmt_cells_strict : r.mgmt_cells };
 };
 const qKey = (r, x) => `${r.ticker}|${x.kind}|${x.url || x.text}`;
 const qOpen = r => (r.signals || []).filter(x => !qualityReviewed.has(qKey(r, x)));
 
-const Q_VIEWS = [['total', 'Total'], ['mgmt', 'Management'], ['roce', 'ROCE'], ['debt', 'Debt'], ['moat', 'Moat'], ['politics', 'Politics']];
+const Q_VIEWS = [['total', 'Total'], ['mgmt', 'Management'], ['roce', 'ROCE'], ['debt', 'Debt'], ['moat', 'Moat'], ['growth', 'Growth'], ['politics', 'Politics']];
 
 // slide-like colours: 8..10 blue, 6..8 green, 4..6 yellow, 2..4 orange, 0..2 red
 const qScoreClass = s => s >= 8 ? 'q-B' : s >= 6 ? 'q-G' : s >= 4 ? 'q-Y' : s >= 2 ? 'q-O' : 'q-R';
@@ -74,8 +74,8 @@ function qTotal(d) {
     const rowsM = d[m].map(r => qM(r, d, m)).sort((a, b) => b.total - a.total);
     const w = qW(d, m), p = k => `<br><span class="q-sub">${Math.round(w[k] * 100)}%</span>`;
     return `<div class="section-title">${qMarket(m)}</div>` + qTable(
-      ['Company', 'ROCE' + p('roce'), 'Debt' + p('debt'), 'Management' + p('mgmt'), 'Moat' + p('moat'), ...(w.politics ? ['Politics' + p('politics')] : []), 'Total'],
-      rowsM.map(r => `<tr>${qName(r).replace('</td>', qOpen(r).length ? ' <span class="q-check" title="' + qOpen(r).map(x => x.text.replace(/"/g, '&quot;')).join('; ') + '">check</span></td>' : '</td>')}${qScore(r.scores.roce)}${qScore(r.scores.debt)}${qScore(r.scores.mgmt)}${qScore(r.scores.moat)}${w.politics ? qScore(r.scores.politics) : ''}<td><b>${Math.round(r.total)}</b></td></tr>`), [24, ...['roce', 'debt', 'mgmt', 'moat', ...(w.politics ? ['politics'] : [])].map(k => 68 * w[k]), 8])
+      ['Company', 'ROCE' + p('roce'), 'Debt' + p('debt'), 'Management' + p('mgmt'), 'Moat' + p('moat'), ...(w.growth ? ['Growth' + p('growth')] : []), ...(w.politics ? ['Politics' + p('politics')] : []), 'Total'],
+      rowsM.map(r => `<tr>${qName(r).replace('</td>', qOpen(r).length ? ' <span class="q-check" title="' + qOpen(r).map(x => x.text.replace(/"/g, '&quot;')).join('; ') + '">check</span></td>' : '</td>')}${qScore(r.scores.roce)}${qScore(r.scores.debt)}${qScore(r.scores.mgmt)}${qScore(r.scores.moat)}${w.growth ? qScore(r.scores.growth) : ''}${w.politics ? qScore(r.scores.politics) : ''}<td><b>${Math.round(r.total)}</b></td></tr>`), [24, ...['roce', 'debt', 'mgmt', 'moat', ...(w.growth ? ['growth'] : []), ...(w.politics ? ['politics'] : [])].map(k => 68 * w[k]), 8])
   }).join('');
 }
 
@@ -110,6 +110,21 @@ function qRoce(d) {
       + (roe.length ? `<p class="note">Banks and exchanges: ROE instead of ROCE.</p>` + qTable(['Company', 'ROE', 'Report', 'Score'],
         roe.map(r => `<tr>${qName(r)}<td class="q-c ${qRoceClass(r.ret)}">${qPct(r.ret)}</td><td>${r.year || '—'}</td><td><b>${qNum(r.scores.roce)}</b></td></tr>`)) : '');
   }).join('');
+}
+
+// growth: real (less the currency's inflation) revenue growth -- a bank's net income; half the
+// three-year yearly rate, half the last year's (erp_valuation/quality_rating.py: growth)
+function qGrowth(d) {
+  const pc = x => x == null ? '—' : `${x >= 0 ? '+' : ''}${Math.round(x)}%`;
+  const cls = (x, i) => x == null ? '' : qScoreClass(10 / (1 + Math.exp(-(x - i - 5) / 3)));
+  return `<p class="note">Revenue (banks: net income) less the currency's inflation; half the three-year yearly rate, half the last year's. 5% real a year scores 5, 10% scores 8.4. ${Math.round(d.weights.ru.growth * 100)}% of the total.</p>`
+    + Q_MARKETS.filter(m => d[m]).map(m => {
+      const rows = d[m].slice().sort((a, b) => b.scores.growth - a.scores.growth);
+      return `<div class="section-title">${qMarket(m)}</div>` + qTable(['Company', 'What', 'Years', 'A year, 3 years', 'Last year', 'Inflation', 'Score'],
+        rows.map(r => { const g = r.growth; return `<tr>${qName(r)}<td>${g ? (g.metric === 'revenue' ? 'revenue' : 'net income') : 'no reports'}</td><td>${g ? `${g.from}–${g.to}` : '—'}</td>`
+          + `<td class="q-c ${g ? cls(g.cagr, g.inflation) : ''}">${g ? pc(g.cagr) : '—'}</td><td class="q-c ${g ? cls(g.last, g.inflation) : ''}">${g ? pc(g.last) : '—'}</td>`
+          + `<td>${g ? `${g.inflation}% ${r.ccy || ''}` : '—'}</td><td><b>${qNum(r.scores.growth)}</b></td></tr>`; }));
+    }).join('');
 }
 
 function qDebt(d) {
@@ -157,7 +172,7 @@ function qPolitics(d) {
 function qDraw() {
   const d = qualityData;
   document.querySelectorAll('#quality_views .btn').forEach(b => b.classList.toggle('primary', b.dataset.view === qualityView));
-  const body = { total: qTotal, mgmt: qMgmt, roce: qRoce, debt: qDebt, moat: qMoat, politics: qPolitics }[qualityView](d);
+  const body = { total: qTotal, mgmt: qMgmt, roce: qRoce, debt: qDebt, moat: qMoat, growth: qGrowth, politics: qPolitics }[qualityView](d);
   document.getElementById('quality_body').innerHTML = body;
   const t = document.getElementById('quality_show_reviewed');
   if (t) t.addEventListener('click', () => { qualityShowReviewed = !qualityShowReviewed; qDraw(); });
@@ -196,7 +211,7 @@ async function mpRenderQuality() {
     document.querySelectorAll('#quality_views .btn').forEach(b => b.addEventListener('click', () => { qualityView = b.dataset.view; qDraw(); }));
     const views = document.getElementById('quality_views');
     views.insertAdjacentHTML('beforeend', `<label style="margin-left:12px" title="A hired CEO 8+ years at the helm with a ROCE / ROE score 8+ (yellow), or one who rebuilt the company and runs it like an owner (green: Gref at Sber, Nadella at Microsoft…), instead of red for who runs it. Off: the lecture's rule as it is."><input type="checkbox" id="quality_long_ceo"${qualityLongCeo ? ' checked' : ''}> count long-serving CEOs with results</label>`);
-    views.insertAdjacentHTML('beforeend', `<label style="margin-left:12px" title="Russia: the end of the war and of the sanctions, 35% of the total. Off: Russia's weights as before it (ROCE 35, moat 25, management 20, debt 20)."><input type="checkbox" id="quality_politics"${qualityPolitics ? ' checked' : ''}> count politics (Russia)</label>`);
+    views.insertAdjacentHTML('beforeend', `<label style="margin-left:12px" title="Russia: the end of the war and of the sanctions, 35% of the total. Off: Russia's weights as before it (ROCE 30, moat 20, management 20, debt 20, growth 10)."><input type="checkbox" id="quality_politics"${qualityPolitics ? ' checked' : ''}> count politics (Russia)</label>`);
     document.getElementById('quality_politics').addEventListener('change', e => {
       qualityPolitics = e.target.checked;
       try { localStorage.setItem('quality_politics', qualityPolitics ? '1' : '0'); } catch (err) { /* no storage */ }

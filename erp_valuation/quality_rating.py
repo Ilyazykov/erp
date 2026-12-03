@@ -128,7 +128,7 @@ def smartlab(ticker: str) -> dict | None:
     if not full:
         return None
     # the years before, for the moat's signals (margin and ROCE over time)
-    hist = {y: {"revenue": r.get("revenue"), "ebit": r.get("operating_income"), "capital": (r.get("net_assets") or 0) + (r.get("debt") or 0),
+    hist = {y: {"revenue": r.get("revenue"), "net_income": r.get("net_income"), "ebit": r.get("operating_income"), "capital": (r.get("net_assets") or 0) + (r.get("debt") or 0),
                 "capital_nocash": (r.get("net_assets") or 0) + (r.get("net_debt") if r.get("net_debt") is not None else (r.get("debt") or 0))}
             for y, r in years.items() if r.get("net_income") is not None}
     return {"year": full[-1], **years[full[-1]], "hist": hist}
@@ -156,7 +156,7 @@ def yahoo(ticker: str) -> dict | None:
     if not dates:
         return None
     # the capital before goodwill: which part of it comes out depends on the company (signals())
-    hist = {d[:4]: {"revenue": r.get("TotalRevenue"), "gross": r.get("GrossProfit"), "ebit": r.get("EBIT"),
+    hist = {d[:4]: {"revenue": r.get("TotalRevenue"), "net_income": r.get("NetIncome"), "gross": r.get("GrossProfit"), "ebit": r.get("EBIT"),
                     "capital": r["TotalAssets"] - (r.get("CurrentLiabilities") or 0) if r.get("TotalAssets") is not None else None,
                     "capital_nocash": r["TotalAssets"] - (r.get("CurrentLiabilities") or 0) - (r.get("CashCashEquivalentsAndShortTermInvestments") or 0)
                     if r.get("TotalAssets") is not None else None,
@@ -439,6 +439,31 @@ def signals(t, c, raw_r, people, cfg):
     return out
 
 
+def growth(hist, ccy, cfg):
+    """Real growth: revenue (a bank's: net income -- no revenue line), less the reporting currency's inflation.
+    Half the score is the last three years' yearly rate, half the last year's: a growth that has stopped
+    (HeadHunter in 2025: +4% nominal) shows at once, a single bad year of a cyclical business doesn't sink it."""
+    g = cfg["growth"]
+    for metric in ("revenue", "net_income"):
+        ys = sorted(y for y, v in (hist or {}).items() if (v.get(metric) or 0) > 0)
+        if len(ys) >= 2:
+            break
+    else:
+        return None
+    infl = g["inflation"].get(ccy, g["inflation"]["default"])
+    y1 = ys[-1]
+    y0 = next(y for y in ys if int(y) >= int(y1) - 3)
+    if y0 == y1:
+        y0 = ys[-2]
+    v = lambda y: hist[y][metric]
+    cagr = 100 * ((v(y1) / v(y0)) ** (1 / (int(y1) - int(y0))) - 1)
+    prev = str(int(y1) - 1)
+    last = 100 * (v(y1) / v(prev) - 1) if prev in ys else cagr
+    sc = lambda x: 10 / (1 + math.exp(-(x - infl - g["center"]) / g["width"]))
+    return {"metric": metric, "from": y0, "to": y1, "cagr": cagr, "last": last, "inflation": infl,
+            "score": (sc(cagr) + sc(last)) / 2}
+
+
 def mgmt_from_cells(cells, cfg):   # 0..10
     v = cfg["mgmt_cell_values"]
     return 10 * sum(w * v[c] for w, (c, _) in zip(cfg["mgmt_column_weights"], cells))
@@ -631,8 +656,14 @@ def main():
                 # a hand-set capital ratio over half a year old: time to take the bank's latest report
                 row["signals"].append({"kind": "data", "text": f"capital adequacy as of {row['capital']['date']}: over 6 months old, update quality_inputs.json"})
             row["scores"]["politics"] = s_pol
+            gr = growth((r or {}).get("hist"), row["ccy"], cfg)
+            if gr:
+                row["growth"] = gr
+            s_gr = gr["score"] if gr else 5
+            row["scores"]["growth"] = s_gr
+            row["scores"]["growth_by_hand"] = not gr
             row["total"] = 10 * (w["roce"] * s_roce + w["debt"] * s_debt + w["mgmt"] * s_mgmt + w["moat"] * s_moat
-                                 + w.get("politics", 0) * (s_pol or 0))
+                                 + w.get("politics", 0) * (s_pol or 0) + w.get("growth", 0) * s_gr)
             if "mgmt_strict" in row:
                 row["total_strict"] = row["total"] - 10 * w["mgmt"] * (s_mgmt - row["mgmt_strict"])
             rows.append(row)
