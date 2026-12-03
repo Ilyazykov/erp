@@ -9934,6 +9934,126 @@
    "total": 71.9765
   },
   {
+   "ticker": "LSRG",
+   "name": "LSR",
+   "moat": [
+    "Scale",
+    "Housing and building materials in St Petersburg and Moscow"
+   ],
+   "kind": "ROCE",
+   "ebit": 58.9,
+   "cap": 497.5,
+   "cap_nocash": 252.3,
+   "roce": 11.8392,
+   "roce_nocash": 23.3452,
+   "debt": 364.1,
+   "cash": 245.2,
+   "net_debt": 118.9,
+   "ebitda": 68.4,
+   "nd_ebitda": 1.7383,
+   "year": "2025",
+   "debt_note": null,
+   "ccy": "RUB",
+   "ret": 23.3452,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "G",
+     "Manager with a stake"
+    ],
+    [
+     "B",
+     "The founder controls ~50% (Molchanov)"
+    ],
+    [
+     "B",
+     "Chairman of the board"
+    ],
+    [
+     "D",
+     "No history of hurting minorities"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "O",
+     "Scale"
+    ],
+    [
+     "Y",
+     "5–10 years"
+    ],
+    [
+     "O",
+     "Many"
+    ],
+    [
+     "O",
+     "The market sets it"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "Y",
+     "Some gain"
+    ],
+    [
+     "B",
+     "Bank or heavy debt"
+    ],
+    [
+     "O",
+     "Little"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
+   "scores": {
+    "roce": 9.9239,
+    "debt": 6.2794,
+    "mgmt": 8.4,
+    "moat": 2.5,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": 6.4
+   },
+   "signals": [
+    {
+     "kind": "mgmt",
+     "text": "2026-12-02: Европлан не считает делистинг вероятным после перевода бумаг на третий уровень листинга — РБК",
+     "url": "https://smart-lab.ru/blog/1382589.php"
+    },
+    {
+     "kind": "mgmt",
+     "text": "2026-11-24: ЛСР установила цену выкупа акций при делистинге на уровне 710,2 руб. — компания",
+     "url": "https://smart-lab.ru/blog/1379066.php"
+    },
+    {
+     "kind": "mgmt",
+     "text": "2026-11-24: ЛСР объяснила обсуждение делистинга: присутствие акций на бирже «не дает ощутимых преимуществ» — РБК Инвестиции",
+     "url": "https://smart-lab.ru/blog/1379061.php"
+    },
+    {
+     "kind": "mgmt",
+     "text": "2026-11-24: 📉 Акции ЛСР теряют 6,5% после сообщения о том, что СД рассмотрит вопрос о делистинге акций",
+     "url": "https://smart-lab.ru/blog/1378997.php"
+    },
+    {
+     "kind": "mgmt",
+     "text": "2026-11-24: СД ЛСР сегодня рассмотрит вопрос о делистинге",
+     "url": "https://smart-lab.ru/blog/1378994.php"
+    }
+   ],
+   "total": 70.967
+  },
+  {
    "ticker": "MOEX",
    "name": "Moscow Exchange",
    "moat": [
@@ -10919,51 +11039,51 @@
     "politics": 6.7
    },
    "signals": [],
-   "total": 59.5928
+   "total": 58.6694
   },
   {
-   "ticker": "SMLT",
-   "name": "Samolet",
+   "ticker": "AFLT",
+   "name": "Aeroflot",
    "moat": [
     "Scale",
-    "The largest housing developer, but many competitors"
+    "The largest airline, but fares follow the market"
    ],
    "kind": "ROCE",
-   "ebit": 99.6,
-   "cap": 775.8,
-   "cap_nocash": 399.9,
-   "roce": 12.8384,
-   "roce_nocash": 24.9062,
-   "debt": 749.1,
-   "cash": 375.9,
-   "net_debt": 373.2,
-   "ebitda": 125.2,
-   "nd_ebitda": 2.9808,
+   "ebit": 138.6,
+   "cap": 675.9,
+   "cap_nocash": 602.0,
+   "roce": 20.506,
+   "roce_nocash": 23.0233,
+   "debt": 609.4,
+   "cash": 73.9,
+   "net_debt": 535.5,
+   "ebitda": 185.0,
+   "nd_ebitda": 2.8946,
    "year": "2025",
    "debt_note": null,
    "ccy": "RUB",
-   "ret": 24.9062,
+   "ret": 23.0233,
    "basis": "without cash",
    "mgmt_cells": [
     [
-     "B",
-     "Built from scratch"
+     "R",
+     "Privatisation"
     ],
     [
      "R",
      "Hired manager, minimal stake"
     ],
     [
-     "B",
-     "The founders control, chair the board (Kenin)"
+     "R",
+     "State"
     ],
     [
-     "B",
-     "Chairman of the board"
+     "R",
+     "State"
     ],
     [
-     "O",
-     "Again and again: dilution or dividends cut despite the profit"
+     "R",
+     "The 2022 share issue diluted the minorities several times over"
     ]
    ],
    "mgmt_src": "own",
@@ -10977,8 +11097,8 @@
      "5–10 years"
     ],
     [
-     "O",
-     "Many"
+     "D",
+     "2–3 players"
     ],
     [
      "O",
@@ -10987,133 +11107,44 @@
    ],
    "politics_cells": [
     [
-     "G",
-     "Gain"
+     "B",
+     "Big direct gain"
     ],
     [
      "B",
      "Bank or heavy debt"
     ],
     [
-     "O",
-     "Little"
-    ],
-    [
-     "B",
-     "Nobody comes back"
-    ]
-   ],
-   "scores": {
-    "roce": 9.9792,
-    "debt": 1.2329,
-    "mgmt": 5.4,
-    "moat": 2.5,
-    "debt_by_hand": false,
-    "roce_by_hand": false,
-    "politics": 7.2
-   },
-   "signals": [
-    {
-     "kind": "mgmt",
-     "text": "2026-11-11: СД Группы Самолет назначил Ивана Иванова гендиректором компании",
-     "url": "https://smart-lab.ru/blog/1373516.php"
-    }
-   ],
-   "total": 59.3472
-  },
-  {
-   "ticker": "PLZL",
-   "name": "Polyus",
-   "moat": [
-    "Low costs",
-    "Among the lowest gold-mining costs in the world, but gold is a commodity"
-   ],
-   "kind": "ROCE",
-   "ebit": 418.1,
-   "cap": 1060.2,
-   "cap_nocash": 826.5,
-   "roce": 39.436,
-   "roce_nocash": 50.5868,
-   "debt": 788.3,
-   "cash": 233.7,
-   "net_debt": 554.6,
-   "ebitda": 517.8,
-   "nd_ebitda": 1.0711,
-   "year": "2025",
-   "debt_note": null,
-   "ccy": "RUB",
-   "ret": 50.5868,
-   "basis": "without cash",
-   "mgmt_cells": [
-    [
-     "D",
-     "Spin-off of Nornickel"
-    ],
-    [
-     "R",
-     "Hired manager, minimal stake"
-    ],
-    [
-     "Y",
-     "Holds a stake"
-    ],
-    [
-     "O",
-     "Left the shareholders"
-    ],
-    [
-     "Y",
-     "Now and then: a dividend pause, a small new issue"
-    ]
-   ],
-   "mgmt_src": "slide",
-   "moat_cells": [
-    [
-     "Y",
-     "Low costs"
-    ],
-    [
-     "D",
-     "10–15 years"
-    ],
-    [
-     "R",
-     "Commodity market"
-    ],
-    [
-     "R",
-     "Commodity"
-    ]
-   ],
-   "politics_cells": [
-    [
-     "O",
-     "Loses a little (a stronger rouble)"
-    ],
-    [
-     "O",
-     "Little effect"
-    ],
-    [
      "B",
      "Under sanctions directly"
     ],
     [
-     "B",
-     "Nobody comes back"
+     "Y",
+     "Real risk"
     ]
    ],
    "scores": {
-    "roce": 10.0,
-    "debt": 8.6505,
-    "mgmt": 3.0,
-    "moat": 3.2,
+    "roce": 9.9007,
+    "debt": 1.4317,
+    "mgmt": 0.0,
+    "moat": 3.7,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 4.0
+    "politics": 9.4
    },
-   "signals": [],
-   "total": 58.7757
+   "signals": [
+    {
+     "kind": "mgmt",
+     "text": "2026-12-01: Силуанов: SPO Аэрофлота и Совкомфлота запланированы на 2027 год",
+     "url": "https://smart-lab.ru/blog/1382093.php"
+    },
+    {
+     "kind": "mgmt",
+     "text": "2026-12-01: Иностранные авиакомпании увеличили долю международных перевозок в России почти до 50%. Российские перевозчики призывают ограничить дальнейшее расширение конкурентов — Ведомости",
+     "url": "https://smart-lab.ru/blog/1381663.php"
+    }
+   ],
+   "total": 58.5491
   },
   {
    "ticker": "MGNT",
@@ -11208,6 +11239,106 @@
    },
    "signals": [],
    "total": 57.5369
+  },
+  {
+   "ticker": "SMLT",
+   "name": "Samolet",
+   "moat": [
+    "Scale",
+    "The largest housing developer, but many competitors"
+   ],
+   "kind": "ROCE",
+   "ebit": 99.6,
+   "cap": 775.8,
+   "cap_nocash": 399.9,
+   "roce": 12.8384,
+   "roce_nocash": 24.9062,
+   "debt": 749.1,
+   "cash": 375.9,
+   "net_debt": 373.2,
+   "ebitda": 125.2,
+   "nd_ebitda": 2.9808,
+   "year": "2025",
+   "debt_note": null,
+   "ccy": "RUB",
+   "ret": 24.9062,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "B",
+     "The founders control, chair the board (Kenin)"
+    ],
+    [
+     "B",
+     "Chairman of the board"
+    ],
+    [
+     "O",
+     "Again and again: dilution or dividends cut despite the profit"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "O",
+     "Scale"
+    ],
+    [
+     "Y",
+     "5–10 years"
+    ],
+    [
+     "O",
+     "Many"
+    ],
+    [
+     "O",
+     "The market sets it"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "Y",
+     "Some gain"
+    ],
+    [
+     "B",
+     "Bank or heavy debt"
+    ],
+    [
+     "O",
+     "Little"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
+   "scores": {
+    "roce": 9.9792,
+    "debt": 1.2329,
+    "mgmt": 5.4,
+    "moat": 2.5,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": 6.4
+   },
+   "signals": [
+    {
+     "kind": "mgmt",
+     "text": "2026-11-11: СД Группы Самолет назначил Ивана Иванова гендиректором компании",
+     "url": "https://smart-lab.ru/blog/1373516.php"
+    }
+   ],
+   "total": 57.5077
   },
   {
    "ticker": "PLZL",
@@ -11785,7 +11916,7 @@
     "politics": 9.0
    },
    "signals": [],
-   "total": 49.8818
+   "total": 52.978
   },
   {
    "ticker": "NVTK",
@@ -11976,182 +12107,6 @@
    "total": 50.2247
   },
   {
-   "ticker": "TRNFP",
-   "name": "Transneft",
-   "moat": [
-    "Monopoly",
-    "The only oil pipeline operator, tariffs set by the state"
-   ],
-   "kind": null,
-   "ccy": "RUB",
-   "ret": null,
-   "basis": "by hand",
-   "mgmt_cells": [
-    [
-     "R",
-     "Privatisation"
-    ],
-    [
-     "R",
-     "Hired manager, minimal stake"
-    ],
-    [
-     "R",
-     "State"
-    ],
-    [
-     "R",
-     "State"
-    ],
-    [
-     "Y",
-     "Now and then: a dividend pause, a small new issue"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "B",
-     "Network effect / monopoly"
-    ],
-    [
-     "B",
-     "15+ years"
-    ],
-    [
-     "B",
-     "Monopoly"
-    ],
-    [
-     "Y",
-     "Regulated"
-    ]
-   ],
-   "politics_cells": [
-    [
-     "Y",
-     "Some gain"
-    ],
-    [
-     "O",
-     "Little effect"
-    ],
-    [
-     "G",
-     "Gain"
-    ],
-    [
-     "B",
-     "Nobody comes back"
-    ]
-   ],
-   "scores": {
-    "roce": 5,
-    "debt": 10,
-    "mgmt": 0.8,
-    "moat": 8.5,
-    "debt_by_hand": true,
-    "roce_by_hand": true,
-    "politics": 4.2
-   },
-   "signals": [],
-   "total": 49.8
-  },
-  {
-   "ticker": "ETLN",
-   "name": "Etalon",
-   "moat": [
-    "Scale",
-    "A housing developer, many competitors"
-   ],
-   "kind": "ROCE",
-   "ebit": 25.4,
-   "cap": 245.6,
-   "cap_nocash": 131.4,
-   "roce": 10.342,
-   "roce_nocash": 19.3303,
-   "debt": 222.5,
-   "cash": 114.2,
-   "net_debt": 108.3,
-   "ebitda": 29.8,
-   "nd_ebitda": 3.6342,
-   "year": "2025",
-   "debt_note": null,
-   "ccy": "RUB",
-   "ret": 19.3303,
-   "basis": "without cash",
-   "mgmt_cells": [
-    [
-     "B",
-     "Built from scratch"
-    ],
-    [
-     "R",
-     "Hired manager, minimal stake"
-    ],
-    [
-     "O",
-     "Holding company (AFK Sistema)"
-    ],
-    [
-     "O",
-     "Left the company"
-    ],
-    [
-     "O",
-     "Again and again: dilution or dividends cut despite the profit"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "O",
-     "Scale"
-    ],
-    [
-     "Y",
-     "5–10 years"
-    ],
-    [
-     "O",
-     "Many"
-    ],
-    [
-     "O",
-     "The market sets it"
-    ]
-   ],
-   "politics_cells": [
-    [
-     "G",
-     "Gain"
-    ],
-    [
-     "B",
-     "Bank or heavy debt"
-    ],
-    [
-     "O",
-     "Little"
-    ],
-    [
-     "B",
-     "Nobody comes back"
-    ]
-   ],
-   "scores": {
-    "roce": 8.2131,
-    "debt": 0.3667,
-    "mgmt": 2.2,
-    "moat": 2.5,
-    "debt_by_hand": false,
-    "roce_by_hand": false,
-    "politics": 7.2
-   },
-   "signals": [],
-   "total": 47.2328
-  },
-  {
    "ticker": "LKOH",
    "name": "Lukoil",
    "moat": [
@@ -12246,59 +12201,59 @@
    "total": 45.7438
   },
   {
-   "ticker": "NLMK",
-   "name": "NLMK",
+   "ticker": "ETLN",
+   "name": "Etalon",
    "moat": [
-    "Low costs",
-    "Own raw materials, but steel is a commodity"
+    "Scale",
+    "A housing developer, many competitors"
    ],
    "kind": "ROCE",
-   "ebit": 75.4,
-   "cap": 953.9,
-   "cap_nocash": 838.6,
-   "roce": 7.9044,
-   "roce_nocash": 8.9912,
-   "debt": 69.6,
-   "cash": 115.3,
-   "net_debt": -45.7,
-   "ebitda": 140.5,
-   "nd_ebitda": -0.3253,
+   "ebit": 25.4,
+   "cap": 245.6,
+   "cap_nocash": 131.4,
+   "roce": 10.342,
+   "roce_nocash": 19.3303,
+   "debt": 222.5,
+   "cash": 114.2,
+   "net_debt": 108.3,
+   "ebitda": 29.8,
+   "nd_ebitda": 3.6342,
    "year": "2025",
    "debt_note": null,
    "ccy": "RUB",
-   "ret": 8.9912,
+   "ret": 19.3303,
    "basis": "without cash",
    "mgmt_cells": [
     [
-     "R",
-     "Privatisation"
+     "B",
+     "Built from scratch"
     ],
     [
      "R",
      "Hired manager, minimal stake"
     ],
     [
-     "B",
-     "Chairman of the board of directors"
+     "O",
+     "Holding company (AFK Sistema)"
     ],
     [
-     "R",
-     "Privatisation"
+     "O",
+     "Left the company"
     ],
     [
-     "Y",
-     "Now and then: a dividend pause, a small new issue"
+     "O",
+     "Again and again: dilution or dividends cut despite the profit"
     ]
    ],
    "mgmt_src": "own",
    "moat_cells": [
     [
-     "Y",
-     "Low costs"
+     "O",
+     "Scale"
     ],
     [
-     "D",
-     "10–15 years"
+     "Y",
+     "5–10 years"
     ],
     [
      "O",
@@ -12328,16 +12283,110 @@
     ]
    ],
    "scores": {
-    "roce": 0.0083,
-    "debt": 9.9053,
-    "mgmt": 3.8,
-    "moat": 3.6,
+    "roce": 8.2131,
+    "debt": 0.3667,
+    "mgmt": 2.2,
+    "moat": 2.5,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 6.3
+    "politics": 6.4
    },
    "signals": [],
-   "total": 43.6288
+   "total": 46.2762
+  },
+  {
+   "ticker": "SGZH",
+   "name": "Segezha",
+   "moat": [
+    "Low costs",
+    "Own forests, but timber and paper are commodities"
+   ],
+   "kind": "ROCE",
+   "ebit": -50.6,
+   "cap": 70.336,
+   "cap_nocash": 67.236,
+   "roce": -71.9404,
+   "roce_nocash": -75.2573,
+   "debt": 70.1,
+   "cash": 3.1,
+   "net_debt": 67.0,
+   "ebitda": -36.1,
+   "nd_ebitda": -1.856,
+   "year": "2025",
+   "debt_note": null,
+   "ccy": "RUB",
+   "ret": -75.2573,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "O",
+     "Built inside AFK Sistema"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "O",
+     "Holding company (AFK Sistema)"
+    ],
+    [
+     "O",
+     "Left the company"
+    ],
+    [
+     "R",
+     "A new issue in 2024 diluted the minorities many times over"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "Y",
+     "Low costs"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "R",
+     "Commodity market"
+    ],
+    [
+     "R",
+     "Commodity"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "O",
+     "Loses a little (a stronger rouble)"
+    ],
+    [
+     "B",
+     "Bank or heavy debt"
+    ],
+    [
+     "B",
+     "Under sanctions directly"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
+   "scores": {
+    "roce": 0.0,
+    "debt": 9.9955,
+    "mgmt": 1.0,
+    "moat": 3.2,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": 6.8
+   },
+   "signals": [],
+   "total": 43.9933
   },
   {
    "ticker": "TRNFP",
@@ -12440,101 +12489,7 @@
      "text": "moat graded 8.5, but ROCE under 15% in 4 of 4 years"
     }
    ],
-   "total": 39.7778
-  },
-  {
-   "ticker": "SGZH",
-   "name": "Segezha",
-   "moat": [
-    "Low costs",
-    "Own forests, but timber and paper are commodities"
-   ],
-   "kind": "ROCE",
-   "ebit": -50.6,
-   "cap": 70.336,
-   "cap_nocash": 67.236,
-   "roce": -71.9404,
-   "roce_nocash": -75.2573,
-   "debt": 70.1,
-   "cash": 3.1,
-   "net_debt": 67.0,
-   "ebitda": -36.1,
-   "nd_ebitda": -1.856,
-   "year": "2025",
-   "debt_note": null,
-   "ccy": "RUB",
-   "ret": -75.2573,
-   "basis": "without cash",
-   "mgmt_cells": [
-    [
-     "O",
-     "Built inside AFK Sistema"
-    ],
-    [
-     "R",
-     "Hired manager, minimal stake"
-    ],
-    [
-     "O",
-     "Holding company (AFK Sistema)"
-    ],
-    [
-     "O",
-     "Left the company"
-    ],
-    [
-     "R",
-     "A new issue in 2024 diluted the minorities many times over"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "Y",
-     "Low costs"
-    ],
-    [
-     "D",
-     "10–15 years"
-    ],
-    [
-     "R",
-     "Commodity market"
-    ],
-    [
-     "R",
-     "Commodity"
-    ]
-   ],
-   "politics_cells": [
-    [
-     "O",
-     "Loses a little (a stronger rouble)"
-    ],
-    [
-     "B",
-     "Bank or heavy debt"
-    ],
-    [
-     "B",
-     "Under sanctions directly"
-    ],
-    [
-     "B",
-     "Nobody comes back"
-    ]
-   ],
-   "scores": {
-    "roce": 0.0,
-    "debt": 9.9955,
-    "mgmt": 1.0,
-    "moat": 3.2,
-    "debt_by_hand": false,
-    "roce_by_hand": false,
-    "politics": 6.8
-   },
-   "signals": [],
-   "total": 38.7933
+   "total": 39.7217
   },
   {
    "ticker": "IRAO",
@@ -12722,7 +12677,7 @@
     "politics": 7.1
    },
    "signals": [],
-   "total": 32.4507
+   "total": 38.2845
   },
   {
    "ticker": "MTLR",
@@ -12813,7 +12768,7 @@
     "moat": 2.2,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 8.1
+    "politics": 7.3
    },
    "signals": [],
    "total": 33.75
@@ -12919,10 +12874,22 @@
     "Low costs",
     "Cheap hydropower aluminium, but aluminium is a commodity"
    ],
-   "kind": null,
+   "kind": "ROCE",
+   "ebit": 10.5,
+   "cap": 1668.4,
+   "cap_nocash": 1539.6,
+   "roce": 0.6293,
+   "roce_nocash": 0.682,
+   "debt": 751.1,
+   "cash": 128.8,
+   "net_debt": 622.3,
+   "ebitda": 88.1,
+   "nd_ebitda": 7.0636,
+   "year": "2025",
+   "debt_note": null,
    "ccy": "RUB",
-   "ret": null,
-   "basis": "by hand",
+   "ret": 0.682,
+   "basis": "without cash",
    "mgmt_cells": [
     [
      "R",
@@ -12983,16 +12950,16 @@
     ]
    ],
    "scores": {
-    "roce": 0,
-    "debt": 0,
+    "roce": 0.0,
+    "debt": 0.0004,
     "mgmt": 1.4,
     "moat": 3.2,
-    "debt_by_hand": true,
-    "roce_by_hand": true,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
     "politics": 6.8
    },
    "signals": [],
-   "total": 29.8
+   "total": 29.8006
   },
   {
    "ticker": "VKCO",
