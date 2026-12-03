@@ -48,6 +48,7 @@ The numbers:
     without their lending arms (finance_arm in the inputs).
   - Management: the lecture's table (RU), the same four questions answered for the US; a hired CEO in
     office 8+ years with a ROCE / ROE score 8+ (long_ceo in the inputs) gets yellow, not red, for "who runs it";
+    one who rebuilt the company and runs it like an owner (owner_like_ceo: Gref, Nadella, Narayen, Shekhterman) green;
     each cell by its colour (blue 1 .. red 0), columns weighted 15/35/35/15 (who runs it
     and who controls it now weigh most).
   - Politics (Russia only, 15%): the end of the war and of the sanctions -- a scenario bet, not quality.
@@ -594,6 +595,9 @@ def main():
                         and (not ceo_now or lc["name"].lower() in ceo_now.lower().replace("é", "e").replace("ç", "c"))):
                     # a hired CEO long at the helm with the returns to show for it: not an owner, but not nobody
                     cells[1] = ["Y", f"Long-serving CEO with results ({lc['name']}, since {lc['since']})"]
+                    ol = cfg["owner_like_ceo"].get(t)
+                    if ol:   # the second step: rebuilt the company, runs it like an owner
+                        cells[1] = ["G", f"Hired, runs it like an owner: {ol['what']} ({lc['name']}, since {lc['since']})"]
                 row["mgmt_cells"], row["mgmt_src"] = cells, c["src"]
                 s_mgmt = mgmt_from_cells(cells, cfg)
                 if cells != [list(x) for x in c["mgmt_cells"]]:
