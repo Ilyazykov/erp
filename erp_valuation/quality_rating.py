@@ -218,7 +218,7 @@ RU_EVENT_NOISE = re.compile(
     r"(?:увеличил|нарастил|приобр[её]л|купил|довел|довёл)\w*\s+(?:\w+\s+){0,2}дол\w*\s+в\b|"      # buying into a subsidiary
     r"—\s*(?:ген|фин)?директор|^(?:ген|фин)директор[^:]{0,60}:|—\s*пресс-служб|"      # a quote, not an event
     r"акци\w+ [\w-]+ (?:упали|выросли|подорожали|подешевели|растут|падают)|"         # the price moving
-    r"мотивац|в рамках допэмиссии по цене|обратн\w+ выкуп|выкуплено|"         # incentive shares, buybacks
+    r"мотивац|допэмисси|обратн\w+ выкуп|выкуплено|"         # new shares (the capital is fetched; the owners stay), buybacks
     r"не получал|ничего неизвестно",
     re.I)
 
@@ -394,15 +394,19 @@ def pick(t, n, cfg):
 
 def signals(t, c, raw_r, people, cfg):
     """What may have made a hand grade stale -- shown on the tab to check by hand, never changes a score.
-    Moat: the operating margin (EBIT / revenue) falling three years running; the ROCE (as the rating takes it)
-    under 15% in most of the last four years while the moat is graded 8+ (a moat keeps returns high).
+    Moat: the operating margin (EBIT / revenue) falling three years running, by 3 pp and a fifth of it at
+    least (not for commodity producers: their margin follows the prices); the ROCE (as the rating takes it)
+    under 15% in most of the last four years while the moat is graded 8+ (a moat keeps returns high) -- not
+    for an own bank (deposits in the history) or a REIT / utility (scored by another measure).
     Management (US, Yahoo): the CEO is not the one the grade was made with; the insiders' share fell by a
     quarter or more."""
     out = []
     hist = (raw_r or {}).get("hist") or {}
     ys = sorted(y for y, h in hist.items() if h.get("revenue") and h.get("ebit") is not None)[-5:]
     m = [100 * hist[y]["ebit"] / hist[y]["revenue"] for y in ys]
-    if len(m) >= 4 and m[-1] < m[-2] < m[-3] < m[-4]:
+    commodity = (c.get("moat_cells") or "")[3:4] == "R"   # price set by the commodity market: a falling margin is the cycle
+    # a real slide, not a drift: at least 3 pp and a fifth of the margin over the three years
+    if len(m) >= 4 and m[-1] < m[-2] < m[-3] < m[-4] and not commodity and m[-4] - m[-1] >= 3 and m[-1] <= 0.8 * m[-4]:
         out.append({"kind": "moat", "text": f"operating margin falling 3 years running: {' → '.join(f'{x:.0f}%' for x in m[-4:])}"})
     cells = c.get("moat_cells")
     if cells:
@@ -414,7 +418,9 @@ def signals(t, c, raw_r, people, cfg):
             cap = (h["capital"] - g if h.get("capital") is not None else None) if t in cfg["own_bank"] or not nc or nc <= 0 else nc
             return 100 * h["ebit"] / cap if h.get("ebit") is not None and cap and cap > 0 else None
         rs = [x for x in (roce_y(hist[y]) for y in sorted(hist)[-4:]) if x is not None]
-        if moat >= 8 and len(rs) >= 3 and sum(r < 15 for r in rs) > len(rs) / 2:
+        # not where the ROCE history misleads: an own bank's deposits in it, or a REIT / utility scored by another measure
+        skip = t in cfg["own_bank"] or any(t in g["tickers"] for g in cfg["roce_substitute"].values())
+        if moat >= 8 and not skip and len(rs) >= 3 and sum(r < 15 for r in rs) > len(rs) / 2:
             out.append({"kind": "moat", "text": f"moat graded {moat:.1f}, but ROCE under 15% in {sum(r < 15 for r in rs)} of {len(rs)} years"})
     base = cfg.get("people_baseline", {}).get(t)
     if people and base:

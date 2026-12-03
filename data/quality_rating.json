@@ -8140,14 +8140,7 @@
   "FICO": [],
   "HOOD": [],
   "HD": [],
-  "BRK-B": [
-   {
-    "kind": "mgmt",
-    "date": "2026-11-17",
-    "text": "SCHEDULE 13D/A: a 5%+ holder who means to influence the company",
-    "url": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526465884/xslSCHEDULE_13D_X02/primary_doc.xml"
-   }
-  ],
+  "BRK-B": [],
   "XOM": [],
   "INTC": [],
   "NEE": [],
@@ -8175,38 +8168,7 @@
   "AMD": [],
   "CSCO": [],
   "PLTR": [],
-  "BAC": [
-   {
-    "kind": "mgmt",
-    "date": "2026-11-10",
-    "text": "SCHEDULE 13D/A: a 5%+ holder who means to influence the company",
-    "url": "https://www.sec.gov/Archives/edgar/data/70858/000007085826000575/xslSCHEDULE_13D_X02/primary_doc.xml"
-   },
-   {
-    "kind": "mgmt",
-    "date": "2026-11-09",
-    "text": "SCHEDULE 13D/A: a 5%+ holder who means to influence the company",
-    "url": "https://www.sec.gov/Archives/edgar/data/70858/000007085826000570/xslSCHEDULE_13D_X02/primary_doc.xml"
-   },
-   {
-    "kind": "mgmt",
-    "date": "2026-11-03",
-    "text": "SCHEDULE 13D/A: a 5%+ holder who means to influence the company",
-    "url": "https://www.sec.gov/Archives/edgar/data/70858/000007085826000559/xslSCHEDULE_13D_X02/primary_doc.xml"
-   },
-   {
-    "kind": "mgmt",
-    "date": "2026-11-03",
-    "text": "SCHEDULE 13D/A: a 5%+ holder who means to influence the company",
-    "url": "https://www.sec.gov/Archives/edgar/data/70858/000007085826000558/xslSCHEDULE_13D_X02/primary_doc.xml"
-   },
-   {
-    "kind": "mgmt",
-    "date": "2026-11-03",
-    "text": "SCHEDULE 13D/A: a 5%+ holder who means to influence the company",
-    "url": "https://www.sec.gov/Archives/edgar/data/70858/000007085826000557/xslSCHEDULE_13D_X02/primary_doc.xml"
-   }
-  ],
+  "BAC": [],
   "WFC": [],
   "MS": [],
   "GS": [],
@@ -8244,105 +8206,27 @@
   "SAP": [],
   "SAN": [],
   "SU": [],
-  "ALV": [
-   {
-    "kind": "mgmt",
-    "date": "2026-11-18",
-    "text": "SCHEDULE 13D/A: a 5%+ holder who means to influence the company",
-    "url": "https://www.sec.gov/Archives/edgar/data/1034670/000090266426004607/xslSCHEDULE_13D_X02/primary_doc.xml"
-   }
-  ],
+  "ALV": [],
   "TTE": [],
   "RR": [],
   "BBVA": [],
   "KSPI": [],
   "MDMG": [],
   "HEAD": [],
-  "ASTR": [
-   {
-    "kind": "mgmt",
-    "date": "2026-11-20",
-    "text": "Группа Астра увеличила долю в \"Астра ИИ\" с 26% до 80%, для расчетов по сделке были использованы акции Группы Астра» из квазиказначейского пакета — компания",
-    "url": "https://smart-lab.ru/blog/1377311.php"
-   }
-  ],
+  "ASTR": [],
   "CHMF": [],
-  "PHOR": [
-   {
-    "kind": "mgmt",
-    "date": "2026-11-17",
-    "text": "ФосАгро выкупила по оферте 9,625% выпуска облигаций серии БО-02-01 (2,92 млн бумаг) на сумму ₽2,92 млрд по цене 100% от номинала. Объём выпуска в обращении - ₽30,4 млрд",
-    "url": "https://smart-lab.ru/blog/1375879.php"
-   }
-  ],
+  "PHOR": [],
   "NLMK": [],
   "PLZL": [],
-  "MOEX": [
-   {
-    "kind": "mgmt",
-    "date": "2026-12-02",
-    "text": "Европлан не считает делистинг вероятным после перевода бумаг на третий уровень листинга — РБК",
-    "url": "https://smart-lab.ru/blog/1382589.php"
-   },
-   {
-    "kind": "mgmt",
-    "date": "2026-12-01",
-    "text": "Набиуллина допустила размещения части акций НСПК, принадлежащих ЦБ, на бирже после продажи доли крупным инвесторам — Инвестиционный форум ВТБ \"Россия зовёт!\"",
-    "url": "https://smart-lab.ru/blog/1381847.php"
-   }
-  ],
-  "T": [
-   {
-    "kind": "mgmt",
-    "date": "2026-11-24",
-    "text": "Т-Технологии направили в ЦИАН оферту на выкуп до 100% акций компании по цене 993,05 руб за акцию",
-    "url": "https://smart-lab.ru/blog/1378920.php"
-   },
-   {
-    "kind": "mgmt",
-    "date": "2026-11-18",
-    "text": "Оферта Т-Технологий на выкуп акций Циана находится на рассмотрении в Банке России и ещё не поступила в саму компанию — Гендиректор Дмитрий Григорьев на Дне инвестора",
-    "url": "https://smart-lab.ru/blog/1376383.php"
-   },
-   {
-    "kind": "mgmt",
-    "date": "2026-11-10",
-    "text": "Финдиректор Т-Технологий: Никаких договоренностей с акционерами ЦИАНа нет, оферта публичная",
-    "url": "https://smart-lab.ru/blog/1372810.php"
-   },
-   {
-    "kind": "mgmt",
-    "date": "2026-11-06",
-    "text": "Т-Технологии объявляют о планах приобретения до 100% акций Циан по цене 993,05 руб за бумагу",
-    "url": "https://smart-lab.ru/blog/1371395.php"
-   }
-  ],
+  "MOEX": [],
+  "T": [],
   "SBER": [],
-  "YDEX": [
-   {
-    "kind": "mgmt",
-    "date": "2026-11-06",
-    "text": "Яндекс начал размещение акций в рамках допэмиссии по цене 3463,5 руб",
-    "url": "https://smart-lab.ru/blog/1371580.php"
-   },
-   {
-    "kind": "mgmt",
-    "date": "2026-11-05",
-    "text": "Яндекс: СД определил цену допэмиссии для программы мотивации - ₽3 463,5/акция (средневзвешенная цена на Мосбирже по итогам 2 ноября). Речь идёт о допвыпуске 11 млн акций — Раскрытие",
-    "url": "https://smart-lab.ru/blog/1371074.php"
-   }
-  ],
+  "YDEX": [],
   "NVTK": [],
   "POSI": [],
   "GMKN": [],
   "LKOH": [],
   "CNRU": [
-   {
-    "kind": "mgmt",
-    "date": "2026-11-30",
-    "text": "📉 Акции Циана упали более чем на 17% за два дня из-за неопределенности вокруг оферты Т-Технологий",
-    "url": "https://smart-lab.ru/blog/1381599.php"
-   },
    {
     "kind": "mgmt",
     "date": "2026-11-25",
@@ -8357,36 +8241,6 @@
    },
    {
     "kind": "mgmt",
-    "date": "2026-11-18",
-    "text": "Циан не получал официальной оферты от Альфа-Банка — Гендиректор Дмитрий Григорьев на Дне инвестора",
-    "url": "https://smart-lab.ru/blog/1376459.php"
-   },
-   {
-    "kind": "mgmt",
-    "date": "2026-11-18",
-    "text": "Гендиректор ЦИАН: Про оферту от Альфа-банка нам ничего неизвестно, мы знаем не больше, чем есть в новостях",
-    "url": "https://smart-lab.ru/blog/1376424.php"
-   },
-   {
-    "kind": "mgmt",
-    "date": "2026-11-18",
-    "text": "Оферта Т-Технологий на выкуп акций Циана находится на рассмотрении в Банке России и ещё не поступила в саму компанию — Гендиректор Дмитрий Григорьев на Дне инвестора",
-    "url": "https://smart-lab.ru/blog/1376383.php"
-   },
-   {
-    "kind": "mgmt",
-    "date": "2026-11-18",
-    "text": "Циан: по состоянию на 30 сентября было выкуплено 1 972 045 акций на сумму ₽1,2 млрд. С учетом обратного выкупа акций условное изменение фри-флоат составило 6 п.п.",
-    "url": "https://smart-lab.ru/blog/1376188.php"
-   },
-   {
-    "kind": "mgmt",
-    "date": "2026-11-10",
-    "text": "Финдиректор Т-Технологий: Никаких договоренностей с акционерами ЦИАНа нет, оферта публичная",
-    "url": "https://smart-lab.ru/blog/1372810.php"
-   },
-   {
-    "kind": "mgmt",
     "date": "2026-11-06",
     "text": "Т-Технологии объявляют о планах приобретения до 100% акций Циан по цене 993,05 руб за бумагу",
     "url": "https://smart-lab.ru/blog/1371395.php"
@@ -8397,22 +8251,9 @@
   "OZON": [],
   "SNGSP": [],
   "X5": [],
-  "MTSS": [
-   {
-    "kind": "mgmt",
-    "date": "2026-11-23",
-    "text": "МТС увеличила долю в кикшеринге Юрент до 95,1% — Ъ",
-    "url": "https://smart-lab.ru/blog/1378205.php"
-   }
-  ],
+  "MTSS": [],
   "MGNT": [],
   "VTBR": [
-   {
-    "kind": "mgmt",
-    "date": "2026-11-27",
-    "text": "ВТБ запустил процедуру преимущественного права (по допэмиссии), которая завершится 30 ноября — пресс-служба",
-    "url": "https://smart-lab.ru/blog/1380444.php"
-   },
    {
     "kind": "mgmt",
     "date": "2026-11-27",
@@ -8501,22 +8342,7 @@
     "debt_by_hand": false,
     "roce_by_hand": false
    },
-   "signals": [
-    {
-     "kind": "moat",
-     "text": "moat graded 8.6, but ROCE under 15% in 3 of 4 years"
-    },
-    {
-     "kind": "mgmt",
-     "text": "2026-11-06: Яндекс начал размещение акций в рамках допэмиссии по цене 3463,5 руб",
-     "url": "https://smart-lab.ru/blog/1371580.php"
-    },
-    {
-     "kind": "mgmt",
-     "text": "2026-11-05: Яндекс: СД определил цену допэмиссии для программы мотивации - ₽3 463,5/акция (средневзвешенная цена на Мосбирже по итогам 2 ноября). Речь идёт о допвыпуске 11 млн акций — Раскрытие",
-     "url": "https://smart-lab.ru/blog/1371074.php"
-    }
-   ],
+   "signals": [],
    "total": 88.909
   },
   {
@@ -8733,11 +8559,6 @@
     {
      "kind": "moat",
      "text": "operating margin falling 3 years running: 52% → 43% → 32% → 31%"
-    },
-    {
-     "kind": "mgmt",
-     "text": "2026-11-20: Группа Астра увеличила долю в \"Астра ИИ\" с 26% до 80%, для расчетов по сделке были использованы акции Группы Астра» из квазиказначейского пакета — компания",
-     "url": "https://smart-lab.ru/blog/1377311.php"
     }
    ],
    "total": 85.6127
@@ -8813,11 +8634,6 @@
    "signals": [
     {
      "kind": "mgmt",
-     "text": "2026-11-30: 📉 Акции Циана упали более чем на 17% за два дня из-за неопределенности вокруг оферты Т-Технологий",
-     "url": "https://smart-lab.ru/blog/1381599.php"
-    },
-    {
-     "kind": "mgmt",
      "text": "2026-11-25: Леван Назаров подтвердил приобретение около 20% акций ЦИАН — Ъ",
      "url": "https://smart-lab.ru/blog/1379638.php"
     },
@@ -8825,31 +8641,6 @@
      "kind": "mgmt",
      "text": "2026-11-24: Т-Технологии направили в ЦИАН оферту на выкуп до 100% акций компании по цене 993,05 руб за акцию",
      "url": "https://smart-lab.ru/blog/1378920.php"
-    },
-    {
-     "kind": "mgmt",
-     "text": "2026-11-18: Циан не получал официальной оферты от Альфа-Банка — Гендиректор Дмитрий Григорьев на Дне инвестора",
-     "url": "https://smart-lab.ru/blog/1376459.php"
-    },
-    {
-     "kind": "mgmt",
-     "text": "2026-11-18: Гендиректор ЦИАН: Про оферту от Альфа-банка нам ничего неизвестно, мы знаем не больше, чем есть в новостях",
-     "url": "https://smart-lab.ru/blog/1376424.php"
-    },
-    {
-     "kind": "mgmt",
-     "text": "2026-11-18: Оферта Т-Технологий на выкуп акций Циана находится на рассмотрении в Банке России и ещё не поступила в саму компанию — Гендиректор Дмитрий Григорьев на Дне инвестора",
-     "url": "https://smart-lab.ru/blog/1376383.php"
-    },
-    {
-     "kind": "mgmt",
-     "text": "2026-11-18: Циан: по состоянию на 30 сентября было выкуплено 1 972 045 акций на сумму ₽1,2 млрд. С учетом обратного выкупа акций условное изменение фри-флоат составило 6 п.п.",
-     "url": "https://smart-lab.ru/blog/1376188.php"
-    },
-    {
-     "kind": "mgmt",
-     "text": "2026-11-10: Финдиректор Т-Технологий: Никаких договоренностей с акционерами ЦИАНа нет, оферта публичная",
-     "url": "https://smart-lab.ru/blog/1372810.php"
     },
     {
      "kind": "mgmt",
@@ -8930,28 +8721,7 @@
     "debt_by_hand": false,
     "roce_by_hand": false
    },
-   "signals": [
-    {
-     "kind": "mgmt",
-     "text": "2026-11-24: Т-Технологии направили в ЦИАН оферту на выкуп до 100% акций компании по цене 993,05 руб за акцию",
-     "url": "https://smart-lab.ru/blog/1378920.php"
-    },
-    {
-     "kind": "mgmt",
-     "text": "2026-11-18: Оферта Т-Технологий на выкуп акций Циана находится на рассмотрении в Банке России и ещё не поступила в саму компанию — Гендиректор Дмитрий Григорьев на Дне инвестора",
-     "url": "https://smart-lab.ru/blog/1376383.php"
-    },
-    {
-     "kind": "mgmt",
-     "text": "2026-11-10: Финдиректор Т-Технологий: Никаких договоренностей с акционерами ЦИАНа нет, оферта публичная",
-     "url": "https://smart-lab.ru/blog/1372810.php"
-    },
-    {
-     "kind": "mgmt",
-     "text": "2026-11-06: Т-Технологии объявляют о планах приобретения до 100% акций Циан по цене 993,05 руб за бумагу",
-     "url": "https://smart-lab.ru/blog/1371395.php"
-    }
-   ],
+   "signals": [],
    "total": 82.0958
   },
   {
@@ -9017,18 +8787,7 @@
     "debt_by_hand": false,
     "roce_by_hand": false
    },
-   "signals": [
-    {
-     "kind": "mgmt",
-     "text": "2026-12-02: Европлан не считает делистинг вероятным после перевода бумаг на третий уровень листинга — РБК",
-     "url": "https://smart-lab.ru/blog/1382589.php"
-    },
-    {
-     "kind": "mgmt",
-     "text": "2026-12-01: Набиуллина допустила размещения части акций НСПК, принадлежащих ЦБ, на бирже после продажи доли крупным инвесторам — Инвестиционный форум ВТБ \"Россия зовёт!\"",
-     "url": "https://smart-lab.ru/blog/1381847.php"
-    }
-   ],
+   "signals": [],
    "total": 79.6259
   },
   {
@@ -9613,13 +9372,7 @@
     "debt_by_hand": false,
     "roce_by_hand": false
    },
-   "signals": [
-    {
-     "kind": "mgmt",
-     "text": "2026-11-23: МТС увеличила долю в кикшеринге Юрент до 95,1% — Ъ",
-     "url": "https://smart-lab.ru/blog/1378205.php"
-    }
-   ],
+   "signals": [],
    "total": 65.6296
   },
   {
@@ -9698,12 +9451,7 @@
     "debt_by_hand": false,
     "roce_by_hand": false
    },
-   "signals": [
-    {
-     "kind": "moat",
-     "text": "moat graded 8.6, but ROCE under 15% in 4 of 4 years"
-    }
-   ],
+   "signals": [],
    "total": 64.5473
   },
   {
@@ -9774,17 +9522,7 @@
     "debt_by_hand": false,
     "roce_by_hand": false
    },
-   "signals": [
-    {
-     "kind": "moat",
-     "text": "operating margin falling 3 years running: 40% → 34% → 28% → 24%"
-    },
-    {
-     "kind": "mgmt",
-     "text": "2026-11-17: ФосАгро выкупила по оферте 9,625% выпуска облигаций серии БО-02-01 (2,92 млн бумаг) на сумму ₽2,92 млрд по цене 100% от номинала. Объём выпуска в обращении - ₽30,4 млрд",
-     "url": "https://smart-lab.ru/blog/1375879.php"
-    }
-   ],
+   "signals": [],
    "total": 61.6467
   },
   {
@@ -10214,11 +9952,6 @@
     "roce_by_hand": false
    },
    "signals": [
-    {
-     "kind": "mgmt",
-     "text": "2026-11-27: ВТБ запустил процедуру преимущественного права (по допэмиссии), которая завершится 30 ноября — пресс-служба",
-     "url": "https://smart-lab.ru/blog/1380444.php"
-    },
     {
      "kind": "mgmt",
      "text": "2026-11-27: Пьянов: ВТБ будет стараться закончить допэмиссию и закрыть сделку с RWB до конца года",
@@ -10737,12 +10470,7 @@
     "debt_by_hand": false,
     "roce_by_hand": false
    },
-   "signals": [
-    {
-     "kind": "moat",
-     "text": "operating margin falling 3 years running: 38% → 37% → 37% → 35%"
-    }
-   ],
+   "signals": [],
    "total": 93.3474
   },
   {
@@ -11756,12 +11484,7 @@
     "debt_by_hand": false,
     "roce_by_hand": false
    },
-   "signals": [
-    {
-     "kind": "moat",
-     "text": "moat graded 9.1, but ROCE under 15% in 4 of 4 years"
-    }
-   ],
+   "signals": [],
    "total": 86.0672
   },
   {
@@ -13991,12 +13714,7 @@
     "debt_by_hand": false,
     "roce_by_hand": false
    },
-   "signals": [
-    {
-     "kind": "moat",
-     "text": "operating margin falling 3 years running: 29% → 28% → 27% → 25%"
-    }
-   ],
+   "signals": [],
    "total": 77.7481
   },
   {
@@ -15964,90 +15682,8 @@
     "debt_by_hand": false,
     "roce_by_hand": false
    },
-   "signals": [
-    {
-     "kind": "moat",
-     "text": "operating margin falling 3 years running: 15% → 14% → 14% → 13%"
-    }
-   ],
+   "signals": [],
    "total": 67.376
-  },
-  {
-   "ticker": "UNH",
-   "name": "UnitedHealth",
-   "moat": [
-    "Scale",
-    "The largest US health insurer, but costs and regulators press it"
-   ],
-   "kind": "ROCE",
-   "goodwill": 130.973,
-   "ebit": 18.699,
-   "cap": 63.711,
-   "cap_nocash": 35.59,
-   "roce": 29.3497,
-   "roce_nocash": 52.54,
-   "debt": 78.389,
-   "cash": 28.121,
-   "net_debt": 50.268,
-   "ebitda": 23.06,
-   "nd_ebitda": 2.1799,
-   "year": "2025-12",
-   "debt_note": null,
-   "ccy": "USD",
-   "ret": 52.54,
-   "basis": "without cash",
-   "mgmt_cells": [
-    [
-     "B",
-     "Built from scratch"
-    ],
-    [
-     "R",
-     "Hired manager, minimal stake"
-    ],
-    [
-     "D",
-     "None (dispersed)"
-    ],
-    [
-     "O",
-     "Left the company"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "O",
-     "Scale"
-    ],
-    [
-     "D",
-     "10–15 years"
-    ],
-    [
-     "D",
-     "2–3 players"
-    ],
-    [
-     "Y",
-     "Regulated"
-    ]
-   ],
-   "scores": {
-    "roce": 10.0,
-    "debt": 4.1102,
-    "mgmt": 4.6,
-    "moat": 5.2,
-    "debt_by_hand": false,
-    "roce_by_hand": false
-   },
-   "signals": [
-    {
-     "kind": "moat",
-     "text": "operating margin falling 3 years running: 9% → 9% → 6% → 4%"
-    }
-   ],
-   "total": 66.2653
   },
   {
    "ticker": "MCD",
@@ -16262,13 +15898,7 @@
     "debt_by_hand": false,
     "roce_by_hand": false
    },
-   "signals": [
-    {
-     "kind": "mgmt",
-     "text": "2026-11-17: SCHEDULE 13D/A: a 5%+ holder who means to influence the company",
-     "url": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526465884/xslSCHEDULE_13D_X02/primary_doc.xml"
-    }
-   ],
+   "signals": [],
    "total": 64.3643
   },
   {
@@ -16420,6 +16050,83 @@
     }
    ],
    "total": 63.3401
+  },
+  {
+   "ticker": "UNH",
+   "name": "UnitedHealth",
+   "moat": [
+    "Scale",
+    "The largest US health insurer, but costs and regulators press it"
+   ],
+   "kind": "ROCE",
+   "goodwill": 130.973,
+   "ebit": 18.699,
+   "cap": 63.711,
+   "cap_nocash": 35.59,
+   "roce": 29.3497,
+   "roce_nocash": 52.54,
+   "debt": 78.389,
+   "cash": 28.121,
+   "net_debt": 50.268,
+   "ebitda": 23.06,
+   "nd_ebitda": 2.1799,
+   "year": "2025-12",
+   "debt_note": null,
+   "ccy": "USD",
+   "ret": 52.54,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "O",
+     "Left the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "O",
+     "Scale"
+    ],
+    [
+     "Y",
+     "5–10 years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "Y",
+     "Regulated"
+    ]
+   ],
+   "scores": {
+    "roce": 10.0,
+    "debt": 4.1102,
+    "mgmt": 4.6,
+    "moat": 4.2,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "signals": [
+    {
+     "kind": "moat",
+     "text": "operating margin falling 3 years running: 9% → 9% → 6% → 4%"
+    }
+   ],
+   "total": 62.7653
   },
   {
    "ticker": "DUK",
@@ -16716,33 +16423,7 @@
     "debt_by_hand": false,
     "roce_by_hand": false
    },
-   "signals": [
-    {
-     "kind": "mgmt",
-     "text": "2026-11-10: SCHEDULE 13D/A: a 5%+ holder who means to influence the company",
-     "url": "https://www.sec.gov/Archives/edgar/data/70858/000007085826000575/xslSCHEDULE_13D_X02/primary_doc.xml"
-    },
-    {
-     "kind": "mgmt",
-     "text": "2026-11-09: SCHEDULE 13D/A: a 5%+ holder who means to influence the company",
-     "url": "https://www.sec.gov/Archives/edgar/data/70858/000007085826000570/xslSCHEDULE_13D_X02/primary_doc.xml"
-    },
-    {
-     "kind": "mgmt",
-     "text": "2026-11-03: SCHEDULE 13D/A: a 5%+ holder who means to influence the company",
-     "url": "https://www.sec.gov/Archives/edgar/data/70858/000007085826000559/xslSCHEDULE_13D_X02/primary_doc.xml"
-    },
-    {
-     "kind": "mgmt",
-     "text": "2026-11-03: SCHEDULE 13D/A: a 5%+ holder who means to influence the company",
-     "url": "https://www.sec.gov/Archives/edgar/data/70858/000007085826000558/xslSCHEDULE_13D_X02/primary_doc.xml"
-    },
-    {
-     "kind": "mgmt",
-     "text": "2026-11-03: SCHEDULE 13D/A: a 5%+ holder who means to influence the company",
-     "url": "https://www.sec.gov/Archives/edgar/data/70858/000007085826000557/xslSCHEDULE_13D_X02/primary_doc.xml"
-    }
-   ],
+   "signals": [],
    "total": 55.0704
   },
   {
@@ -17010,8 +16691,8 @@
      "Brand, patents, licence"
     ],
     [
-     "Y",
-     "5–10 years"
+     "O",
+     "Under 5 years"
     ],
     [
      "O",
@@ -17026,7 +16707,7 @@
     "roce": 0.0104,
     "debt": 9.9988,
     "mgmt": 10.0,
-    "moat": 3.7,
+    "moat": 3.2,
     "debt_by_hand": false,
     "roce_by_hand": false
    },
@@ -17036,7 +16717,7 @@
      "text": "operating margin falling 3 years running: 17% → 10% → 10% → 6%"
     }
    ],
-   "total": 42.9846
+   "total": 41.2346
   },
   {
    "ticker": "SOFI",
@@ -17326,12 +17007,7 @@
     "debt_by_hand": false,
     "roce_by_hand": false
    },
-   "signals": [
-    {
-     "kind": "moat",
-     "text": "operating margin falling 3 years running: 20% → 16% → 15% → 13%"
-    }
-   ],
+   "signals": [],
    "total": 32.1829
   },
   {
@@ -17403,12 +17079,7 @@
     "debt_by_hand": false,
     "roce_by_hand": false
    },
-   "signals": [
-    {
-     "kind": "moat",
-     "text": "operating margin falling 3 years running: 32% → 29% → 28% → 26%"
-    }
-   ],
+   "signals": [],
    "total": 32.0855
   },
   {
@@ -17553,12 +17224,7 @@
     "debt_by_hand": false,
     "roce_by_hand": false
    },
-   "signals": [
-    {
-     "kind": "moat",
-     "text": "operating margin falling 3 years running: 21% → 15% → 15% → 11%"
-    }
-   ],
+   "signals": [],
    "total": 31.3355
   },
   {
@@ -18361,13 +18027,7 @@
     "debt_by_hand": false,
     "roce_by_hand": false
    },
-   "signals": [
-    {
-     "kind": "mgmt",
-     "text": "2026-11-18: SCHEDULE 13D/A: a 5%+ holder who means to influence the company",
-     "url": "https://www.sec.gov/Archives/edgar/data/1034670/000090266426004607/xslSCHEDULE_13D_X02/primary_doc.xml"
-    }
-   ],
+   "signals": [],
    "total": 78.5603
   },
   {
@@ -19164,12 +18824,7 @@
     "debt_by_hand": false,
     "roce_by_hand": false
    },
-   "signals": [
-    {
-     "kind": "moat",
-     "text": "operating margin falling 3 years running: 17% → 17% → 15% → 14%"
-    }
-   ],
+   "signals": [],
    "total": 38.6087
   },
   {
