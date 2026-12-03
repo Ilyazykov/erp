@@ -506,7 +506,7 @@ async function dropStale(db: any, userId: string, table: 'bank_transactions' | '
 // A label (note, hand-set category, place, time set by hand) sits on its row,
 // and a row whose key changed -- the description or the time differs in the
 // new report -- is one dropStale deletes, label and all. So before that, each
-// labelled row the file replaces hands its labels to the file's row for the
+// labelled (or linked-by-hand) row the file replaces hands its labels and links to the file's row for the
 // same account, day, amount and currency (the same description first). The
 // report's own time wins: a time set by hand goes over only to a row the
 // report gave no time.
@@ -541,7 +541,17 @@ async function carryLabels(db: any, userId: string, rows: { external_source: str
     }
     const fileIds = new Set(rows.filter(r => r.external_source === src).map(r => r.external_id));
     const target = new Map(all.filter(t => fileIds.has(t.external_id)).map(t => [t.external_id, t]));
-    const stale = all.filter(t => !fileIds.has(t.external_id) && hasLabel(t))
+    // a transfer linked by hand points at the row's key too (05.10.2026 Alfa's broker top-up: the link
+    // kept "Пополнение брокерского счёта" after the report renamed it "Перевод: из АО ...", 03.12.2026)
+    const { data: links, error: lErr } = await db.from('internal_transfers').select('id, out_source, out_id, in_source, in_id')
+      .eq('user_id', userId).eq('matched_by', 'manual').or(`out_source.eq."${src}",in_source.eq."${src}"`);
+    if (lErr) throw new Error(lErr.message);
+    const linked = new Set<string>();
+    for (const l of links ?? []) {
+      if (l.out_source === src) linked.add(l.out_id);
+      if (l.in_source === src) linked.add(l.in_id);
+    }
+    const stale = all.filter(t => !fileIds.has(t.external_id) && (hasLabel(t) || linked.has(t.external_id)))
       .sort((a, b) => (a.tx_date < b.tx_date ? -1 : a.tx_date > b.tx_date ? 1 : 0));
     const taken = new Set<string>();
     for (const s of stale) {
@@ -552,6 +562,14 @@ async function carryLabels(db: any, userId: string, rows: { external_source: str
       const t = pick && target.get(pick.external_id);
       if (!t) continue;
       taken.add(pick.external_id);
+      if (linked.has(s.external_id)) {
+        for (const [side, srcCol] of [['out_id', 'out_source'], ['in_id', 'in_source']] as const) {
+          const { error } = await db.from('internal_transfers').update({ [side]: pick.external_id })
+            .eq('user_id', userId).eq('matched_by', 'manual').eq(srcCol, src).eq(side, s.external_id);
+          if (error) throw new Error(error.message);
+        }
+        carried++;
+      }
       const patch: Record<string, unknown> = {};
       if (s.expense_note && !t.expense_note) patch.expense_note = s.expense_note;
       if (s.expense_manual && !t.expense_manual) { patch.expense_category = s.expense_category; patch.expense_manual = true; }
