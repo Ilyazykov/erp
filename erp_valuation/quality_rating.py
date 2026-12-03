@@ -612,6 +612,10 @@ def main():
                     s_debt = debt_score(nd, td["center"], td["width"]) if nd is not None else 5 * h_debt
                 else:
                     s_debt = debt_score(nd) if nd is not None else 5 * h_debt
+                if (row.get("ebitda") or 0) < 0 and (row.get("net_debt") or 0) > 0:
+                    # a loss before interest and a net debt: the ratio's sign flips (Segezha's -1.9 read as no debt)
+                    s_debt = 0
+                    row["debt_note"] = "EBITDA negative: the debt can't be served from the business"
             if c.get("mgmt_cells"):
                 cells = [list(x) for x in c["mgmt_cells"]]
                 lc = cfg["long_ceo"].get(t)
