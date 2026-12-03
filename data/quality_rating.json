@@ -11372,8 +11372,8 @@
      "Chairman of the board"
     ],
     [
-     "D",
-     "No history of hurting minorities"
+     "O",
+     "Delisting (Nov 2026): the shares leave the exchange, a buyout at 710.2 rub offered"
     ]
    ],
    "mgmt_src": "own",
@@ -11416,7 +11416,7 @@
    "scores": {
     "roce": 9.9239,
     "debt": 6.2794,
-    "mgmt": 8.4,
+    "mgmt": 7.2,
     "moat": 2.5,
     "debt_by_hand": false,
     "roce_by_hand": false,
@@ -11460,7 +11460,7 @@
     "inflation": 8,
     "score": 5.1101
    },
-   "total": 66.9151
+   "total": 65.1151
   },
   {
    "ticker": "POSI",
@@ -13255,16 +13255,7 @@
     "growth": 0.5518,
     "growth_by_hand": false
    },
-   "signals": [
-    {
-     "kind": "moat",
-     "text": "operating margin falling 3 years running: 25% → 23% → 20% → 17%"
-    },
-    {
-     "kind": "moat",
-     "text": "moat graded 8.5, but ROCE under 15% in 4 of 4 years"
-    }
-   ],
+   "signals": [],
    "growth": {
     "metric": "revenue",
     "from": "2022",

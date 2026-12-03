@@ -237,6 +237,8 @@ RU_STEMS = {
     "MDMG": r"Мать и дитя|МД Медикал|MD Medical", "PLZL": r"Полюс", "GMKN": r"Норникел|Норильск", "PHOR": r"ФосАгро",
     "CHMF": r"Северстал", "NLMK": r"НЛМК", "LKOH": r"Лукойл|ЛУКОЙЛ", "ROSN": r"Роснефт", "GAZP": r"Газпром(?!\s*нефт)",
     "NVTK": r"Новатэк|НОВАТЭК", "SNGSP": r"Сургут", "IRAO": r"Интер РАО", "VKCO": r"\bVK\b|ВКонтакте",
+    "TRNFP": r"Транснефт", "SMLT": r"Самол[её]т", "AFKS": r"АФК|Систем[аы]\b", "RUAL": r"Русал|РУСАЛ", "MTLR": r"Мечел",
+    "SGZH": r"Сегеж", "ETLN": r"Эталон", "RTKM": r"Ростелеком", "LSRG": r"\bЛСР\b|\bLSR\b", "AFLT": r"Аэрофлот",
 }
 
 
@@ -412,6 +414,10 @@ def signals(t, c, raw_r, people, cfg):
     ys = sorted(y for y, h in hist.items() if h.get("revenue") and h.get("ebit") is not None)[-5:]
     m = [100 * hist[y]["ebit"] / hist[y]["revenue"] for y in ys]
     commodity = (c.get("moat_cells") or "")[3:4] == "R"   # price set by the commodity market: a falling margin is the cycle
+    if t in cfg["state_tariff"]:
+        # the state sets the price (Transneft): the margin and the ROCE are the regulator's choice, not the moat's
+        # strength -- the ROCE and growth scores already take them in
+        return []
     # a real slide, not a drift: at least 3 pp and a fifth of the margin over the three years
     if len(m) >= 4 and m[-1] < m[-2] < m[-3] < m[-4] and not commodity and m[-4] - m[-1] >= 3 and m[-1] <= 0.8 * m[-4]:
         out.append({"kind": "moat", "text": f"operating margin falling 3 years running: {' → '.join(f'{x:.0f}%' for x in m[-4:])}"})
