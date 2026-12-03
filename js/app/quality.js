@@ -285,6 +285,7 @@ function qSelection(d) {
   const fw = w => (w < 1 ? w.toFixed(2) : w.toFixed(1)) + '%';
   const secParts = c.secW.map(y => ({ k: y.k, w: y.w, col: MP_SECTOR_COLORS[y.k] || '#5c6470',
     tip: `<b>${y.k}</b>: ${fw(y.w)}<br>` + c.stk.filter(z => z.sec === y.k).map(z => `${z.t} ${fw(z.w)}`).join('<br>') }));
+  const colOf = Object.fromEntries(c.stk.map((y, i) => [y.t, col(i)]));
   const stkParts = c.stk.map((y, i) => ({ k: y.t, label: `${y.t}${y.x.mine ? ' · held' : ''}`, w: y.w, col: col(i),
     tip: `<b>${y.x.r.name}</b> (${y.t})${y.x.mine ? ' · held' : ''}: ${fw(y.w)}<br>${y.sec}, quality ${Math.round(y.x.q)}${y.x.rel ? `, price ×${y.x.rel.toFixed(2)} vs usual` : ''}` }));
   const head = `<div class="section-title">Portfolio: ${c.stk.length} stocks${qsBase.n !== c.stk.length ? ` (was ${qsBase.n})` : ''}, ${c.secW.length} sectors`
@@ -304,9 +305,9 @@ function qSelection(d) {
     }).join('');
     const bl = c.below[sec].length ? `<p class="note">Below the threshold or the limit: ${c.below[sec].map(x => `${x.r.name} ${Math.round(x.q)}`).join(', ')}</p>` : '';
     const inS = list.filter(x => x.fin != null).sort((a, b) => b.fin - a.fin);
-    const parts = inS.map((x, i) => ({ k: x.t, w: x.fin, col: `hsl(${(i * 137.508 + 210) % 360}, 62%, 56%)`, tip: `<b>${x.r.name}</b> (${x.t}): ${x.fin.toFixed(1)}% of the sector, ${(wIn[x.t] || 0).toFixed(2)}% of the portfolio` }));
+    const parts = inS.map(x => ({ k: x.t, w: x.fin, col: colOf[x.t], tip: `<b>${x.r.name}</b> (${x.t}): ${x.fin.toFixed(1)}% of the sector, ${(wIn[x.t] || 0).toFixed(2)}% of the portfolio` }));
     return `<div class="section-title">${sec} <span class="q-sub">${inS.length} in the portfolio · ${(secSum[sec] || 0).toFixed(1)}% of it (${(c.budget[sec] || 0)}% of the basket)</span></div>`
-      + `<div class="qs-sec">${qsRing('', parts, inS.length ? inS[0].t : '', null)}<div style="min-width:0">`
+      + `<div class="qs-sec">${qsRing('', parts, `${(secSum[sec] || 0).toFixed(1)}%`, null)}<div style="min-width:0">`
       + qTable(['Company', 'ROCE', 'Debt', 'Management', 'Moat', 'Total', 'Yield', 'vs usual', 'In sector', 'Portfolio'], [rowsH], QS_WIDTHS) + bl + '</div></div>';
   }).join('');
   const cut = c.cut.slice().sort((a, b) => b.q - a.q);
@@ -421,10 +422,15 @@ function qRuSelection(d) {
     + `<span class="qs-opt"><button type="button" class="btn" id="qr_remember">Remember for comparison</button><button type="button" class="btn" id="qr_vsbase">Compare with today's base</button><button type="button" class="btn" id="qr_reset">Defaults</button></span>`;
   const stk = c.live.slice().sort((a, b) => b.w - a.w);
   const secs = Object.entries(c.secW).sort((a, b) => b[1] - a[1]);
+  // the site's sector colours, each Russian sector by its GICS counterpart
+  const QR_GICS = { Financials: 'Financials', 'Oil & gas': 'Energy', 'Metals & materials': 'Materials', 'Internet & telecom': 'Communication Services',
+    IT: 'Information Technology', Consumer: 'Consumer Discretionary', 'Health care': 'Health Care', Power: 'Utilities', 'Real estate': 'Real Estate',
+    'Industrials & transport': 'Industrials' };
   const scol = {};
-  [...new Set(d.ru.map(r => r.sector))].forEach((s, i) => { scol[s] = `hsl(${(i * 47 + 20) % 360}, 55%, 55%)`; });
+  [...new Set(d.ru.map(r => r.sector))].forEach(s => { scol[s] = MP_SECTOR_COLORS[QR_GICS[s]] || '#5c6470'; });
   const col = i => `hsl(${(i * 137.508 + 200) % 360}, 60%, 55%)`;
   const secParts = secs.map(([k, w]) => ({ k, w, col: scol[k], tip: `<b>${k}</b>: ${fw(w)}<br>` + stk.filter(x => x.sec === k).map(x => `${x.t} ${fw(x.w)}`).join('<br>') }));
+  const colOf = Object.fromEntries(stk.map((x, i) => [x.t, col(i)]));
   const stkParts = stk.map((x, i) => ({ k: x.t, label: `${x.t}${x.held ? ' · held' : ''}`, w: x.w, col: col(i),
     tip: `<b>${x.r.name}</b> (${x.t}): ${fw(x.w)}<br>${x.sec}, quality ${Math.round(x.q)}${x.rel ? `, price ×${x.rel.toFixed(2)} vs usual` : ''}` }));
   const head = `<div class="section-title">Portfolio: ${stk.length} stocks, ${secs.length} sectors <span class="q-sub">· "was": ${qrBase ? 'the remembered variant' : "today's base weights (no funds, to 100%)"}</span></div>`;
@@ -432,7 +438,7 @@ function qRuSelection(d) {
   const note = `<p class="note">The Russian companies of the rating. The share by the quality curve (the total with politics)${qrState.tilt ? ', tilted by the price: the earnings yield at today\'s MOEX price against the median of its measure (' + Object.entries(c.med).map(([k, v]) => `${k} ${v.toFixed(1)}%`).join(', ') + '); a loss counts as the dearest' : ''}. The filters never drop what's in today's base; "at least in a sector" makes the count up with the best of the filtered-out; then each sector up to the minimum, taken from the others pro rata. An experiment: the base weights are not changed.</p>`;
   const sections = secs.map(([sec, sw]) => {
     const list = stk.filter(x => x.sec === sec).sort((a, b) => b.q - a.q);
-    const cols = list.map((x, i) => col(i + 3));
+    const cols = list.map(x => colOf[x.t]);
     const parts = list.map((x, i) => ({ k: x.t, w: 100 * x.w / sw, col: cols[i], tip: `<b>${x.r.name}</b> (${x.t}): ${(100 * x.w / sw).toFixed(1)}% of the sector, ${fw(x.w)} in all` }));
     const rowsH = list.map((x, i) => {
       const b = was.stk[x.t], dd = b == null ? null : x.w - b;
@@ -445,7 +451,7 @@ function qRuSelection(d) {
     }).join('');
     const bsec = was.sec[sec];
     return `<div class="section-title">${sec} <span class="q-sub">${list.length} · ${fw(sw)}${bsec != null ? ` (was ${fw(bsec)})` : ''}</span></div>`
-      + `<div class="qs-sec">${qsRing('', parts, list.length ? list.slice().sort((a, b) => b.w - a.w)[0].t : '', null)}<div style="min-width:0">`
+      + `<div class="qs-sec">${qsRing('', parts, fw(sw), null)}<div style="min-width:0">`
       + qTable(['Company', 'ROCE', 'Debt', 'Management', 'Moat', 'Politics', 'Total', 'Yield', 'vs usual', 'Share', 'Was'], [rowsH], [25, 7, 7, 8, 7, 7, 6, 8, 7, 7, 11]) + '</div></div>';
   }).join('');
   const outH = c.out.length ? `<div class="section-title">Out <span class="q-sub">${c.out.length}</span></div><p class="note">${c.out.sort((a, b) => b.q - a.q).map(x => `${x.r.name} ${Math.round(x.q)} (${x.why.join(', ')})`).join('; ')}</p>` : '';
