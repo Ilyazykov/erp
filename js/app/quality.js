@@ -6,6 +6,11 @@
 
 let qualityData = null;
 let qualityView = 'total';
+// signals marked reviewed (public.quality_signal_reviews, migration ...295): hidden until their text changes
+let qualityReviewed = new Set();
+let qualityShowReviewed = false;
+const qKey = (r, x) => `${r.ticker}|${x.kind}|${x.url || x.text}`;
+const qOpen = r => (r.signals || []).filter(x => !qualityReviewed.has(qKey(r, x)));
 
 const Q_VIEWS = [['total', 'Total'], ['mgmt', 'Management'], ['roce', 'ROCE'], ['debt', 'Debt'], ['moat', 'Moat']];
 
@@ -27,22 +32,32 @@ function qTable(head, rows) {
   return `<div style="overflow-x:auto"><table class="data-table q-table"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
 }
 
-// what may have made a hand grade stale (erp_valuation/quality_rating.py: signals): to check by hand
-function qSignals(d) {
-  const list = Q_MARKETS.filter(m => d[m]).flatMap(m => d[m].filter(r => (r.signals || []).length).map(r => ({ ...r, market: m })));
-  if (!list.length) return '';
+// what may have made a hand grade stale (erp_valuation/quality_rating.py: signals): to check by hand,
+// then marked reviewed -- they don't show again
+function qSignals(d, kinds) {
+  const pick = r => ({ ...r, signals: (r.signals || []).filter(x => kinds.includes(x.kind)) });
+  const rows = Q_MARKETS.filter(m => d[m]).flatMap(m => d[m].map(pick).filter(r => r.signals.length).map(r => ({ ...r, market: m })));
+  const nReviewed = rows.reduce((n, r) => n + r.signals.length - qOpen(r).length, 0);
+  const list = rows.map(r => ({ ...r, shown: qualityShowReviewed ? r.signals : qOpen(r) })).filter(r => r.shown.length);
   const area = k => ({ mgmt: 'Management', moat: 'Moat', data: 'Data' })[k] || k;
-  return `<div class="section-title">To check by hand (${list.length})</div><p class="note">Signals that a hand grade or a hand-set number may be stale: the data, and the last 30 days' filings (SEC) and news (smart-lab) about the management or the owners. They don't change any score.</p>`
-    + qTable(['Company', 'Market', 'What changed'], list.map(r => `<tr>${qName(r)}<td>${qMarket(r.market)}</td><td class="q-text">${
-      r.signals.map(x => `<b>${area(x.kind)}</b>: ${x.url ? `<a href="${x.url}" target="_blank" rel="noopener">${x.text}</a>` : x.text}`).join('<br>')}</td></tr>`));
+  const toggle = nReviewed ? ` <button class="btn" type="button" id="quality_show_reviewed" style="padding:2px 8px;font-size:0.75rem">${qualityShowReviewed ? 'hide' : 'show'} reviewed (${nReviewed})</button>` : '';
+  if (!list.length) return nReviewed ? `<div class="section-title">To check by hand (0)${toggle}</div>` : '';
+  const line = (r, x) => {
+    const done = qualityReviewed.has(qKey(r, x));
+    const text = x.url ? `<a href="${x.url}" target="_blank" rel="noopener">${x.text}</a>` : x.text;
+    const btn = mpIsSignedIn ? ` <button class="btn q-review" type="button" data-key="${qKey(r, x).replace(/"/g, '&quot;')}" data-done="${done ? 1 : ''}" style="padding:0 6px;font-size:0.7rem">${done ? 'unmark' : 'reviewed'}</button>` : '';
+    return `<div${done ? ' style="opacity:0.45"' : ''}><b>${area(x.kind)}</b>: ${text}${btn}</div>`;
+  };
+  return `<div class="section-title">To check by hand (${list.reduce((n, r) => n + qOpen(r).length, 0)})${toggle}</div><p class="note">${({ mgmt: 'Filings (SEC) and news (smart-lab) of the last 30 days about the management or the owners.', moat: 'The margin falling, or a strong moat without a high ROCE in the reports.', data: 'Hand-set numbers over half a year old.' })[kinds[0]]} Look, change the grade if needed, mark reviewed.</p>`
+    + qTable(['Company', 'Market', 'What changed'], list.map(r => `<tr>${qName(r)}<td>${qMarket(r.market)}</td><td class="q-text">${r.shown.map(x => line(r, x)).join('')}</td></tr>`));
 }
 
 function qTotal(d) {
-  return qSignals(d) + Q_MARKETS.filter(m => d[m]).map(m => {
+  return Q_MARKETS.filter(m => d[m]).map(m => {
     const w = d.weights[m], p = k => `<br><span class="q-sub">${Math.round(w[k] * 100)}%</span>`;
     return `<div class="section-title">${qMarket(m)}</div>` + qTable(
       ['Company', 'ROCE' + p('roce'), 'Debt' + p('debt'), 'Management' + p('mgmt'), 'Moat' + p('moat'), 'Total'],
-      d[m].map(r => `<tr>${qName(r).replace('</td>', (r.signals || []).length ? ' <span class="q-check" title="' + r.signals.map(x => x.text.replace(/"/g, '&quot;')).join('; ') + '">check</span></td>' : '</td>')}${qScore(r.scores.roce)}${qScore(r.scores.debt)}${qScore(r.scores.mgmt)}${qScore(r.scores.moat)}<td><b>${Math.round(r.total)}</b></td></tr>`));
+      d[m].map(r => `<tr>${qName(r).replace('</td>', qOpen(r).length ? ' <span class="q-check" title="' + qOpen(r).map(x => x.text.replace(/"/g, '&quot;')).join('; ') + '">check</span></td>' : '</td>')}${qScore(r.scores.roce)}${qScore(r.scores.debt)}${qScore(r.scores.mgmt)}${qScore(r.scores.moat)}<td><b>${Math.round(r.total)}</b></td></tr>`));
   }).join('');
 }
 
@@ -52,7 +67,7 @@ function qMgmt(d) {
   const table = rows => qTable(head, rows.sort((a, b) => b.mgmt - a.mgmt).map(r =>
     `<tr>${qName(r)}${r.mgmt_cells.map(([c, t]) => `<td class="q-cell q-${c}">${t}</td>`).join('')}<td><b>${qNum(r.mgmt)}</b></td></tr>`));
   const withCells = m => d[m].filter(r => r.mgmt_cells).map(r => ({ ...r, mgmt: r.scores.mgmt }));
-  return `<p class="note">The lecture's table; the rest of the world answered by the same questions. Cell colour: blue 1, dark green 0.8, green 0.6, yellow 0.4, orange and purple 0.2, red 0; columns weighted 15 / 35 / 35 / 15.</p>`
+  return qSignals(d, ['mgmt']) + `<p class="note">The lecture's table; the rest of the world answered by the same questions. Cell colour: blue 1, dark green 0.8, green 0.6, yellow 0.4, orange and purple 0.2, red 0; columns weighted 15 / 35 / 35 / 15.</p>`
     + `<div class="section-title">Russia</div>` + table([...withCells('ru'), ...d.ru_slide_only])
     + ['us', 'eu', 'asia'].filter(m => d[m]).map(m => `<div class="section-title">${qMarket(m)}</div>` + table(withCells(m))).join('');
 }
@@ -79,7 +94,7 @@ function qRoce(d) {
 }
 
 function qDebt(d) {
-  return Q_MARKETS.filter(m => d[m]).map(m => {
+  return qSignals(d, ['data']) + Q_MARKETS.filter(m => d[m]).map(m => {
     const ccy = qCcy(m);
     const rows = d[m].filter(r => !r.capital && !r.scores.debt_by_hand).sort((a, b) => (a.nd_ebitda ?? 99) - (b.nd_ebitda ?? 99));
     const banks = d[m].filter(r => r.capital).sort((a, b) => b.scores.debt - a.scores.debt);
@@ -103,7 +118,7 @@ function qDebt(d) {
 function qMoat(d) {
   const head = ['Company', 'What it is', 'Source of the edge<br><span class="q-sub">30%</span>', 'How long it holds<br><span class="q-sub">25%</span>',
     'Competitors<br><span class="q-sub">20%</span>', 'Pricing power<br><span class="q-sub">25%</span>', 'Score'];
-  return `<p class="note">By hand: reports have no moat. Four questions, a colour each (blue 1, dark green 0.8, green 0.6, yellow 0.4, orange 0.2, red 0), weighted 30 / 25 / 20 / 25.</p>`
+  return qSignals(d, ['moat']) + `<p class="note">By hand: reports have no moat. Four questions, a colour each (blue 1, dark green 0.8, green 0.6, yellow 0.4, orange 0.2, red 0), weighted 30 / 25 / 20 / 25.</p>`
     + Q_MARKETS.filter(m => d[m]).map(m => `<div class="section-title">${qMarket(m)}</div>` + qTable(head,
       [...d[m]].sort((a, b) => b.scores.moat - a.scores.moat || a.name.localeCompare(b.name)).map(r =>
         `<tr>${qName(r)}<td class="q-text"><b>${r.moat[0]}</b>: ${r.moat[1]}</td>`
@@ -116,6 +131,26 @@ function qDraw() {
   document.querySelectorAll('#quality_views .btn').forEach(b => b.classList.toggle('primary', b.dataset.view === qualityView));
   const body = { total: qTotal, mgmt: qMgmt, roce: qRoce, debt: qDebt, moat: qMoat }[qualityView](d);
   document.getElementById('quality_body').innerHTML = body;
+  const t = document.getElementById('quality_show_reviewed');
+  if (t) t.addEventListener('click', () => { qualityShowReviewed = !qualityShowReviewed; qDraw(); });
+  document.querySelectorAll('#quality_body .q-review').forEach(b => b.addEventListener('click', () => qReview(b.dataset.key, !b.dataset.done)));
+}
+
+async function qReview(key, done) {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return;
+  const { error } = done
+    ? await sb.from('quality_signal_reviews').upsert({ user_id: session.user.id, signal_key: key })
+    : await sb.from('quality_signal_reviews').delete().eq('signal_key', key);
+  if (error) { alert(`Not saved: ${error.message}`); return; }
+  if (done) qualityReviewed.add(key); else qualityReviewed.delete(key);
+  qDraw();
+}
+
+async function qLoadReviewed() {
+  if (!mpIsSignedIn) return;
+  const { data, error } = await sb.from('quality_signal_reviews').select('signal_key');
+  if (!error) qualityReviewed = new Set((data || []).map(x => x.signal_key));
 }
 
 async function mpRenderQuality() {
@@ -133,5 +168,6 @@ async function mpRenderQuality() {
     document.querySelectorAll('#quality_views .btn').forEach(b => b.addEventListener('click', () => { qualityView = b.dataset.view; qDraw(); }));
     status.textContent = `Reports as of ${qualityData.updated}.`;
   }
+  await qLoadReviewed();
   qDraw();
 }
