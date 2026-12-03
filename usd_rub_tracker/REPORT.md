@@ -1,12 +1,12 @@
 # USD/RUB Weight Report
 
-**Date:** 2026-12-02
-**Updated:** 2026-12-02 10:42:54 UTC
+**Date:** 2026-12-03
+**Updated:** 2026-12-03 14:58:53 UTC
 
-- Current USD/RUB rate (x): **83.0415**
-- 365-day average USD/RUB rate (m): **79.0262**
-- w_CNY(x): **39%**
-- w_RUB(x): **61%**
+- Current USD/RUB rate (x): **82.8380**
+- 365-day average USD/RUB rate (m): **79.0408**
+- w_CNY(x): **40%**
+- w_RUB(x): **60%**
 
 ![Sigmoid weight curve](charts/sigmoid.png)
 
