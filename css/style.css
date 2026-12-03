@@ -120,3 +120,15 @@
   /* the donut's hover label next to a slice at the edge: past the plot, not cut by it */
   #plot_exp_donut .main-svg { overflow: visible !important; }
   [data-chart] { cursor: pointer; }
+
+  /* the Stock quality tab (js/app/quality.js): the lecture's slide colours */
+  .q-table td.q-c { font-weight: 600; text-align: center; }
+  .q-table td.q-cell { font-size: 0.78rem; font-weight: 600; text-align: center; line-height: 1.25; }
+  .q-table td.q-text { text-align: left; color: #c9d1d9; max-width: 420px; }
+  .q-table .q-sub { font-size: 0.7rem; color: #6a7381; font-weight: 400; }
+  .q-tk { color: #6a7381; font-size: 0.75rem; font-weight: 400; }
+  .q-own { color: #6a7381; font-size: 0.68rem; font-weight: 400; border: 1px dashed #4b5560; border-radius: 3px; padding: 0 3px; }
+  .q-B { background: #1d3fe6; color: #fff; }  .q-D { background: #3c9a55; color: #fff; }
+  .q-G { background: #5ee33f; color: #16180f; }  .q-Y { background: #f6e21b; color: #16180f; }
+  .q-O { background: #f2b330; color: #16180f; }  .q-P { background: #7130b3; color: #fff; }
+  .q-R { background: #e2231a; color: #fff; }

@@ -1,0 +1,7278 @@
+{
+ "updated": "2026-12-03",
+ "weights": {
+  "ru": {
+   "roce": 0.35,
+   "debt": 0.2,
+   "mgmt": 0.2,
+   "moat": 0.25
+  },
+  "us": {
+   "roce": 0.35,
+   "debt": 0.15,
+   "mgmt": 0.15,
+   "moat": 0.35
+  }
+ },
+ "raw": {
+  "ru": {
+   "MDMG": {
+    "year": "2025",
+    "operating_income": 10.8,
+    "net_assets": 36.5,
+    "debt": 3.1,
+    "net_debt": 0.37,
+    "ebitda": 13.6,
+    "roe": 29.5,
+    "net_income": 10.8
+   },
+   "HEAD": {
+    "year": "2025",
+    "operating_income": 19.0,
+    "net_assets": 3.79,
+    "debt": 0.005,
+    "net_debt": -14.7,
+    "ebitda": 22.8,
+    "roe": 549.2,
+    "net_income": 20.8
+   },
+   "ASTR": {
+    "year": "2025",
+    "operating_income": 6.26,
+    "net_assets": 11.2,
+    "debt": 3.35,
+    "net_debt": 2.1,
+    "ebitda": 8.37,
+    "roe": 56.4,
+    "net_income": 6.3
+   },
+   "CHMF": {
+    "year": "2025",
+    "operating_income": 90.2,
+    "net_assets": 527.1,
+    "debt": 60.1,
+    "net_debt": 21.7,
+    "ebitda": 137.6,
+    "roe": 6.1,
+    "net_income": 32.0
+   },
+   "PHOR": {
+    "year": "2025",
+    "operating_income": 135.6,
+    "net_assets": 239.6,
+    "debt": 328.8,
+    "net_debt": 314.1,
+    "ebitda": 176.3,
+    "roe": 42.9,
+    "net_income": 102.9
+   },
+   "NLMK": {
+    "year": "2025",
+    "operating_income": 75.4,
+    "net_assets": 884.3,
+    "debt": 69.6,
+    "net_debt": -45.7,
+    "ebitda": 140.5,
+    "roe": 7.1,
+    "net_income": 63.1
+   },
+   "PLZL": {
+    "year": "2025",
+    "operating_income": 418.1,
+    "net_assets": 271.9,
+    "debt": 788.3,
+    "net_debt": 554.6,
+    "ebitda": 517.8,
+    "roe": 115.6,
+    "net_income": 314.2
+   },
+   "MOEX": {
+    "year": "2025",
+    "operating_income": 77.1,
+    "net_assets": 269.1,
+    "debt": null,
+    "net_debt": 0.0,
+    "ebitda": 84.9,
+    "roe": 21.4,
+    "net_income": 57.7
+   },
+   "T": {
+    "year": "2025",
+    "roe": 29.1,
+    "net_income": 177.0
+   },
+   "SBER": {
+    "year": "2025",
+    "roe": 22.7,
+    "net_income": 1707.0
+   },
+   "YDEX": {
+    "year": "2025",
+    "operating_income": 173.6,
+    "net_assets": 351.2,
+    "debt": 537.2,
+    "net_debt": 129.5,
+    "ebitda": 280.8,
+    "roe": 40.3,
+    "net_income": 141.4
+   },
+   "NVTK": {
+    "year": "2025",
+    "operating_income": 281.0,
+    "net_assets": 2829.0,
+    "debt": 298.7,
+    "net_debt": -39.2,
+    "ebitda": 859.3,
+    "roe": 6.5,
+    "net_income": 183.0
+   },
+   "POSI": {
+    "year": "2025",
+    "operating_income": 9.33,
+    "net_assets": 24.3,
+    "debt": 24.0,
+    "net_debt": 21.2,
+    "ebitda": 12.3,
+    "roe": 29.9,
+    "net_income": 7.28
+   },
+   "GMKN": {
+    "year": "2025",
+    "operating_income": 330.7,
+    "net_assets": 885.4,
+    "debt": 836.7,
+    "net_debt": 672.0,
+    "ebitda": 475.1,
+    "roe": 18.5,
+    "net_income": 164.1
+   },
+   "LKOH": {
+    "year": "2025",
+    "operating_income": 526.6,
+    "net_assets": 3358.0,
+    "debt": 318.0,
+    "net_debt": -278.6,
+    "ebitda": 892.1,
+    "roe": 2.8,
+    "net_income": 92.5
+   },
+   "CNRU": {
+    "year": "2025",
+    "operating_income": 2.73,
+    "net_assets": 5.22,
+    "debt": 0.0,
+    "net_debt": -6.12,
+    "ebitda": 3.93,
+    "roe": 50.9,
+    "net_income": 2.66
+   },
+   "DOMRF": {
+    "year": "2025",
+    "operating_income": 161.0,
+    "roe": 21.6,
+    "net_income": 88.7
+   },
+   "IRAO": {
+    "year": "2025",
+    "operating_income": 106.8,
+    "net_assets": 1123.0,
+    "debt": 5.56,
+    "net_debt": -450.1,
+    "ebitda": 181.5,
+    "roe": 11.7,
+    "net_income": 131.0
+   },
+   "OZON": {
+    "year": "2025",
+    "operating_income": 71.4,
+    "net_assets": -148.4,
+    "debt": 1052.0,
+    "net_debt": 206.5,
+    "ebitda": 156.4,
+    "roe": 0.6,
+    "net_income": -0.938
+   },
+   "SNGSP": {
+    "year": "2023",
+    "operating_income": 534.0,
+    "net_assets": 7086.0,
+    "debt": 0.0,
+    "net_debt": -5967.0,
+    "ebitda": 635.6,
+    "roe": 18.7,
+    "net_income": 1322.0
+   },
+   "X5": {
+    "year": "2025",
+    "operating_income": 160.8,
+    "net_assets": 96.9,
+    "debt": 407.0,
+    "net_debt": 228.5,
+    "ebitda": 285.0,
+    "roe": 97.8,
+    "net_income": 94.8
+   },
+   "MTSS": {
+    "year": "2025",
+    "operating_income": 154.6,
+    "net_assets": -11.7,
+    "debt": 1320.0,
+    "net_debt": 551.8,
+    "ebitda": 279.7,
+    "roe": -300.5,
+    "net_income": 35.2
+   },
+   "MGNT": {
+    "year": "2025",
+    "operating_income": 133.3,
+    "net_assets": 142.4,
+    "debt": 745.7,
+    "net_debt": 494.1,
+    "ebitda": 169.3,
+    "roe": -21.7,
+    "net_income": -30.9
+   },
+   "VTBR": {
+    "year": "2025",
+    "roe": 18.3,
+    "net_income": 483.7
+   },
+   "VKCO": {
+    "year": "2025",
+    "operating_income": -12.4,
+    "net_assets": 132.6,
+    "debt": 114.8,
+    "net_debt": 82.0,
+    "ebitda": 22.6,
+    "roe": -16.6,
+    "net_income": -22.0
+   },
+   "ROSN": {
+    "year": "2025",
+    "operating_income": 1087.0,
+    "net_assets": 9078.0,
+    "debt": null,
+    "net_debt": 0.0,
+    "ebitda": 2173.0,
+    "roe": 3.2,
+    "net_income": 293.0
+   },
+   "GAZP": {
+    "year": "2025",
+    "operating_income": 1310.0,
+    "net_assets": 18092.0,
+    "debt": 6738.0,
+    "net_debt": 6105.0,
+    "ebitda": 2918.0,
+    "roe": 5.9,
+    "net_income": 1074.0
+   }
+  },
+  "us": {
+   "NVDA": {
+    "end": "2026-01-31",
+    "StockholdersEquity": 157.293,
+    "CurrentLiabilities": 32.163,
+    "EBIT": 141.709,
+    "EBITDA": 144.552,
+    "NetIncome": 120.067,
+    "TotalAssets": 206.803,
+    "TotalDebt": 11.04,
+    "CashCashEquivalentsAndShortTermInvestments": 62.556
+   },
+   "META": {
+    "end": "2025-12-31",
+    "EBITDA": 105.713,
+    "NetIncome": 60.458,
+    "TotalDebt": 83.897,
+    "StockholdersEquity": 217.243,
+    "CurrentLiabilities": 41.836,
+    "TotalAssets": 366.021,
+    "CashCashEquivalentsAndShortTermInvestments": 81.592,
+    "EBIT": 87.097
+   },
+   "CPRT": {
+    "end": "2026-07-31",
+    "EBITDA": 1.8911,
+    "NetIncome": 1.4843,
+    "TotalAssets": 10.0278,
+    "CashCashEquivalentsAndShortTermInvestments": 4.4898,
+    "EBIT": 1.6526,
+    "CurrentLiabilities": 0.7037,
+    "StockholdersEquity": 9.0973,
+    "TotalDebt": 0.0884
+   },
+   "VEEV": {
+    "end": "2026-01-31",
+    "EBIT": 0.9164,
+    "EBITDA": 0.9543,
+    "NetIncome": 0.9089,
+    "StockholdersEquity": 7.2148,
+    "TotalDebt": 0.0959,
+    "CurrentLiabilities": 1.6371,
+    "CashCashEquivalentsAndShortTermInvestments": 6.5608,
+    "TotalAssets": 8.9793
+   },
+   "MSFT": {
+    "end": "2026-06-30",
+    "CashCashEquivalentsAndShortTermInvestments": 76.651,
+    "TotalAssets": 758.376,
+    "NetIncome": 133.749,
+    "EBITDA": 207.519,
+    "EBIT": 168.985,
+    "CurrentLiabilities": 168.825,
+    "StockholdersEquity": 442.387,
+    "TotalDebt": 56.826
+   },
+   "GOOGL": {
+    "end": "2025-12-31",
+    "CurrentLiabilities": 102.745,
+    "TotalAssets": 595.281,
+    "StockholdersEquity": 415.265,
+    "TotalDebt": 59.291,
+    "EBIT": 159.562,
+    "CashCashEquivalentsAndShortTermInvestments": 126.843,
+    "EBITDA": 180.698,
+    "NetIncome": 132.17
+   },
+   "ASML": {
+    "end": "2025-12-31",
+    "TotalDebt": 4.3909,
+    "CashCashEquivalentsAndShortTermInvestments": 13.3219,
+    "CurrentLiabilities": 24.2639,
+    "StockholdersEquity": 19.6122,
+    "EBIT": 11.5244,
+    "TotalAssets": 50.5666,
+    "EBITDA": 12.5503,
+    "NetIncome": 9.6094
+   },
+   "TSM": {
+    "end": "2025-12-31",
+    "TotalDebt": 1064.5827,
+    "CashCashEquivalentsAndShortTermInvestments": 3128.0681,
+    "StockholdersEquity": 5355.0387,
+    "CurrentLiabilities": 1522.414,
+    "TotalAssets": 7932.8425,
+    "EBITDA": 2742.1215,
+    "EBIT": 2054.0251,
+    "NetIncome": 1697.604
+   },
+   "COST": {
+    "end": "2026-08-31",
+    "EBITDA": 15.07,
+    "EBIT": 12.396,
+    "NetIncome": 9.226,
+    "StockholdersEquity": 35.803,
+    "CashCashEquivalentsAndShortTermInvestments": 21.301,
+    "TotalAssets": 89.045,
+    "CurrentLiabilities": 43.952,
+    "TotalDebt": 8.576
+   },
+   "VRTX": {
+    "end": "2025-12-31",
+    "TotalDebt": 2.0305,
+    "CashCashEquivalentsAndShortTermInvestments": 6.6081,
+    "CurrentLiabilities": 3.8612,
+    "EBIT": 4.6565,
+    "TotalAssets": 25.643,
+    "EBITDA": 4.8663,
+    "NetIncome": 3.9532,
+    "StockholdersEquity": 18.6658
+   },
+   "MNST": {
+    "end": "2025-12-31",
+    "TotalAssets": 9.9889,
+    "CurrentLiabilities": 1.4478,
+    "EBITDA": 2.5338,
+    "EBIT": 2.4194,
+    "NetIncome": 1.9054,
+    "StockholdersEquity": 8.2541,
+    "CashCashEquivalentsAndShortTermInvestments": 2.7652
+   },
+   "ANET": {
+    "end": "2025-12-31",
+    "TotalAssets": 19.4486,
+    "CashCashEquivalentsAndShortTermInvestments": 10.743,
+    "StockholdersEquity": 12.3705,
+    "CurrentLiabilities": 5.3765,
+    "EBITDA": 3.9287,
+    "EBIT": 3.8561,
+    "NetIncome": 3.5114
+   },
+   "MEDP": {
+    "end": "2025-12-31",
+    "EBITDA": 0.5631,
+    "NetIncome": 0.4511,
+    "TotalDebt": 0.1136,
+    "EBIT": 0.5349,
+    "CashCashEquivalentsAndShortTermInvestments": 0.497,
+    "CurrentLiabilities": 1.3437,
+    "TotalAssets": 1.9755,
+    "StockholdersEquity": 0.4591
+   },
+   "ODFL": {
+    "end": "2025-12-31",
+    "CurrentLiabilities": 0.4839,
+    "EBIT": 1.3616,
+    "TotalAssets": 5.4702,
+    "EBITDA": 1.7263,
+    "NetIncome": 1.0237,
+    "TotalDebt": 0.04,
+    "CashCashEquivalentsAndShortTermInvestments": 0.1201,
+    "StockholdersEquity": 4.3111
+   },
+   "PAYC": {
+    "end": "2025-12-31",
+    "TotalAssets": 7.5987,
+    "StockholdersEquity": 1.7315,
+    "TotalDebt": 0.0903,
+    "CashCashEquivalentsAndShortTermInvestments": 0.37,
+    "CurrentLiabilities": 5.3684,
+    "EBIT": 0.6228,
+    "EBITDA": 0.7991,
+    "NetIncome": 0.4534
+   },
+   "AAPL": {
+    "end": "2026-09-30",
+    "TotalAssets": 404.548,
+    "CurrentLiabilities": 169.915,
+    "TotalDebt": 80.111,
+    "EBITDA": 171.486,
+    "EBIT": 158.063,
+    "NetIncome": 132.175,
+    "StockholdersEquity": 112.093,
+    "CashCashEquivalentsAndShortTermInvestments": 56.722
+   },
+   "V": {
+    "end": "2026-09-30",
+    "CurrentLiabilities": 31.588,
+    "TotalAssets": 94.36,
+    "EBITDA": 30.254,
+    "NetIncome": 23.504,
+    "EBIT": 28.851,
+    "CashCashEquivalentsAndShortTermInvestments": 14.083,
+    "TotalDebt": 22.071,
+    "StockholdersEquity": 36.111
+   },
+   "MA": {
+    "end": "2025-12-31",
+    "EBITDA": 20.443,
+    "NetIncome": 14.968,
+    "StockholdersEquity": 7.737,
+    "CashCashEquivalentsAndShortTermInvestments": 10.898,
+    "TotalDebt": 19.0,
+    "CurrentLiabilities": 22.762,
+    "EBIT": 19.3,
+    "TotalAssets": 54.157
+   },
+   "ADBE": {
+    "end": "2025-11-30",
+    "TotalDebt": 6.648,
+    "CashCashEquivalentsAndShortTermInvestments": 6.595,
+    "EBITDA": 9.815,
+    "NetIncome": 7.13,
+    "TotalAssets": 29.496,
+    "StockholdersEquity": 11.623,
+    "EBIT": 8.997,
+    "CurrentLiabilities": 10.2
+   },
+   "LLY": {
+    "end": "2025-12-31",
+    "CashCashEquivalentsAndShortTermInvestments": 7.268,
+    "TotalAssets": 112.476,
+    "EBITDA": 31.693,
+    "NetIncome": 20.64,
+    "StockholdersEquity": 26.535,
+    "EBIT": 29.696,
+    "CurrentLiabilities": 35.228,
+    "TotalDebt": 42.503
+   },
+   "KO": {
+    "end": "2025-12-31",
+    "EBITDA": 18.702,
+    "EBIT": 17.652,
+    "NetIncome": 13.107,
+    "StockholdersEquity": 32.169,
+    "TotalAssets": 104.816,
+    "TotalDebt": 45.492,
+    "CashCashEquivalentsAndShortTermInvestments": 15.806,
+    "CurrentLiabilities": 21.281
+   },
+   "MCO": {
+    "end": "2025-12-31",
+    "TotalDebt": 7.351,
+    "CashCashEquivalentsAndShortTermInvestments": 2.448,
+    "TotalAssets": 15.83,
+    "EBITDA": 3.891,
+    "NetIncome": 2.459,
+    "EBIT": 3.411,
+    "CurrentLiabilities": 2.981,
+    "StockholdersEquity": 4.054
+   },
+   "FAST": {
+    "end": "2025-12-31",
+    "CurrentLiabilities": 0.7156,
+    "TotalAssets": 5.0529,
+    "TotalDebt": 0.4419,
+    "CashCashEquivalentsAndShortTermInvestments": 0.2768,
+    "EBIT": 1.6612,
+    "EBITDA": 1.8404,
+    "NetIncome": 1.2584,
+    "StockholdersEquity": 3.9436
+   },
+   "ISRG": {
+    "end": "2025-12-31",
+    "TotalAssets": 20.4587,
+    "CurrentLiabilities": 2.0062,
+    "EBITDA": 3.6226,
+    "NetIncome": 2.856,
+    "StockholdersEquity": 17.824,
+    "CashCashEquivalentsAndShortTermInvestments": 5.9349,
+    "EBIT": 2.9455
+   },
+   "FTNT": {
+    "end": "2025-12-31",
+    "CurrentLiabilities": 5.034,
+    "StockholdersEquity": 1.2375,
+    "TotalDebt": 0.9963,
+    "CashCashEquivalentsAndShortTermInvestments": 3.5825,
+    "EBITDA": 2.4543,
+    "EBIT": 2.3023,
+    "NetIncome": 1.8534,
+    "TotalAssets": 10.3892
+   },
+   "IBKR": {
+    "end": "2025-12-31",
+    "StockholdersEquity": 5.363,
+    "TotalAssets": 203.24,
+    "EBITDA": 9.087,
+    "NetIncome": 0.984,
+    "TotalDebt": 0.019,
+    "CashCashEquivalentsAndShortTermInvestments": 4.963,
+    "EBIT": 8.99,
+    "CurrentLiabilities": 157.277
+   },
+   "UI": {
+    "end": "2026-06-30",
+    "StockholdersEquity": 1.4402,
+    "CurrentLiabilities": 0.6266,
+    "EBIT": 1.1854,
+    "TotalAssets": 2.1982,
+    "EBITDA": 1.2044,
+    "NetIncome": 0.9603,
+    "CashCashEquivalentsAndShortTermInvestments": 0.6112,
+    "TotalDebt": 0.08
+   },
+   "REGN": {
+    "end": "2025-12-31",
+    "EBITDA": 5.8182,
+    "EBIT": 5.2745,
+    "NetIncome": 4.5049,
+    "StockholdersEquity": 31.2569,
+    "TotalAssets": 40.5587,
+    "CurrentLiabilities": 4.3684,
+    "TotalDebt": 2.7059,
+    "CashCashEquivalentsAndShortTermInvestments": 8.6052
+   },
+   "GRMN": {
+    "end": "2025-12-31",
+    "CashCashEquivalentsAndShortTermInvestments": 2.7378,
+    "TotalAssets": 10.9937,
+    "EBITDA": 2.0648,
+    "NetIncome": 1.6639,
+    "StockholdersEquity": 8.9726,
+    "EBIT": 1.8761,
+    "CurrentLiabilities": 1.7201,
+    "TotalDebt": 0.1648
+   },
+   "TSLA": {
+    "end": "2025-12-31",
+    "TotalAssets": 137.806,
+    "EBITDA": 11.764,
+    "EBIT": 5.616,
+    "NetIncome": 3.794,
+    "StockholdersEquity": 82.137,
+    "TotalDebt": 14.719,
+    "CashCashEquivalentsAndShortTermInvestments": 44.059,
+    "CurrentLiabilities": 31.714
+   },
+   "AMZN": {
+    "end": "2025-12-31",
+    "CashCashEquivalentsAndShortTermInvestments": 123.029,
+    "EBITDA": 165.341,
+    "NetIncome": 77.67,
+    "TotalAssets": 818.042,
+    "EBIT": 99.585,
+    "CurrentLiabilities": 218.005,
+    "StockholdersEquity": 411.065,
+    "TotalDebt": 152.987
+   },
+   "SPGI": {
+    "end": "2025-12-31",
+    "StockholdersEquity": 31.127,
+    "TotalAssets": 61.2,
+    "EBIT": 6.514,
+    "TotalDebt": 13.582,
+    "CashCashEquivalentsAndShortTermInvestments": 1.801,
+    "CurrentLiabilities": 7.637,
+    "EBITDA": 7.693,
+    "NetIncome": 4.471
+   },
+   "JPM": {
+    "end": "2025-12-31",
+    "TotalAssets": 4424.9,
+    "NetIncome": 57.048,
+    "TotalDebt": 499.982,
+    "StockholdersEquity": 362.438
+   },
+   "WMT": {
+    "end": "2026-01-31",
+    "CurrentLiabilities": 107.469,
+    "StockholdersEquity": 99.617,
+    "TotalDebt": 67.095,
+    "CashCashEquivalentsAndShortTermInvestments": 10.727,
+    "EBIT": 32.268,
+    "TotalAssets": 284.668,
+    "EBITDA": 46.471,
+    "NetIncome": 21.893
+   },
+   "BKNG": {
+    "end": "2025-12-31",
+    "EBIT": 8.449,
+    "CurrentLiabilities": 16.698,
+    "StockholdersEquity": -5.578,
+    "TotalDebt": 19.293,
+    "CashCashEquivalentsAndShortTermInvestments": 17.203,
+    "TotalAssets": 29.264,
+    "NetIncome": 5.404
+   },
+   "MSCI": {
+    "end": "2025-12-31",
+    "EBIT": 1.7041,
+    "CashCashEquivalentsAndShortTermInvestments": 0.5117,
+    "TotalDebt": 6.3098,
+    "StockholdersEquity": -2.6545,
+    "CurrentLiabilities": 1.8297,
+    "TotalAssets": 5.7025,
+    "EBITDA": 1.9227,
+    "NetIncome": 1.2023
+   },
+   "FICO": {
+    "end": "2026-09-30",
+    "CurrentLiabilities": 0.9197,
+    "TotalDebt": 5.2779,
+    "CashCashEquivalentsAndShortTermInvestments": 0.2176,
+    "TotalAssets": 2.075,
+    "EBITDA": 1.3401,
+    "NetIncome": 0.835,
+    "EBIT": 1.3234,
+    "StockholdersEquity": -3.8732
+   },
+   "HOOD": {
+    "end": "2025-12-31",
+    "CurrentLiabilities": 28.771,
+    "CashCashEquivalentsAndShortTermInvestments": 10.451,
+    "TotalDebt": 11.626,
+    "StockholdersEquity": 9.14,
+    "EBITDA": 2.18,
+    "EBIT": 2.094,
+    "NetIncome": 1.883,
+    "TotalAssets": 38.137
+   },
+   "HD": {
+    "end": "2026-01-31",
+    "EBIT": 21.014,
+    "EBITDA": 25.135,
+    "NetIncome": 14.156,
+    "StockholdersEquity": 12.813,
+    "TotalDebt": 65.35,
+    "CashCashEquivalentsAndShortTermInvestments": 1.389,
+    "TotalAssets": 105.095,
+    "CurrentLiabilities": 32.424
+   },
+   "BRK-B": {
+    "end": "2025-12-31",
+    "TotalAssets": 1222.176,
+    "StockholdersEquity": 717.419,
+    "CashCashEquivalentsAndShortTermInvestments": 373.311,
+    "EBIT": 87.528,
+    "TotalDebt": 129.081,
+    "NetIncome": 66.968
+   },
+   "XOM": {
+    "end": "2025-12-31",
+    "CashCashEquivalentsAndShortTermInvestments": 10.681,
+    "LongTermDebtAndCapitalLeaseObligation": 34.241,
+    "TotalAssets": 448.98,
+    "EBITDA": 67.864,
+    "NetIncome": 28.844,
+    "StockholdersEquity": 259.386,
+    "EBIT": 41.871,
+    "CurrentLiabilities": 72.33,
+    "CurrentDebtAndCapitalLeaseObligation": 9.296
+   },
+   "INTC": {
+    "end": "2025-12-31",
+    "CurrentLiabilities": 31.575,
+    "TotalAssets": 211.429,
+    "EBIT": 2.648,
+    "EBITDA": 14.354,
+    "NetIncome": -0.267,
+    "TotalDebt": 46.585,
+    "StockholdersEquity": 114.281,
+    "CashCashEquivalentsAndShortTermInvestments": 37.416
+   },
+   "NEE": {
+    "end": "2025-12-31",
+    "EBITDA": 16.043,
+    "NetIncome": 6.835,
+    "StockholdersEquity": 54.608,
+    "TotalAssets": 212.721,
+    "EBIT": 9.102,
+    "CurrentLiabilities": 22.817,
+    "TotalDebt": 95.619,
+    "CashCashEquivalentsAndShortTermInvestments": 2.812
+   },
+   "KSPI": {
+    "end": "2025-12-31",
+    "TotalAssets": 11081.748,
+    "CurrentLiabilities": 7994.286,
+    "EBIT": 2240.616,
+    "EBITDA": 2240.616,
+    "NetIncome": 1073.177,
+    "StockholdersEquity": 2491.843,
+    "TotalDebt": 470.576,
+    "CashCashEquivalentsAndShortTermInvestments": 2058.425
+   },
+   "CAT": {
+    "end": "2025-12-31",
+    "LongTermDebtAndCapitalLeaseObligation": 30.696,
+    "TotalDebt": 43.33,
+    "EBITDA": 14.305,
+    "NetIncome": 8.884,
+    "CurrentLiabilities": 36.558,
+    "TotalAssets": 98.585,
+    "StockholdersEquity": 21.318,
+    "CurrentDebtAndCapitalLeaseObligation": 12.634,
+    "CashCashEquivalentsAndShortTermInvestments": 9.98,
+    "EBIT": 12.043
+   },
+   "LIN": {
+    "end": "2025-12-31",
+    "TotalAssets": 86.817,
+    "CurrentDebtAndCapitalLeaseObligation": 6.567,
+    "EBIT": 9.361,
+    "StockholdersEquity": 38.245,
+    "TotalDebt": 28.069,
+    "CashCashEquivalentsAndShortTermInvestments": 5.056,
+    "CurrentLiabilities": 15.198,
+    "EBITDA": 13.124,
+    "NetIncome": 6.898,
+    "LongTermDebtAndCapitalLeaseObligation": 21.502
+   },
+   "GE": {
+    "end": "2025-12-31",
+    "TotalAssets": 130.169,
+    "CurrentLiabilities": 38.981,
+    "TotalDebt": 20.495,
+    "CurrentDebtAndCapitalLeaseObligation": 1.686,
+    "CashCashEquivalentsAndShortTermInvestments": 12.392,
+    "EBIT": 10.843,
+    "EBITDA": 12.063,
+    "NetIncome": 8.704,
+    "LongTermDebtAndCapitalLeaseObligation": 18.809,
+    "StockholdersEquity": 18.677
+   },
+   "PLD": {
+    "end": "2025-12-31",
+    "LongTermDebtAndCapitalLeaseObligation": 35.6359,
+    "EBITDA": 7.3676,
+    "NetIncome": 3.3282,
+    "CurrentLiabilities": 2.6811,
+    "TotalAssets": 98.7243,
+    "StockholdersEquity": 53.1932,
+    "TotalDebt": 35.6805,
+    "CurrentDebtAndCapitalLeaseObligation": 0.0447,
+    "EBIT": 4.7416,
+    "CashCashEquivalentsAndShortTermInvestments": 1.1456
+   },
+   "JNJ": {
+    "end": "2025-12-31",
+    "StockholdersEquity": 81.544,
+    "LongTermDebtAndCapitalLeaseObligation": 39.438,
+    "EBIT": 33.552,
+    "EBITDA": 41.055,
+    "NetIncome": 26.804,
+    "TotalAssets": 199.21,
+    "TotalDebt": 47.933,
+    "CashCashEquivalentsAndShortTermInvestments": 20.102,
+    "CurrentDebtAndCapitalLeaseObligation": 8.495,
+    "CurrentLiabilities": 54.126
+   },
+   "ABBV": {
+    "end": "2025-12-31",
+    "EBITDA": 17.629,
+    "EBIT": 9.49,
+    "NetIncome": 4.226,
+    "LongTermDebtAndCapitalLeaseObligation": 58.941,
+    "TotalAssets": 133.96,
+    "CurrentDebtAndCapitalLeaseObligation": 8.555,
+    "CurrentLiabilities": 43.289,
+    "CashCashEquivalentsAndShortTermInvestments": 5.257,
+    "TotalDebt": 67.496,
+    "StockholdersEquity": -3.27
+   },
+   "PG": {
+    "end": "2026-06-30",
+    "LongTermDebtAndCapitalLeaseObligation": 23.483,
+    "EBITDA": 24.414,
+    "NetIncome": 16.046,
+    "CurrentLiabilities": 38.694,
+    "TotalAssets": 126.521,
+    "StockholdersEquity": 54.081,
+    "TotalDebt": 35.026,
+    "CurrentDebtAndCapitalLeaseObligation": 11.543,
+    "EBIT": 21.254,
+    "CashCashEquivalentsAndShortTermInvestments": 9.942
+   },
+   "SHEL": {
+    "end": "2025-12-31",
+    "TotalDebt": 75.643,
+    "CurrentDebtAndCapitalLeaseObligation": 9.128,
+    "CashCashEquivalentsAndShortTermInvestments": 29.63,
+    "LongTermDebtAndCapitalLeaseObligation": 66.515,
+    "EBITDA": 56.664,
+    "NetIncome": 17.837,
+    "TotalAssets": 370.35,
+    "StockholdersEquity": 174.392,
+    "EBIT": 34.497,
+    "CurrentLiabilities": 82.415
+   },
+   "CVX": {
+    "end": "2025-12-31",
+    "StockholdersEquity": 186.45,
+    "TotalAssets": 324.012,
+    "CurrentDebtAndCapitalLeaseObligation": 0.977,
+    "EBIT": 20.96,
+    "CurrentLiabilities": 33.387,
+    "CashCashEquivalentsAndShortTermInvestments": 6.297,
+    "TotalDebt": 40.758,
+    "EBITDA": 41.417,
+    "NetIncome": 12.299,
+    "LongTermDebtAndCapitalLeaseObligation": 39.781
+   },
+   "SHW": {
+    "end": "2025-12-31",
+    "CurrentLiabilities": 6.9203,
+    "TotalAssets": 25.9017,
+    "StockholdersEquity": 4.5983,
+    "TotalDebt": 12.9426,
+    "CurrentDebtAndCapitalLeaseObligation": 2.0304,
+    "EBIT": 3.8032,
+    "CashCashEquivalentsAndShortTermInvestments": 0.2072,
+    "LongTermDebtAndCapitalLeaseObligation": 10.9122,
+    "EBITDA": 4.4801,
+    "NetIncome": 2.5685
+   },
+   "DUK": {
+    "end": "2025-12-31",
+    "LongTermDebtAndCapitalLeaseObligation": 81.141,
+    "EBITDA": 17.05,
+    "NetIncome": 4.968,
+    "StockholdersEquity": 51.842,
+    "TotalDebt": 90.869,
+    "CurrentDebtAndCapitalLeaseObligation": 9.728,
+    "EBIT": 9.346,
+    "CashCashEquivalentsAndShortTermInvestments": 0.245,
+    "CurrentLiabilities": 21.047,
+    "TotalAssets": 195.736
+   },
+   "SO": {
+    "end": "2025-12-31",
+    "EBITDA": 14.267,
+    "EBIT": 8.237,
+    "NetIncome": 4.341,
+    "StockholdersEquity": 36.016,
+    "LongTermDebtAndCapitalLeaseObligation": 66.936,
+    "CurrentDebtAndCapitalLeaseObligation": 7.139,
+    "TotalDebt": 74.075,
+    "CashCashEquivalentsAndShortTermInvestments": 1.639,
+    "CurrentLiabilities": 16.888,
+    "TotalAssets": 155.72
+   },
+   "AMT": {
+    "end": "2025-12-31",
+    "EBIT": 4.4036,
+    "NetIncome": 2.5295,
+    "EBITDA": 6.4452,
+    "StockholdersEquity": 3.6525,
+    "LongTermDebtAndCapitalLeaseObligation": 40.9912,
+    "CashCashEquivalentsAndShortTermInvestments": 1.4748,
+    "TotalAssets": 63.1904,
+    "CurrentLiabilities": 6.9138,
+    "TotalDebt": 44.9639,
+    "CurrentDebtAndCapitalLeaseObligation": 3.9727
+   },
+   "SOFI": {
+    "end": "2025-12-31",
+    "CurrentDebtAndCapitalLeaseObligation": 0.486,
+    "TotalAssets": 50.6605,
+    "TotalDebt": 1.9346,
+    "NetIncome": 0.4813,
+    "StockholdersEquity": 10.4895,
+    "LongTermDebtAndCapitalLeaseObligation": 1.4486
+   },
+   "XYZ": {
+    "end": "2025-12-31",
+    "CashCashEquivalentsAndShortTermInvestments": 11.9639,
+    "TotalDebt": 8.9664,
+    "LongTermDebtAndCapitalLeaseObligation": 6.8708,
+    "CurrentDebtAndCapitalLeaseObligation": 2.0955,
+    "EBIT": 3.0457,
+    "NetIncome": 1.3056,
+    "EBITDA": 3.4152,
+    "TotalAssets": 39.5499,
+    "CurrentLiabilities": 10.3845,
+    "StockholdersEquity": 22.2043
+   },
+   "SPCX": {
+    "end": "2025-12-31",
+    "LongTermDebtAndCapitalLeaseObligation": 21.968,
+    "NetIncome": -4.937,
+    "EBITDA": 4.427,
+    "StockholdersEquity": 41.325,
+    "TotalDebt": 23.318,
+    "CurrentDebtAndCapitalLeaseObligation": 1.35,
+    "EBIT": -2.274,
+    "CashCashEquivalentsAndShortTermInvestments": 24.747,
+    "CurrentLiabilities": 21.4,
+    "TotalAssets": 92.079
+   },
+   "FCX": {
+    "end": "2025-12-31",
+    "StockholdersEquity": 18.899,
+    "EBIT": 6.741,
+    "CurrentLiabilities": 6.019,
+    "CurrentDebtAndCapitalLeaseObligation": 0.569,
+    "TotalDebt": 10.492,
+    "CashCashEquivalentsAndShortTermInvestments": 3.824,
+    "LongTermDebtAndCapitalLeaseObligation": 9.923,
+    "TotalAssets": 58.167,
+    "EBITDA": 8.985,
+    "NetIncome": 2.204
+   },
+   "EQIX": {
+    "end": "2025-12-31",
+    "CashCashEquivalentsAndShortTermInvestments": 3.227,
+    "TotalAssets": 40.141,
+    "EBITDA": 4.101,
+    "NetIncome": 1.35,
+    "LongTermDebtAndCapitalLeaseObligation": 21.087,
+    "StockholdersEquity": 14.156,
+    "EBIT": 2.035,
+    "CurrentDebtAndCapitalLeaseObligation": 1.639,
+    "CurrentLiabilities": 3.893,
+    "TotalDebt": 22.726
+   },
+   "ANT": {
+    "end": "2025-12-31",
+    "TotalAssets": 24.661,
+    "CurrentLiabilities": 2.817,
+    "TotalDebt": 41.794,
+    "CurrentDebtAndCapitalLeaseObligation": 0.037,
+    "EBIT": -6.56,
+    "NetIncome": -41.965,
+    "EBITDA": -6.52,
+    "StockholdersEquity": -50.505,
+    "LongTermDebtAndCapitalLeaseObligation": 41.757,
+    "CashCashEquivalentsAndShortTermInvestments": 20.277
+   }
+  }
+ },
+ "ru": [
+  {
+   "ticker": "KSPI",
+   "name": "Kaspi.kz",
+   "moat": [
+    "Network effect",
+    "Super-app: payments, marketplace and loans in one app, close to a monopoly in Kazakhstan"
+   ],
+   "kind": "ROE",
+   "ret": 43.0676,
+   "debt": 470.576,
+   "cash": 2058.425,
+   "net_debt": -1587.849,
+   "ebitda": 2240.616,
+   "nd_ebitda": null,
+   "year": "2025-12",
+   "debt_note": null,
+   "basis": "ROE",
+   "capital": {
+    "ratio": 14.1,
+    "min": 12.0,
+    "what": "k2, National Bank of Kazakhstan basis",
+    "date": "2026-06-30",
+    "source": "https://www.stocktitan.net/sec-filings/KSPI/6-k-joint-stock-co-kaspi-kz-current-report-foreign-issuer-1a2fdb74682c.html"
+   },
+   "mgmt_cells": [
+    [
+     "G",
+     "Bank bought and rebuilt by today's owners"
+    ],
+    [
+     "B",
+     "Co-owner"
+    ],
+    [
+     "B",
+     "Chairman of the board"
+    ],
+    [
+     "B",
+     "Runs the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "B",
+     "Network effect / monopoly"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "B",
+     "Monopoly"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "scores": {
+    "roce": 9.9967,
+    "debt": 6.8997,
+    "mgmt": 9.4,
+    "moat": 9.0,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 90.088
+  },
+  {
+   "ticker": "HEAD",
+   "name": "HeadHunter",
+   "moat": [
+    "Network effect",
+    "Most vacancies and CVs: employers go where the job seekers are, and back"
+   ],
+   "kind": "ROCE",
+   "ebit": 19.0,
+   "cap": 3.795,
+   "cap_nocash": -10.91,
+   "roce": 500.6588,
+   "roce_nocash": "inf",
+   "debt": 0.005,
+   "cash": 14.705,
+   "net_debt": -14.7,
+   "ebitda": 22.8,
+   "nd_ebitda": -0.6447,
+   "year": "2025",
+   "debt_note": null,
+   "ret": 500.6588,
+   "basis": "plain: capital without cash <= 0",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "G",
+     "Manager with a stake"
+    ],
+    [
+     "Y",
+     "Holds a stake"
+    ],
+    [
+     "O",
+     "Left the shareholders"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "B",
+     "Network effect / monopoly"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "B",
+     "Raises prices above inflation"
+    ]
+   ],
+   "scores": {
+    "roce": 10.0,
+    "debt": 9.9498,
+    "mgmt": 5.3,
+    "moat": 9.1,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 88.2496
+  },
+  {
+   "ticker": "MDMG",
+   "name": "Mother & Child",
+   "moat": [
+    "Brand",
+    "Well-known chain of clinics, but private medicine is competitive"
+   ],
+   "kind": "ROCE",
+   "ebit": 10.8,
+   "cap": 39.6,
+   "cap_nocash": 36.87,
+   "roce": 27.2727,
+   "roce_nocash": 29.2921,
+   "debt": 3.1,
+   "cash": 2.73,
+   "net_debt": 0.37,
+   "ebitda": 13.6,
+   "nd_ebitda": 0.0272,
+   "year": "2025",
+   "debt_note": null,
+   "ret": 29.2921,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "B",
+     "Founder"
+    ],
+    [
+     "B",
+     "Founder is the largest shareholder"
+    ],
+    [
+     "B",
+     "Runs the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "Y",
+     "5–10 years"
+    ],
+    [
+     "O",
+     "Many"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "scores": {
+    "roce": 9.6865,
+    "debt": 9.8103,
+    "mgmt": 10.0,
+    "moat": 5.2,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 86.5233
+  },
+  {
+   "ticker": "ASTR",
+   "name": "Astra Group",
+   "moat": [
+    "Regulation",
+    "Astra Linux: certification and import substitution in the public sector"
+   ],
+   "kind": "ROCE",
+   "ebit": 6.26,
+   "cap": 14.55,
+   "cap_nocash": 13.3,
+   "roce": 43.0241,
+   "roce_nocash": 47.0677,
+   "debt": 3.35,
+   "cash": 1.25,
+   "net_debt": 2.1,
+   "ebitda": 8.37,
+   "nd_ebitda": 0.2509,
+   "year": "2025",
+   "debt_note": null,
+   "ret": 47.0677,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "G",
+     "Manager and co-owner"
+    ],
+    [
+     "B",
+     "Founders are the largest shareholders"
+    ],
+    [
+     "B",
+     "On the management and board"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "Y",
+     "5–10 years"
+    ],
+    [
+     "Y",
+     "Several strong"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "scores": {
+    "roce": 9.9991,
+    "debt": 9.7064,
+    "mgmt": 8.6,
+    "moat": 5.6,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 85.6097
+  },
+  {
+   "ticker": "CNRU",
+   "name": "Cian",
+   "moat": [
+    "Network effect",
+    "Property listings, but Avito and DomClick are next to it"
+   ],
+   "kind": "ROCE",
+   "ebit": 2.73,
+   "cap": 5.22,
+   "cap_nocash": -0.9,
+   "roce": 52.2989,
+   "roce_nocash": "inf",
+   "debt": 0.0,
+   "cash": 6.12,
+   "net_debt": -6.12,
+   "ebitda": 3.93,
+   "nd_ebitda": -1.5573,
+   "year": "2025",
+   "debt_note": null,
+   "ret": 52.2989,
+   "basis": "plain: capital without cash <= 0",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "G",
+     "Manager with a stake"
+    ],
+    [
+     "Y",
+     "Funds hold stakes"
+    ],
+    [
+     "O",
+     "Left the shareholders"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "B",
+     "Network effect / monopoly"
+    ],
+    [
+     "Y",
+     "5–10 years"
+    ],
+    [
+     "Y",
+     "Several strong"
+    ],
+    [
+     "Y",
+     "Regulated"
+    ]
+   ],
+   "scores": {
+    "roce": 9.9998,
+    "debt": 9.9919,
+    "mgmt": 5.3,
+    "moat": 5.8,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 80.0832
+  },
+  {
+   "ticker": "T",
+   "name": "T-Technologies",
+   "moat": [
+    "Brand and ecosystem",
+    "The strongest online bank, clients keep everything there"
+   ],
+   "kind": "ROE",
+   "ret": 29.1,
+   "debt": null,
+   "cash": null,
+   "net_debt": null,
+   "ebitda": null,
+   "nd_ebitda": null,
+   "year": "2025",
+   "debt_note": null,
+   "basis": "ROE",
+   "capital": {
+    "ratio": 12.9,
+    "min": 10.0,
+    "what": "total capital, IFRS group (N20.0 minimum)",
+    "date": "2026-06-30",
+    "source": "https://brokerkf.ru/invest/analytics/ideas/t-tekhnologii-silnoe-polugodie-i-otkrytyy-vopros-po-tsene-tochki/"
+   },
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "G",
+     "Manager with a small stake"
+    ],
+    [
+     "Y",
+     "Holds a stake"
+    ],
+    [
+     "P",
+     "Left the country"
+    ]
+   ],
+   "mgmt_src": "slide",
+   "moat_cells": [
+    [
+     "D",
+     "Switching costs"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "Y",
+     "Several strong"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "scores": {
+    "roce": 9.6665,
+    "debt": 8.6607,
+    "mgmt": 5.3,
+    "moat": 7.2,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 79.7541
+  },
+  {
+   "ticker": "YDEX",
+   "name": "Yandex",
+   "moat": [
+    "Network effect",
+    "Search, taxi, maps, delivery: the leader in each, data and scale"
+   ],
+   "kind": "ROCE",
+   "ebit": 173.6,
+   "cap": 888.4,
+   "cap_nocash": 480.7,
+   "roce": 19.5407,
+   "roce_nocash": 36.114,
+   "debt": 537.2,
+   "cash": 407.7,
+   "net_debt": 129.5,
+   "ebitda": 280.8,
+   "nd_ebitda": 0.4612,
+   "year": "2025",
+   "debt_note": null,
+   "ret": 19.5407,
+   "basis": "plain: own bank",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "G",
+     "Manager with a small stake"
+    ],
+    [
+     "D",
+     "None"
+    ],
+    [
+     "P",
+     "Left the country"
+    ]
+   ],
+   "mgmt_src": "slide",
+   "moat_cells": [
+    [
+     "B",
+     "Network effect / monopoly"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "scores": {
+    "roce": 5.4494,
+    "debt": 9.5596,
+    "mgmt": 6.7,
+    "moat": 8.6,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 73.0921
+  },
+  {
+   "ticker": "SNGSP",
+   "name": "Surgutneftegas",
+   "moat": [
+    "None",
+    "Ordinary oil production without an edge"
+   ],
+   "kind": "ROCE",
+   "ebit": 534.0,
+   "cap": 7086.0,
+   "cap_nocash": 1119.0,
+   "roce": 7.536,
+   "roce_nocash": 47.7212,
+   "debt": 0.0,
+   "cash": 5967.0,
+   "net_debt": -5967.0,
+   "ebitda": 635.6,
+   "nd_ebitda": -9.388,
+   "year": "2023",
+   "debt_note": null,
+   "ret": 47.7212,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "R",
+     "Loans-for-shares auction"
+    ],
+    [
+     "D",
+     "Largest shareholder"
+    ],
+    [
+     "B",
+     "CEO"
+    ],
+    [
+     "R",
+     "Privatisation"
+    ]
+   ],
+   "mgmt_src": "slide",
+   "moat_cells": [
+    [
+     "R",
+     "None"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "R",
+     "Commodity market"
+    ],
+    [
+     "R",
+     "Commodity"
+    ]
+   ],
+   "scores": {
+    "roce": 9.9993,
+    "debt": 10.0,
+    "mgmt": 6.3,
+    "moat": 2.0,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 72.5976
+  },
+  {
+   "ticker": "MOEX",
+   "name": "Moscow Exchange",
+   "moat": [
+    "Monopoly",
+    "The only large exchange in Russia"
+   ],
+   "kind": "ROE",
+   "ret": 21.4,
+   "debt": null,
+   "cash": null,
+   "net_debt": 0.0,
+   "ebitda": 84.9,
+   "nd_ebitda": 0.0,
+   "year": "2025",
+   "debt_note": null,
+   "basis": "ROE",
+   "mgmt_cells": [
+    [
+     "G",
+     "State company IPO"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "R",
+     "State (central bank, state banks)"
+    ],
+    [
+     "R",
+     "State"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "B",
+     "Network effect / monopoly"
+    ],
+    [
+     "B",
+     "15+ years"
+    ],
+    [
+     "B",
+     "Monopoly"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "scores": {
+    "roce": 6.8997,
+    "debt": 9.8201,
+    "mgmt": 0.9,
+    "moat": 9.5,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 69.3394
+  },
+  {
+   "ticker": "X5",
+   "name": "X5",
+   "moat": [
+    "Scale",
+    "The largest retailer, logistics, but chains compete on price"
+   ],
+   "kind": "ROCE",
+   "ebit": 160.8,
+   "cap": 503.9,
+   "cap_nocash": 325.4,
+   "roce": 31.9111,
+   "roce_nocash": 49.4161,
+   "debt": 407.0,
+   "cash": 178.5,
+   "net_debt": 228.5,
+   "ebitda": 285.0,
+   "nd_ebitda": 0.8018,
+   "year": "2025",
+   "debt_note": null,
+   "ret": 49.4161,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "O",
+     "Dispersed after Alfa left"
+    ],
+    [
+     "O",
+     "Left the shareholders"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "O",
+     "Scale"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "Y",
+     "Several strong"
+    ],
+    [
+     "O",
+     "The market sets it"
+    ]
+   ],
+   "scores": {
+    "roce": 9.9996,
+    "debt": 9.1656,
+    "mgmt": 2.5,
+    "moat": 3.9,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 68.0798
+  },
+  {
+   "ticker": "PLZL",
+   "name": "Polyus",
+   "moat": [
+    "Low costs",
+    "Among the lowest gold-mining costs in the world, but gold is a commodity"
+   ],
+   "kind": "ROCE",
+   "ebit": 418.1,
+   "cap": 1060.2,
+   "cap_nocash": 826.5,
+   "roce": 39.436,
+   "roce_nocash": 50.5868,
+   "debt": 788.3,
+   "cash": 233.7,
+   "net_debt": 554.6,
+   "ebitda": 517.8,
+   "nd_ebitda": 1.0711,
+   "year": "2025",
+   "debt_note": null,
+   "ret": 50.5868,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "D",
+     "Spin-off of Nornickel"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "Y",
+     "Holds a stake"
+    ],
+    [
+     "O",
+     "Left the shareholders"
+    ]
+   ],
+   "mgmt_src": "slide",
+   "moat_cells": [
+    [
+     "Y",
+     "Low costs"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "R",
+     "Commodity market"
+    ],
+    [
+     "R",
+     "Commodity"
+    ]
+   ],
+   "scores": {
+    "roce": 9.9997,
+    "debt": 8.6505,
+    "mgmt": 2.9,
+    "moat": 3.2,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 66.1
+  },
+  {
+   "ticker": "GMKN",
+   "name": "Nornickel",
+   "moat": [
+    "Low costs",
+    "Unique palladium and nickel deposits, but these are commodities"
+   ],
+   "kind": "ROCE",
+   "ebit": 330.7,
+   "cap": 1722.1,
+   "cap_nocash": 1557.4,
+   "roce": 19.2033,
+   "roce_nocash": 21.2341,
+   "debt": 836.7,
+   "cash": 164.7,
+   "net_debt": 672.0,
+   "ebitda": 475.1,
+   "nd_ebitda": 1.4144,
+   "year": "2025",
+   "debt_note": null,
+   "ret": 21.2341,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "R",
+     "Loans-for-shares auction"
+    ],
+    [
+     "D",
+     "Largest shareholder"
+    ],
+    [
+     "B",
+     "President of the company"
+    ],
+    [
+     "R",
+     "Privatisation"
+    ]
+   ],
+   "mgmt_src": "slide",
+   "moat_cells": [
+    [
+     "Y",
+     "Low costs"
+    ],
+    [
+     "B",
+     "15+ years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "R",
+     "Commodity"
+    ]
+   ],
+   "scores": {
+    "roce": 6.7802,
+    "debt": 7.6335,
+    "mgmt": 6.3,
+    "moat": 5.3,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 64.8478
+  },
+  {
+   "ticker": "POSI",
+   "name": "Positive Technologies",
+   "moat": [
+    "Regulation",
+    "Cybersecurity: certification and the Western competitors gone"
+   ],
+   "kind": "ROCE",
+   "ebit": 9.33,
+   "cap": 48.3,
+   "cap_nocash": 45.5,
+   "roce": 19.3168,
+   "roce_nocash": 20.5055,
+   "debt": 24.0,
+   "cash": 2.8,
+   "net_debt": 21.2,
+   "ebitda": 12.3,
+   "nd_ebitda": 1.7236,
+   "year": "2025",
+   "debt_note": null,
+   "ret": 20.5055,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "G",
+     "Manager with a stake"
+    ],
+    [
+     "B",
+     "Founders are the largest shareholders"
+    ],
+    [
+     "G",
+     "On the board"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "Y",
+     "5–10 years"
+    ],
+    [
+     "Y",
+     "Several strong"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "scores": {
+    "roce": 6.2289,
+    "debt": 6.348,
+    "mgmt": 8.0,
+    "moat": 5.6,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 64.497
+  },
+  {
+   "ticker": "SBER",
+   "name": "Sberbank",
+   "moat": [
+    "Scale",
+    "Cheapest funding, ecosystem, the most clients"
+   ],
+   "kind": "ROE",
+   "ret": 22.7,
+   "debt": null,
+   "cash": null,
+   "net_debt": null,
+   "ebitda": null,
+   "nd_ebitda": null,
+   "year": "2025",
+   "debt_note": null,
+   "basis": "ROE",
+   "capital": {
+    "ratio": 13.2,
+    "min": 10.0,
+    "what": "N20.0, group",
+    "date": "2026-09-30",
+    "source": "https://smart-lab.ru/blog/1367765.php"
+   },
+   "mgmt_cells": [
+    [
+     "R",
+     "Privatisation"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "R",
+     "State"
+    ],
+    [
+     "R",
+     "State"
+    ]
+   ],
+   "mgmt_src": "slide",
+   "moat_cells": [
+    [
+     "Y",
+     "Low costs"
+    ],
+    [
+     "B",
+     "15+ years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "scores": {
+    "roce": 7.744,
+    "debt": 9.0608,
+    "mgmt": 0.0,
+    "moat": 7.3,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 63.4756
+  },
+  {
+   "ticker": "DOMRF",
+   "name": "DOM.RF",
+   "moat": [
+    "Monopoly",
+    "State institution: subsidised mortgages, securitisation"
+   ],
+   "kind": "ROE",
+   "ret": 21.6,
+   "debt": null,
+   "cash": null,
+   "net_debt": null,
+   "ebitda": null,
+   "nd_ebitda": null,
+   "year": "2025",
+   "debt_note": null,
+   "basis": "ROE",
+   "capital": {
+    "ratio": 14.4,
+    "min": 11.5,
+    "what": "N20.0, group",
+    "date": "2026-03-31",
+    "source": "https://raexpert.ru/releases/2026/jun18"
+   },
+   "mgmt_cells": [
+    [
+     "G",
+     "State company IPO"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "R",
+     "State"
+    ],
+    [
+     "R",
+     "State"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "B",
+     "15+ years"
+    ],
+    [
+     "B",
+     "Monopoly"
+    ],
+    [
+     "Y",
+     "Regulated"
+    ]
+   ],
+   "scores": {
+    "roce": 7.0405,
+    "debt": 8.6607,
+    "mgmt": 0.9,
+    "moat": 7.3,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 62.0132
+  },
+  {
+   "ticker": "PHOR",
+   "name": "PhosAgro",
+   "moat": [
+    "Low costs",
+    "Own apatite, but fertilisers are a commodity"
+   ],
+   "kind": "ROCE",
+   "ebit": 135.6,
+   "cap": 568.4,
+   "cap_nocash": 553.7,
+   "roce": 23.8564,
+   "roce_nocash": 24.4898,
+   "debt": 328.8,
+   "cash": 14.7,
+   "net_debt": 314.1,
+   "ebitda": 176.3,
+   "nd_ebitda": 1.7816,
+   "year": "2025",
+   "debt_note": null,
+   "ret": 24.4898,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "O",
+     "Privatised plants merged into a new holding"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "Y",
+     "Holds a stake"
+    ],
+    [
+     "Y",
+     "Stepped back over sanctions"
+    ]
+   ],
+   "mgmt_src": "slide",
+   "moat_cells": [
+    [
+     "Y",
+     "Low costs"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "Y",
+     "Several strong"
+    ],
+    [
+     "R",
+     "Commodity"
+    ]
+   ],
+   "scores": {
+    "roce": 8.6175,
+    "debt": 6.0749,
+    "mgmt": 2.3,
+    "moat": 4.0,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 56.9111
+  },
+  {
+   "ticker": "NVTK",
+   "name": "Novatek",
+   "moat": [
+    "Low costs",
+    "Cheap gas, but LNG exports are under sanctions"
+   ],
+   "kind": "ROCE",
+   "ebit": 281.0,
+   "cap": 3127.7,
+   "cap_nocash": 2789.8,
+   "roce": 8.9842,
+   "roce_nocash": 10.0724,
+   "debt": 298.7,
+   "cash": 337.9,
+   "net_debt": -39.2,
+   "ebitda": 859.3,
+   "nd_ebitda": -0.0456,
+   "year": "2025",
+   "debt_note": null,
+   "ret": 10.0724,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "B",
+     "Founder"
+    ],
+    [
+     "B",
+     "Chairman of the board"
+    ],
+    [
+     "B",
+     "Chairman of the board"
+    ]
+   ],
+   "mgmt_src": "slide",
+   "moat_cells": [
+    [
+     "Y",
+     "Low costs"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "R",
+     "Commodity market"
+    ],
+    [
+     "R",
+     "Commodity"
+    ]
+   ],
+   "scores": {
+    "roce": 0.4853,
+    "debt": 9.8356,
+    "mgmt": 10.0,
+    "moat": 3.2,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 49.3696
+  },
+  {
+   "ticker": "OZON",
+   "name": "Ozon",
+   "moat": [
+    "Network effect",
+    "Marketplace: sellers and buyers, own logistics; on a par with Wildberries"
+   ],
+   "kind": "ROCE",
+   "ebit": 71.4,
+   "cap": 903.6,
+   "cap_nocash": 58.1,
+   "roce": 7.9017,
+   "roce_nocash": 122.8916,
+   "debt": 1052.0,
+   "cash": 845.5,
+   "net_debt": 206.5,
+   "ebitda": 156.4,
+   "nd_ebitda": 1.3203,
+   "year": "2025",
+   "debt_note": null,
+   "ret": 7.9017,
+   "basis": "plain: own bank",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "Y",
+     "Holds a stake"
+    ],
+    [
+     "O",
+     "Left the shareholders"
+    ]
+   ],
+   "mgmt_src": "slide",
+   "moat_cells": [
+    [
+     "B",
+     "Network effect / monopoly"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "scores": {
+    "roce": 0.2414,
+    "debt": 7.9565,
+    "mgmt": 3.2,
+    "moat": 8.6,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 44.658
+  },
+  {
+   "ticker": "IRAO",
+   "name": "Inter RAO",
+   "moat": [
+    "Monopoly",
+    "Electricity export and import, but the state sets the tariffs"
+   ],
+   "kind": "ROCE",
+   "ebit": 106.8,
+   "cap": 1128.56,
+   "cap_nocash": 672.9,
+   "roce": 9.4634,
+   "roce_nocash": 15.8716,
+   "debt": 5.56,
+   "cash": 455.66,
+   "net_debt": -450.1,
+   "ebitda": 181.5,
+   "nd_ebitda": -2.4799,
+   "year": "2025",
+   "debt_note": null,
+   "ret": 15.8716,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "R",
+     "Split-off of RAO UES"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "R",
+     "State"
+    ],
+    [
+     "R",
+     "State"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "Y",
+     "Several strong"
+    ],
+    [
+     "Y",
+     "Regulated"
+    ]
+   ],
+   "scores": {
+    "roce": 2.6061,
+    "debt": 9.9987,
+    "mgmt": 0.0,
+    "moat": 5.6,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 43.1188
+  },
+  {
+   "ticker": "LKOH",
+   "name": "Lukoil",
+   "moat": [
+    "Low costs",
+    "Cheap production, but oil is a commodity"
+   ],
+   "kind": "ROCE",
+   "ebit": 526.6,
+   "cap": 3676.0,
+   "cap_nocash": 3079.4,
+   "roce": 14.3254,
+   "roce_nocash": 17.1007,
+   "debt": 318.0,
+   "cash": 596.6,
+   "net_debt": -278.6,
+   "ebitda": 892.1,
+   "nd_ebitda": -0.3123,
+   "year": "2025",
+   "debt_note": null,
+   "ret": 17.1007,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "R",
+     "Privatisation"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "Y",
+     "Holds a stake"
+    ],
+    [
+     "R",
+     "Privatisation"
+    ]
+   ],
+   "mgmt_src": "slide",
+   "moat_cells": [
+    [
+     "Y",
+     "Low costs"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "R",
+     "Commodity market"
+    ],
+    [
+     "R",
+     "Commodity"
+    ]
+   ],
+   "scores": {
+    "roce": 3.4681,
+    "debt": 9.9029,
+    "mgmt": 1.4,
+    "moat": 3.2,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 42.7441
+  },
+  {
+   "ticker": "MGNT",
+   "name": "Magnit",
+   "moat": [
+    "Scale",
+    "Many stores, but chains compete on price"
+   ],
+   "kind": "ROCE",
+   "ebit": 133.3,
+   "cap": 888.1,
+   "cap_nocash": 636.5,
+   "roce": 15.0096,
+   "roce_nocash": 20.9427,
+   "debt": 745.7,
+   "cash": 251.6,
+   "net_debt": 494.1,
+   "ebitda": 169.3,
+   "nd_ebitda": 2.9185,
+   "year": "2025",
+   "debt_note": null,
+   "ret": 20.9427,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "Y",
+     "Holds a stake"
+    ],
+    [
+     "O",
+     "Left the shareholders"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "O",
+     "Scale"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "Y",
+     "Several strong"
+    ],
+    [
+     "O",
+     "The market sets it"
+    ]
+   ],
+   "scores": {
+    "roce": 6.5646,
+    "debt": 1.3741,
+    "mgmt": 3.2,
+    "moat": 3.9,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 41.8742
+  },
+  {
+   "ticker": "CHMF",
+   "name": "Severstal",
+   "moat": [
+    "Low costs",
+    "Own ore and coal, but steel is a commodity"
+   ],
+   "kind": "ROCE",
+   "ebit": 90.2,
+   "cap": 587.2,
+   "cap_nocash": 548.8,
+   "roce": 15.361,
+   "roce_nocash": 16.4359,
+   "debt": 60.1,
+   "cash": 38.4,
+   "net_debt": 21.7,
+   "ebitda": 137.6,
+   "nd_ebitda": 0.1577,
+   "year": "2025",
+   "debt_note": null,
+   "ret": 16.4359,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "R",
+     "Privatisation"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "Y",
+     "Holds a stake"
+    ],
+    [
+     "R",
+     "Privatisation"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "Y",
+     "Low costs"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "O",
+     "Many"
+    ],
+    [
+     "R",
+     "Commodity"
+    ]
+   ],
+   "scores": {
+    "roce": 2.9845,
+    "debt": 9.7551,
+    "mgmt": 1.4,
+    "moat": 3.6,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 41.7557
+  },
+  {
+   "ticker": "NLMK",
+   "name": "NLMK",
+   "moat": [
+    "Low costs",
+    "Own raw materials, but steel is a commodity"
+   ],
+   "kind": "ROCE",
+   "ebit": 75.4,
+   "cap": 953.9,
+   "cap_nocash": 838.6,
+   "roce": 7.9044,
+   "roce_nocash": 8.9912,
+   "debt": 69.6,
+   "cash": 115.3,
+   "net_debt": -45.7,
+   "ebitda": 140.5,
+   "nd_ebitda": -0.3253,
+   "year": "2025",
+   "debt_note": null,
+   "ret": 8.9912,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "R",
+     "Privatisation"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "B",
+     "Chairman of the board of directors"
+    ],
+    [
+     "R",
+     "Privatisation"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "Y",
+     "Low costs"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "O",
+     "Many"
+    ],
+    [
+     "R",
+     "Commodity"
+    ]
+   ],
+   "scores": {
+    "roce": 0.3435,
+    "debt": 9.9053,
+    "mgmt": 3.5,
+    "moat": 3.6,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 37.0128
+  },
+  {
+   "ticker": "VTBR",
+   "name": "VTB",
+   "moat": [
+    "Scale",
+    "The second bank of the country, but no edge in returns"
+   ],
+   "kind": "ROE",
+   "ret": 18.3,
+   "debt": null,
+   "cash": null,
+   "net_debt": null,
+   "ebitda": null,
+   "nd_ebitda": null,
+   "year": "2025",
+   "debt_note": null,
+   "basis": "ROE",
+   "capital": {
+    "ratio": 10.4,
+    "min": 10.0,
+    "what": "N20.0, group",
+    "date": "2026-09-01",
+    "source": "https://finuslugi.ru/navigator/investirovat/stat_vyplatit-li-vtb-dividendy-razbiraem-finansovyy-otchet-za-8-mesyatsev-2026-goda"
+   },
+   "mgmt_cells": [
+    [
+     "G",
+     "State company IPO"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "R",
+     "State"
+    ],
+    [
+     "R",
+     "State"
+    ]
+   ],
+   "mgmt_src": "slide",
+   "moat_cells": [
+    [
+     "O",
+     "Scale"
+    ],
+    [
+     "B",
+     "15+ years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "O",
+     "The market sets it"
+    ]
+   ],
+   "scores": {
+    "roce": 4.4193,
+    "debt": 1.8745,
+    "mgmt": 0.9,
+    "moat": 5.2,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 34.0165
+  },
+  {
+   "ticker": "MTSS",
+   "name": "MTS",
+   "moat": [
+    "Oligopoly",
+    "One of the four mobile networks"
+   ],
+   "kind": "ROCE",
+   "ebit": 154.6,
+   "cap": 1308.3,
+   "cap_nocash": 540.1,
+   "roce": 11.8169,
+   "roce_nocash": 28.6243,
+   "debt": 1320.0,
+   "cash": 768.2,
+   "net_debt": 551.8,
+   "ebitda": 279.7,
+   "nd_ebitda": 1.9728,
+   "year": "2025",
+   "debt_note": null,
+   "ret": 11.8169,
+   "basis": "plain: own bank",
+   "mgmt_cells": [
+    [
+     "G",
+     "IPO"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "O",
+     "Holding company (AFK Sistema)"
+    ],
+    [
+     "Y",
+     "Holds a stake via the holding"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "O",
+     "Scale"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "scores": {
+    "roce": 0.836,
+    "debt": 5.1358,
+    "mgmt": 2.2,
+    "moat": 6.2,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 33.0977
+  },
+  {
+   "ticker": "ROSN",
+   "name": "Rosneft",
+   "moat": [
+    "Scale",
+    "The largest oil company, but oil is a commodity"
+   ],
+   "kind": "ROCE",
+   "ebit": 1087.0,
+   "cap": 12713.0,
+   "cap_nocash": 12713.0,
+   "roce": 8.5503,
+   "roce_nocash": 8.5503,
+   "debt": 3635.0,
+   "cash": 0.0,
+   "net_debt": 3635.0,
+   "ebitda": 2173.0,
+   "nd_ebitda": 1.6728,
+   "year": "2025",
+   "debt_note": "smart-lab has no 2025 debt: the 2024 report's",
+   "ret": 8.5503,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "G",
+     "State company IPO"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "R",
+     "State"
+    ],
+    [
+     "R",
+     "State"
+    ]
+   ],
+   "mgmt_src": "slide",
+   "moat_cells": [
+    [
+     "Y",
+     "Low costs"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "R",
+     "Commodity market"
+    ],
+    [
+     "R",
+     "Commodity"
+    ]
+   ],
+   "scores": {
+    "roce": 0.2979,
+    "debt": 6.58,
+    "mgmt": 0.9,
+    "moat": 3.2,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 24.0028
+  },
+  {
+   "ticker": "GAZP",
+   "name": "Gazprom",
+   "moat": [
+    "Monopoly",
+    "Monopoly on pipeline gas exports, but the European market is lost"
+   ],
+   "kind": "ROCE",
+   "ebit": 1310.0,
+   "cap": 24830.0,
+   "cap_nocash": 24197.0,
+   "roce": 5.2759,
+   "roce_nocash": 5.4139,
+   "debt": 6738.0,
+   "cash": 633.0,
+   "net_debt": 6105.0,
+   "ebitda": 2918.0,
+   "nd_ebitda": 2.0922,
+   "year": "2025",
+   "debt_note": null,
+   "ret": 5.4139,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "R",
+     "Privatisation"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "R",
+     "State"
+    ],
+    [
+     "R",
+     "State"
+    ]
+   ],
+   "mgmt_src": "slide",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "Y",
+     "5–10 years"
+    ],
+    [
+     "O",
+     "Many"
+    ],
+    [
+     "O",
+     "The market sets it"
+    ]
+   ],
+   "scores": {
+    "roce": 0.1068,
+    "debt": 4.5404,
+    "mgmt": 0.0,
+    "moat": 3.7,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 18.7045
+  },
+  {
+   "ticker": "VKCO",
+   "name": "VK",
+   "moat": [
+    "Network effect",
+    "VKontakte and Odnoklassniki, but no profit from it"
+   ],
+   "kind": "ROCE",
+   "ebit": -12.4,
+   "cap": 247.4,
+   "cap_nocash": 214.6,
+   "roce": -5.0121,
+   "roce_nocash": -5.7782,
+   "debt": 114.8,
+   "cash": 32.8,
+   "net_debt": 82.0,
+   "ebitda": 22.6,
+   "nd_ebitda": 3.6283,
+   "year": "2025",
+   "debt_note": null,
+   "ret": -5.7782,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "R",
+     "State companies"
+    ],
+    [
+     "O",
+     "Left the shareholders"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "B",
+     "Network effect / monopoly"
+    ],
+    [
+     "O",
+     "Under 5 years"
+    ],
+    [
+     "Y",
+     "Several strong"
+    ],
+    [
+     "O",
+     "The market sets it"
+    ]
+   ],
+   "scores": {
+    "roce": 0.0026,
+    "debt": 0.3709,
+    "mgmt": 1.8,
+    "moat": 4.8,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 16.3508
+  }
+ ],
+ "us": [
+  {
+   "ticker": "META",
+   "name": "Meta",
+   "moat": [
+    "Network effect",
+    "Facebook, Instagram, WhatsApp: over 3 billion users"
+   ],
+   "kind": "ROCE",
+   "ebit": 87.097,
+   "cap": 324.185,
+   "cap_nocash": 242.593,
+   "roce": 26.8664,
+   "roce_nocash": 35.9025,
+   "debt": 83.897,
+   "cash": 81.592,
+   "net_debt": 2.305,
+   "ebitda": 105.713,
+   "nd_ebitda": 0.0218,
+   "year": "2025-12",
+   "debt_note": null,
+   "ret": 35.9025,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "B",
+     "Founder (Zuckerberg)"
+    ],
+    [
+     "B",
+     "The CEO controls the vote"
+    ],
+    [
+     "B",
+     "Runs the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "B",
+     "Network effect / monopoly"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "B",
+     "Raises prices above inflation"
+    ]
+   ],
+   "scores": {
+    "roce": 9.9644,
+    "debt": 9.8123,
+    "mgmt": 10.0,
+    "moat": 9.1,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 96.4438
+  },
+  {
+   "ticker": "NVDA",
+   "name": "Nvidia",
+   "moat": [
+    "Switching costs",
+    "CUDA: all AI software is written for its chips"
+   ],
+   "kind": "ROCE",
+   "ebit": 141.709,
+   "cap": 174.64,
+   "cap_nocash": 112.084,
+   "roce": 81.1435,
+   "roce_nocash": 126.4311,
+   "debt": 11.04,
+   "cash": 62.556,
+   "net_debt": -51.516,
+   "ebitda": 144.552,
+   "nd_ebitda": -0.3564,
+   "year": "2026-01",
+   "debt_note": null,
+   "ret": 126.4311,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "B",
+     "Founder (Huang)"
+    ],
+    [
+     "B",
+     "The CEO is the largest holder"
+    ],
+    [
+     "B",
+     "Runs the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "D",
+     "Switching costs"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "B",
+     "Raises prices above inflation"
+    ]
+   ],
+   "scores": {
+    "roce": 10.0,
+    "debt": 9.911,
+    "mgmt": 10.0,
+    "moat": 8.5,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 94.6165
+  },
+  {
+   "ticker": "CPRT",
+   "name": "Copart",
+   "moat": [
+    "Network effect",
+    "Salvage car auctions: the most buyers and yards"
+   ],
+   "kind": "ROCE",
+   "ebit": 1.6526,
+   "cap": 9.3241,
+   "cap_nocash": 4.8343,
+   "roce": 17.724,
+   "roce_nocash": 34.1849,
+   "debt": 0.0884,
+   "cash": 4.4898,
+   "net_debt": -4.4014,
+   "ebitda": 1.8911,
+   "nd_ebitda": -2.3274,
+   "year": "2026-07",
+   "debt_note": null,
+   "ret": 34.1849,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "G",
+     "Manager with a stake"
+    ],
+    [
+     "Y",
+     "The founder's family holds a stake"
+    ],
+    [
+     "B",
+     "Chairman of the board"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "B",
+     "Network effect / monopoly"
+    ],
+    [
+     "B",
+     "15+ years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "B",
+     "Raises prices above inflation"
+    ]
+   ],
+   "scores": {
+    "roce": 9.937,
+    "debt": 9.9983,
+    "mgmt": 6.5,
+    "moat": 9.6,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 93.127
+  },
+  {
+   "ticker": "VEEV",
+   "name": "Veeva Systems",
+   "moat": [
+    "Switching costs",
+    "CRM and data for pharma, costly to leave"
+   ],
+   "kind": "ROCE",
+   "ebit": 0.9164,
+   "cap": 7.3422,
+   "cap_nocash": 0.7814,
+   "roce": 12.4813,
+   "roce_nocash": 117.2767,
+   "debt": 0.0959,
+   "cash": 6.5608,
+   "net_debt": -6.4649,
+   "ebitda": 0.9543,
+   "nd_ebitda": -6.7745,
+   "year": "2026-01",
+   "debt_note": null,
+   "ret": 117.2767,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "B",
+     "Founder (Gassner)"
+    ],
+    [
+     "B",
+     "The CEO is the largest holder"
+    ],
+    [
+     "B",
+     "Runs the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "D",
+     "Switching costs"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "Y",
+     "Several strong"
+    ],
+    [
+     "B",
+     "Raises prices above inflation"
+    ]
+   ],
+   "scores": {
+    "roce": 10.0,
+    "debt": 10.0,
+    "mgmt": 10.0,
+    "moat": 7.7,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 91.95
+  },
+  {
+   "ticker": "ASML",
+   "name": "ASML",
+   "moat": [
+    "Monopoly",
+    "The only maker of EUV lithography machines"
+   ],
+   "kind": "ROCE",
+   "ebit": 11.5244,
+   "cap": 26.3027,
+   "cap_nocash": 12.9808,
+   "roce": 43.8145,
+   "roce_nocash": 88.7804,
+   "debt": 4.3909,
+   "cash": 13.3219,
+   "net_debt": -8.931,
+   "ebitda": 12.5503,
+   "nd_ebitda": -0.7116,
+   "year": "2025-12",
+   "debt_note": null,
+   "ret": 88.7804,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "D",
+     "Spin-off of Philips"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "O",
+     "Philips left the shareholders"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "B",
+     "Network effect / monopoly"
+    ],
+    [
+     "B",
+     "15+ years"
+    ],
+    [
+     "B",
+     "Monopoly"
+    ],
+    [
+     "B",
+     "Raises prices above inflation"
+    ]
+   ],
+   "scores": {
+    "roce": 10.0,
+    "debt": 9.9561,
+    "mgmt": 4.3,
+    "moat": 10.0,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 91.3841
+  },
+  {
+   "ticker": "V",
+   "name": "Visa",
+   "moat": [
+    "Network effect",
+    "Payment network, a duopoly with Mastercard"
+   ],
+   "kind": "ROCE",
+   "ebit": 28.851,
+   "cap": 62.772,
+   "cap_nocash": 48.689,
+   "roce": 45.9616,
+   "roce_nocash": 59.2557,
+   "debt": 22.071,
+   "cash": 14.083,
+   "net_debt": 7.988,
+   "ebitda": 30.254,
+   "nd_ebitda": 0.264,
+   "year": "2026-09",
+   "debt_note": null,
+   "ret": 59.2557,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "G",
+     "IPO of a bank-owned network"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "O",
+     "The banks left"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "B",
+     "Network effect / monopoly"
+    ],
+    [
+     "B",
+     "15+ years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "B",
+     "Raises prices above inflation"
+    ]
+   ],
+   "scores": {
+    "roce": 10.0,
+    "debt": 9.6988,
+    "mgmt": 4.0,
+    "moat": 9.6,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 89.1481
+  },
+  {
+   "ticker": "MA",
+   "name": "Mastercard",
+   "moat": [
+    "Network effect",
+    "Payment network, a duopoly with Visa"
+   ],
+   "kind": "ROCE",
+   "ebit": 19.3,
+   "cap": 31.395,
+   "cap_nocash": 20.497,
+   "roce": 61.4748,
+   "roce_nocash": 94.1601,
+   "debt": 19.0,
+   "cash": 10.898,
+   "net_debt": 8.102,
+   "ebitda": 20.443,
+   "nd_ebitda": 0.3963,
+   "year": "2025-12",
+   "debt_note": null,
+   "ret": 94.1601,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "G",
+     "IPO of a bank-owned network"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "O",
+     "The banks left"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "B",
+     "Network effect / monopoly"
+    ],
+    [
+     "B",
+     "15+ years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "B",
+     "Raises prices above inflation"
+    ]
+   ],
+   "scores": {
+    "roce": 10.0,
+    "debt": 9.6111,
+    "mgmt": 4.0,
+    "moat": 9.6,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 89.0167
+  },
+  {
+   "ticker": "AAPL",
+   "name": "Apple",
+   "moat": [
+    "Brand and ecosystem",
+    "iPhone and services: few leave the ecosystem"
+   ],
+   "kind": "ROCE",
+   "ebit": 158.063,
+   "cap": 234.633,
+   "cap_nocash": 177.911,
+   "roce": 67.3661,
+   "roce_nocash": 88.8439,
+   "debt": 80.111,
+   "cash": 56.722,
+   "net_debt": 23.389,
+   "ebitda": 171.486,
+   "nd_ebitda": 0.1364,
+   "year": "2026-09",
+   "debt_note": null,
+   "ret": 88.8439,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "O",
+     "Died (Jobs)"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "D",
+     "Switching costs"
+    ],
+    [
+     "B",
+     "15+ years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "B",
+     "Raises prices above inflation"
+    ]
+   ],
+   "scores": {
+    "roce": 10.0,
+    "debt": 9.7651,
+    "mgmt": 4.6,
+    "moat": 9.0,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 88.0476
+  },
+  {
+   "ticker": "MSFT",
+   "name": "Microsoft",
+   "moat": [
+    "Switching costs",
+    "Windows, Office, Azure: companies stay on them for years"
+   ],
+   "kind": "ROCE",
+   "ebit": 168.985,
+   "cap": 589.551,
+   "cap_nocash": 512.9,
+   "roce": 28.6633,
+   "roce_nocash": 32.947,
+   "debt": 56.826,
+   "cash": 76.651,
+   "net_debt": -19.825,
+   "ebitda": 207.519,
+   "nd_ebitda": -0.0955,
+   "year": "2026-06",
+   "debt_note": null,
+   "ret": 32.947,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "O",
+     "Left the board"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "D",
+     "Switching costs"
+    ],
+    [
+     "B",
+     "15+ years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "B",
+     "Raises prices above inflation"
+    ]
+   ],
+   "scores": {
+    "roce": 9.9052,
+    "debt": 9.851,
+    "mgmt": 4.6,
+    "moat": 9.0,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 87.8446
+  },
+  {
+   "ticker": "GOOGL",
+   "name": "Alphabet",
+   "moat": [
+    "Network effect",
+    "Search and YouTube: the most users and data"
+   ],
+   "kind": "ROCE",
+   "ebit": 159.562,
+   "cap": 492.536,
+   "cap_nocash": 365.693,
+   "roce": 32.396,
+   "roce_nocash": 43.6328,
+   "debt": 59.291,
+   "cash": 126.843,
+   "net_debt": -67.552,
+   "ebitda": 180.698,
+   "nd_ebitda": -0.3738,
+   "year": "2025-12",
+   "debt_note": null,
+   "ret": 43.6328,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "Y",
+     "Founders control the vote, not in management"
+    ],
+    [
+     "Y",
+     "On the board, stepped back"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "B",
+     "Network effect / monopoly"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "B",
+     "Raises prices above inflation"
+    ]
+   ],
+   "scores": {
+    "roce": 9.9973,
+    "debt": 9.914,
+    "mgmt": 3.5,
+    "moat": 9.1,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 86.9615
+  },
+  {
+   "ticker": "MNST",
+   "name": "Monster Beverage",
+   "moat": [
+    "Brand",
+    "Energy drinks brand, distribution through Coca-Cola"
+   ],
+   "kind": "ROCE",
+   "ebit": 2.4194,
+   "cap": 8.5411,
+   "cap_nocash": 5.7759,
+   "roce": 28.3266,
+   "roce_nocash": 41.8878,
+   "debt": 0.0,
+   "cash": 2.7652,
+   "net_debt": -2.7652,
+   "ebitda": 2.5338,
+   "nd_ebitda": -1.0913,
+   "year": "2025-12",
+   "debt_note": null,
+   "ret": 41.8878,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "G",
+     "Bought by today's managers"
+    ],
+    [
+     "B",
+     "Co-owner (Schlosberg)"
+    ],
+    [
+     "Y",
+     "Coca-Cola holds ~19%"
+    ],
+    [
+     "B",
+     "Chairman (Sacks)"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "scores": {
+    "roce": 9.9951,
+    "debt": 9.9794,
+    "mgmt": 7.3,
+    "moat": 7.4,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 86.8021
+  },
+  {
+   "ticker": "BKNG",
+   "name": "Booking",
+   "moat": [
+    "Network effect",
+    "The most hotels and travellers"
+   ],
+   "kind": "ROCE",
+   "ebit": 8.449,
+   "cap": 12.566,
+   "cap_nocash": -4.637,
+   "roce": 67.237,
+   "roce_nocash": "inf",
+   "debt": 19.293,
+   "cash": 17.203,
+   "net_debt": 2.09,
+   "ebitda": 8.449,
+   "nd_ebitda": 0.2474,
+   "year": "2025-12",
+   "debt_note": null,
+   "ret": 67.237,
+   "basis": "plain: capital without cash <= 0",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "O",
+     "Left the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "B",
+     "Network effect / monopoly"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "scores": {
+    "roce": 10.0,
+    "debt": 9.7084,
+    "mgmt": 4.6,
+    "moat": 8.6,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 86.5626
+  },
+  {
+   "ticker": "VRTX",
+   "name": "Vertex",
+   "moat": [
+    "Patents",
+    "Close to a monopoly on cystic fibrosis treatment"
+   ],
+   "kind": "ROCE",
+   "ebit": 4.6565,
+   "cap": 21.7818,
+   "cap_nocash": 15.1737,
+   "roce": 21.3779,
+   "roce_nocash": 30.688,
+   "debt": 2.0305,
+   "cash": 6.6081,
+   "net_debt": -4.5776,
+   "ebitda": 4.8663,
+   "nd_ebitda": -0.9407,
+   "year": "2025-12",
+   "debt_note": null,
+   "ret": 30.688,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "O",
+     "Left the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "B",
+     "Monopoly"
+    ],
+    [
+     "B",
+     "Raises prices above inflation"
+    ]
+   ],
+   "scores": {
+    "roce": 9.8008,
+    "debt": 9.9722,
+    "mgmt": 4.6,
+    "moat": 8.3,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 85.2111
+  },
+  {
+   "ticker": "ANET",
+   "name": "Arista Networks",
+   "moat": [
+    "Technology",
+    "Data-centre networking, but Cisco and Nvidia are next to it"
+   ],
+   "kind": "ROCE",
+   "ebit": 3.8561,
+   "cap": 14.0721,
+   "cap_nocash": 3.3291,
+   "roce": 27.4024,
+   "roce_nocash": 115.8301,
+   "debt": 0.0,
+   "cash": 10.743,
+   "net_debt": -10.743,
+   "ebitda": 3.9287,
+   "nd_ebitda": -2.7345,
+   "year": "2025-12",
+   "debt_note": null,
+   "ret": 115.8301,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "G",
+     "Manager with a stake (Ullal)"
+    ],
+    [
+     "B",
+     "The largest holder chairs the board (Bechtolsheim)"
+    ],
+    [
+     "B",
+     "Chairman and chief architect"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "Y",
+     "5–10 years"
+    ],
+    [
+     "Y",
+     "Several strong"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "scores": {
+    "roce": 10.0,
+    "debt": 9.9992,
+    "mgmt": 8.6,
+    "moat": 5.6,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 82.4988
+  },
+  {
+   "ticker": "PAYC",
+   "name": "Paycom",
+   "moat": [
+    "Switching costs",
+    "Payroll software, but many competitors"
+   ],
+   "kind": "ROCE",
+   "ebit": 0.6228,
+   "cap": 2.2303,
+   "cap_nocash": 1.8603,
+   "roce": 27.9245,
+   "roce_nocash": 33.4785,
+   "debt": 0.0903,
+   "cash": 0.37,
+   "net_debt": -0.2797,
+   "ebitda": 0.7991,
+   "nd_ebitda": -0.35,
+   "year": "2025-12",
+   "debt_note": null,
+   "ret": 33.4785,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "B",
+     "Founder (Richison)"
+    ],
+    [
+     "B",
+     "The CEO is the largest holder"
+    ],
+    [
+     "B",
+     "Runs the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "D",
+     "Switching costs"
+    ],
+    [
+     "Y",
+     "5–10 years"
+    ],
+    [
+     "O",
+     "Many"
+    ],
+    [
+     "Y",
+     "Regulated"
+    ]
+   ],
+   "scores": {
+    "roce": 9.9205,
+    "debt": 9.9099,
+    "mgmt": 10.0,
+    "moat": 4.8,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 81.3864
+  },
+  {
+   "ticker": "TSM",
+   "name": "TSMC",
+   "moat": [
+    "Technology",
+    "The only one making the most advanced chips at volume"
+   ],
+   "kind": "ROCE",
+   "ebit": 2054.0251,
+   "cap": 6410.4285,
+   "cap_nocash": 3282.3604,
+   "roce": 32.0419,
+   "roce_nocash": 62.5777,
+   "debt": 1064.5827,
+   "cash": 3128.0681,
+   "net_debt": -2063.4854,
+   "ebitda": 2742.1215,
+   "nd_ebitda": -0.7525,
+   "year": "2025-12",
+   "debt_note": null,
+   "ret": 62.5777,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "G",
+     "IPO of a state-backed company"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "R",
+     "Taiwan's state fund is the largest holder"
+    ],
+    [
+     "O",
+     "Retired (Morris Chang)"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "B",
+     "Monopoly"
+    ],
+    [
+     "B",
+     "Raises prices above inflation"
+    ]
+   ],
+   "scores": {
+    "roce": 10.0,
+    "debt": 9.9595,
+    "mgmt": 1.2,
+    "moat": 8.3,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 80.7892
+  },
+  {
+   "ticker": "MCO",
+   "name": "Moody's",
+   "moat": [
+    "Oligopoly",
+    "One of the three rating agencies, written into regulation"
+   ],
+   "kind": "ROCE",
+   "ebit": 3.411,
+   "cap": 12.849,
+   "cap_nocash": 10.401,
+   "roce": 26.5468,
+   "roce_nocash": 32.7949,
+   "debt": 7.351,
+   "cash": 2.448,
+   "net_debt": 4.903,
+   "ebitda": 3.891,
+   "nd_ebitda": 1.2601,
+   "year": "2025-12",
+   "debt_note": null,
+   "ret": 32.7949,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "D",
+     "Spin-off of Dun & Bradstreet"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "Y",
+     "Berkshire holds ~13%"
+    ],
+    [
+     "O",
+     "Left the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "B",
+     "15+ years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "B",
+     "Raises prices above inflation"
+    ]
+   ],
+   "scores": {
+    "roce": 9.9003,
+    "debt": 8.1455,
+    "mgmt": 2.9,
+    "moat": 8.4,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 80.6193
+  },
+  {
+   "ticker": "PG",
+   "name": "Procter & Gamble",
+   "moat": [
+    "Brand",
+    "Household brands on every shelf"
+   ],
+   "kind": "ROCE",
+   "ebit": 21.254,
+   "cap": 87.827,
+   "cap_nocash": 77.885,
+   "roce": 24.1998,
+   "roce_nocash": 27.289,
+   "debt": 35.026,
+   "cash": 9.942,
+   "net_debt": 25.084,
+   "ebitda": 24.414,
+   "nd_ebitda": 1.0274,
+   "year": "2026-06",
+   "debt_note": null,
+   "ret": 27.289,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "O",
+     "Left the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "B",
+     "15+ years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "scores": {
+    "roce": 9.4064,
+    "debt": 8.7491,
+    "mgmt": 4.6,
+    "moat": 7.9,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 80.5962
+  },
+  {
+   "ticker": "ISRG",
+   "name": "Intuitive Surgical",
+   "moat": [
+    "Switching costs",
+    "da Vinci robots: surgeons are trained on them, hospitals don't switch"
+   ],
+   "kind": "ROCE",
+   "ebit": 2.9455,
+   "cap": 18.4525,
+   "cap_nocash": 12.5176,
+   "roce": 15.9626,
+   "roce_nocash": 23.5309,
+   "debt": 0.0,
+   "cash": 5.9349,
+   "net_debt": -5.9349,
+   "ebitda": 3.6226,
+   "nd_ebitda": -1.6383,
+   "year": "2025-12",
+   "debt_note": null,
+   "ret": 23.5309,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "O",
+     "Left the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "D",
+     "Switching costs"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "B",
+     "Raises prices above inflation"
+    ]
+   ],
+   "scores": {
+    "roce": 8.191,
+    "debt": 9.9931,
+    "mgmt": 4.6,
+    "moat": 8.5,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 80.3083
+  },
+  {
+   "ticker": "LLY",
+   "name": "Eli Lilly",
+   "moat": [
+    "Patents",
+    "Diabetes and obesity drugs (Mounjaro, Zepbound)"
+   ],
+   "kind": "ROCE",
+   "ebit": 29.696,
+   "cap": 77.248,
+   "cap_nocash": 69.98,
+   "roce": 38.4424,
+   "roce_nocash": 42.435,
+   "debt": 42.503,
+   "cash": 7.268,
+   "net_debt": 35.235,
+   "ebitda": 31.693,
+   "nd_ebitda": 1.1118,
+   "year": "2025-12",
+   "debt_note": null,
+   "ret": 42.435,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "Y",
+     "Lilly Endowment holds ~10%"
+    ],
+    [
+     "O",
+     "Left the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "B",
+     "Raises prices above inflation"
+    ]
+   ],
+   "scores": {
+    "roce": 9.996,
+    "debt": 8.5526,
+    "mgmt": 3.2,
+    "moat": 7.9,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 80.2648
+  },
+  {
+   "ticker": "FTNT",
+   "name": "Fortinet",
+   "moat": [
+    "Technology",
+    "Own chips for network security, but strong competition"
+   ],
+   "kind": "ROCE",
+   "ebit": 2.3023,
+   "cap": 5.3552,
+   "cap_nocash": 1.7727,
+   "roce": 42.9919,
+   "roce_nocash": 129.8753,
+   "debt": 0.9963,
+   "cash": 3.5825,
+   "net_debt": -2.5862,
+   "ebitda": 2.4543,
+   "nd_ebitda": -1.0537,
+   "year": "2025-12",
+   "debt_note": null,
+   "ret": 129.8753,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "B",
+     "Founder (Ken Xie)"
+    ],
+    [
+     "B",
+     "The founders are the largest holders"
+    ],
+    [
+     "B",
+     "Runs the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "Y",
+     "5–10 years"
+    ],
+    [
+     "O",
+     "Many"
+    ],
+    [
+     "Y",
+     "Regulated"
+    ]
+   ],
+   "scores": {
+    "roce": 10.0,
+    "debt": 9.9778,
+    "mgmt": 10.0,
+    "moat": 4.2,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 79.6667
+  },
+  {
+   "ticker": "MEDP",
+   "name": "Medpace",
+   "moat": [
+    "Niche expertise",
+    "Clinical trials for small biotechs, there are competitors"
+   ],
+   "kind": "ROCE",
+   "ebit": 0.5349,
+   "cap": 0.6318,
+   "cap_nocash": 0.1348,
+   "roce": 84.6629,
+   "roce_nocash": 396.8101,
+   "debt": 0.1136,
+   "cash": 0.497,
+   "net_debt": -0.3834,
+   "ebitda": 0.5631,
+   "nd_ebitda": -0.6809,
+   "year": "2025-12",
+   "debt_note": null,
+   "ret": 396.8101,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "B",
+     "Founder (Troendle)"
+    ],
+    [
+     "B",
+     "The CEO is the largest holder"
+    ],
+    [
+     "B",
+     "Runs the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "Y",
+     "5–10 years"
+    ],
+    [
+     "O",
+     "Many"
+    ],
+    [
+     "Y",
+     "Regulated"
+    ]
+   ],
+   "scores": {
+    "roce": 10.0,
+    "debt": 9.9533,
+    "mgmt": 10.0,
+    "moat": 4.2,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 79.6299
+  },
+  {
+   "ticker": "COST",
+   "name": "Costco",
+   "moat": [
+    "Low costs",
+    "The lowest prices thanks to scale, membership"
+   ],
+   "kind": "ROCE",
+   "ebit": 12.396,
+   "cap": 45.093,
+   "cap_nocash": 23.792,
+   "roce": 27.4899,
+   "roce_nocash": 52.1015,
+   "debt": 8.576,
+   "cash": 21.301,
+   "net_debt": -12.725,
+   "ebitda": 15.07,
+   "nd_ebitda": -0.8444,
+   "year": "2026-08",
+   "debt_note": null,
+   "ret": 52.1015,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "O",
+     "Retired"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "Y",
+     "Low costs"
+    ],
+    [
+     "B",
+     "15+ years"
+    ],
+    [
+     "Y",
+     "Several strong"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "scores": {
+    "roce": 9.9998,
+    "debt": 9.9663,
+    "mgmt": 4.6,
+    "moat": 6.5,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 79.5989
+  },
+  {
+   "ticker": "UI",
+   "name": "Ubiquiti",
+   "moat": [
+    "Low costs",
+    "Cheap networking gear without a sales force"
+   ],
+   "kind": "ROCE",
+   "ebit": 1.1854,
+   "cap": 1.5716,
+   "cap_nocash": 0.9604,
+   "roce": 75.4263,
+   "roce_nocash": 123.4277,
+   "debt": 0.08,
+   "cash": 0.6112,
+   "net_debt": -0.5312,
+   "ebitda": 1.2044,
+   "nd_ebitda": -0.441,
+   "year": "2026-06",
+   "debt_note": null,
+   "ret": 123.4277,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "B",
+     "Founder (Pera)"
+    ],
+    [
+     "B",
+     "The founder owns ~90%"
+    ],
+    [
+     "B",
+     "Runs the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "Y",
+     "Low costs"
+    ],
+    [
+     "Y",
+     "5–10 years"
+    ],
+    [
+     "Y",
+     "Several strong"
+    ],
+    [
+     "Y",
+     "Regulated"
+    ]
+   ],
+   "scores": {
+    "roce": 10.0,
+    "debt": 9.9248,
+    "mgmt": 10.0,
+    "moat": 4.0,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 78.8871
+  },
+  {
+   "ticker": "MSCI",
+   "name": "MSCI",
+   "moat": [
+    "Switching costs",
+    "Its indices are the standard, trillions are tied to them"
+   ],
+   "kind": "ROCE",
+   "ebit": 1.7041,
+   "cap": 3.8728,
+   "cap_nocash": 3.3611,
+   "roce": 44.0018,
+   "roce_nocash": 50.7007,
+   "debt": 6.3098,
+   "cash": 0.5117,
+   "net_debt": 5.7981,
+   "ebitda": 1.9227,
+   "nd_ebitda": 3.0156,
+   "year": "2025-12",
+   "debt_note": null,
+   "ret": 50.7007,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "D",
+     "Spin-off of Morgan Stanley"
+    ],
+    [
+     "G",
+     "Manager with a stake (Fernandez)"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "O",
+     "Morgan Stanley left"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "D",
+     "Switching costs"
+    ],
+    [
+     "B",
+     "15+ years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "B",
+     "Raises prices above inflation"
+    ]
+   ],
+   "scores": {
+    "roce": 9.9997,
+    "debt": 1.1597,
+    "mgmt": 6.4,
+    "moat": 9.0,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 77.8386
+  },
+  {
+   "ticker": "AMZN",
+   "name": "Amazon",
+   "moat": [
+    "Scale",
+    "Logistics and AWS, close to impossible to repeat"
+   ],
+   "kind": "ROCE",
+   "ebit": 99.585,
+   "cap": 600.037,
+   "cap_nocash": 477.008,
+   "roce": 16.5965,
+   "roce_nocash": 20.877,
+   "debt": 152.987,
+   "cash": 123.029,
+   "net_debt": 29.958,
+   "ebitda": 165.341,
+   "nd_ebitda": 0.1812,
+   "year": "2025-12",
+   "debt_note": null,
+   "ret": 20.877,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "B",
+     "The largest holder is executive chairman (Bezos)"
+    ],
+    [
+     "B",
+     "Executive chairman"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "D",
+     "Switching costs"
+    ],
+    [
+     "B",
+     "15+ years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "scores": {
+    "roce": 6.5151,
+    "debt": 9.7436,
+    "mgmt": 6.5,
+    "moat": 8.5,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 76.9181
+  },
+  {
+   "ticker": "JNJ",
+   "name": "Johnson & Johnson",
+   "moat": [
+    "Brand and patents",
+    "Drugs and medical devices, a deep pipeline"
+   ],
+   "kind": "ROCE",
+   "ebit": 33.552,
+   "cap": 145.084,
+   "cap_nocash": 124.982,
+   "roce": 23.1259,
+   "roce_nocash": 26.8455,
+   "debt": 47.933,
+   "cash": 20.102,
+   "net_debt": 27.831,
+   "ebitda": 41.055,
+   "nd_ebitda": 0.6779,
+   "year": "2025-12",
+   "debt_note": null,
+   "ret": 26.8455,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "O",
+     "Left the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "Y",
+     "Several strong"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "scores": {
+    "roce": 9.3183,
+    "debt": 9.3365,
+    "mgmt": 4.6,
+    "moat": 6.6,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 76.6189
+  },
+  {
+   "ticker": "ODFL",
+   "name": "Old Dominion",
+   "moat": [
+    "Network and service",
+    "The best terminal network in less-than-truckload freight"
+   ],
+   "kind": "ROCE",
+   "ebit": 1.3616,
+   "cap": 4.9863,
+   "cap_nocash": 4.8662,
+   "roce": 27.3068,
+   "roce_nocash": 27.9808,
+   "debt": 0.04,
+   "cash": 0.1201,
+   "net_debt": -0.0801,
+   "ebitda": 1.7263,
+   "nd_ebitda": -0.0464,
+   "year": "2025-12",
+   "debt_note": null,
+   "ret": 27.9808,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "Y",
+     "The Congdon family holds a stake"
+    ],
+    [
+     "Y",
+     "The family is on the board"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "Y",
+     "Low costs"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "Y",
+     "Several strong"
+    ],
+    [
+     "B",
+     "Raises prices above inflation"
+    ]
+   ],
+   "scores": {
+    "roce": 9.5228,
+    "debt": 9.8358,
+    "mgmt": 3.5,
+    "moat": 6.5,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 76.0837
+  },
+  {
+   "ticker": "FICO",
+   "name": "Fair Isaac",
+   "moat": [
+    "Monopoly",
+    "The FICO credit score is the US standard"
+   ],
+   "kind": "ROCE",
+   "ebit": 1.3234,
+   "cap": 1.1553,
+   "cap_nocash": 0.9377,
+   "roce": 114.5503,
+   "roce_nocash": 141.1326,
+   "debt": 5.2779,
+   "cash": 0.2176,
+   "net_debt": 5.0603,
+   "ebitda": 1.3401,
+   "nd_ebitda": 3.7761,
+   "year": "2026-09",
+   "debt_note": null,
+   "ret": 141.1326,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "O",
+     "Left the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "B",
+     "Network effect / monopoly"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "B",
+     "Monopoly"
+    ],
+    [
+     "B",
+     "Raises prices above inflation"
+    ]
+   ],
+   "scores": {
+    "roce": 10.0,
+    "debt": 0.2787,
+    "mgmt": 4.6,
+    "moat": 9.5,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 75.568
+  },
+  {
+   "ticker": "GRMN",
+   "name": "Garmin",
+   "moat": [
+    "Brand",
+    "Leader in niches: aviation, sports, marine"
+   ],
+   "kind": "ROCE",
+   "ebit": 1.8761,
+   "cap": 9.2736,
+   "cap_nocash": 6.5358,
+   "roce": 20.2305,
+   "roce_nocash": 28.705,
+   "debt": 0.1648,
+   "cash": 2.7378,
+   "net_debt": -2.573,
+   "ebitda": 2.0648,
+   "nd_ebitda": -1.2461,
+   "year": "2025-12",
+   "debt_note": null,
+   "ret": 28.705,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "Y",
+     "The founders hold stakes"
+    ],
+    [
+     "B",
+     "Chairman (Min Kao)"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "Y",
+     "5–10 years"
+    ],
+    [
+     "Y",
+     "Several strong"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "scores": {
+    "roce": 9.6213,
+    "debt": 9.9849,
+    "mgmt": 4.4,
+    "moat": 5.6,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 74.8519
+  },
+  {
+   "ticker": "KO",
+   "name": "Coca-Cola",
+   "moat": [
+    "Brand",
+    "The best-known drinks brand, distribution all over the world"
+   ],
+   "kind": "ROCE",
+   "ebit": 17.652,
+   "cap": 83.535,
+   "cap_nocash": 67.729,
+   "roce": 21.1313,
+   "roce_nocash": 26.0627,
+   "debt": 45.492,
+   "cash": 15.806,
+   "net_debt": 29.686,
+   "ebitda": 18.702,
+   "nd_ebitda": 1.5873,
+   "year": "2025-12",
+   "debt_note": null,
+   "ret": 26.0627,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "Y",
+     "Berkshire holds ~9%"
+    ],
+    [
+     "O",
+     "Left the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "B",
+     "15+ years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "scores": {
+    "roce": 9.1327,
+    "debt": 6.9537,
+    "mgmt": 3.2,
+    "moat": 7.9,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 74.8451
+  },
+  {
+   "ticker": "ADBE",
+   "name": "Adobe",
+   "moat": [
+    "Switching costs",
+    "The standard for designers, but AI is a threat"
+   ],
+   "kind": "ROCE",
+   "ebit": 8.997,
+   "cap": 19.296,
+   "cap_nocash": 12.701,
+   "roce": 46.6262,
+   "roce_nocash": 70.8369,
+   "debt": 6.648,
+   "cash": 6.595,
+   "net_debt": 0.053,
+   "ebitda": 9.815,
+   "nd_ebitda": 0.0054,
+   "year": "2025-11",
+   "debt_note": null,
+   "ret": 70.8369,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "O",
+     "Retired"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "D",
+     "Switching costs"
+    ],
+    [
+     "Y",
+     "5–10 years"
+    ],
+    [
+     "Y",
+     "Several strong"
+    ],
+    [
+     "Y",
+     "Regulated"
+    ]
+   ],
+   "scores": {
+    "roce": 10.0,
+    "debt": 9.8182,
+    "mgmt": 4.6,
+    "moat": 5.2,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 74.8273
+  },
+  {
+   "ticker": "FAST",
+   "name": "Fastenal",
+   "moat": [
+    "Network",
+    "Warehouses right at the clients, but ordinary goods"
+   ],
+   "kind": "ROCE",
+   "ebit": 1.6612,
+   "cap": 4.3373,
+   "cap_nocash": 4.0605,
+   "roce": 38.3003,
+   "roce_nocash": 40.9112,
+   "debt": 0.4419,
+   "cash": 0.2768,
+   "net_debt": 0.1651,
+   "ebitda": 1.8404,
+   "nd_ebitda": 0.0897,
+   "year": "2025-12",
+   "debt_note": null,
+   "ret": 40.9112,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "O",
+     "Retired"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "Y",
+     "Low costs"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "O",
+     "Many"
+    ],
+    [
+     "Y",
+     "Regulated"
+    ]
+   ],
+   "scores": {
+    "roce": 9.9933,
+    "debt": 9.7855,
+    "mgmt": 4.6,
+    "moat": 4.6,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 72.6548
+  },
+  {
+   "ticker": "HD",
+   "name": "Home Depot",
+   "moat": [
+    "Scale",
+    "The largest home-improvement chain, Lowe's next to it"
+   ],
+   "kind": "ROCE",
+   "ebit": 21.014,
+   "cap": 72.671,
+   "cap_nocash": 71.282,
+   "roce": 28.9166,
+   "roce_nocash": 29.4801,
+   "debt": 65.35,
+   "cash": 1.389,
+   "net_debt": 63.961,
+   "ebitda": 25.135,
+   "nd_ebitda": 2.5447,
+   "year": "2026-01",
+   "debt_note": null,
+   "ret": 29.4801,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "O",
+     "Left the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "O",
+     "Scale"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "scores": {
+    "roce": 9.705,
+    "debt": 2.5173,
+    "mgmt": 4.6,
+    "moat": 6.2,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 66.3434
+  },
+  {
+   "ticker": "CAT",
+   "name": "Caterpillar",
+   "moat": [
+    "Brand and dealers",
+    "The largest dealer and service network for heavy machinery"
+   ],
+   "kind": "ROCE",
+   "ebit": 12.043,
+   "cap": 62.027,
+   "cap_nocash": 52.047,
+   "roce": 19.4157,
+   "roce_nocash": 23.1387,
+   "debt": 43.33,
+   "cash": 9.98,
+   "net_debt": 33.35,
+   "ebitda": 14.305,
+   "nd_ebitda": 2.3314,
+   "year": "2025-12",
+   "debt_note": null,
+   "ret": 23.1387,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "O",
+     "Merger of Holt and Best"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "O",
+     "Left the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "B",
+     "15+ years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "scores": {
+    "roce": 7.9892,
+    "debt": 3.4013,
+    "mgmt": 3.4,
+    "moat": 7.9,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 65.8142
+  },
+  {
+   "ticker": "REGN",
+   "name": "Regeneron",
+   "moat": [
+    "Patents",
+    "Own drugs, but the main one's (Eylea) patent runs out"
+   ],
+   "kind": "ROCE",
+   "ebit": 5.2745,
+   "cap": 36.1903,
+   "cap_nocash": 27.5851,
+   "roce": 14.5743,
+   "roce_nocash": 19.1208,
+   "debt": 2.7059,
+   "cash": 8.6052,
+   "net_debt": -5.8993,
+   "ebitda": 5.8182,
+   "nd_ebitda": -1.0139,
+   "year": "2025-12",
+   "debt_note": null,
+   "ret": 19.1208,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "B",
+     "Founder (Schleifer)"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "B",
+     "Runs the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "O",
+     "Under 5 years"
+    ],
+    [
+     "Y",
+     "Several strong"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "scores": {
+    "roce": 5.1007,
+    "debt": 9.976,
+    "mgmt": 9.3,
+    "moat": 5.1,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 64.6163
+  },
+  {
+   "ticker": "HOOD",
+   "name": "Robinhood",
+   "moat": [
+    "Brand",
+    "Popular with retail investors, but competition"
+   ],
+   "kind": "ROE",
+   "ret": 20.6018,
+   "debt": 11.626,
+   "cash": 10.451,
+   "net_debt": 1.175,
+   "ebitda": 2.18,
+   "nd_ebitda": 0.539,
+   "year": "2025-12",
+   "debt_note": null,
+   "basis": "ROE",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "B",
+     "Founder (Tenev)"
+    ],
+    [
+     "B",
+     "The founders control the vote"
+    ],
+    [
+     "B",
+     "Runs the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "O",
+     "Under 5 years"
+    ],
+    [
+     "O",
+     "Many"
+    ],
+    [
+     "O",
+     "The market sets it"
+    ]
+   ],
+   "scores": {
+    "roce": 6.304,
+    "debt": 9.4892,
+    "mgmt": 10.0,
+    "moat": 3.2,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 62.4977
+  },
+  {
+   "ticker": "IBKR",
+   "name": "Interactive Brokers",
+   "moat": [
+    "Low costs",
+    "The most automated broker, low fees"
+   ],
+   "kind": "ROE",
+   "ret": 18.3479,
+   "debt": 0.019,
+   "cash": 4.963,
+   "net_debt": -4.944,
+   "ebitda": 9.087,
+   "nd_ebitda": -0.5441,
+   "year": "2025-12",
+   "debt_note": null,
+   "basis": "ROE",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "G",
+     "Manager with a stake"
+    ],
+    [
+     "B",
+     "The founder controls ~75% (Peterffy)"
+    ],
+    [
+     "B",
+     "Chairman of the board"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "Y",
+     "Low costs"
+    ],
+    [
+     "B",
+     "15+ years"
+    ],
+    [
+     "Y",
+     "Several strong"
+    ],
+    [
+     "O",
+     "The market sets it"
+    ]
+   ],
+   "scores": {
+    "roce": 4.4587,
+    "debt": 9.9387,
+    "mgmt": 8.6,
+    "moat": 5.0,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 60.9136
+  },
+  {
+   "ticker": "XYZ",
+   "name": "Block",
+   "moat": [
+    "Network effect",
+    "Cash App and Square, but strong competition"
+   ],
+   "kind": "ROCE",
+   "ebit": 3.0457,
+   "cap": 29.1654,
+   "cap_nocash": 17.2015,
+   "roce": 10.4429,
+   "roce_nocash": 17.706,
+   "debt": 8.9664,
+   "cash": 11.9639,
+   "net_debt": -2.9975,
+   "ebitda": 3.4152,
+   "nd_ebitda": -0.8777,
+   "year": "2025-12",
+   "debt_note": null,
+   "ret": 17.706,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "B",
+     "Founder (Dorsey)"
+    ],
+    [
+     "B",
+     "The CEO is the largest holder"
+    ],
+    [
+     "B",
+     "Runs the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "B",
+     "Network effect / monopoly"
+    ],
+    [
+     "Y",
+     "5–10 years"
+    ],
+    [
+     "O",
+     "Many"
+    ],
+    [
+     "O",
+     "The market sets it"
+    ]
+   ],
+   "scores": {
+    "roce": 3.9381,
+    "debt": 9.9684,
+    "mgmt": 10.0,
+    "moat": 4.9,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 60.886
+  },
+  {
+   "ticker": "SHW",
+   "name": "Sherwin-Williams",
+   "moat": [
+    "Network and brand",
+    "Own paint stores for professional painters"
+   ],
+   "kind": "ROCE",
+   "ebit": 3.8032,
+   "cap": 18.9814,
+   "cap_nocash": 18.7742,
+   "roce": 20.0365,
+   "roce_nocash": 20.2576,
+   "debt": 12.9426,
+   "cash": 0.2072,
+   "net_debt": 12.7354,
+   "ebitda": 4.4801,
+   "nd_ebitda": 2.8427,
+   "year": "2025-12",
+   "debt_note": null,
+   "ret": 20.2576,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "O",
+     "Left the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "B",
+     "15+ years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "B",
+     "Raises prices above inflation"
+    ]
+   ],
+   "scores": {
+    "roce": 6.0329,
+    "debt": 1.5639,
+    "mgmt": 4.6,
+    "moat": 8.4,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 59.7611
+  },
+  {
+   "ticker": "GE",
+   "name": "GE Aerospace",
+   "moat": [
+    "Switching costs",
+    "Jet engines: decades of service on the installed base"
+   ],
+   "kind": "ROCE",
+   "ebit": 10.843,
+   "cap": 91.188,
+   "cap_nocash": 78.796,
+   "roce": 11.8908,
+   "roce_nocash": 13.7609,
+   "debt": 20.495,
+   "cash": 12.392,
+   "net_debt": 8.103,
+   "ebitda": 12.063,
+   "nd_ebitda": 0.6717,
+   "year": "2025-12",
+   "debt_note": null,
+   "ret": 13.7609,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "O",
+     "Left the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "D",
+     "Switching costs"
+    ],
+    [
+     "B",
+     "15+ years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "B",
+     "Raises prices above inflation"
+    ]
+   ],
+   "scores": {
+    "roce": 1.485,
+    "debt": 9.3441,
+    "mgmt": 4.6,
+    "moat": 9.0,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 57.6138
+  },
+  {
+   "ticker": "SPCX",
+   "name": "SpaceX",
+   "moat": [
+    "Technology and low costs",
+    "Reusable rockets and Starlink: nobody launches cheaper"
+   ],
+   "kind": "ROCE",
+   "ebit": -2.274,
+   "cap": 70.679,
+   "cap_nocash": 45.932,
+   "roce": -3.2174,
+   "roce_nocash": -4.9508,
+   "debt": 23.318,
+   "cash": 24.747,
+   "net_debt": -1.429,
+   "ebitda": 4.427,
+   "nd_ebitda": -0.3228,
+   "year": "2025-12",
+   "debt_note": null,
+   "ret": -4.9508,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "B",
+     "Founder (Musk)"
+    ],
+    [
+     "B",
+     "The founder controls the vote"
+    ],
+    [
+     "B",
+     "Runs the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "B",
+     "Monopoly"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "scores": {
+    "roce": 0.0034,
+    "debt": 9.9049,
+    "mgmt": 10.0,
+    "moat": 7.8,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 57.1692
+  },
+  {
+   "ticker": "WMT",
+   "name": "Walmart",
+   "moat": [
+    "Low costs",
+    "Scale gives the lowest prices"
+   ],
+   "kind": "ROCE",
+   "ebit": 32.268,
+   "cap": 177.199,
+   "cap_nocash": 166.472,
+   "roce": 18.21,
+   "roce_nocash": 19.3834,
+   "debt": 67.095,
+   "cash": 10.727,
+   "net_debt": 56.368,
+   "ebitda": 46.471,
+   "nd_ebitda": 1.213,
+   "year": "2026-01",
+   "debt_note": null,
+   "ret": 19.3834,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "B",
+     "The founder's family controls, chairs the board"
+    ],
+    [
+     "Y",
+     "The family is on the board"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "Y",
+     "Low costs"
+    ],
+    [
+     "B",
+     "15+ years"
+    ],
+    [
+     "Y",
+     "Several strong"
+    ],
+    [
+     "O",
+     "The market sets it"
+    ]
+   ],
+   "scores": {
+    "roce": 5.3191,
+    "debt": 8.2836,
+    "mgmt": 5.6,
+    "moat": 5.0,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 56.9423
+  },
+  {
+   "ticker": "JPM",
+   "name": "JPMorgan",
+   "moat": [
+    "Scale",
+    "The largest US bank, cheap funding"
+   ],
+   "kind": "ROE",
+   "ret": 15.7401,
+   "debt": 499.982,
+   "cash": 0,
+   "net_debt": 499.982,
+   "ebitda": null,
+   "nd_ebitda": null,
+   "year": "2025-12",
+   "debt_note": null,
+   "basis": "ROE",
+   "capital": {
+    "ratio": 14.1,
+    "min": 11.5,
+    "what": "CET1, standardized",
+    "date": "2026-06-30",
+    "source": "https://www.webull.com/news/15271033854174208"
+   },
+   "mgmt_cells": [
+    [
+     "O",
+     "Mergers of old banks"
+    ],
+    [
+     "G",
+     "Manager with a stake (Dimon)"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "O",
+     "Left the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "Y",
+     "Low costs"
+    ],
+    [
+     "B",
+     "15+ years"
+    ],
+    [
+     "Y",
+     "Several strong"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "scores": {
+    "roce": 2.5225,
+    "debt": 8.1255,
+    "mgmt": 5.5,
+    "moat": 6.5,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 52.017
+  },
+  {
+   "ticker": "LIN",
+   "name": "Linde",
+   "moat": [
+    "Oligopoly",
+    "Industrial gases: three players, long contracts, plants at the clients"
+   ],
+   "kind": "ROCE",
+   "ebit": 9.361,
+   "cap": 71.619,
+   "cap_nocash": 66.563,
+   "roce": 13.0706,
+   "roce_nocash": 14.0634,
+   "debt": 28.069,
+   "cash": 5.056,
+   "net_debt": 23.013,
+   "ebitda": 13.124,
+   "nd_ebitda": 1.7535,
+   "year": "2025-12",
+   "debt_note": null,
+   "ret": 14.0634,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "O",
+     "Merger of Linde and Praxair"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "O",
+     "Left the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "D",
+     "Switching costs"
+    ],
+    [
+     "B",
+     "15+ years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "B",
+     "Raises prices above inflation"
+    ]
+   ],
+   "scores": {
+    "roce": 1.6171,
+    "debt": 6.2081,
+    "mgmt": 3.4,
+    "moat": 9.0,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 51.5721
+  },
+  {
+   "ticker": "BRK-B",
+   "name": "Berkshire Hathaway",
+   "moat": [
+    "Scale",
+    "Insurance float as cheap money, reputation"
+   ],
+   "kind": "ROE",
+   "ret": 9.3346,
+   "debt": 129.081,
+   "cash": 373.311,
+   "net_debt": -244.23,
+   "ebitda": 87.528,
+   "nd_ebitda": -2.7903,
+   "year": "2025-12",
+   "debt_note": null,
+   "basis": "ROE",
+   "mgmt_cells": [
+    [
+     "G",
+     "Bought and rebuilt by Buffett"
+    ],
+    [
+     "G",
+     "Successor manager (Abel)"
+    ],
+    [
+     "B",
+     "Buffett controls ~30% of the vote"
+    ],
+    [
+     "B",
+     "Chairman of the board"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "Y",
+     "Low costs"
+    ],
+    [
+     "B",
+     "15+ years"
+    ],
+    [
+     "Y",
+     "Several strong"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "scores": {
+    "roce": 0.3835,
+    "debt": 9.9993,
+    "mgmt": 8.0,
+    "moat": 6.5,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 51.0913
+  },
+  {
+   "ticker": "SPGI",
+   "name": "S&P Global",
+   "moat": [
+    "Oligopoly",
+    "S&P ratings and indices"
+   ],
+   "kind": "ROCE",
+   "ebit": 6.514,
+   "cap": 53.563,
+   "cap_nocash": 51.762,
+   "roce": 12.1614,
+   "roce_nocash": 12.5845,
+   "debt": 13.582,
+   "cash": 1.801,
+   "net_debt": 11.781,
+   "ebitda": 7.693,
+   "nd_ebitda": 1.5314,
+   "year": "2025-12",
+   "debt_note": null,
+   "ret": 12.5845,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "O",
+     "Left the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "B",
+     "15+ years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "B",
+     "Raises prices above inflation"
+    ]
+   ],
+   "scores": {
+    "roce": 1.0541,
+    "debt": 7.1854,
+    "mgmt": 4.6,
+    "moat": 8.4,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 50.7675
+  },
+  {
+   "ticker": "EQIX",
+   "name": "Equinix",
+   "moat": [
+    "Network effect",
+    "Data centres where networks and clouds interconnect"
+   ],
+   "kind": "ROCE",
+   "ebit": 2.035,
+   "cap": 36.248,
+   "cap_nocash": 33.021,
+   "roce": 5.6141,
+   "roce_nocash": 6.1627,
+   "debt": 22.726,
+   "cash": 3.227,
+   "net_debt": 19.499,
+   "ebitda": 4.101,
+   "nd_ebitda": 4.7547,
+   "year": "2025-12",
+   "debt_note": null,
+   "ret": 6.1627,
+   "basis": "without cash",
+   "debt_regulated": true,
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "O",
+     "Left the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "B",
+     "Network effect / monopoly"
+    ],
+    [
+     "B",
+     "15+ years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "scores": {
+    "roce": 0.1367,
+    "debt": 7.2983,
+    "mgmt": 4.6,
+    "moat": 9.1,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 50.1757
+  },
+  {
+   "ticker": "TSLA",
+   "name": "Tesla",
+   "moat": [
+    "Brand",
+    "Brand and chargers, but Chinese competitors are cheaper"
+   ],
+   "kind": "ROCE",
+   "ebit": 5.616,
+   "cap": 106.092,
+   "cap_nocash": 62.033,
+   "roce": 5.2935,
+   "roce_nocash": 9.0532,
+   "debt": 14.719,
+   "cash": 44.059,
+   "net_debt": -29.34,
+   "ebitda": 11.764,
+   "nd_ebitda": -2.494,
+   "year": "2025-12",
+   "debt_note": null,
+   "ret": 9.0532,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "B",
+     "Co-founder (Musk)"
+    ],
+    [
+     "B",
+     "The CEO is the largest holder"
+    ],
+    [
+     "B",
+     "Runs the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "Y",
+     "5–10 years"
+    ],
+    [
+     "O",
+     "Many"
+    ],
+    [
+     "O",
+     "The market sets it"
+    ]
+   ],
+   "scores": {
+    "roce": 0.3504,
+    "debt": 9.9988,
+    "mgmt": 10.0,
+    "moat": 3.7,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 44.1745
+  },
+  {
+   "ticker": "PLD",
+   "name": "Prologis",
+   "moat": [
+    "Scale",
+    "The largest owner of logistics warehouses"
+   ],
+   "kind": "ROCE",
+   "ebit": 4.7416,
+   "cap": 96.0432,
+   "cap_nocash": 94.8976,
+   "roce": 4.9369,
+   "roce_nocash": 4.9965,
+   "debt": 35.6805,
+   "cash": 1.1456,
+   "net_debt": 34.5349,
+   "ebitda": 7.3676,
+   "nd_ebitda": 4.6874,
+   "year": "2025-12",
+   "debt_note": null,
+   "ret": 4.9965,
+   "basis": "without cash",
+   "debt_regulated": true,
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "B",
+     "Executive chairman (Moghadam)"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "O",
+     "Scale"
+    ],
+    [
+     "B",
+     "15+ years"
+    ],
+    [
+     "Y",
+     "Several strong"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "scores": {
+    "roce": 0.0931,
+    "debt": 7.4715,
+    "mgmt": 5.8,
+    "moat": 5.9,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 40.8829
+  },
+  {
+   "ticker": "SO",
+   "name": "Southern Company",
+   "moat": [
+    "Regulation",
+    "Regulated monopoly in the US South-East"
+   ],
+   "kind": "ROCE",
+   "ebit": 8.237,
+   "cap": 138.832,
+   "cap_nocash": 137.193,
+   "roce": 5.9331,
+   "roce_nocash": 6.004,
+   "debt": 74.075,
+   "cash": 1.639,
+   "net_debt": 72.436,
+   "ebitda": 14.267,
+   "nd_ebitda": 5.0772,
+   "year": "2025-12",
+   "debt_note": null,
+   "ret": 6.004,
+   "basis": "without cash",
+   "debt_regulated": true,
+   "mgmt_cells": [
+    [
+     "O",
+     "Utility holding"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "O",
+     "Left the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "B",
+     "15+ years"
+    ],
+    [
+     "B",
+     "Monopoly"
+    ],
+    [
+     "Y",
+     "Regulated"
+    ]
+   ],
+   "scores": {
+    "roce": 0.1297,
+    "debt": 6.3732,
+    "mgmt": 3.4,
+    "moat": 7.3,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 40.6638
+  },
+  {
+   "ticker": "AMT",
+   "name": "American Tower",
+   "moat": [
+    "Oligopoly",
+    "Cell towers: three owners, long leases with the carriers"
+   ],
+   "kind": "ROCE",
+   "ebit": 4.4036,
+   "cap": 56.2766,
+   "cap_nocash": 54.8018,
+   "roce": 7.8249,
+   "roce_nocash": 8.0355,
+   "debt": 44.9639,
+   "cash": 1.4748,
+   "net_debt": 43.4891,
+   "ebitda": 6.4452,
+   "nd_ebitda": 6.7475,
+   "year": "2025-12",
+   "debt_note": null,
+   "ret": 8.0355,
+   "basis": "without cash",
+   "debt_regulated": true,
+   "mgmt_cells": [
+    [
+     "D",
+     "Spin-off of American Radio Systems"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "O",
+     "Left the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "D",
+     "Switching costs"
+    ],
+    [
+     "B",
+     "15+ years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "scores": {
+    "roce": 0.2521,
+    "debt": 1.5931,
+    "mgmt": 4.3,
+    "moat": 8.5,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 39.4722
+  },
+  {
+   "ticker": "DUK",
+   "name": "Duke Energy",
+   "moat": [
+    "Regulation",
+    "Regulated monopoly in the Carolinas and Florida"
+   ],
+   "kind": "ROCE",
+   "ebit": 9.346,
+   "cap": 174.689,
+   "cap_nocash": 174.444,
+   "roce": 5.3501,
+   "roce_nocash": 5.3576,
+   "debt": 90.869,
+   "cash": 0.245,
+   "net_debt": 90.624,
+   "ebitda": 17.05,
+   "nd_ebitda": 5.3152,
+   "year": "2025-12",
+   "debt_note": null,
+   "ret": 5.3576,
+   "basis": "without cash",
+   "debt_regulated": true,
+   "mgmt_cells": [
+    [
+     "O",
+     "Utility holding"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "O",
+     "Left the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "B",
+     "15+ years"
+    ],
+    [
+     "B",
+     "Monopoly"
+    ],
+    [
+     "Y",
+     "Regulated"
+    ]
+   ],
+   "scores": {
+    "roce": 0.1048,
+    "debt": 5.6129,
+    "mgmt": 3.4,
+    "moat": 7.3,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 39.4363
+  },
+  {
+   "ticker": "SOFI",
+   "name": "SoFi",
+   "moat": [
+    "Brand",
+    "Online bank popular with the young, but many competitors"
+   ],
+   "kind": "ROE",
+   "ret": 4.5884,
+   "debt": 1.9346,
+   "cash": 0,
+   "net_debt": 1.9346,
+   "ebitda": null,
+   "nd_ebitda": null,
+   "year": "2025-12",
+   "debt_note": null,
+   "basis": "ROE",
+   "capital": {
+    "ratio": 17.0,
+    "min": 10.5,
+    "what": "total risk-based capital",
+    "date": "2026-09-30",
+    "source": "https://www.tikr.com/blog/sofi-says-its-2027-plan-needs-no-new-capital-so-why-is-its-capital-ratio-falling"
+   },
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "G",
+     "Manager with a stake (Noto)"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "O",
+     "The founders left"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "Y",
+     "5–10 years"
+    ],
+    [
+     "O",
+     "Many"
+    ],
+    [
+     "O",
+     "The market sets it"
+    ]
+   ],
+   "scores": {
+    "roce": 0.0813,
+    "debt": 9.9873,
+    "mgmt": 6.7,
+    "moat": 3.7,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 38.2655
+  },
+  {
+   "ticker": "NEE",
+   "name": "NextEra Energy",
+   "moat": [
+    "Regulation",
+    "Regulated monopoly in Florida"
+   ],
+   "kind": "ROCE",
+   "ebit": 9.102,
+   "cap": 189.904,
+   "cap_nocash": 187.092,
+   "roce": 4.7929,
+   "roce_nocash": 4.865,
+   "debt": 95.619,
+   "cash": 2.812,
+   "net_debt": 92.807,
+   "ebitda": 16.043,
+   "nd_ebitda": 5.7849,
+   "year": "2025-12",
+   "debt_note": null,
+   "ret": 4.865,
+   "basis": "without cash",
+   "debt_regulated": true,
+   "mgmt_cells": [
+    [
+     "O",
+     "Utility holding"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "O",
+     "Left the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "B",
+     "15+ years"
+    ],
+    [
+     "B",
+     "Monopoly"
+    ],
+    [
+     "Y",
+     "Regulated"
+    ]
+   ],
+   "scores": {
+    "roce": 0.0891,
+    "debt": 4.0616,
+    "mgmt": 3.4,
+    "moat": 7.3,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 37.0543
+  },
+  {
+   "ticker": "FCX",
+   "name": "Freeport-McMoRan",
+   "moat": [
+    "Low costs",
+    "Grasberg, one of the largest copper mines, but copper is a commodity"
+   ],
+   "kind": "ROCE",
+   "ebit": 6.741,
+   "cap": 52.148,
+   "cap_nocash": 48.324,
+   "roce": 12.9267,
+   "roce_nocash": 13.9496,
+   "debt": 10.492,
+   "cash": 3.824,
+   "net_debt": 6.668,
+   "ebitda": 8.985,
+   "nd_ebitda": 0.7421,
+   "year": "2025-12",
+   "debt_note": null,
+   "ret": 13.9496,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "O",
+     "Merger of Freeport and McMoRan"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "O",
+     "Left the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "Y",
+     "Low costs"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "R",
+     "Commodity market"
+    ],
+    [
+     "R",
+     "Commodity"
+    ]
+   ],
+   "scores": {
+    "roce": 1.5664,
+    "debt": 9.2524,
+    "mgmt": 3.4,
+    "moat": 3.2,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 35.6609
+  },
+  {
+   "ticker": "SHEL",
+   "name": "Shell",
+   "moat": [
+    "Scale",
+    "Gas and LNG trading at scale, but oil is a commodity"
+   ],
+   "kind": "ROCE",
+   "ebit": 34.497,
+   "cap": 287.935,
+   "cap_nocash": 258.305,
+   "roce": 11.9808,
+   "roce_nocash": 13.3551,
+   "debt": 75.643,
+   "cash": 29.63,
+   "net_debt": 46.013,
+   "ebitda": 56.664,
+   "nd_ebitda": 0.812,
+   "year": "2025-12",
+   "debt_note": null,
+   "ret": 13.3551,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "O",
+     "Merger of Royal Dutch and Shell"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "O",
+     "Left the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "Y",
+     "Low costs"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "R",
+     "Commodity market"
+    ],
+    [
+     "R",
+     "Commodity"
+    ]
+   ],
+   "scores": {
+    "roce": 1.322,
+    "debt": 9.1497,
+    "mgmt": 3.4,
+    "moat": 3.2,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 34.6517
+  },
+  {
+   "ticker": "XOM",
+   "name": "Exxon Mobil",
+   "moat": [
+    "Scale",
+    "Low costs, but oil is a commodity"
+   ],
+   "kind": "ROCE",
+   "ebit": 41.871,
+   "cap": 376.65,
+   "cap_nocash": 365.969,
+   "roce": 11.1167,
+   "roce_nocash": 11.4411,
+   "debt": 43.537,
+   "cash": 10.681,
+   "net_debt": 32.856,
+   "ebitda": 67.864,
+   "nd_ebitda": 0.4841,
+   "year": "2025-12",
+   "debt_note": "long-term + current borrowings (no total in Yahoo)",
+   "ret": 11.4411,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "D",
+     "Break-up of Standard Oil"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "O",
+     "Left the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "Y",
+     "Low costs"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "R",
+     "Commodity market"
+    ],
+    [
+     "R",
+     "Commodity"
+    ]
+   ],
+   "scores": {
+    "roce": 0.7449,
+    "debt": 9.5399,
+    "mgmt": 4.3,
+    "moat": 3.2,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 34.5671
+  },
+  {
+   "ticker": "CVX",
+   "name": "Chevron",
+   "moat": [
+    "Low costs",
+    "Cheap barrels, but oil is a commodity"
+   ],
+   "kind": "ROCE",
+   "ebit": 20.96,
+   "cap": 290.625,
+   "cap_nocash": 284.328,
+   "roce": 7.212,
+   "roce_nocash": 7.3718,
+   "debt": 40.758,
+   "cash": 6.297,
+   "net_debt": 34.461,
+   "ebitda": 41.417,
+   "nd_ebitda": 0.832,
+   "year": "2025-12",
+   "debt_note": null,
+   "ret": 7.3718,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "D",
+     "Break-up of Standard Oil"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "O",
+     "Left the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "Y",
+     "Low costs"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "R",
+     "Commodity market"
+    ],
+    [
+     "R",
+     "Commodity"
+    ]
+   ],
+   "scores": {
+    "roce": 0.2031,
+    "debt": 9.1181,
+    "mgmt": 4.3,
+    "moat": 3.2,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 32.038
+  },
+  {
+   "ticker": "ANT",
+   "name": "Anthropic",
+   "moat": [
+    "Technology",
+    "Frontier AI models, strong in coding and enterprise, but OpenAI and Google are close and switching models is cheap"
+   ],
+   "kind": "ROCE",
+   "ebit": -6.56,
+   "cap": 21.844,
+   "cap_nocash": 1.567,
+   "roce": -30.0311,
+   "roce_nocash": -418.6343,
+   "debt": 41.794,
+   "cash": 20.277,
+   "net_debt": 21.517,
+   "ebitda": -6.52,
+   "nd_ebitda": null,
+   "year": "2025-12",
+   "debt_note": null,
+   "debt_hand_note": "EBITDA < 0 in 2025: net debt / EBITDA means nothing; the 41.8 bn of debt in the last pre-IPO report -- by hand",
+   "ret": -418.6343,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "B",
+     "Co-founder (Dario Amodei)"
+    ],
+    [
+     "Y",
+     "Amazon and Google hold stakes"
+    ],
+    [
+     "B",
+     "Runs the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "O",
+     "Under 5 years"
+    ],
+    [
+     "Y",
+     "Several strong"
+    ],
+    [
+     "O",
+     "The market sets it"
+    ]
+   ],
+   "scores": {
+    "roce": 0.0,
+    "debt": 5,
+    "mgmt": 7.9,
+    "moat": 3.6,
+    "debt_by_hand": true,
+    "roce_by_hand": false
+   },
+   "total": 31.95
+  },
+  {
+   "ticker": "ABBV",
+   "name": "AbbVie",
+   "moat": [
+    "Patents",
+    "Skyrizi and Rinvoq replaced Humira, but patents run out"
+   ],
+   "kind": "ROCE",
+   "ebit": 9.49,
+   "cap": 90.671,
+   "cap_nocash": 85.414,
+   "roce": 10.4664,
+   "roce_nocash": 11.1106,
+   "debt": 67.496,
+   "cash": 5.257,
+   "net_debt": 62.239,
+   "ebitda": 17.629,
+   "nd_ebitda": 3.5305,
+   "year": "2025-12",
+   "debt_note": null,
+   "ret": 11.1106,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "D",
+     "Spin-off of Abbott"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "O",
+     "Abbott left"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "O",
+     "Under 5 years"
+    ],
+    [
+     "Y",
+     "Several strong"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "scores": {
+    "roce": 0.6724,
+    "debt": 0.4475,
+    "mgmt": 4.3,
+    "moat": 5.1,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 27.3248
+  },
+  {
+   "ticker": "INTC",
+   "name": "Intel",
+   "moat": [
+    "Scale",
+    "Scale in x86, but losing on technology"
+   ],
+   "kind": "ROCE",
+   "ebit": 2.648,
+   "cap": 179.854,
+   "cap_nocash": 142.438,
+   "roce": 1.4723,
+   "roce_nocash": 1.8591,
+   "debt": 46.585,
+   "cash": 37.416,
+   "net_debt": 9.169,
+   "ebitda": 14.354,
+   "nd_ebitda": 0.6388,
+   "year": "2025-12",
+   "debt_note": null,
+   "ret": 1.8591,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "R",
+     "The US government holds ~10%"
+    ],
+    [
+     "O",
+     "Left the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "O",
+     "Scale"
+    ],
+    [
+     "R",
+     "Eroding already"
+    ],
+    [
+     "Y",
+     "Several strong"
+    ],
+    [
+     "O",
+     "The market sets it"
+    ]
+   ],
+   "scores": {
+    "roce": 0.0329,
+    "debt": 9.3834,
+    "mgmt": 1.8,
+    "moat": 1.9,
+    "debt_by_hand": false,
+    "roce_by_hand": false
+   },
+   "total": 23.5402
+  }
+ ],
+ "ru_slide_only": [
+  {
+   "ticker": "SIBN",
+   "name": "Gazprom Neft",
+   "mgmt_cells": [
+    [
+     "R",
+     "Loans-for-shares auction"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "O",
+     "Holding company"
+    ],
+    [
+     "R",
+     "Privatisation"
+    ]
+   ],
+   "mgmt": 0.7
+  },
+  {
+   "ticker": "TATN",
+   "name": "Tatneft",
+   "mgmt_cells": [
+    [
+     "R",
+     "Privatisation"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "R",
+     "State"
+    ],
+    [
+     "R",
+     "State"
+    ]
+   ],
+   "mgmt": 0.0
+  },
+  {
+   "ticker": "TRNFP",
+   "name": "Transneft",
+   "mgmt_cells": [
+    [
+     "R",
+     "Privatisation"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "R",
+     "State"
+    ],
+    [
+     "R",
+     "State"
+    ]
+   ],
+   "mgmt": 0.0
+  }
+ ]
+}

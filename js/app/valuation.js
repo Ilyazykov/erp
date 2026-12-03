@@ -249,6 +249,7 @@ function showTab(id) {
   if (id === 'capital' && mpIsSignedIn) mpRenderCapital();
   if (id === 'capitalbrokers' && mpIsSignedIn) mpRenderCapitalBrokers();
   if (id === 'cryptostrat') mpRenderCryptoStrategy();
+  if (id === 'quality') mpRenderQuality();
   if (id === 'maturities' && mpIsSignedIn) mpRenderMaturities();
   if (id === 'invested' && mpIsSignedIn) mpRenderInvested();
   if (id === 'expenses' && mpIsSignedIn) mpRenderExpenses();
