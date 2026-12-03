@@ -283,7 +283,11 @@ def main():
         out[market] = rows
     out["ru_slide_only"] = [{"ticker": t, "name": c["name"], "mgmt_cells": c["mgmt_cells"], "mgmt": mgmt_from_cells(c["mgmt_cells"], cfg)}
                             for t, c in cfg["ru_slide_only"].items()]
-    OUT.write_text(json.dumps(clean(out), ensure_ascii=False, indent=1) + "\n")
+    out = clean(out)
+    # the date moves only when a number did: no weekly commit of nothing new
+    if old and {**old, "updated": None} == {**out, "updated": None}:
+        out["updated"] = old["updated"]
+    OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
     print("written", OUT)
 
 
