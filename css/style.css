@@ -132,3 +132,5 @@
   .q-G { background: #5ee33f; color: #16180f; }  .q-Y { background: #f6e21b; color: #16180f; }
   .q-O { background: #f2b330; color: #16180f; }  .q-P { background: #7130b3; color: #fff; }
   .q-R { background: #e2231a; color: #fff; }
+  /* a signal to check by hand: amber, to be seen */
+  .q-check { color: #16180f; background: #f2b330; font-size: 0.68rem; font-weight: 600; border-radius: 3px; padding: 0 4px; cursor: help; }

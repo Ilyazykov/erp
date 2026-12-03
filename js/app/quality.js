@@ -42,7 +42,7 @@ function qTotal(d) {
     const w = d.weights[m], p = k => `<br><span class="q-sub">${Math.round(w[k] * 100)}%</span>`;
     return `<div class="section-title">${qMarket(m)}</div>` + qTable(
       ['Company', 'ROCE' + p('roce'), 'Debt' + p('debt'), 'Management' + p('mgmt'), 'Moat' + p('moat'), 'Total'],
-      d[m].map(r => `<tr>${qName(r).replace('</td>', (r.signals || []).length ? ' <span class="q-own" title="' + r.signals.map(x => x.text).join('; ') + '">check</span></td>' : '</td>')}${qScore(r.scores.roce)}${qScore(r.scores.debt)}${qScore(r.scores.mgmt)}${qScore(r.scores.moat)}<td><b>${Math.round(r.total)}</b></td></tr>`));
+      d[m].map(r => `<tr>${qName(r).replace('</td>', (r.signals || []).length ? ' <span class="q-check" title="' + r.signals.map(x => x.text.replace(/"/g, '&quot;')).join('; ') + '">check</span></td>' : '</td>')}${qScore(r.scores.roce)}${qScore(r.scores.debt)}${qScore(r.scores.mgmt)}${qScore(r.scores.moat)}<td><b>${Math.round(r.total)}</b></td></tr>`));
   }).join('');
 }
 
