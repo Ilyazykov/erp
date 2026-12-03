@@ -149,7 +149,7 @@ function qMoat(d) {
 function qPolitics(d) {
   const head = ['Company', 'The fighting stops<br><span class="q-sub">40%</span>', 'Key rate and risk premium falling<br><span class="q-sub">35%</span>',
     'Sanctions lifted<br><span class="q-sub">15%</span>', 'Western competitors back<br><span class="q-sub">10%</span>', 'Score'];
-  return `<p class="note">Russia only, 25% of the total: a bet on the end of the war and of the sanctions, not quality. By hand, a colour each (blue 1 … red 0).</p>`
+  return `<p class="note">Russia only, 35% of the total: a bet on the end of the war and of the sanctions, not quality. By hand, a colour each (blue 1 … red 0).</p>`
     + `<div class="section-title">Russia</div>` + qTable(head, [...d.ru].filter(r => r.politics_cells).sort((a, b) => b.scores.politics - a.scores.politics).map(r =>
       `<tr>${qName(r)}${r.politics_cells.map(([c, t]) => `<td class="q-cell q-${c}">${t}</td>`).join('')}<td><b>${qNum(r.scores.politics)}</b></td></tr>`));
 }
@@ -196,7 +196,7 @@ async function mpRenderQuality() {
     document.querySelectorAll('#quality_views .btn').forEach(b => b.addEventListener('click', () => { qualityView = b.dataset.view; qDraw(); }));
     const views = document.getElementById('quality_views');
     views.insertAdjacentHTML('beforeend', `<label style="margin-left:12px" title="A hired CEO 8+ years at the helm with a ROCE / ROE score 8+ (yellow), or one who rebuilt the company and runs it like an owner (green: Gref at Sber, Nadella at Microsoft…), instead of red for who runs it. Off: the lecture's rule as it is."><input type="checkbox" id="quality_long_ceo"${qualityLongCeo ? ' checked' : ''}> count long-serving CEOs with results</label>`);
-    views.insertAdjacentHTML('beforeend', `<label style="margin-left:12px" title="Russia: the end of the war and of the sanctions, 25% of the total. Off: Russia's weights as before it (ROCE 35, moat 25, management 20, debt 20)."><input type="checkbox" id="quality_politics"${qualityPolitics ? ' checked' : ''}> count politics (Russia)</label>`);
+    views.insertAdjacentHTML('beforeend', `<label style="margin-left:12px" title="Russia: the end of the war and of the sanctions, 35% of the total. Off: Russia's weights as before it (ROCE 35, moat 25, management 20, debt 20)."><input type="checkbox" id="quality_politics"${qualityPolitics ? ' checked' : ''}> count politics (Russia)</label>`);
     document.getElementById('quality_politics').addEventListener('change', e => {
       qualityPolitics = e.target.checked;
       try { localStorage.setItem('quality_politics', qualityPolitics ? '1' : '0'); } catch (err) { /* no storage */ }
