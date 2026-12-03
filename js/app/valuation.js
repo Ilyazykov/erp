@@ -912,7 +912,10 @@ function ruZRows() {
     .map(k => ({ ticker: k.slice(0, -2), date: last.date || '', z_score: last[k] }));
   const v = (ruRaw.vkcoRows || []).filter(r => r.z_score !== '' && r.z_score != null).pop();
   if (v) out.push({ ticker: 'VKCO', date: v.date || '', z_score: v.z_score });
-  return out;
+  // the rest of the quality rating's Russian companies: ru_zscore.py's (annual figures; the latest month with one)
+  const have = new Set(out.map(r => r.ticker)), latest = {};
+  (ruRaw.ruZ || []).forEach(r => { if (!have.has(r.ticker) && r.z_score !== '' && r.z_score != null && (!latest[r.ticker] || r.date > latest[r.ticker].date)) latest[r.ticker] = r; });
+  return out.concat(Object.values(latest));
 }
 const ruSelectionOn = () => { try { return localStorage.getItem('ru_use_selection') === '1'; } catch (e) { return false; } };
 // the checkbox: the stocks from Stock quality's Russian selection, the funds at their base, or today's base
@@ -922,6 +925,7 @@ async function ruUseSelection(on) {
   if (on) {
     if (!qualityData) qualityData = await (await fetch('data/quality_rating.json', { cache: 'no-cache' })).json();
     await qrLoadBase();
+    if (!ruRaw.ruZ) ruRaw.ruZ = await fetchCsv(`${DATA_DIR}/ru_zscore.csv`).catch(() => []);
     const c = qrCompute(qualityData);
     const funds = ruRaw.targetWeightsData.weights.filter(r => RU_SECTORS_BASE.Funds.includes(r.ticker)).map(r => [r.ticker, r.base]);
     const fundTotal = funds.reduce((a, [, w]) => a + w, 0);

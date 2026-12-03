@@ -35,6 +35,9 @@ jobs:
       - name: Update VKCO experimental Z-score (not part of the portfolio)
         run: python erp_valuation/vkco_zscore_experiment.py
 
+      - name: Update the Z-score of the quality rating's other Russian companies (the RU Stocks checkbox)
+        run: python erp_valuation/ru_zscore.py
+
       - name: Update US stocks experimental Z-score (not part of the portfolio)
         run: python erp_valuation/us_zscore.py
 
