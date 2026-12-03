@@ -1142,6 +1142,436 @@
       "capital_nocash": 19121.0
      }
     }
+   },
+   "TRNFP": {
+    "year": "2025",
+    "operating_income": 249.7,
+    "net_assets": 2924.0,
+    "debt": 207.0,
+    "net_debt": -284.9,
+    "ebitda": 584.6,
+    "roe": 10.0,
+    "net_income": 292.0,
+    "revenue": 1440.0,
+    "hist": {
+     "2025": {
+      "revenue": 1440.0,
+      "ebit": 249.7,
+      "capital": 3131.0,
+      "capital_nocash": 2639.1
+     },
+     "2024": {
+      "revenue": 1424.0,
+      "ebit": 282.2,
+      "capital": 3133.9,
+      "capital_nocash": 2619.0
+     },
+     "2023": {
+      "revenue": 1331.0,
+      "ebit": 309.7,
+      "capital": 3035.2,
+      "capital_nocash": 2542.3
+     },
+     "2022": {
+      "revenue": 1205.0,
+      "ebit": 298.1,
+      "capital": 2915.0,
+      "capital_nocash": 2450.4
+     },
+     "2021": {
+      "revenue": 1106.0,
+      "ebit": 256.4,
+      "capital": 0,
+      "capital_nocash": 0.0
+     }
+    }
+   },
+   "SMLT": {
+    "year": "2025",
+    "operating_income": 99.6,
+    "net_assets": 26.7,
+    "debt": 749.1,
+    "net_debt": 373.2,
+    "ebitda": 125.2,
+    "roe": -6.5,
+    "net_income": -1.73,
+    "revenue": 366.8,
+    "hist": {
+     "2025": {
+      "revenue": 366.8,
+      "ebit": 99.6,
+      "capital": 775.8,
+      "capital_nocash": 399.9
+     },
+     "2024": {
+      "revenue": 339.1,
+      "ebit": 81.3,
+      "capital": 670.2,
+      "capital_nocash": 320.3
+     },
+     "2023": {
+      "revenue": 256.1,
+      "ebit": 71.3,
+      "capital": 529.7,
+      "capital_nocash": 217.2
+     },
+     "2022": {
+      "revenue": 172.2,
+      "ebit": 40.1,
+      "capital": 300.3,
+      "capital_nocash": 38.0
+     },
+     "2021": {
+      "revenue": 93.0,
+      "ebit": 17.8,
+      "capital": 143.8,
+      "capital_nocash": 2.46
+     }
+    }
+   },
+   "AFKS": {
+    "year": "2025",
+    "operating_income": 134.0,
+    "net_assets": -172.8,
+    "debt": 1550.0,
+    "net_debt": 1434.0,
+    "ebitda": 306.2,
+    "roe": 128.6,
+    "net_income": -222.2,
+    "revenue": 1332.0,
+    "hist": {
+     "2025": {
+      "revenue": 1332.0,
+      "ebit": 134.0,
+      "capital": 1377.2,
+      "capital_nocash": 1261.2
+     },
+     "2024": {
+      "revenue": 1230.0,
+      "ebit": 165.6,
+      "capital": 1496.0,
+      "capital_nocash": 1338.0
+     },
+     "2023": {
+      "revenue": 1046.0,
+      "ebit": 115.5,
+      "capital": 1265.3,
+      "capital_nocash": 1128.3
+     },
+     "2022": {
+      "revenue": 912.7,
+      "ebit": 161.3,
+      "capital": 1166.2,
+      "capital_nocash": 1031.9
+     },
+     "2021": {
+      "revenue": 773.2,
+      "ebit": 155.8,
+      "capital": 936.5,
+      "capital_nocash": 854.6
+     }
+    }
+   },
+   "RUAL": {
+    "year": "2025",
+    "operating_income": 10.5,
+    "net_assets": 917.3,
+    "debt": 751.1,
+    "net_debt": 622.3,
+    "ebitda": 88.1,
+    "roe": -7.2,
+    "net_income": -65.8,
+    "revenue": 1239.0,
+    "hist": {
+     "2025": {
+      "revenue": 1239.0,
+      "ebit": 10.5,
+      "capital": 1668.4,
+      "capital_nocash": 1539.6
+     },
+     "2024": {
+      "revenue": 1101.0,
+      "ebit": 33.5,
+      "capital": 1743.5,
+      "capital_nocash": 1606.5
+     },
+     "2023": {
+      "revenue": 1041.0,
+      "ebit": -6.7,
+      "capital": 1693.5,
+      "capital_nocash": 1506.3
+     },
+     "2022": {
+      "revenue": 957.9,
+      "ebit": 90.2,
+      "capital": 1530.9,
+      "capital_nocash": 1306.1
+     },
+     "2021": {
+      "revenue": 883.7,
+      "ebit": 150.0,
+      "capital": 1275.6,
+      "capital_nocash": 1128.2
+     }
+    }
+   },
+   "MTLR": {
+    "year": "2025",
+    "operating_income": -33.2,
+    "net_assets": -195.5,
+    "debt": 246.8,
+    "net_debt": 246.3,
+    "ebitda": 7.73,
+    "roe": 40.2,
+    "net_income": -78.6,
+    "revenue": 287.0,
+    "hist": {
+     "2025": {
+      "revenue": 287.0,
+      "ebit": -33.2,
+      "capital": 51.3,
+      "capital_nocash": 50.8
+     },
+     "2024": {
+      "revenue": 387.5,
+      "ebit": 14.2,
+      "capital": 113.3,
+      "capital_nocash": 112.5
+     },
+     "2023": {
+      "revenue": 405.9,
+      "ebit": 64.9,
+      "capital": 155.0,
+      "capital_nocash": 147.8
+     },
+     "2022": {
+      "revenue": 434.1,
+      "ebit": 97.3,
+      "capital": 140.8,
+      "capital_nocash": 117.1
+     },
+     "2021": {
+      "revenue": 402.1,
+      "ebit": 102.7,
+      "capital": 120.6,
+      "capital_nocash": 102.9
+     }
+    }
+   },
+   "SGZH": {
+    "year": "2025",
+    "operating_income": -50.6,
+    "net_assets": 0.236,
+    "debt": 70.1,
+    "net_debt": 67.0,
+    "ebitda": -36.1,
+    "roe": -37432.2,
+    "net_income": -88.3,
+    "revenue": 89.2,
+    "hist": {
+     "2025": {
+      "revenue": 89.2,
+      "ebit": -50.6,
+      "capital": 70.336,
+      "capital_nocash": 67.236
+     },
+     "2024": {
+      "revenue": 101.9,
+      "ebit": -4.16,
+      "capital": 153.5,
+      "capital_nocash": 148.9
+     },
+     "2023": {
+      "revenue": 88.5,
+      "ebit": -4.3,
+      "capital": 156.6,
+      "capital_nocash": 145.9
+     },
+     "2022": {
+      "revenue": 96.9,
+      "ebit": 9.0,
+      "capital": 165.9,
+      "capital_nocash": 143.1
+     },
+     "2021": {
+      "revenue": 92.4,
+      "ebit": 22.4,
+      "capital": 119.9,
+      "capital_nocash": 107.3
+     }
+    }
+   },
+   "ETLN": {
+    "year": "2025",
+    "operating_income": 25.4,
+    "net_assets": 23.1,
+    "debt": 222.5,
+    "net_debt": 108.3,
+    "ebitda": 29.8,
+    "roe": -96.6,
+    "net_income": -22.3,
+    "revenue": 153.6,
+    "hist": {
+     "2025": {
+      "revenue": 153.6,
+      "ebit": 25.4,
+      "capital": 245.6,
+      "capital_nocash": 131.4
+     },
+     "2024": {
+      "revenue": 131.0,
+      "ebit": 23.7,
+      "capital": 240.6,
+      "capital_nocash": 124.0
+     },
+     "2023": {
+      "revenue": 88.8,
+      "ebit": 11.9,
+      "capital": 189.5,
+      "capital_nocash": 102.4
+     },
+     "2022": {
+      "revenue": 80.6,
+      "ebit": 25.1,
+      "capital": 167.3,
+      "capital_nocash": 83.12
+     },
+     "2021": {
+      "revenue": 87.1,
+      "ebit": 13.3,
+      "capital": 144.8,
+      "capital_nocash": 40.5
+     }
+    }
+   },
+   "RTKM": {
+    "year": "2025",
+    "operating_income": 149.4,
+    "net_assets": 222.4,
+    "debt": 572.2,
+    "net_debt": 546.0,
+    "ebitda": 331.0,
+    "roe": 5.1,
+    "net_income": 11.4,
+    "revenue": 872.8,
+    "hist": {
+     "2025": {
+      "revenue": 872.8,
+      "ebit": 149.4,
+      "capital": 794.6,
+      "capital_nocash": 768.4
+     },
+     "2024": {
+      "revenue": 780.0,
+      "ebit": 124.4,
+      "capital": 790.8,
+      "capital_nocash": 744.4
+     },
+     "2023": {
+      "revenue": 707.8,
+      "ebit": 119.3,
+      "capital": 709.9,
+      "capital_nocash": 665.3
+     },
+     "2022": {
+      "revenue": 627.1,
+      "ebit": 96.2,
+      "capital": 649.0,
+      "capital_nocash": 596.7
+     },
+     "2021": {
+      "revenue": 580.1,
+      "ebit": 73.7,
+      "capital": 631.9,
+      "capital_nocash": 582.3
+     }
+    }
+   },
+   "LSRG": {
+    "year": "2025",
+    "operating_income": 58.9,
+    "net_assets": 133.4,
+    "debt": 364.1,
+    "net_debt": 118.9,
+    "ebitda": 68.4,
+    "roe": 8.1,
+    "net_income": 10.8,
+    "revenue": 252.1,
+    "hist": {
+     "2025": {
+      "revenue": 252.1,
+      "ebit": 58.9,
+      "capital": 497.5,
+      "capital_nocash": 252.3
+     },
+     "2024": {
+      "revenue": 239.2,
+      "ebit": 65.8,
+      "capital": 397.4,
+      "capital_nocash": 213.2
+     },
+     "2023": {
+      "revenue": 236.2,
+      "ebit": 62.5,
+      "capital": 342.7,
+      "capital_nocash": 170.2
+     },
+     "2022": {
+      "revenue": 139.7,
+      "ebit": 34.4,
+      "capital": 311.8,
+      "capital_nocash": 210.2
+     },
+     "2021": {
+      "revenue": 130.5,
+      "ebit": 31.7,
+      "capital": 262.1,
+      "capital_nocash": 161.6
+     }
+    }
+   },
+   "AFLT": {
+    "year": "2025",
+    "operating_income": 138.6,
+    "net_assets": 66.5,
+    "debt": 609.4,
+    "net_debt": 535.5,
+    "ebitda": 185.0,
+    "roe": 34.0,
+    "net_income": 22.6,
+    "revenue": 902.3,
+    "hist": {
+     "2025": {
+      "revenue": 902.3,
+      "ebit": 138.6,
+      "capital": 675.9,
+      "capital_nocash": 602.0
+     },
+     "2024": {
+      "revenue": 856.8,
+      "ebit": 99.5,
+      "capital": 647.3,
+      "capital_nocash": 541.9
+     },
+     "2023": {
+      "revenue": 612.2,
+      "ebit": 182.3,
+      "capital": 661.8,
+      "capital_nocash": 544.8
+     },
+     "2022": {
+      "revenue": 413.3,
+      "ebit": -13.4,
+      "capital": 520.2,
+      "capital_nocash": 412.2
+     },
+     "2021": {
+      "revenue": 491.7,
+      "ebit": -5.02,
+      "capital": 659.8,
+      "capital_nocash": 566.0
+     }
+    }
    }
   },
   "us": {
@@ -1154,8 +1584,8 @@
     "TotalDebt": 11.04,
     "Goodwill": 20.832,
     "StockholdersEquity": 157.293,
-    "GoodwillAndOtherIntangibleAssets": 24.138,
     "GrossProfit": 153.463,
+    "GoodwillAndOtherIntangibleAssets": 24.138,
     "CurrentLiabilities": 32.163,
     "EBIT": 141.709,
     "EBITDA": 144.552,
@@ -1166,29 +1596,37 @@
       "revenue": 26.974,
       "gross": 15.356,
       "ebit": 4.443,
-      "capital": 28.571,
-      "capital_nocash": 15.275
+      "capital": 34.619,
+      "capital_nocash": 21.323,
+      "gw_all": 6.048,
+      "gw": 4.372
      },
      "2024": {
       "revenue": 60.922,
       "gross": 44.301,
       "ebit": 34.075,
-      "capital": 49.555,
-      "capital_nocash": 23.571
+      "capital": 55.097,
+      "capital_nocash": 29.113,
+      "gw_all": 5.542,
+      "gw": 4.43
      },
      "2025": {
       "revenue": 130.497,
       "gross": 97.858,
       "ebit": 84.273,
-      "capital": 87.559,
-      "capital_nocash": 44.349
+      "capital": 93.554,
+      "capital_nocash": 50.344,
+      "gw_all": 5.995,
+      "gw": 5.188
      },
      "2026": {
       "revenue": 215.938,
       "gross": 153.463,
       "ebit": 141.709,
-      "capital": 150.502,
-      "capital_nocash": 87.946
+      "capital": 174.64,
+      "capital_nocash": 112.084,
+      "gw_all": 24.138,
+      "gw": 20.832
      }
     },
     "currency": "USD"
@@ -1198,14 +1636,14 @@
     "EBITDA": 105.713,
     "StockholdersEquity": 217.243,
     "GoodwillAndOtherIntangibleAssets": 28.226,
-    "Goodwill": 24.534,
     "TotalAssets": 366.021,
-    "TotalRevenue": 200.966,
+    "Goodwill": 24.534,
     "CurrentDebtAndCapitalLeaseObligation": 2.213,
+    "TotalRevenue": 200.966,
     "CashCashEquivalentsAndShortTermInvestments": 81.592,
     "NetIncome": 60.458,
-    "TotalDebt": 83.897,
     "LongTermDebtAndCapitalLeaseObligation": 81.684,
+    "TotalDebt": 83.897,
     "CurrentLiabilities": 41.836,
     "GrossProfit": 164.791,
     "EBIT": 87.097,
@@ -1214,29 +1652,37 @@
       "revenue": 116.609,
       "gross": 91.36,
       "ebit": 29.004,
-      "capital": 137.498,
-      "capital_nocash": 96.76
+      "capital": 158.701,
+      "capital_nocash": 117.963,
+      "gw_all": 21.203,
+      "gw": 20.306
      },
      "2023": {
       "revenue": 134.902,
       "gross": 108.943,
       "ebit": 47.874,
-      "capital": 176.221,
-      "capital_nocash": 110.818
+      "capital": 197.663,
+      "capital_nocash": 132.26,
+      "gw_all": 21.442,
+      "gw": 20.654
      },
      "2024": {
       "revenue": 164.501,
       "gross": 134.34,
       "ebit": 71.378,
-      "capital": 220.889,
-      "capital_nocash": 143.074
+      "capital": 242.458,
+      "capital_nocash": 164.643,
+      "gw_all": 21.569,
+      "gw": 20.654
      },
      "2025": {
       "revenue": 200.966,
       "gross": 164.791,
       "ebit": 87.097,
-      "capital": 295.959,
-      "capital_nocash": 214.367
+      "capital": 324.185,
+      "capital_nocash": 242.593,
+      "gw_all": 28.226,
+      "gw": 24.534
      }
     },
     "currency": "USD"
@@ -1244,47 +1690,55 @@
    "CPRT": {
     "end": "2026-07-31",
     "NetIncome": 1.4843,
-    "Goodwill": 0.5113,
     "TotalAssets": 10.0278,
+    "Goodwill": 0.5113,
     "LongTermDebtAndCapitalLeaseObligation": 0.0732,
     "EBIT": 1.6526,
     "GrossProfit": 2.0839,
-    "CurrentLiabilities": 0.7037,
     "StockholdersEquity": 9.0973,
+    "CurrentLiabilities": 0.7037,
     "TotalDebt": 0.0884,
     "GoodwillAndOtherIntangibleAssets": 0.5618,
     "EBITDA": 1.8911,
     "CashCashEquivalentsAndShortTermInvestments": 4.4898,
-    "TotalRevenue": 4.6662,
     "CurrentDebtAndCapitalLeaseObligation": 0.0152,
+    "TotalRevenue": 4.6662,
     "hist": {
      "2023": {
       "revenue": 3.8695,
       "gross": 1.737,
       "ebit": 1.4866,
-      "capital": 5.7881,
-      "capital_nocash": 3.4241
+      "capital": 6.2451,
+      "capital_nocash": 3.8811,
+      "gw_all": 0.457,
+      "gw": 0.3943
      },
      "2024": {
       "revenue": 4.2368,
       "gross": 1.9073,
       "ebit": 1.572,
-      "capital": 7.2112,
-      "capital_nocash": 3.789
+      "capital": 7.7992,
+      "capital_nocash": 4.377,
+      "gw_all": 0.588,
+      "gw": 0.5139
      },
      "2025": {
       "revenue": 4.647,
       "gross": 2.0996,
       "ebit": 1.6967,
-      "capital": 8.827,
-      "capital_nocash": 4.0379
+      "capital": 9.4076,
+      "capital_nocash": 4.6186,
+      "gw_all": 0.5806,
+      "gw": 0.5178
      },
      "2026": {
       "revenue": 4.6662,
       "gross": 2.0839,
       "ebit": 1.6526,
-      "capital": 8.7623,
-      "capital_nocash": 4.2725
+      "capital": 9.3241,
+      "capital_nocash": 4.8343,
+      "gw_all": 0.5618,
+      "gw": 0.5113
      }
     },
     "currency": "USD"
@@ -1292,47 +1746,55 @@
    "VEEV": {
     "end": "2026-01-31",
     "EBIT": 0.9164,
-    "EBITDA": 0.9543,
     "StockholdersEquity": 7.2148,
+    "EBITDA": 0.9543,
     "CurrentLiabilities": 1.6371,
-    "CashCashEquivalentsAndShortTermInvestments": 6.5608,
     "GrossProfit": 2.4133,
+    "CashCashEquivalentsAndShortTermInvestments": 6.5608,
     "CurrentDebtAndCapitalLeaseObligation": 0.0122,
     "GoodwillAndOtherIntangibleAssets": 0.4702,
     "LongTermDebtAndCapitalLeaseObligation": 0.0837,
     "NetIncome": 0.9089,
-    "TotalDebt": 0.0959,
     "TotalRevenue": 3.1953,
-    "Goodwill": 0.4399,
+    "TotalDebt": 0.0959,
     "TotalAssets": 8.9793,
+    "Goodwill": 0.4399,
     "hist": {
      "2023": {
       "revenue": 2.1551,
       "gross": 1.5457,
       "ebit": 0.4591,
-      "capital": 3.2751,
-      "capital_nocash": 0.1725
+      "capital": 3.7975,
+      "capital_nocash": 0.6949,
+      "gw_all": 0.5224,
+      "gw": 0.4399
      },
      "2024": {
       "revenue": 2.3637,
       "gross": 1.6864,
       "ebit": 0.4293,
-      "capital": 4.2291,
-      "capital_nocash": 0.2014
+      "capital": 4.732,
+      "capital_nocash": 0.7043,
+      "gw_all": 0.5029,
+      "gw": 0.4399
      },
      "2025": {
       "revenue": 2.7466,
       "gross": 2.047,
       "ebit": 0.6914,
-      "capital": 5.457,
-      "capital_nocash": 0.3068
+      "capital": 5.9414,
+      "capital_nocash": 0.7911,
+      "gw_all": 0.4843,
+      "gw": 0.4399
      },
      "2026": {
       "revenue": 3.1953,
       "gross": 2.4133,
       "ebit": 0.9164,
-      "capital": 6.8721,
-      "capital_nocash": 0.3113
+      "capital": 7.3423,
+      "capital_nocash": 0.7815,
+      "gw_all": 0.4702,
+      "gw": 0.4399
      }
     },
     "currency": "USD"
@@ -1343,44 +1805,52 @@
     "LongTermDebtAndCapitalLeaseObligation": 47.599,
     "EBIT": 168.985,
     "GrossProfit": 225.465,
-    "CurrentLiabilities": 168.825,
     "StockholdersEquity": 442.387,
+    "CurrentLiabilities": 168.825,
     "TotalDebt": 56.826,
     "CashCashEquivalentsAndShortTermInvestments": 76.651,
     "TotalAssets": 758.376,
-    "Goodwill": 119.651,
     "EBITDA": 207.519,
+    "Goodwill": 119.651,
     "GoodwillAndOtherIntangibleAssets": 138.26,
-    "TotalRevenue": 331.839,
     "CurrentDebtAndCapitalLeaseObligation": 9.227,
+    "TotalRevenue": 331.839,
     "hist": {
      "2023": {
       "revenue": 211.915,
       "gross": 146.052,
       "ebit": 91.279,
-      "capital": 230.575,
-      "capital_nocash": 119.319
+      "capital": 307.827,
+      "capital_nocash": 196.571,
+      "gw_all": 77.252,
+      "gw": 67.886
      },
      "2024": {
       "revenue": 245.122,
       "gross": 171.008,
       "ebit": 110.722,
-      "capital": 240.06,
-      "capital_nocash": 164.529
+      "capital": 386.877,
+      "capital_nocash": 311.346,
+      "gw_all": 146.817,
+      "gw": 119.22
      },
      "2025": {
       "revenue": 281.724,
       "gross": 193.893,
       "ebit": 126.012,
-      "capital": 335.672,
-      "capital_nocash": 241.117
+      "capital": 477.785,
+      "capital_nocash": 383.23,
+      "gw_all": 142.113,
+      "gw": 119.509
      },
      "2026": {
       "revenue": 331.839,
       "gross": 225.465,
       "ebit": 168.985,
-      "capital": 451.291,
-      "capital_nocash": 374.64
+      "capital": 589.551,
+      "capital_nocash": 512.9,
+      "gw_all": 138.26,
+      "gw": 119.651
      }
     },
     "currency": "USD"
@@ -1405,36 +1875,46 @@
       "revenue": 282.836,
       "gross": 156.633,
       "ebit": 71.685,
-      "capital": 267.004,
-      "capital_nocash": 153.242
+      "capital": 295.964,
+      "capital_nocash": 182.202,
+      "gw_all": 28.96,
+      "gw": 28.96
      },
      "2023": {
       "revenue": 307.394,
       "gross": 174.062,
       "ebit": 86.025,
-      "capital": 291.38,
-      "capital_nocash": 180.464
+      "capital": 320.578,
+      "capital_nocash": 209.662,
+      "gw_all": 29.198,
+      "gw": 29.198
      },
      "2024": {
       "revenue": 350.018,
       "gross": 203.712,
       "ebit": 120.083,
-      "capital": 329.249,
-      "capital_nocash": 233.592
+      "capital": 361.134,
+      "capital_nocash": 265.477,
+      "gw_all": 31.885,
+      "gw": 31.885
      },
      "2025": {
       "revenue": 402.836,
       "gross": 240.301,
       "ebit": 159.562,
-      "capital": 459.156,
-      "capital_nocash": 332.313
+      "capital": 492.536,
+      "capital_nocash": 365.693,
+      "gw_all": 33.38,
+      "gw": 33.38
      },
      "2021": {
       "revenue": null,
       "gross": null,
       "ebit": null,
       "capital": null,
-      "capital_nocash": null
+      "capital_nocash": null,
+      "gw_all": 0,
+      "gw": 0
      }
     },
     "currency": "USD"
@@ -1443,46 +1923,54 @@
     "end": "2025-12-31",
     "TotalDebt": 4.3909,
     "CurrentLiabilities": 24.2639,
-    "Goodwill": 4.5886,
-    "TotalAssets": 50.5666,
     "LongTermDebtAndCapitalLeaseObligation": 2.709,
+    "TotalAssets": 50.5666,
+    "Goodwill": 4.5886,
     "EBITDA": 12.5503,
     "CashCashEquivalentsAndShortTermInvestments": 13.3219,
-    "TotalRevenue": 32.6673,
     "CurrentDebtAndCapitalLeaseObligation": 1.6819,
+    "TotalRevenue": 32.6673,
     "StockholdersEquity": 19.6122,
     "GrossProfit": 17.258,
-    "GoodwillAndOtherIntangibleAssets": 5.1287,
     "EBIT": 11.5244,
+    "GoodwillAndOtherIntangibleAssets": 5.1287,
     "NetIncome": 9.6094,
     "hist": {
      "2022": {
       "revenue": 21.1734,
       "gross": 10.7001,
       "ebit": 6.5169,
-      "capital": 12.9188,
-      "capital_nocash": 5.5428
+      "capital": 18.3168,
+      "capital_nocash": 10.9408,
+      "gw_all": 5.398,
+      "gw": 4.5556
      },
      "2023": {
       "revenue": 27.5585,
       "gross": 14.1361,
       "ebit": 9.2362,
-      "capital": 18.3525,
-      "capital_nocash": 11.3424
+      "capital": 23.6828,
+      "capital_nocash": 16.6727,
+      "gw_all": 5.3303,
+      "gw": 4.5886
      },
      "2024": {
       "revenue": 28.2629,
       "gross": 14.492,
       "ebit": 9.205,
-      "capital": 23.3283,
-      "capital_nocash": 10.587
+      "capital": 28.5382,
+      "capital_nocash": 15.7969,
+      "gw_all": 5.2099,
+      "gw": 4.5886
      },
      "2025": {
       "revenue": 32.6673,
       "gross": 17.258,
       "ebit": 11.5244,
-      "capital": 21.174,
-      "capital_nocash": 7.8521
+      "capital": 26.3027,
+      "capital_nocash": 12.9808,
+      "gw_all": 5.1287,
+      "gw": 4.5886
      }
     },
     "currency": "EUR"
@@ -1492,45 +1980,53 @@
     "CashCashEquivalentsAndShortTermInvestments": 3128.0681,
     "CurrentDebtAndCapitalLeaseObligation": 136.9257,
     "Goodwill": 5.8911,
-    "GoodwillAndOtherIntangibleAssets": 24.9526,
     "StockholdersEquity": 5355.0387,
+    "GoodwillAndOtherIntangibleAssets": 24.9526,
     "GrossProfit": 2281.294,
     "CurrentLiabilities": 1522.414,
-    "EBIT": 2054.0251,
     "NetIncome": 1697.604,
+    "EBIT": 2054.0251,
     "TotalDebt": 1064.5827,
     "TotalRevenue": 3809.0543,
-    "TotalAssets": 7932.8425,
     "LongTermDebtAndCapitalLeaseObligation": 927.657,
+    "TotalAssets": 7932.8425,
     "EBITDA": 2742.1215,
     "hist": {
      "2022": {
       "revenue": 2263.8913,
       "gross": 1348.3548,
       "ebit": 1155.8222,
-      "capital": 3951.8963,
-      "capital_nocash": 2365.5253
+      "capital": 3977.8955,
+      "capital_nocash": 2391.5245,
+      "gw_all": 25.9992,
+      "gw": 5.7918
      },
      "2023": {
       "revenue": 2161.7358,
       "gross": 1175.1106,
       "ebit": 991.3159,
-      "capital": 4566.6248,
-      "capital_nocash": 2852.6471
+      "capital": 4589.3915,
+      "capital_nocash": 2875.4138,
+      "gw_all": 22.7667,
+      "gw": 5.7964
      },
      "2024": {
       "revenue": 2894.3077,
       "gross": 1624.3536,
       "ebit": 1416.3354,
-      "capital": 5356.8263,
-      "capital_nocash": 2872.0191
+      "capital": 5383.1088,
+      "capital_nocash": 2898.3016,
+      "gw_all": 26.2825,
+      "gw": 6.0709
      },
      "2025": {
       "revenue": 3809.0543,
       "gross": 2281.294,
       "ebit": 2054.0251,
-      "capital": 6385.4759,
-      "capital_nocash": 3257.4078
+      "capital": 6410.4285,
+      "capital_nocash": 3282.3604,
+      "gw_all": 24.9526,
+      "gw": 5.8911
      }
     },
     "currency": "TWD"
@@ -1542,41 +2038,49 @@
     "TotalAssets": 89.045,
     "CurrentLiabilities": 43.952,
     "TotalDebt": 8.576,
-    "EBITDA": 15.07,
     "EBIT": 12.396,
+    "EBITDA": 15.07,
     "GrossProfit": 38.875,
     "StockholdersEquity": 35.803,
     "CashCashEquivalentsAndShortTermInvestments": 21.301,
-    "TotalRevenue": 303.154,
     "CurrentDebtAndCapitalLeaseObligation": 2.248,
+    "TotalRevenue": 303.154,
     "hist": {
      "2023": {
       "revenue": 242.29,
       "gross": 29.704,
       "ebit": 8.647,
       "capital": 35.411,
-      "capital_nocash": 20.177
+      "capital_nocash": 20.177,
+      "gw_all": 0,
+      "gw": 0
      },
      "2024": {
       "revenue": 254.453,
       "gross": 32.095,
       "ebit": 9.909,
       "capital": 34.367,
-      "capital_nocash": 23.223
+      "capital_nocash": 23.223,
+      "gw_all": 0,
+      "gw": 0
      },
      "2025": {
       "revenue": 275.235,
       "gross": 35.349,
       "ebit": 10.972,
       "capital": 39.991,
-      "capital_nocash": 24.707
+      "capital_nocash": 24.707,
+      "gw_all": 0,
+      "gw": 0
      },
      "2026": {
       "revenue": 303.154,
       "gross": 38.875,
       "ebit": 12.396,
       "capital": 45.093,
-      "capital_nocash": 23.792
+      "capital_nocash": 23.792,
+      "gw_all": 0,
+      "gw": 0
      }
     },
     "currency": "USD"
@@ -1584,58 +2088,66 @@
    "VRTX": {
     "end": "2025-12-31",
     "CurrentDebtAndCapitalLeaseObligation": 0.0773,
-    "Goodwill": 1.088,
     "CashCashEquivalentsAndShortTermInvestments": 6.6081,
-    "TotalAssets": 25.643,
+    "Goodwill": 1.088,
     "EBIT": 4.6565,
+    "TotalAssets": 25.643,
     "NetIncome": 3.9532,
     "TotalRevenue": 12.0013,
     "GoodwillAndOtherIntangibleAssets": 1.5122,
     "TotalDebt": 2.0305,
     "CurrentLiabilities": 3.8612,
-    "EBITDA": 4.8663,
-    "GrossProfit": 10.35,
     "StockholdersEquity": 18.6658,
+    "GrossProfit": 10.35,
+    "EBITDA": 4.8663,
     "LongTermDebtAndCapitalLeaseObligation": 1.9532,
     "hist": {
      "2022": {
       "revenue": 8.9307,
       "gross": 7.8504,
       "ebit": 4.2872,
-      "capital": 13.7172,
-      "capital_nocash": 2.9387
+      "capital": 15.4088,
+      "capital_nocash": 4.6303,
+      "gw_all": 1.6916,
+      "gw": 1.088
      },
      "2023": {
       "revenue": 9.8692,
       "gross": 8.607,
       "ebit": 4.4239,
-      "capital": 17.2549,
-      "capital_nocash": 6.0366
+      "capital": 19.1828,
+      "capital_nocash": 7.9645,
+      "gw_all": 1.9279,
+      "gw": 1.088
      },
      "2024": {
       "revenue": 11.0201,
       "gross": 9.4896,
       "ebit": 0.2791,
-      "capital": 17.0547,
-      "capital_nocash": 10.9388
+      "capital": 18.9686,
+      "capital_nocash": 12.8527,
+      "gw_all": 1.9139,
+      "gw": 1.088
      },
      "2025": {
       "revenue": 12.0013,
       "gross": 10.35,
       "ebit": 4.6565,
-      "capital": 20.2696,
-      "capital_nocash": 13.6615
+      "capital": 21.7818,
+      "capital_nocash": 15.1737,
+      "gw_all": 1.5122,
+      "gw": 1.088
      }
     },
     "currency": "USD"
    },
    "MNST": {
     "end": "2025-12-31",
-    "Goodwill": 1.3316,
     "TotalAssets": 9.9889,
+    "Goodwill": 1.3316,
     "TotalRevenue": 8.2943,
-    "EBIT": 2.4194,
     "NetIncome": 1.9054,
+    "EBIT": 2.4194,
     "GrossProfit": 4.6322,
     "StockholdersEquity": 8.2541,
     "CurrentLiabilities": 1.4478,
@@ -1647,29 +2159,37 @@
       "revenue": 6.311,
       "gross": 3.1746,
       "ebit": 1.5847,
-      "capital": 4.6528,
-      "capital_nocash": 1.9833
+      "capital": 7.2911,
+      "capital_nocash": 4.6217,
+      "gw_all": 2.6384,
+      "gw": 1.4179
      },
      "2023": {
       "revenue": 7.14,
       "gross": 3.7942,
       "ebit": 1.9534,
-      "capital": 5.6798,
-      "capital_nocash": 2.4265
+      "capital": 8.5248,
+      "capital_nocash": 5.2716,
+      "gw_all": 2.8451,
+      "gw": 1.4179
      },
      "2024": {
       "revenue": 7.4927,
       "gross": 4.0489,
       "ebit": 1.9303,
-      "capital": 3.8757,
-      "capital_nocash": 2.3424
+      "capital": 6.6216,
+      "capital_nocash": 5.0883,
+      "gw_all": 2.7459,
+      "gw": 1.3316
      },
      "2025": {
       "revenue": 8.2943,
       "gross": 4.6322,
       "ebit": 2.4194,
-      "capital": 5.8303,
-      "capital_nocash": 3.0651
+      "capital": 8.5412,
+      "capital_nocash": 5.776,
+      "gw_all": 2.7109,
+      "gw": 1.3316
      }
     },
     "currency": "USD"
@@ -1679,11 +2199,11 @@
     "StockholdersEquity": 12.3705,
     "GrossProfit": 5.7687,
     "CurrentLiabilities": 5.3765,
-    "EBIT": 3.8561,
     "NetIncome": 3.5114,
+    "EBIT": 3.8561,
     "GoodwillAndOtherIntangibleAssets": 0.4161,
-    "Goodwill": 0.4161,
     "TotalAssets": 19.4486,
+    "Goodwill": 0.4161,
     "CashCashEquivalentsAndShortTermInvestments": 10.743,
     "TotalRevenue": 9.0057,
     "EBITDA": 3.9287,
@@ -1693,35 +2213,45 @@
       "gross": null,
       "ebit": null,
       "capital": null,
-      "capital_nocash": null
+      "capital_nocash": null,
+      "gw_all": 0,
+      "gw": 0
      },
      "2022": {
       "revenue": 4.3813,
       "gross": 2.6757,
       "ebit": 1.5271,
-      "capital": 5.0938,
-      "capital_nocash": 2.07
+      "capital": 5.4819,
+      "capital_nocash": 2.4582,
+      "gw_all": 0.3881,
+      "gw": 0.2659
      },
      "2023": {
       "revenue": 5.8602,
       "gross": 3.6303,
       "ebit": 2.2573,
-      "capital": 7.6799,
-      "capital_nocash": 2.6719
+      "capital": 8.0372,
+      "capital_nocash": 3.0292,
+      "gw_all": 0.3573,
+      "gw": 0.2685
      },
      "2024": {
       "revenue": 7.0031,
       "gross": 4.4913,
       "ebit": 2.9446,
-      "capital": 11.0432,
-      "capital_nocash": 2.7397
+      "capital": 11.3117,
+      "capital_nocash": 3.0082,
+      "gw_all": 0.2685,
+      "gw": 0.2685
      },
      "2025": {
       "revenue": 9.0057,
       "gross": 5.7687,
       "ebit": 3.8561,
-      "capital": 13.656,
-      "capital_nocash": 2.913
+      "capital": 14.0721,
+      "capital_nocash": 3.3291,
+      "gw_all": 0.4161,
+      "gw": 0.4161
      }
     },
     "currency": "USD"
@@ -1730,8 +2260,8 @@
     "end": "2025-12-31",
     "EBITDA": 0.5631,
     "EBIT": 0.5349,
-    "CashCashEquivalentsAndShortTermInvestments": 0.497,
     "GrossProfit": 0.7606,
+    "CashCashEquivalentsAndShortTermInvestments": 0.497,
     "CurrentLiabilities": 1.3437,
     "TotalAssets": 1.9755,
     "StockholdersEquity": 0.4591,
@@ -1746,29 +2276,37 @@
       "revenue": 1.46,
       "gross": 0.4324,
       "ebit": 0.2787,
-      "capital": -0.1514,
-      "capital_nocash": -0.1796
+      "capital": 0.549,
+      "capital_nocash": 0.5208,
+      "gw_all": 0.7004,
+      "gw": 0.6624
      },
      "2023": {
       "revenue": 1.8858,
       "gross": 0.5245,
       "ebit": 0.3368,
-      "capital": 0.0335,
-      "capital_nocash": -0.212
+      "capital": 0.7317,
+      "capital_nocash": 0.4862,
+      "gw_all": 0.6982,
+      "gw": 0.6624
      },
      "2024": {
       "revenue": 2.1091,
       "gross": 0.6563,
       "ebit": 0.4469,
-      "capital": 0.2996,
-      "capital_nocash": -0.3699
+      "capital": 0.9963,
+      "capital_nocash": 0.3269,
+      "gw_all": 0.6968,
+      "gw": 0.6624
      },
      "2025": {
       "revenue": 2.5302,
       "gross": 0.7606,
       "ebit": 0.5349,
-      "capital": -0.0641,
-      "capital_nocash": -0.5611
+      "capital": 0.6317,
+      "capital_nocash": 0.1347,
+      "gw_all": 0.6958,
+      "gw": 0.6624
      }
     },
     "currency": "USD"
@@ -1793,28 +2331,36 @@
       "gross": 2.2561,
       "ebit": 1.8429,
       "capital": 4.3088,
-      "capital_nocash": 4.0732
+      "capital_nocash": 4.0732,
+      "gw_all": 0,
+      "gw": 0
      },
      "2023": {
       "revenue": 5.8662,
       "gross": 2.0722,
       "ebit": 1.6482,
       "capital": 4.9677,
-      "capital_nocash": 4.5339
+      "capital_nocash": 4.5339,
+      "gw_all": 0,
+      "gw": 0
      },
      "2024": {
       "revenue": 5.8148,
       "gross": 2.0228,
       "ebit": 1.5578,
       "capital": 4.9509,
-      "capital_nocash": 4.8422
+      "capital_nocash": 4.8422,
+      "gw_all": 0,
+      "gw": 0
      },
      "2025": {
       "revenue": 5.4964,
       "gross": 1.8154,
       "ebit": 1.3616,
       "capital": 4.9863,
-      "capital_nocash": 4.8662
+      "capital_nocash": 4.8662,
+      "gw_all": 0,
+      "gw": 0
      }
     },
     "currency": "USD"
@@ -1840,36 +2386,46 @@
       "revenue": 1.3752,
       "gross": 1.1625,
       "ebit": 0.3921,
-      "capital": 1.4196,
-      "capital_nocash": 1.0188
+      "capital": 1.5255,
+      "capital_nocash": 1.1247,
+      "gw_all": 0.1059,
+      "gw": 0.0519
      },
      "2023": {
       "revenue": 1.6937,
       "gross": 1.4174,
       "ebit": 0.4743,
-      "capital": 1.5609,
-      "capital_nocash": 1.2669
+      "capital": 1.6629,
+      "capital_nocash": 1.3689,
+      "gw_all": 0.102,
+      "gw": 0.0519
      },
      "2024": {
       "revenue": 1.8832,
       "gross": 1.5486,
       "ebit": 0.6524,
-      "capital": 1.855,
-      "capital_nocash": 1.453
+      "capital": 1.9531,
+      "capital_nocash": 1.5511,
+      "gw_all": 0.0981,
+      "gw": 0.0519
      },
      "2025": {
       "revenue": 2.0517,
       "gross": 1.7063,
       "ebit": 0.6228,
-      "capital": 2.141,
-      "capital_nocash": 1.771
+      "capital": 2.2303,
+      "capital_nocash": 1.8603,
+      "gw_all": 0.0893,
+      "gw": 0.0519
      },
      "2021": {
       "revenue": null,
       "gross": null,
       "ebit": null,
       "capital": null,
-      "capital_nocash": null
+      "capital_nocash": null,
+      "gw_all": 0,
+      "gw": 0
      }
     },
     "currency": "USD"
@@ -1877,10 +2433,10 @@
    "AAPL": {
     "end": "2026-09-30",
     "TotalAssets": 404.548,
-    "TotalRevenue": 478.834,
     "CurrentDebtAndCapitalLeaseObligation": 11.903,
-    "EBIT": 158.063,
+    "TotalRevenue": 478.834,
     "NetIncome": 132.175,
+    "EBIT": 158.063,
     "GrossProfit": 233.602,
     "StockholdersEquity": 112.093,
     "CurrentLiabilities": 169.915,
@@ -1895,28 +2451,36 @@
       "gross": 169.148,
       "ebit": 114.301,
       "capital": 207.275,
-      "capital_nocash": 145.72
+      "capital_nocash": 145.72,
+      "gw_all": 0,
+      "gw": 0
      },
      "2024": {
       "revenue": 391.035,
       "gross": 180.683,
       "ebit": 123.216,
       "capital": 188.588,
-      "capital_nocash": 123.417
+      "capital_nocash": 123.417,
+      "gw_all": 0,
+      "gw": 0
      },
      "2025": {
       "revenue": 416.161,
       "gross": 195.201,
       "ebit": 133.05,
-      "capital": 182.517,
-      "capital_nocash": 127.82
+      "capital": 193.61,
+      "capital_nocash": 138.913,
+      "gw_all": 11.093,
+      "gw": 0
      },
      "2026": {
       "revenue": 478.834,
       "gross": 233.602,
       "ebit": 158.063,
-      "capital": 214.355,
-      "capital_nocash": 157.633
+      "capital": 234.633,
+      "capital_nocash": 177.911,
+      "gw_all": 20.278,
+      "gw": 0
      }
     },
     "currency": "USD"
@@ -1941,37 +2505,47 @@
      "2023": {
       "revenue": 32.653,
       "gross": 26.086,
-      "ebit": 21.681,
-      "capital": 23.3,
-      "capital_nocash": 3.172
+      "ebit": null,
+      "capital": 67.401,
+      "capital_nocash": 47.273,
+      "gw_all": 44.101,
+      "gw": 17.997
      },
      "2024": {
       "revenue": 35.926,
       "gross": 28.884,
-      "ebit": 24.557,
-      "capital": 22.164,
-      "capital_nocash": 6.989
+      "ebit": null,
+      "capital": 67.994,
+      "capital_nocash": 52.819,
+      "gw_all": 45.83,
+      "gw": 18.941
      },
      "2025": {
       "revenue": 40.0,
       "gross": 32.145,
-      "ebit": 24.783,
-      "capital": 17.054,
-      "capital_nocash": -1.943
+      "ebit": null,
+      "capital": 64.579,
+      "capital_nocash": 45.582,
+      "gw_all": 47.525,
+      "gw": 19.879
      },
      "2026": {
       "revenue": 45.903,
       "gross": 36.903,
       "ebit": 28.851,
-      "capital": 14.601,
-      "capital_nocash": 0.518
+      "capital": 62.772,
+      "capital_nocash": 48.689,
+      "gw_all": 48.171,
+      "gw": 20.801
      },
      "2022": {
       "revenue": null,
       "gross": null,
       "ebit": null,
       "capital": null,
-      "capital_nocash": null
+      "capital_nocash": null,
+      "gw_all": 0,
+      "gw": 0
      }
     },
     "currency": "USD"
@@ -1979,15 +2553,15 @@
    "MA": {
     "end": "2025-12-31",
     "NetIncome": 14.968,
-    "TotalRevenue": 32.791,
     "LongTermDebtAndCapitalLeaseObligation": 18.251,
+    "TotalRevenue": 32.791,
     "CashCashEquivalentsAndShortTermInvestments": 10.898,
     "Goodwill": 9.56,
     "CurrentDebtAndCapitalLeaseObligation": 0.749,
     "TotalAssets": 54.157,
-    "EBITDA": 20.443,
-    "GrossProfit": 25.54,
     "StockholdersEquity": 7.737,
+    "GrossProfit": 25.54,
+    "EBITDA": 20.443,
     "GoodwillAndOtherIntangibleAssets": 15.114,
     "TotalDebt": 19.0,
     "CurrentLiabilities": 22.762,
@@ -1997,29 +2571,37 @@
       "revenue": 22.237,
       "gross": 16.974,
       "ebit": 12.203,
-      "capital": 13.172,
-      "capital_nocash": 5.764
+      "capital": 24.553,
+      "capital_nocash": 17.145,
+      "gw_all": 11.381,
+      "gw": 7.522
      },
      "2023": {
       "revenue": 25.098,
       "gross": 19.076,
       "ebit": 14.214,
-      "capital": 14.438,
-      "capital_nocash": 5.258
+      "capital": 26.184,
+      "capital_nocash": 17.004,
+      "gw_all": 11.746,
+      "gw": 7.66
      },
      "2024": {
       "revenue": 28.167,
       "gross": 21.494,
       "ebit": 15.9,
-      "capital": 14.215,
-      "capital_nocash": 5.443
+      "capital": 28.861,
+      "capital_nocash": 20.089,
+      "gw_all": 14.646,
+      "gw": 9.193
      },
      "2025": {
       "revenue": 32.791,
       "gross": 25.54,
       "ebit": 19.3,
-      "capital": 16.281,
-      "capital_nocash": 5.383
+      "capital": 31.395,
+      "capital_nocash": 20.497,
+      "gw_all": 15.114,
+      "gw": 9.56
      }
     },
     "currency": "USD"
@@ -2034,8 +2616,8 @@
     "GrossProfit": 21.218,
     "CurrentLiabilities": 10.2,
     "CurrentDebtAndCapitalLeaseObligation": 0.077,
-    "Goodwill": 12.857,
     "CashCashEquivalentsAndShortTermInvestments": 6.595,
+    "Goodwill": 12.857,
     "EBITDA": 9.815,
     "TotalAssets": 29.496,
     "GoodwillAndOtherIntangibleAssets": 13.352,
@@ -2045,29 +2627,37 @@
       "revenue": 17.606,
       "gross": 15.441,
       "ebit": 6.12,
-      "capital": 4.801,
-      "capital_nocash": -1.295
+      "capital": 19.037,
+      "capital_nocash": 12.941,
+      "gw_all": 14.236,
+      "gw": 12.787
      },
      "2023": {
       "revenue": 19.409,
       "gross": 17.055,
       "ebit": 6.912,
-      "capital": 7.635,
-      "capital_nocash": -0.207
+      "capital": 21.528,
+      "capital_nocash": 13.686,
+      "gw_all": 13.893,
+      "gw": 12.805
      },
      "2024": {
       "revenue": 21.505,
       "gross": 19.147,
       "ebit": 7.1,
-      "capital": 6.139,
-      "capital_nocash": -1.747
+      "capital": 19.709,
+      "capital_nocash": 11.823,
+      "gw_all": 13.57,
+      "gw": 12.788
      },
      "2025": {
       "revenue": 23.769,
       "gross": 21.218,
       "ebit": 8.997,
-      "capital": 5.944,
-      "capital_nocash": -0.651
+      "capital": 19.296,
+      "capital_nocash": 12.701,
+      "gw_all": 13.352,
+      "gw": 12.857
      }
     },
     "currency": "USD"
@@ -2075,8 +2665,8 @@
    "LLY": {
     "end": "2025-12-31",
     "CashCashEquivalentsAndShortTermInvestments": 7.268,
-    "Goodwill": 5.898,
     "TotalAssets": 112.476,
+    "Goodwill": 5.898,
     "EBITDA": 31.693,
     "GoodwillAndOtherIntangibleAssets": 12.42,
     "TotalRevenue": 65.179,
@@ -2093,29 +2683,37 @@
       "revenue": 28.5414,
       "gross": 21.9116,
       "ebit": 7.138,
-      "capital": 21.072,
-      "capital_nocash": 18.8602
+      "capital": 32.3516,
+      "capital_nocash": 30.1398,
+      "gw_all": 11.2796,
+      "gw": 4.073
      },
      "2023": {
       "revenue": 34.124,
       "gross": 27.042,
       "ebit": 10.325,
-      "capital": 24.8668,
-      "capital_nocash": 21.9391
+      "capital": 36.7131,
+      "capital_nocash": 33.7854,
+      "gw_all": 11.8463,
+      "gw": 4.9397
      },
      "2024": {
       "revenue": 45.043,
       "gross": 36.625,
       "ebit": 17.04,
-      "capital": 38.403,
-      "capital_nocash": 35.135
+      "capital": 50.339,
+      "capital_nocash": 47.071,
+      "gw_all": 11.936,
+      "gw": 5.77
      },
      "2025": {
       "revenue": 65.179,
       "gross": 54.127,
       "ebit": 29.696,
-      "capital": 64.828,
-      "capital_nocash": 57.56
+      "capital": 77.248,
+      "capital_nocash": 69.98,
+      "gw_all": 12.42,
+      "gw": 5.898
      }
     },
     "currency": "USD"
@@ -2125,13 +2723,13 @@
     "NetIncome": 13.107,
     "LongTermDebtAndCapitalLeaseObligation": 42.119,
     "TotalAssets": 104.816,
-    "TotalDebt": 45.492,
     "Goodwill": 15.491,
+    "TotalDebt": 45.492,
     "CurrentLiabilities": 21.281,
     "GrossProfit": 29.544,
-    "EBITDA": 18.702,
-    "EBIT": 17.652,
     "StockholdersEquity": 32.169,
+    "EBIT": 17.652,
+    "EBITDA": 18.702,
     "CurrentDebtAndCapitalLeaseObligation": 3.373,
     "CashCashEquivalentsAndShortTermInvestments": 15.806,
     "TotalRevenue": 47.941,
@@ -2141,29 +2739,37 @@
       "revenue": 43.004,
       "gross": 25.004,
       "ebit": 12.568,
-      "capital": 39.408,
-      "capital_nocash": 27.777
+      "capital": 73.039,
+      "capital_nocash": 61.408,
+      "gw_all": 33.631,
+      "gw": 18.782
      },
      "2023": {
       "revenue": 45.754,
       "gross": 27.234,
       "ebit": 14.479,
-      "capital": 41.425,
-      "capital_nocash": 27.762
+      "capital": 74.132,
+      "capital_nocash": 60.469,
+      "gw_all": 32.707,
+      "gw": 18.358
      },
      "2024": {
       "revenue": 47.061,
       "gross": 28.737,
       "ebit": 14.742,
-      "capital": 43.86,
-      "capital_nocash": 29.289
+      "capital": 75.3,
+      "capital_nocash": 60.729,
+      "gw_all": 31.44,
+      "gw": 18.139
      },
      "2025": {
       "revenue": 47.941,
       "gross": 29.544,
       "ebit": 17.652,
-      "capital": 55.513,
-      "capital_nocash": 39.707
+      "capital": 83.535,
+      "capital_nocash": 67.729,
+      "gw_all": 28.022,
+      "gw": 15.491
      }
     },
     "currency": "USD"
@@ -2171,12 +2777,12 @@
    "MCO": {
     "end": "2025-12-31",
     "CashCashEquivalentsAndShortTermInvestments": 2.448,
-    "Goodwill": 6.368,
     "TotalAssets": 15.83,
+    "Goodwill": 6.368,
     "EBITDA": 3.891,
     "GoodwillAndOtherIntangibleAssets": 8.234,
-    "TotalRevenue": 7.718,
     "CurrentDebtAndCapitalLeaseObligation": 0.095,
+    "TotalRevenue": 7.718,
     "TotalDebt": 7.351,
     "LongTermDebtAndCapitalLeaseObligation": 7.256,
     "NetIncome": 2.459,
@@ -2189,29 +2795,37 @@
       "revenue": 5.468,
       "gross": 3.855,
       "ebit": 2.006,
-      "capital": 3.925,
-      "capital_nocash": 2.066
+      "capital": 11.974,
+      "capital_nocash": 10.115,
+      "gw_all": 8.049,
+      "gw": 5.839
      },
      "2023": {
       "revenue": 5.916,
       "gross": 4.229,
       "ebit": 2.257,
-      "capital": 4.117,
-      "capital_nocash": 1.924
+      "capital": 12.122,
+      "capital_nocash": 9.929,
+      "gw_all": 8.005,
+      "gw": 5.956
      },
      "2024": {
       "revenue": 7.088,
       "gross": 5.143,
       "ebit": 3.038,
-      "capital": 4.024,
-      "capital_nocash": 1.05
+      "capital": 11.908,
+      "capital_nocash": 8.934,
+      "gw_all": 7.884,
+      "gw": 5.994
      },
      "2025": {
       "revenue": 7.718,
       "gross": 5.745,
       "ebit": 3.411,
-      "capital": 4.615,
-      "capital_nocash": 2.167
+      "capital": 12.849,
+      "capital_nocash": 10.401,
+      "gw_all": 8.234,
+      "gw": 6.368
      }
     },
     "currency": "USD"
@@ -2219,8 +2833,8 @@
    "FAST": {
     "end": "2025-12-31",
     "TotalAssets": 5.0529,
-    "TotalRevenue": 8.2005,
     "CurrentDebtAndCapitalLeaseObligation": 0.1311,
+    "TotalRevenue": 8.2005,
     "CashCashEquivalentsAndShortTermInvestments": 0.2768,
     "NetIncome": 1.2584,
     "CurrentLiabilities": 0.7156,
@@ -2236,84 +2850,41 @@
       "gross": 3.2158,
       "ebit": 1.4543,
       "capital": 3.7588,
-      "capital_nocash": 3.5287
+      "capital_nocash": 3.5287,
+      "gw_all": 0,
+      "gw": 0
      },
      "2023": {
       "revenue": 7.3467,
       "gross": 3.3545,
       "ebit": 1.5328,
       "capital": 3.8016,
-      "capital_nocash": 3.5803
+      "capital_nocash": 3.5803,
+      "gw_all": 0,
+      "gw": 0
      },
      "2024": {
       "revenue": 7.546,
       "gross": 3.4019,
       "ebit": 1.5154,
       "capital": 4.0109,
-      "capital_nocash": 3.7551
+      "capital_nocash": 3.7551,
+      "gw_all": 0,
+      "gw": 0
      },
      "2025": {
       "revenue": 8.2005,
       "gross": 3.6912,
       "ebit": 1.6612,
       "capital": 4.3373,
-      "capital_nocash": 4.0605
+      "capital_nocash": 4.0605,
+      "gw_all": 0,
+      "gw": 0
      }
     },
     "currency": "USD"
    },
-   "ISRG": {
-    "end": "2025-12-31",
-    "CurrentLiabilities": 2.0062,
-    "GoodwillAndOtherIntangibleAssets": 0.3814,
-    "EBITDA": 3.6226,
-    "TotalRevenue": 10.0647,
-    "CashCashEquivalentsAndShortTermInvestments": 5.9349,
-    "Goodwill": 0.3703,
-    "TotalAssets": 20.4587,
-    "GrossProfit": 6.6423,
-    "NetIncome": 2.856,
-    "StockholdersEquity": 17.824,
-    "EBIT": 2.9455,
-    "hist": {
-     "2021": {
-      "revenue": null,
-      "gross": null,
-      "ebit": null,
-      "capital": null,
-      "capital_nocash": null
-     },
-     "2022": {
-      "revenue": 6.2222,
-      "gross": 4.196,
-      "ebit": 1.5771,
-      "capital": 11.1536,
-      "capital_nocash": 7.0357
-     },
-     "2023": {
-      "revenue": 7.1241,
-      "gross": 4.7295,
-      "ebit": 1.7668,
-      "capital": 13.395,
-      "capital_nocash": 8.1718
-     },
-     "2024": {
-      "revenue": 8.3521,
-      "gross": 5.6342,
-      "ebit": 2.3489,
-      "capital": 16.6274,
-      "capital_nocash": 12.6141
-     },
-     "2025": {
-      "revenue": 10.0647,
-      "gross": 6.6423,
-      "ebit": 2.9455,
-      "capital": 18.0711,
-      "capital_nocash": 12.1362
-     }
-    },
-    "currency": "USD"
-   },
+   "ISRG": null,
    "FTNT": {
     "end": "2025-12-31",
     "GoodwillAndOtherIntangibleAssets": 0.3547,
@@ -2328,36 +2899,44 @@
     "Goodwill": 0.2574,
     "CurrentDebtAndCapitalLeaseObligation": 0.4997,
     "TotalDebt": 0.9963,
-    "EBIT": 2.3023,
     "NetIncome": 1.8534,
+    "EBIT": 2.3023,
     "hist": {
      "2022": {
       "revenue": 4.4174,
       "gross": 3.3325,
       "ebit": 0.9735,
-      "capital": 2.9656,
-      "capital_nocash": 0.7546
+      "capital": 3.1496,
+      "capital_nocash": 0.9386,
+      "gw_all": 0.184,
+      "gw": 0.128
      },
      "2023": {
       "revenue": 5.3048,
       "gross": 4.0676,
       "ebit": 1.3547,
-      "capital": 3.3781,
-      "capital_nocash": 0.9377
+      "capital": 3.5399,
+      "capital_nocash": 1.0995,
+      "gw_all": 0.1618,
+      "gw": 0.1265
      },
      "2024": {
       "revenue": 5.9558,
       "gross": 4.7982,
       "ebit": 2.0785,
-      "capital": 5.352,
-      "capital_nocash": 1.2855
+      "capital": 5.7024,
+      "capital_nocash": 1.6359,
+      "gw_all": 0.3504,
+      "gw": 0.2354
      },
      "2025": {
       "revenue": 6.7996,
       "gross": 5.4707,
       "ebit": 2.3023,
-      "capital": 5.0005,
-      "capital_nocash": 1.418
+      "capital": 5.3552,
+      "capital_nocash": 1.7727,
+      "gw_all": 0.3547,
+      "gw": 0.2574
      }
     },
     "currency": "USD"
@@ -2373,43 +2952,53 @@
     "TotalAssets": 203.24,
     "NetIncome": 0.984,
     "CashCashEquivalentsAndShortTermInvestments": 4.963,
-    "TotalRevenue": 10.222,
     "CurrentDebtAndCapitalLeaseObligation": 0.019,
+    "TotalRevenue": 10.222,
     "hist": {
      "2022": {
       "revenue": 4.192,
       "gross": 3.414,
       "ebit": 3.016,
       "capital": 20.701,
-      "capital_nocash": 17.265
+      "capital_nocash": 17.265,
+      "gw_all": 0,
+      "gw": 0
      },
      "2023": {
       "revenue": 7.787,
       "gross": 6.874,
       "ebit": 6.505,
       "capital": 25.607,
-      "capital_nocash": 21.854
+      "capital_nocash": 21.854,
+      "gw_all": 0,
+      "gw": 0
      },
      "2024": {
       "revenue": 9.316,
       "gross": 8.295,
       "ebit": 7.886,
       "capital": 33.138,
-      "capital_nocash": 29.505
+      "capital_nocash": 29.505,
+      "gw_all": 0,
+      "gw": 0
      },
      "2025": {
       "revenue": 10.222,
       "gross": 9.176,
       "ebit": 8.99,
       "capital": 45.963,
-      "capital_nocash": 41.0
+      "capital_nocash": 41.0,
+      "gw_all": 0,
+      "gw": 0
      },
      "2021": {
       "revenue": null,
       "gross": null,
       "ebit": null,
       "capital": null,
-      "capital_nocash": null
+      "capital_nocash": null,
+      "gw_all": 0,
+      "gw": 0
      }
     },
     "currency": "USD"
@@ -2421,42 +3010,50 @@
     "NetIncome": 0.9603,
     "CashCashEquivalentsAndShortTermInvestments": 0.6112,
     "CurrentDebtAndCapitalLeaseObligation": 0.0147,
-    "GoodwillAndOtherIntangibleAssets": 0.0017,
     "StockholdersEquity": 1.4402,
+    "GoodwillAndOtherIntangibleAssets": 0.0017,
     "CurrentLiabilities": 0.6266,
     "EBIT": 1.1854,
-    "EBITDA": 1.2044,
     "GrossProfit": 1.5114,
-    "TotalDebt": 0.08,
+    "EBITDA": 1.2044,
     "LongTermDebtAndCapitalLeaseObligation": 0.0653,
+    "TotalDebt": 0.08,
     "hist": {
      "2023": {
       "revenue": 1.9405,
       "gross": 0.7607,
       "ebit": 0.5446,
-      "capital": 1.0489,
-      "capital_nocash": 0.934
+      "capital": 1.0546,
+      "capital_nocash": 0.9396,
+      "gw_all": 0.0057,
+      "gw": 0
      },
      "2024": {
       "revenue": 1.9285,
       "gross": 0.7398,
       "ebit": 0.499,
-      "capital": 0.8655,
-      "capital_nocash": 0.7391
+      "capital": 0.8696,
+      "capital_nocash": 0.7433,
+      "gw_all": 0.0042,
+      "gw": 0
      },
      "2025": {
       "revenue": 2.5735,
       "gross": 1.1175,
       "ebit": 0.8363,
-      "capital": 0.753,
-      "capital_nocash": 0.6032
+      "capital": 0.7556,
+      "capital_nocash": 0.6059,
+      "gw_all": 0.0026,
+      "gw": 0
      },
      "2026": {
       "revenue": 3.2742,
       "gross": 1.5114,
       "ebit": 1.1854,
-      "capital": 1.5698,
-      "capital_nocash": 0.9586
+      "capital": 1.5716,
+      "capital_nocash": 0.9604,
+      "gw_all": 0.0017,
+      "gw": 0
      }
     },
     "currency": "USD"
@@ -2467,8 +3064,8 @@
     "LongTermDebtAndCapitalLeaseObligation": 2.7059,
     "CurrentLiabilities": 4.3684,
     "TotalDebt": 2.7059,
-    "EBITDA": 5.8182,
     "EBIT": 5.2745,
+    "EBITDA": 5.8182,
     "GrossProfit": 12.2422,
     "StockholdersEquity": 31.2569,
     "GoodwillAndOtherIntangibleAssets": 1.2574,
@@ -2480,36 +3077,46 @@
       "revenue": 12.1729,
       "gross": 10.6125,
       "ebit": 4.9182,
-      "capital": 25.1577,
-      "capital_nocash": 17.4154
+      "capital": 26.0732,
+      "capital_nocash": 18.3309,
+      "gw_all": 0.9155,
+      "gw": 0
      },
      "2023": {
       "revenue": 13.1172,
       "gross": 11.3014,
       "ebit": 4.2723,
-      "capital": 28.6182,
-      "capital_nocash": 17.7734
+      "capital": 29.6568,
+      "capital_nocash": 18.812,
+      "gw_all": 1.0386,
+      "gw": 0
      },
      "2024": {
       "revenue": 14.202,
       "gross": 12.2315,
       "ebit": 4.8351,
-      "capital": 32.6665,
-      "capital_nocash": 23.654
+      "capital": 33.8151,
+      "capital_nocash": 24.8026,
+      "gw_all": 1.1486,
+      "gw": 0
      },
      "2025": {
       "revenue": 14.3429,
       "gross": 12.2422,
       "ebit": 5.2745,
-      "capital": 34.9329,
-      "capital_nocash": 26.3277
+      "capital": 36.1903,
+      "capital_nocash": 27.5851,
+      "gw_all": 1.2574,
+      "gw": 0
      },
      "2021": {
       "revenue": null,
       "gross": null,
       "ebit": null,
       "capital": null,
-      "capital_nocash": null
+      "capital_nocash": null,
+      "gw_all": 0,
+      "gw": 0
      }
     },
     "currency": "USD"
@@ -2524,8 +3131,8 @@
     "CurrentLiabilities": 1.7201,
     "TotalDebt": 0.1648,
     "CashCashEquivalentsAndShortTermInvestments": 2.7378,
-    "Goodwill": 0.7602,
     "TotalAssets": 10.9937,
+    "Goodwill": 0.7602,
     "EBITDA": 2.0648,
     "GoodwillAndOtherIntangibleAssets": 0.9586,
     "TotalRevenue": 7.2455,
@@ -2534,29 +3141,37 @@
       "revenue": 4.8603,
       "gross": 2.8068,
       "ebit": 1.0278,
-      "capital": 5.7731,
-      "capital_nocash": 4.3206
+      "capital": 6.5195,
+      "capital_nocash": 5.0671,
+      "gw_all": 0.7465,
+      "gw": 0.568
      },
      "2023": {
       "revenue": 5.2283,
       "gross": 3.005,
       "ebit": 1.0922,
-      "capital": 6.5033,
-      "capital_nocash": 4.5352
+      "capital": 7.2929,
+      "capital_nocash": 5.3248,
+      "gw_all": 0.7896,
+      "gw": 0.6085
      },
      "2024": {
       "revenue": 6.2969,
       "gross": 3.6966,
       "ebit": 1.594,
-      "capital": 7.3646,
-      "capital_nocash": 4.8638
+      "capital": 8.1227,
+      "capital_nocash": 5.6219,
+      "gw_all": 0.7581,
+      "gw": 0.6039
      },
      "2025": {
       "revenue": 7.2455,
       "gross": 4.2563,
       "ebit": 1.8761,
-      "capital": 8.315,
-      "capital_nocash": 5.5771
+      "capital": 9.2736,
+      "capital_nocash": 6.5358,
+      "gw_all": 0.9586,
+      "gw": 0.7602
      }
     },
     "currency": "USD"
@@ -2572,9 +3187,9 @@
     "GoodwillAndOtherIntangibleAssets": 1.389,
     "LongTermDebtAndCapitalLeaseObligation": 12.125,
     "GrossProfit": 17.094,
-    "EBIT": 5.616,
-    "NetIncome": 3.794,
     "StockholdersEquity": 82.137,
+    "NetIncome": 3.794,
+    "EBIT": 5.616,
     "TotalDebt": 14.719,
     "CurrentLiabilities": 31.714,
     "hist": {
@@ -2582,29 +3197,37 @@
       "revenue": 81.462,
       "gross": 20.853,
       "ebit": 13.91,
-      "capital": 55.036,
-      "capital_nocash": 32.851
+      "capital": 55.629,
+      "capital_nocash": 33.444,
+      "gw_all": 0.593,
+      "gw": 0.194
      },
      "2023": {
       "revenue": 96.773,
       "gross": 17.66,
       "ebit": 10.129,
-      "capital": 77.255,
-      "capital_nocash": 48.161
+      "capital": 77.87,
+      "capital_nocash": 48.776,
+      "gw_all": 0.615,
+      "gw": 0.253
      },
      "2024": {
       "revenue": 97.69,
       "gross": 17.45,
       "ebit": 9.34,
-      "capital": 91.779,
-      "capital_nocash": 55.216
+      "capital": 93.249,
+      "capital_nocash": 56.686,
+      "gw_all": 1.47,
+      "gw": 0.244
      },
      "2025": {
       "revenue": 94.827,
       "gross": 17.094,
       "ebit": 5.616,
-      "capital": 104.703,
-      "capital_nocash": 60.644
+      "capital": 106.092,
+      "capital_nocash": 62.033,
+      "gw_all": 1.389,
+      "gw": 0.257
      }
     },
     "currency": "USD"
@@ -2615,13 +3238,13 @@
     "LongTermDebtAndCapitalLeaseObligation": 152.987,
     "EBIT": 99.585,
     "GrossProfit": 360.51,
-    "CurrentLiabilities": 218.005,
     "StockholdersEquity": 411.065,
+    "CurrentLiabilities": 218.005,
     "TotalDebt": 152.987,
     "CashCashEquivalentsAndShortTermInvestments": 123.029,
     "EBITDA": 165.341,
-    "Goodwill": 23.273,
     "TotalAssets": 818.042,
+    "Goodwill": 23.273,
     "GoodwillAndOtherIntangibleAssets": 32.47,
     "TotalRevenue": 716.924,
     "hist": {
@@ -2629,29 +3252,37 @@
       "revenue": 513.983,
       "gross": 225.152,
       "ebit": -3.569,
-      "capital": 280.897,
-      "capital_nocash": 210.871
+      "capital": 307.282,
+      "capital_nocash": 237.256,
+      "gw_all": 26.385,
+      "gw": 20.288
      },
      "2023": {
       "revenue": 574.785,
       "gross": 270.046,
       "ebit": 40.739,
-      "capital": 332.461,
-      "capital_nocash": 245.681
+      "capital": 362.937,
+      "capital_nocash": 276.157,
+      "gw_all": 30.476,
+      "gw": 22.789
      },
      "2024": {
       "revenue": 637.959,
       "gross": 311.671,
       "ebit": 71.02,
-      "capital": 413.787,
-      "capital_nocash": 312.585
+      "capital": 445.463,
+      "capital_nocash": 344.261,
+      "gw_all": 31.676,
+      "gw": 23.074
      },
      "2025": {
       "revenue": 716.924,
       "gross": 360.51,
       "ebit": 99.585,
-      "capital": 567.567,
-      "capital_nocash": 444.538
+      "capital": 600.037,
+      "capital_nocash": 477.008,
+      "gw_all": 32.47,
+      "gw": 23.273
      }
     },
     "currency": "USD"
@@ -2665,8 +3296,8 @@
     "TotalDebt": 13.582,
     "CurrentLiabilities": 7.637,
     "EBITDA": 7.693,
-    "Goodwill": 36.475,
     "LongTermDebtAndCapitalLeaseObligation": 12.864,
+    "Goodwill": 36.475,
     "TotalRevenue": 15.336,
     "TotalAssets": 61.2,
     "CurrentDebtAndCapitalLeaseObligation": 0.718,
@@ -2677,29 +3308,37 @@
       "revenue": 11.181,
       "gross": 7.428,
       "ebit": 5.006,
-      "capital": 2.934,
-      "capital_nocash": 1.634
+      "capital": 55.785,
+      "capital_nocash": 54.485,
+      "gw_all": 52.851,
+      "gw": 34.545
      },
      "2023": {
       "revenue": 12.497,
       "gross": 8.356,
       "ebit": 4.005,
-      "capital": 2.216,
-      "capital_nocash": 0.9
+      "capital": 54.464,
+      "capital_nocash": 53.148,
+      "gw_all": 52.248,
+      "gw": 34.85
      },
      "2024": {
       "revenue": 14.208,
       "gross": 9.847,
       "ebit": 5.605,
-      "capital": 2.356,
-      "capital_nocash": 0.67
+      "capital": 53.829,
+      "capital_nocash": 52.143,
+      "gw_all": 51.473,
+      "gw": 34.917
      },
      "2025": {
       "revenue": 15.336,
       "gross": 10.773,
       "ebit": 6.514,
-      "capital": 0.817,
-      "capital_nocash": -0.984
+      "capital": 53.563,
+      "capital_nocash": 51.762,
+      "gw_all": 52.746,
+      "gw": 36.475
      }
     },
     "currency": "USD"
@@ -2709,8 +3348,8 @@
     "GoodwillAndOtherIntangibleAssets": 64.458,
     "CurrentDebtAndCapitalLeaseObligation": 66.012,
     "TotalRevenue": 181.847,
-    "Goodwill": 52.731,
     "TotalAssets": 4424.9,
+    "Goodwill": 52.731,
     "LongTermDebtAndCapitalLeaseObligation": 433.97,
     "NetIncome": 57.048,
     "TotalDebt": 499.982,
@@ -2720,29 +3359,37 @@
       "revenue": 127.727,
       "gross": null,
       "ebit": null,
-      "capital": 3604.884,
-      "capital_nocash": 3604.884
+      "capital": 3665.743,
+      "capital_nocash": 3665.743,
+      "gw_all": 60.859,
+      "gw": 51.662
      },
      "2023": {
       "revenue": 154.952,
       "gross": null,
       "ebit": null,
-      "capital": 3811.012,
-      "capital_nocash": 3811.012
+      "capital": 3875.393,
+      "capital_nocash": 3875.393,
+      "gw_all": 64.381,
+      "gw": 52.634
      },
      "2024": {
       "revenue": 169.439,
       "gross": null,
       "ebit": null,
-      "capital": 3938.254,
-      "capital_nocash": 3938.254
+      "capital": 4002.814,
+      "capital_nocash": 4002.814,
+      "gw_all": 64.56,
+      "gw": 52.565
      },
      "2025": {
       "revenue": 181.847,
       "gross": null,
       "ebit": null,
-      "capital": 4360.442,
-      "capital_nocash": 4360.442
+      "capital": 4424.9,
+      "capital_nocash": 4424.9,
+      "gw_all": 64.458,
+      "gw": 52.731
      }
     },
     "currency": "USD"
@@ -2754,13 +3401,13 @@
     "TotalDebt": 67.095,
     "EBIT": 32.268,
     "NetIncome": 21.893,
-    "GoodwillAndOtherIntangibleAssets": 28.735,
     "GrossProfit": 177.768,
+    "GoodwillAndOtherIntangibleAssets": 28.735,
     "CurrentLiabilities": 107.469,
     "StockholdersEquity": 99.617,
     "CashCashEquivalentsAndShortTermInvestments": 10.727,
-    "Goodwill": 28.735,
     "TotalAssets": 284.668,
+    "Goodwill": 28.735,
     "LongTermDebtAndCapitalLeaseObligation": 54.47,
     "EBITDA": 46.471,
     "hist": {
@@ -2768,82 +3415,92 @@
       "revenue": 611.289,
       "gross": 147.568,
       "ebit": 19.144,
-      "capital": 122.825,
-      "capital_nocash": 114.2
+      "capital": 150.999,
+      "capital_nocash": 142.374,
+      "gw_all": 28.174,
+      "gw": 28.174
      },
      "2024": {
       "revenue": 648.125,
       "gross": 157.983,
       "ebit": 24.531,
-      "capital": 131.871,
-      "capital_nocash": 122.004
+      "capital": 159.984,
+      "capital_nocash": 150.117,
+      "gw_all": 28.113,
+      "gw": 28.113
      },
      "2025": {
       "revenue": 680.985,
       "gross": 169.232,
       "ebit": 29.037,
-      "capital": 135.447,
-      "capital_nocash": 126.41
+      "capital": 164.239,
+      "capital_nocash": 155.202,
+      "gw_all": 28.792,
+      "gw": 28.792
      },
      "2026": {
       "revenue": 713.163,
       "gross": 177.768,
       "ebit": 32.268,
-      "capital": 148.464,
-      "capital_nocash": 137.737
+      "capital": 177.199,
+      "capital_nocash": 166.472,
+      "gw_all": 28.735,
+      "gw": 28.735
      }
     },
     "currency": "USD"
    },
    "BKNG": {
     "end": "2025-12-31",
-    "TotalRevenue": 26.917,
     "CurrentDebtAndCapitalLeaseObligation": 1.88,
+    "TotalRevenue": 26.917,
     "TotalDebt": 19.293,
     "NetIncome": 5.404,
-    "GoodwillAndOtherIntangibleAssets": 3.587,
     "EBIT": 8.449,
+    "GoodwillAndOtherIntangibleAssets": 3.587,
     "CurrentLiabilities": 16.698,
     "StockholdersEquity": -5.578,
     "CashCashEquivalentsAndShortTermInvestments": 17.203,
-    "Goodwill": 2.669,
-    "TotalAssets": 29.264,
     "LongTermDebtAndCapitalLeaseObligation": 17.413,
+    "TotalAssets": 29.264,
+    "Goodwill": 2.669,
+    "EBITDA": 9.217,
     "hist": {
      "2022": {
       "revenue": 17.09,
       "gross": null,
       "ebit": 4.314,
-      "capital": 12.251,
-      "capital_nocash": -0.145
+      "capital": 16.887,
+      "capital_nocash": 4.491,
+      "gw_all": 4.636,
+      "gw": 2.807
      },
      "2023": {
       "revenue": 21.365,
       "gross": null,
       "ebit": 6.378,
-      "capital": 6.573,
-      "capital_nocash": -6.11
+      "capital": 11.012,
+      "capital_nocash": -1.671,
+      "gw_all": 4.439,
+      "gw": 2.826
      },
      "2024": {
       "revenue": 23.739,
       "gross": null,
       "ebit": 8.587,
-      "capital": 7.88,
-      "capital_nocash": -8.284
+      "capital": 12.061,
+      "capital_nocash": -4.103,
+      "gw_all": 4.181,
+      "gw": 2.799
      },
      "2025": {
       "revenue": 26.917,
       "gross": null,
       "ebit": 8.449,
-      "capital": 8.979,
-      "capital_nocash": -8.224
-     },
-     "2021": {
-      "revenue": null,
-      "gross": null,
-      "ebit": null,
-      "capital": null,
-      "capital_nocash": null
+      "capital": 12.566,
+      "capital_nocash": -4.637,
+      "gw_all": 3.587,
+      "gw": 2.669
      }
     },
     "currency": "USD"
@@ -2856,8 +3513,8 @@
     "GoodwillAndOtherIntangibleAssets": 3.7559,
     "NetIncome": 1.2023,
     "EBIT": 1.7041,
-    "CashCashEquivalentsAndShortTermInvestments": 0.5117,
     "GrossProfit": 2.5841,
+    "CashCashEquivalentsAndShortTermInvestments": 0.5117,
     "StockholdersEquity": -2.6545,
     "TotalRevenue": 3.1345,
     "Goodwill": 2.9234,
@@ -2868,29 +3525,37 @@
       "revenue": 2.2486,
       "gross": 1.8443,
       "ebit": 1.2154,
-      "capital": 0.9588,
-      "capital_nocash": -0.0344
+      "capital": 3.747,
+      "capital_nocash": 2.7538,
+      "gw_all": 2.7882,
+      "gw": 2.2297
      },
      "2023": {
       "revenue": 2.5289,
       "gross": 2.0823,
       "ebit": 1.5557,
-      "capital": 0.1573,
-      "capital_nocash": -0.3005
+      "capital": 4.0012,
+      "capital_nocash": 3.5434,
+      "gw_all": 3.8439,
+      "gw": 2.8877
      },
      "2024": {
       "revenue": 2.8561,
       "gross": 2.3417,
       "ebit": 1.5417,
-      "capital": 0.037,
-      "capital_nocash": -0.3688
+      "capital": 3.8598,
+      "capital_nocash": 3.4539,
+      "gw_all": 3.8228,
+      "gw": 2.9152
      },
      "2025": {
       "revenue": 3.1345,
       "gross": 2.5841,
       "ebit": 1.7041,
-      "capital": 0.1169,
-      "capital_nocash": -0.3948
+      "capital": 3.8727,
+      "capital_nocash": 3.3611,
+      "gw_all": 3.7559,
+      "gw": 2.9234
      }
     },
     "currency": "USD"
@@ -2898,16 +3563,16 @@
    "FICO": {
     "end": "2026-09-30",
     "CurrentDebtAndCapitalLeaseObligation": 0.3375,
-    "Goodwill": 0.7919,
     "CashCashEquivalentsAndShortTermInvestments": 0.2176,
+    "Goodwill": 0.7919,
     "TotalAssets": 2.075,
     "NetIncome": 0.835,
-    "GoodwillAndOtherIntangibleAssets": 0.7919,
     "TotalRevenue": 2.5349,
-    "TotalDebt": 5.2779,
+    "GoodwillAndOtherIntangibleAssets": 0.7919,
     "CurrentLiabilities": 0.9197,
-    "EBITDA": 1.3401,
+    "TotalDebt": 5.2779,
     "GrossProfit": 2.1834,
+    "EBITDA": 1.3401,
     "EBIT": 1.3234,
     "LongTermDebtAndCapitalLeaseObligation": 4.9404,
     "StockholdersEquity": -3.8732,
@@ -2916,29 +3581,37 @@
       "revenue": 1.5136,
       "gross": 1.2025,
       "ebit": 0.6492,
-      "capital": 0.4333,
-      "capital_nocash": 0.2966
+      "capital": 1.2076,
+      "capital_nocash": 1.0708,
+      "gw_all": 0.7742,
+      "gw": 0.7733
      },
      "2024": {
       "revenue": 1.7175,
       "gross": 1.3693,
       "ebit": 0.7477,
-      "capital": 0.5548,
-      "capital_nocash": 0.4042
+      "capital": 1.3376,
+      "capital_nocash": 1.1869,
+      "gw_all": 0.7828,
+      "gw": 0.7828
      },
      "2025": {
       "revenue": 1.9909,
       "gross": 1.6371,
       "ebit": 0.9362,
-      "capital": 0.2356,
-      "capital_nocash": 0.1014
+      "capital": 1.0189,
+      "capital_nocash": 0.8848,
+      "gw_all": 0.7833,
+      "gw": 0.7833
      },
      "2026": {
       "revenue": 2.5349,
       "gross": 2.1834,
       "ebit": 1.3234,
-      "capital": 0.3635,
-      "capital_nocash": 0.1459
+      "capital": 1.1553,
+      "capital_nocash": 0.9377,
+      "gw_all": 0.7919,
+      "gw": 0.7919
      }
     },
     "currency": "USD"
@@ -2946,8 +3619,8 @@
    "HOOD": {
     "end": "2025-12-31",
     "CurrentDebtAndCapitalLeaseObligation": 11.626,
-    "Goodwill": 0.385,
     "CashCashEquivalentsAndShortTermInvestments": 10.451,
+    "Goodwill": 0.385,
     "TotalRevenue": 4.473,
     "EBITDA": 2.18,
     "TotalAssets": 38.137,
@@ -2955,37 +3628,45 @@
     "GoodwillAndOtherIntangibleAssets": 0.553,
     "TotalDebt": 11.626,
     "StockholdersEquity": 9.14,
-    "EBIT": 2.094,
     "NetIncome": 1.883,
+    "EBIT": 2.094,
     "GrossProfit": 3.728,
     "hist": {
      "2022": {
       "revenue": 1.358,
       "gross": 0.77,
       "ebit": -0.966,
-      "capital": 6.959,
-      "capital_nocash": -0.894
+      "capital": 7.084,
+      "capital_nocash": -0.769,
+      "gw_all": 0.125,
+      "gw": 0.1
      },
      "2023": {
       "revenue": 1.865,
       "gross": 1.719,
       "ebit": -0.536,
-      "capital": 6.564,
-      "capital_nocash": -1.878
+      "capital": 6.787,
+      "capital_nocash": -1.655,
+      "gw_all": 0.223,
+      "gw": 0.175
      },
      "2024": {
       "revenue": 2.951,
       "gross": 2.344,
       "ebit": 1.054,
-      "capital": 7.866,
-      "capital_nocash": -2.63
+      "capital": 8.083,
+      "capital_nocash": -2.413,
+      "gw_all": 0.217,
+      "gw": 0.179
      },
      "2025": {
       "revenue": 4.473,
       "gross": 3.728,
       "ebit": 2.094,
-      "capital": 8.813,
-      "capital_nocash": -1.638
+      "capital": 9.366,
+      "capital_nocash": -1.085,
+      "gw_all": 0.553,
+      "gw": 0.385
      }
     },
     "currency": "USD"
@@ -2996,12 +3677,12 @@
     "NetIncome": 14.156,
     "TotalDebt": 65.35,
     "TotalRevenue": 164.683,
-    "Goodwill": 22.344,
     "TotalAssets": 105.095,
+    "Goodwill": 22.344,
     "CurrentLiabilities": 32.424,
     "EBIT": 21.014,
-    "EBITDA": 25.135,
     "StockholdersEquity": 12.813,
+    "EBITDA": 25.135,
     "CashCashEquivalentsAndShortTermInvestments": 1.389,
     "GrossProfit": 54.865,
     "CurrentDebtAndCapitalLeaseObligation": 10.849,
@@ -3011,29 +3692,37 @@
       "revenue": 157.403,
       "gross": 52.778,
       "ebit": 24.094,
-      "capital": 45.891,
-      "capital_nocash": 43.134
+      "capital": 53.335,
+      "capital_nocash": 50.578,
+      "gw_all": 7.444,
+      "gw": 7.444
      },
      "2024": {
       "revenue": 152.669,
       "gross": 50.96,
       "ebit": 21.867,
-      "capital": 42.454,
-      "capital_nocash": 38.694
+      "capital": 54.515,
+      "capital_nocash": 50.755,
+      "gw_all": 12.061,
+      "gw": 8.455
      },
      "2025": {
       "revenue": 159.514,
       "gross": 53.308,
       "ebit": 21.727,
-      "capital": 39.0,
-      "capital_nocash": 37.341
+      "capital": 67.458,
+      "capital_nocash": 65.799,
+      "gw_all": 28.458,
+      "gw": 19.475
      },
      "2026": {
       "revenue": 164.683,
       "gross": 54.865,
       "ebit": 21.014,
-      "capital": 39.998,
-      "capital_nocash": 38.609
+      "capital": 72.671,
+      "capital_nocash": 71.282,
+      "gw_all": 32.673,
+      "gw": 22.344
      }
     },
     "currency": "USD"
@@ -3056,29 +3745,37 @@
       "revenue": 234.121,
       "gross": null,
       "ebit": -26.148,
-      "capital": 841.159,
-      "capital_nocash": 712.574
+      "capital": 948.465,
+      "capital_nocash": 819.88,
+      "gw_all": 107.306,
+      "gw": 78.119
      },
      "2023": {
       "revenue": 439.337,
       "gross": null,
       "ebit": 125.169,
-      "capital": 949.468,
-      "capital_nocash": 781.827
+      "capital": 1069.978,
+      "capital_nocash": 902.337,
+      "gw_all": 120.51,
+      "gw": 84.626
      },
      "2024": {
       "revenue": 424.232,
       "gross": null,
       "ebit": 115.576,
-      "capital": 1035.363,
-      "capital_nocash": 701.162
+      "capital": 1153.881,
+      "capital_nocash": 819.68,
+      "gw_all": 118.518,
+      "gw": 83.88
      },
      "2025": {
       "revenue": 410.522,
       "gross": null,
       "ebit": 87.528,
-      "capital": 1105.3,
-      "capital_nocash": 731.989
+      "capital": 1222.176,
+      "capital_nocash": 848.865,
+      "gw_all": 116.876,
+      "gw": 83.074
      }
     },
     "currency": "USD"
@@ -3088,8 +3785,9 @@
     "CashCashEquivalentsAndShortTermInvestments": 10.681,
     "TotalAssets": 448.98,
     "EBITDA": 67.864,
-    "TotalRevenue": 323.905,
     "CurrentDebtAndCapitalLeaseObligation": 9.296,
+    "TotalRevenue": 323.905,
+    "TotalDebt": 43.537,
     "LongTermDebtAndCapitalLeaseObligation": 34.241,
     "NetIncome": 28.844,
     "StockholdersEquity": 259.386,
@@ -3102,35 +3800,36 @@
       "gross": 103.067,
       "ebit": 78.551,
       "capital": 300.022,
-      "capital_nocash": 270.382
+      "capital_nocash": 270.382,
+      "gw_all": 0,
+      "gw": 0
      },
      "2023": {
       "revenue": 334.697,
       "gross": 84.142,
       "ebit": 53.632,
       "capital": 311.001,
-      "capital_nocash": 279.462
+      "capital_nocash": 279.462,
+      "gw_all": 0,
+      "gw": 0
      },
      "2024": {
       "revenue": 339.247,
       "gross": 76.742,
       "ebit": 49.869,
       "capital": 383.168,
-      "capital_nocash": 360.139
+      "capital_nocash": 360.139,
+      "gw_all": 0,
+      "gw": 0
      },
      "2025": {
       "revenue": 323.905,
       "gross": 71.24,
       "ebit": 41.871,
       "capital": 376.65,
-      "capital_nocash": 365.969
-     },
-     "2021": {
-      "revenue": null,
-      "gross": null,
-      "ebit": null,
-      "capital": null,
-      "capital_nocash": null
+      "capital_nocash": 365.969,
+      "gw_all": 0,
+      "gw": 0
      }
     },
     "currency": "USD"
@@ -3141,8 +3840,8 @@
     "Goodwill": 23.912,
     "EBIT": 2.648,
     "NetIncome": -0.267,
-    "TotalDebt": 46.585,
     "StockholdersEquity": 114.281,
+    "TotalDebt": 46.585,
     "GrossProfit": 18.375,
     "CurrentLiabilities": 31.575,
     "GoodwillAndOtherIntangibleAssets": 26.684,
@@ -3156,29 +3855,37 @@
       "revenue": 63.054,
       "gross": 26.866,
       "ebit": 8.264,
-      "capital": 116.339,
-      "capital_nocash": 88.001
+      "capital": 149.948,
+      "capital_nocash": 121.61,
+      "gw_all": 33.609,
+      "gw": 27.591
      },
      "2023": {
       "revenue": 54.228,
       "gross": 21.711,
       "ebit": 1.64,
-      "capital": 131.339,
-      "capital_nocash": 106.305
+      "capital": 163.519,
+      "capital_nocash": 138.485,
+      "gw_all": 32.18,
+      "gw": 27.591
      },
      "2024": {
       "revenue": 53.101,
       "gross": 17.345,
       "ebit": -10.176,
-      "capital": 132.435,
-      "capital_nocash": 110.373
+      "capital": 160.819,
+      "capital_nocash": 138.757,
+      "gw_all": 28.384,
+      "gw": 24.693
      },
      "2025": {
       "revenue": 52.853,
       "gross": 18.375,
       "ebit": 2.648,
-      "capital": 153.17,
-      "capital_nocash": 115.754
+      "capital": 179.854,
+      "capital_nocash": 142.438,
+      "gw_all": 26.684,
+      "gw": 23.912
      }
     },
     "currency": "USD"
@@ -3190,12 +3897,12 @@
     "StockholdersEquity": 54.608,
     "GrossProfit": 17.069,
     "EBIT": 9.102,
-    "TotalDebt": 95.619,
     "CurrentLiabilities": 22.817,
+    "TotalDebt": 95.619,
     "EBITDA": 16.043,
     "Goodwill": 4.849,
-    "GoodwillAndOtherIntangibleAssets": 6.616,
     "TotalRevenue": 27.412,
+    "GoodwillAndOtherIntangibleAssets": 6.616,
     "TotalAssets": 212.721,
     "CurrentDebtAndCapitalLeaseObligation": 6.063,
     "CashCashEquivalentsAndShortTermInvestments": 2.812,
@@ -3204,29 +3911,37 @@
       "revenue": 20.956,
       "gross": 10.139,
       "ebit": 4.417,
-      "capital": 126.627,
-      "capital_nocash": 125.026
+      "capital": 132.24,
+      "capital_nocash": 130.639,
+      "gw_all": 5.613,
+      "gw": 4.854
      },
      "2023": {
       "revenue": 28.114,
       "gross": 17.976,
       "ebit": 10.612,
-      "capital": 142.743,
-      "capital_nocash": 140.053
+      "capital": 149.526,
+      "capital_nocash": 146.836,
+      "gw_all": 6.783,
+      "gw": 5.091
      },
      "2024": {
       "revenue": 24.753,
       "gross": 14.867,
       "ebit": 8.272,
-      "capital": 158.208,
-      "capital_nocash": 156.721
+      "capital": 164.789,
+      "capital_nocash": 163.302,
+      "gw_all": 6.581,
+      "gw": 4.866
      },
      "2025": {
       "revenue": 27.412,
       "gross": 17.069,
       "ebit": 9.102,
-      "capital": 183.288,
-      "capital_nocash": 180.476
+      "capital": 189.904,
+      "capital_nocash": 187.092,
+      "gw_all": 6.616,
+      "gw": 4.849
      }
     },
     "currency": "USD"
@@ -3252,29 +3967,37 @@
       "revenue": 59.427,
       "gross": 17.512,
       "ebit": 9.195,
-      "capital": 44.366,
-      "capital_nocash": 37.362
+      "capital": 50.412,
+      "capital_nocash": 43.408,
+      "gw_all": 6.046,
+      "gw": 5.288
      },
      "2023": {
       "revenue": 67.06,
       "gross": 23.263,
       "ebit": 13.561,
-      "capital": 46.876,
-      "capital_nocash": 39.898
+      "capital": 52.748,
+      "capital_nocash": 45.77,
+      "gw_all": 5.872,
+      "gw": 5.308
      },
      "2024": {
       "revenue": 64.809,
       "gross": 23.324,
       "ebit": 13.885,
-      "capital": 49.852,
-      "capital_nocash": 42.963
+      "capital": 55.492,
+      "capital_nocash": 48.603,
+      "gw_all": 5.64,
+      "gw": 5.241
      },
      "2025": {
       "revenue": 67.589,
       "gross": 21.478,
       "ebit": 12.043,
-      "capital": 56.465,
-      "capital_nocash": 46.485
+      "capital": 62.027,
+      "capital_nocash": 52.047,
+      "gw_all": 5.562,
+      "gw": 5.321
      }
     },
     "currency": "USD"
@@ -3283,13 +4006,13 @@
     "end": "2025-12-31",
     "GoodwillAndOtherIntangibleAssets": 39.798,
     "GrossProfit": 16.597,
-    "EBIT": 9.361,
     "StockholdersEquity": 38.245,
+    "EBIT": 9.361,
     "TotalDebt": 28.069,
     "CurrentLiabilities": 15.198,
     "EBITDA": 13.124,
-    "Goodwill": 27.927,
     "LongTermDebtAndCapitalLeaseObligation": 21.502,
+    "Goodwill": 27.927,
     "TotalRevenue": 33.986,
     "TotalAssets": 86.817,
     "CurrentDebtAndCapitalLeaseObligation": 6.567,
@@ -3300,29 +4023,37 @@
       "revenue": 33.364,
       "gross": 13.914,
       "ebit": 5.758,
-      "capital": 24.942,
-      "capital_nocash": 19.506
+      "capital": 63.179,
+      "capital_nocash": 57.743,
+      "gw_all": 38.237,
+      "gw": 25.817
      },
      "2023": {
       "revenue": 32.854,
       "gross": 15.362,
       "ebit": 8.401,
-      "capital": 25.944,
-      "capital_nocash": 21.28
+      "capital": 65.094,
+      "capital_nocash": 60.43,
+      "gw_all": 39.15,
+      "gw": 26.751
      },
      "2024": {
       "revenue": 33.005,
       "gross": 15.862,
       "ebit": 9.056,
-      "capital": 28.336,
-      "capital_nocash": 23.486
+      "capital": 65.603,
+      "capital_nocash": 60.753,
+      "gw_all": 37.267,
+      "gw": 25.937
      },
      "2025": {
       "revenue": 33.986,
       "gross": 16.597,
       "ebit": 9.361,
-      "capital": 31.821,
-      "capital_nocash": 26.765
+      "capital": 71.619,
+      "capital_nocash": 66.563,
+      "gw_all": 39.798,
+      "gw": 27.927
      }
     },
     "currency": "USD"
@@ -3332,14 +4063,14 @@
     "CurrentLiabilities": 38.981,
     "TotalDebt": 20.495,
     "EBIT": 10.843,
-    "EBITDA": 12.063,
     "GrossProfit": 14.438,
+    "EBITDA": 12.063,
     "LongTermDebtAndCapitalLeaseObligation": 18.809,
     "StockholdersEquity": 18.677,
-    "Goodwill": 9.06,
     "TotalAssets": 130.169,
-    "TotalRevenue": 45.855,
+    "Goodwill": 9.06,
     "CurrentDebtAndCapitalLeaseObligation": 1.686,
+    "TotalRevenue": 45.855,
     "CashCashEquivalentsAndShortTermInvestments": 12.392,
     "NetIncome": 8.704,
     "GoodwillAndOtherIntangibleAssets": 13.286,
@@ -3348,29 +4079,37 @@
       "revenue": 29.139,
       "gross": 7.56,
       "ebit": 2.861,
-      "capital": 120.318,
-      "capital_nocash": 96.899
+      "capital": 139.423,
+      "capital_nocash": 116.004,
+      "gw_all": 19.105,
+      "gw": 12.999
      },
      "2023": {
       "revenue": 35.348,
       "gross": 9.523,
       "ebit": 11.47,
-      "capital": 127.608,
-      "capital_nocash": 106.698
+      "capital": 141.198,
+      "capital_nocash": 120.288,
+      "gw_all": 13.59,
+      "gw": 8.948
      },
      "2024": {
       "revenue": 38.702,
       "gross": 11.965,
       "ebit": 8.606,
-      "capital": 75.953,
-      "capital_nocash": 61.352
+      "capital": 88.748,
+      "capital_nocash": 74.147,
+      "gw_all": 12.795,
+      "gw": 8.538
      },
      "2025": {
       "revenue": 45.855,
       "gross": 14.438,
       "ebit": 10.843,
-      "capital": 77.902,
-      "capital_nocash": 65.51
+      "capital": 91.188,
+      "capital_nocash": 78.796,
+      "gw_all": 13.286,
+      "gw": 9.06
      }
     },
     "currency": "USD"
@@ -3395,29 +4134,37 @@
       "revenue": 5.9737,
       "gross": 4.4646,
       "ebit": 3.9827,
-      "capital": 83.0149,
-      "capital_nocash": 82.7364
+      "capital": 84.1979,
+      "capital_nocash": 83.9194,
+      "gw_all": 1.183,
+      "gw": 0
      },
      "2023": {
       "revenue": 8.0235,
       "gross": 6.0131,
       "ebit": 4.0829,
-      "capital": 88.7212,
-      "capital_nocash": 88.1908
+      "capital": 89.7318,
+      "capital_nocash": 89.2014,
+      "gw_all": 1.0106,
+      "gw": 0
      },
      "2024": {
       "revenue": 8.2016,
       "gross": 6.1444,
       "ebit": 4.9522,
-      "capital": 91.9221,
-      "capital_nocash": 90.6035
+      "capital": 92.6866,
+      "capital_nocash": 91.368,
+      "gw_all": 0.7645,
+      "gw": 0
      },
      "2025": {
       "revenue": 8.7901,
       "gross": 6.5555,
       "ebit": 4.7416,
-      "capital": 95.4548,
-      "capital_nocash": 94.3091
+      "capital": 96.0432,
+      "capital_nocash": 94.8976,
+      "gw_all": 0.5884,
+      "gw": 0
      }
     },
     "currency": "USD"
@@ -3425,8 +4172,8 @@
    "JNJ": {
     "end": "2025-12-31",
     "StockholdersEquity": 81.544,
-    "GoodwillAndOtherIntangibleAssets": 99.175,
     "GrossProfit": 63.937,
+    "GoodwillAndOtherIntangibleAssets": 99.175,
     "EBIT": 33.552,
     "EBITDA": 41.055,
     "CashCashEquivalentsAndShortTermInvestments": 20.102,
@@ -3443,29 +4190,37 @@
       "revenue": 79.99,
       "gross": 55.394,
       "ebit": 19.635,
-      "capital": 57.04,
-      "capital_nocash": 34.759
+      "capital": 131.576,
+      "capital_nocash": 109.295,
+      "gw_all": 74.536,
+      "gw": 36.047
      },
      "2023": {
       "revenue": 85.159,
       "gross": 58.606,
       "ebit": 15.834,
-      "capital": 50.543,
-      "capital_nocash": 27.616
+      "capital": 121.276,
+      "capital_nocash": 98.349,
+      "gw_all": 70.733,
+      "gw": 36.558
      },
      "2024": {
       "revenue": 88.821,
       "gross": 61.35,
       "ebit": 17.442,
-      "capital": 47.965,
-      "capital_nocash": 23.443
+      "capital": 129.783,
+      "capital_nocash": 105.261,
+      "gw_all": 81.818,
+      "gw": 44.2
      },
      "2025": {
       "revenue": 94.193,
       "gross": 63.937,
       "ebit": 33.552,
-      "capital": 45.909,
-      "capital_nocash": 25.807
+      "capital": 145.084,
+      "capital_nocash": 124.982,
+      "gw_all": 99.175,
+      "gw": 48.772
      }
     },
     "currency": "USD"
@@ -3479,8 +4234,8 @@
     "CashCashEquivalentsAndShortTermInvestments": 5.257,
     "GoodwillAndOtherIntangibleAssets": 88.281,
     "TotalRevenue": 61.16,
-    "EBITDA": 17.629,
     "EBIT": 9.49,
+    "EBITDA": 17.629,
     "GrossProfit": 42.956,
     "CurrentLiabilities": 43.289,
     "Goodwill": 35.64,
@@ -3491,29 +4246,37 @@
       "revenue": 58.054,
       "gross": 40.64,
       "ebit": 15.707,
-      "capital": 9.672,
-      "capital_nocash": 0.443
+      "capital": 109.267,
+      "capital_nocash": 100.038,
+      "gw_all": 99.595,
+      "gw": 32.156
      },
      "2023": {
       "revenue": 54.318,
       "gross": 33.903,
       "ebit": 8.474,
-      "capital": 8.967,
-      "capital_nocash": -3.849
+      "capital": 96.87,
+      "capital_nocash": 84.054,
+      "gw_all": 87.903,
+      "gw": 32.293
      },
      "2024": {
       "revenue": 56.334,
       "gross": 39.43,
       "ebit": 6.524,
-      "capital": 1.388,
-      "capital_nocash": -4.167
+      "capital": 96.412,
+      "capital_nocash": 90.857,
+      "gw_all": 95.024,
+      "gw": 34.956
      },
      "2025": {
       "revenue": 61.16,
       "gross": 42.956,
       "ebit": 9.49,
-      "capital": 2.39,
-      "capital_nocash": -2.867
+      "capital": 90.671,
+      "capital_nocash": 85.414,
+      "gw_all": 88.281,
+      "gw": 35.64
      }
     },
     "currency": "USD"
@@ -3539,29 +4302,37 @@
       "revenue": 82.006,
       "gross": 39.246,
       "ebit": 19.109,
-      "capital": 20.631,
-      "capital_nocash": 12.385
+      "capital": 85.073,
+      "capital_nocash": 76.827,
+      "gw_all": 64.442,
+      "gw": 40.659
      },
      "2024": {
       "revenue": 84.039,
       "gross": 43.191,
       "ebit": 19.686,
-      "capital": 26.393,
-      "capital_nocash": 16.911
+      "capital": 88.743,
+      "capital_nocash": 79.261,
+      "gw_all": 62.35,
+      "gw": 40.303
      },
      "2025": {
       "revenue": 84.284,
       "gross": 43.12,
       "ebit": 21.074,
-      "capital": 25.613,
-      "capital_nocash": 16.057
+      "capital": 89.173,
+      "capital_nocash": 79.617,
+      "gw_all": 63.56,
+      "gw": 41.65
      },
      "2026": {
       "revenue": 87.032,
       "gross": 43.67,
       "ebit": 21.254,
-      "capital": 25.107,
-      "capital_nocash": 15.165
+      "capital": 87.827,
+      "capital_nocash": 77.885,
+      "gw_all": 62.72,
+      "gw": 41.276
      }
     },
     "currency": "USD"
@@ -3576,8 +4347,8 @@
     "GrossProfit": 42.495,
     "CurrentLiabilities": 82.415,
     "CurrentDebtAndCapitalLeaseObligation": 9.128,
-    "Goodwill": 15.662,
     "CashCashEquivalentsAndShortTermInvestments": 29.63,
+    "Goodwill": 15.662,
     "EBITDA": 56.664,
     "TotalAssets": 370.35,
     "GoodwillAndOtherIntangibleAssets": 26.672,
@@ -3587,29 +4358,37 @@
       "revenue": 381.314,
       "gross": 78.779,
       "ebit": 70.161,
-      "capital": 296.012,
-      "capital_nocash": 255.922
+      "capital": 321.713,
+      "capital_nocash": 281.623,
+      "gw_all": 25.701,
+      "gw": 16.039
      },
      "2023": {
       "revenue": 316.62,
       "gross": 47.207,
       "ebit": 37.255,
-      "capital": 283.89,
-      "capital_nocash": 245.576
+      "capital": 310.803,
+      "capital_nocash": 272.489,
+      "gw_all": 26.913,
+      "gw": 16.66
      },
      "2024": {
       "revenue": 284.312,
       "gross": 45.941,
       "ebit": 34.78,
-      "capital": 267.063,
-      "capital_nocash": 229.227
+      "capital": 292.575,
+      "capital_nocash": 254.739,
+      "gw_all": 25.512,
+      "gw": 16.032
      },
      "2025": {
       "revenue": 266.886,
       "gross": 42.495,
       "ebit": 34.497,
-      "capital": 261.263,
-      "capital_nocash": 231.633
+      "capital": 287.935,
+      "capital_nocash": 258.305,
+      "gw_all": 26.672,
+      "gw": 15.662
      }
     },
     "currency": "USD"
@@ -3635,29 +4414,37 @@
       "revenue": 235.717,
       "gross": 73.982,
       "ebit": 50.19,
-      "capital": 218.779,
-      "capital_nocash": 200.878
+      "capital": 223.501,
+      "capital_nocash": 205.6,
+      "gw_all": 4.722,
+      "gw": 4.722
      },
      "2023": {
       "revenue": 196.913,
       "gross": 60.391,
       "ebit": 30.053,
-      "capital": 224.652,
-      "capital_nocash": 216.429
+      "capital": 229.374,
+      "capital_nocash": 221.151,
+      "gw_all": 4.722,
+      "gw": 4.722
      },
      "2024": {
       "revenue": 193.414,
       "gross": 56.926,
       "ebit": 28.1,
-      "capital": 213.802,
-      "capital_nocash": 207.017
+      "capital": 218.38,
+      "capital_nocash": 211.595,
+      "gw_all": 4.578,
+      "gw": 4.578
      },
      "2025": {
       "revenue": 184.432,
       "gross": 56.086,
       "ebit": 20.96,
-      "capital": 286.057,
-      "capital_nocash": 279.76
+      "capital": 290.625,
+      "capital_nocash": 284.328,
+      "gw_all": 4.568,
+      "gw": 4.568
      }
     },
     "currency": "USD"
@@ -3683,29 +4470,37 @@
       "revenue": 22.1489,
       "gross": 9.3251,
       "ebit": 2.9639,
-      "capital": 5.0481,
-      "capital_nocash": 4.8493
+      "capital": 16.6333,
+      "capital_nocash": 16.4345,
+      "gw_all": 11.5852,
+      "gw": 7.5832
      },
      "2023": {
       "revenue": 23.0519,
       "gross": 10.7581,
       "ebit": 3.5274,
-      "capital": 4.821,
-      "capital_nocash": 4.5442
+      "capital": 16.3275,
+      "capital_nocash": 16.0507,
+      "gw_all": 11.5065,
+      "gw": 7.626
      },
      "2024": {
       "revenue": 23.0985,
       "gross": 11.1951,
       "ebit": 3.8675,
-      "capital": 5.7106,
-      "capital_nocash": 5.5002
+      "capital": 16.8239,
+      "capital_nocash": 16.6135,
+      "gw_all": 11.1133,
+      "gw": 7.5801
      },
      "2025": {
       "revenue": 23.5743,
       "gross": 11.5155,
       "ebit": 3.8032,
-      "capital": 6.9787,
-      "capital_nocash": 6.7715
+      "capital": 18.9814,
+      "capital_nocash": 18.7742,
+      "gw_all": 12.0027,
+      "gw": 8.0366
      }
     },
     "currency": "USD"
@@ -3722,8 +4517,8 @@
     "StockholdersEquity": 51.842,
     "CurrentDebtAndCapitalLeaseObligation": 9.728,
     "EBIT": 9.346,
-    "CashCashEquivalentsAndShortTermInvestments": 0.245,
     "GrossProfit": 16.498,
+    "CashCashEquivalentsAndShortTermInvestments": 0.245,
     "TotalRevenue": 32.237,
     "GoodwillAndOtherIntangibleAssets": 19.01,
     "hist": {
@@ -3731,29 +4526,37 @@
       "revenue": 28.768,
       "gross": 12.976,
       "ebit": 6.517,
-      "capital": 139.91,
-      "capital_nocash": 139.501
+      "capital": 159.213,
+      "capital_nocash": 158.804,
+      "gw_all": 19.303,
+      "gw": 19.303
      },
      "2023": {
       "revenue": 29.06,
       "gross": 13.756,
       "ebit": 7.781,
-      "capital": 140.307,
-      "capital_nocash": 140.054
+      "capital": 159.61,
+      "capital_nocash": 159.357,
+      "gw_all": 19.303,
+      "gw": 19.303
      },
      "2024": {
       "revenue": 30.357,
       "gross": 15.197,
       "ebit": 8.578,
-      "capital": 147.976,
-      "capital_nocash": 147.662
+      "capital": 166.986,
+      "capital_nocash": 166.672,
+      "gw_all": 19.01,
+      "gw": 19.01
      },
      "2025": {
       "revenue": 32.237,
       "gross": 16.498,
       "ebit": 9.346,
-      "capital": 155.679,
-      "capital_nocash": 155.434
+      "capital": 174.689,
+      "capital_nocash": 174.444,
+      "gw_all": 19.01,
+      "gw": 19.01
      }
     },
     "currency": "USD"
@@ -3766,42 +4569,50 @@
     "TotalDebt": 74.075,
     "CurrentLiabilities": 16.888,
     "GrossProfit": 14.324,
-    "EBITDA": 14.267,
-    "EBIT": 8.237,
     "StockholdersEquity": 36.016,
+    "EBIT": 8.237,
+    "EBITDA": 14.267,
     "GoodwillAndOtherIntangibleAssets": 5.461,
     "CurrentDebtAndCapitalLeaseObligation": 7.139,
-    "Goodwill": 5.161,
     "CashCashEquivalentsAndShortTermInvestments": 1.639,
+    "Goodwill": 5.161,
     "TotalAssets": 155.72,
     "hist": {
      "2022": {
       "revenue": 29.279,
       "gross": 10.627,
       "ebit": 6.245,
-      "capital": 113.6,
-      "capital_nocash": 111.683
+      "capital": 119.167,
+      "capital_nocash": 117.25,
+      "gw_all": 5.567,
+      "gw": 5.161
      },
      "2023": {
       "revenue": 25.253,
       "gross": 11.776,
       "ebit": 6.791,
-      "capital": 120.335,
-      "capital_nocash": 119.587
+      "capital": 125.864,
+      "capital_nocash": 125.116,
+      "gw_all": 5.529,
+      "gw": 5.161
      },
      "2024": {
       "revenue": 26.724,
       "gross": 13.363,
       "ebit": 7.972,
-      "capital": 123.694,
-      "capital_nocash": 122.624
+      "capital": 129.187,
+      "capital_nocash": 128.117,
+      "gw_all": 5.493,
+      "gw": 5.161
      },
      "2025": {
       "revenue": 29.553,
       "gross": 14.324,
       "ebit": 8.237,
-      "capital": 133.371,
-      "capital_nocash": 131.732
+      "capital": 138.832,
+      "capital_nocash": 137.193,
+      "gw_all": 5.461,
+      "gw": 5.161
      }
     },
     "currency": "USD"
@@ -3810,46 +4621,54 @@
     "end": "2025-12-31",
     "NetIncome": 2.5295,
     "LongTermDebtAndCapitalLeaseObligation": 40.9912,
-    "Goodwill": 12.2555,
     "TotalAssets": 63.1904,
+    "Goodwill": 12.2555,
     "CurrentLiabilities": 6.9138,
     "TotalDebt": 44.9639,
     "EBIT": 4.4036,
-    "EBITDA": 6.4452,
     "GrossProfit": 7.8965,
+    "EBITDA": 6.4452,
     "StockholdersEquity": 3.6525,
     "CashCashEquivalentsAndShortTermInvestments": 1.4748,
-    "TotalRevenue": 10.6446,
     "CurrentDebtAndCapitalLeaseObligation": 3.9727,
+    "TotalRevenue": 10.6446,
     "GoodwillAndOtherIntangibleAssets": 26.7862,
     "hist": {
      "2022": {
       "revenue": 9.6454,
       "gross": 7.0762,
       "ebit": 3.222,
-      "capital": 27.9426,
-      "capital_nocash": 25.9142
+      "capital": 58.8826,
+      "capital_nocash": 56.8542,
+      "gw_all": 30.94,
+      "gw": 12.9567
      },
      "2023": {
       "revenue": 10.0122,
       "gross": 7.4507,
       "ebit": 2.9175,
-      "capital": 30.7625,
-      "capital_nocash": 29.0088
+      "capital": 58.7783,
+      "capital_nocash": 57.0246,
+      "gw_all": 28.0158,
+      "gw": 12.0835
      },
      "2024": {
       "revenue": 10.1272,
       "gross": 7.5528,
       "ebit": 5.0293,
-      "capital": 27.7594,
-      "capital_nocash": 25.7598
+      "capital": 54.0018,
+      "capital_nocash": 52.0022,
+      "gw_all": 26.2424,
+      "gw": 11.7681
      },
      "2025": {
       "revenue": 10.6446,
       "gross": 7.8965,
       "ebit": 4.4036,
-      "capital": 29.4904,
-      "capital_nocash": 28.0156
+      "capital": 56.2766,
+      "capital_nocash": 54.8018,
+      "gw_all": 26.7862,
+      "gw": 12.2555
      }
     },
     "currency": "USD"
@@ -3870,29 +4689,37 @@
       "revenue": 1.5735,
       "gross": null,
       "ebit": null,
-      "capital": 16.7927,
-      "capital_nocash": 16.7927
+      "capital": 19.0077,
+      "capital_nocash": 19.0077,
+      "gw_all": 2.215,
+      "gw": 1.623
      },
      "2023": {
       "revenue": 2.1082,
       "gross": null,
       "ebit": null,
-      "capital": 28.1368,
-      "capital_nocash": 28.1368
+      "capital": 30.0749,
+      "capital_nocash": 30.0749,
+      "gw_all": 1.938,
+      "gw": 1.3935
      },
      "2024": {
       "revenue": 2.6123,
       "gross": null,
       "ebit": null,
-      "capital": 34.2175,
-      "capital_nocash": 34.2175
+      "capital": 36.251,
+      "capital_nocash": 36.251,
+      "gw_all": 2.0334,
+      "gw": 1.3935
      },
      "2025": {
       "revenue": 3.6134,
       "gross": null,
       "ebit": null,
-      "capital": 48.6569,
-      "capital_nocash": 48.6569
+      "capital": 50.6605,
+      "capital_nocash": 50.6605,
+      "gw_all": 2.0036,
+      "gw": 1.3935
      }
     },
     "currency": "USD"
@@ -3902,14 +4729,14 @@
     "CashCashEquivalentsAndShortTermInvestments": 11.9639,
     "CurrentDebtAndCapitalLeaseObligation": 2.0955,
     "EBIT": 3.0457,
-    "EBITDA": 3.4152,
-    "TotalAssets": 39.5499,
     "GrossProfit": 10.3599,
-    "CurrentLiabilities": 10.3845,
+    "TotalAssets": 39.5499,
+    "EBITDA": 3.4152,
     "StockholdersEquity": 22.2043,
+    "CurrentLiabilities": 10.3845,
     "Goodwill": 11.849,
-    "TotalDebt": 8.9664,
     "LongTermDebtAndCapitalLeaseObligation": 6.8708,
+    "TotalDebt": 8.9664,
     "NetIncome": 1.3056,
     "GoodwillAndOtherIntangibleAssets": 13.1307,
     "TotalRevenue": 24.1937,
@@ -3918,29 +4745,37 @@
       "revenue": 17.5316,
       "gross": 5.9919,
       "ebit": -0.0273,
-      "capital": 8.949,
-      "capital_nocash": 0.1427
+      "capital": 22.9298,
+      "capital_nocash": 14.1234,
+      "gw_all": 13.9808,
+      "gw": 11.9668
      },
      "2023": {
       "revenue": 21.9156,
       "gross": 7.5049,
       "ebit": 0.3818,
-      "capital": 10.467,
-      "capital_nocash": 1.0506
+      "capital": 24.1483,
+      "capital_nocash": 14.7318,
+      "gw_all": 13.6812,
+      "gw": 11.9197
      },
      "2024": {
       "revenue": 24.1211,
       "gross": 8.889,
       "ebit": 1.6865,
-      "capital": 15.3803,
-      "capital_nocash": 2.6308
+      "capital": 28.2308,
+      "capital_nocash": 15.4813,
+      "gw_all": 12.8505,
+      "gw": 11.4174
      },
      "2025": {
       "revenue": 24.1937,
       "gross": 10.3599,
       "ebit": 3.0457,
-      "capital": 16.0347,
-      "capital_nocash": 4.0708
+      "capital": 29.1654,
+      "capital_nocash": 17.2015,
+      "gw_all": 13.1307,
+      "gw": 11.849
      }
     },
     "currency": "USD"
@@ -3957,8 +4792,8 @@
     "StockholdersEquity": 41.325,
     "CurrentDebtAndCapitalLeaseObligation": 1.35,
     "EBIT": -2.274,
-    "CashCashEquivalentsAndShortTermInvestments": 24.747,
     "GrossProfit": 9.223,
+    "CashCashEquivalentsAndShortTermInvestments": 24.747,
     "TotalRevenue": 18.674,
     "GoodwillAndOtherIntangibleAssets": 14.994,
     "hist": {
@@ -3966,22 +4801,28 @@
       "revenue": 14.015,
       "gross": 6.019,
       "ebit": 1.822,
-      "capital": 30.182,
-      "capital_nocash": 17.997
+      "capital": 45.271,
+      "capital_nocash": 33.086,
+      "gw_all": 15.089,
+      "gw": 11.129
      },
      "2025": {
       "revenue": 18.674,
       "gross": 9.223,
       "ebit": -2.274,
-      "capital": 55.685,
-      "capital_nocash": 30.938
+      "capital": 70.679,
+      "capital_nocash": 45.932,
+      "gw_all": 14.994,
+      "gw": 11.809
      },
      "2023": {
       "revenue": 10.387,
       "gross": 4.277,
       "ebit": -3.298,
       "capital": null,
-      "capital_nocash": null
+      "capital_nocash": null,
+      "gw_all": 0,
+      "gw": 0
      }
     },
     "currency": "USD"
@@ -3989,16 +4830,16 @@
    "FCX": {
     "end": "2025-12-31",
     "StockholdersEquity": 18.899,
-    "GoodwillAndOtherIntangibleAssets": 0.432,
     "GrossProfit": 7.297,
+    "GoodwillAndOtherIntangibleAssets": 0.432,
     "EBIT": 6.741,
     "CurrentLiabilities": 6.019,
     "CashCashEquivalentsAndShortTermInvestments": 3.824,
     "LongTermDebtAndCapitalLeaseObligation": 9.923,
     "TotalAssets": 58.167,
     "EBITDA": 8.985,
-    "TotalRevenue": 25.915,
     "CurrentDebtAndCapitalLeaseObligation": 0.569,
+    "TotalRevenue": 25.915,
     "TotalDebt": 10.492,
     "NetIncome": 2.204,
     "hist": {
@@ -4006,29 +4847,37 @@
       "revenue": 22.78,
       "gross": 7.69,
       "ebit": 7.275,
-      "capital": 44.332,
-      "capital_nocash": 36.186
+      "capital": 44.748,
+      "capital_nocash": 36.602,
+      "gw_all": 0.416,
+      "gw": 0
      },
      "2023": {
       "revenue": 22.855,
       "gross": 7.16,
       "ebit": 6.521,
-      "capital": 46.269,
-      "capital_nocash": 41.511
+      "capital": 46.691,
+      "capital_nocash": 41.933,
+      "gw_all": 0.422,
+      "gw": 0
      },
      "2024": {
       "revenue": 25.455,
       "gross": 7.66,
       "ebit": 7.226,
-      "capital": 48.924,
-      "capital_nocash": 45.001
+      "capital": 49.352,
+      "capital_nocash": 45.429,
+      "gw_all": 0.428,
+      "gw": 0
      },
      "2025": {
       "revenue": 25.915,
       "gross": 7.297,
       "ebit": 6.741,
-      "capital": 51.716,
-      "capital_nocash": 47.892
+      "capital": 52.148,
+      "capital_nocash": 48.324,
+      "gw_all": 0.432,
+      "gw": 0
      }
     },
     "currency": "USD"
@@ -4036,8 +4885,8 @@
    "EQIX": {
     "end": "2025-12-31",
     "CashCashEquivalentsAndShortTermInvestments": 3.227,
-    "Goodwill": 5.984,
     "TotalAssets": 40.141,
+    "Goodwill": 5.984,
     "EBITDA": 4.101,
     "GoodwillAndOtherIntangibleAssets": 7.3,
     "CurrentDebtAndCapitalLeaseObligation": 1.639,
@@ -4047,48 +4896,56 @@
     "StockholdersEquity": 14.156,
     "EBIT": 2.035,
     "GrossProfit": 4.709,
-    "TotalDebt": 22.726,
     "CurrentLiabilities": 3.893,
+    "TotalDebt": 22.726,
     "hist": {
      "2022": {
       "revenue": 7.263,
       "gross": 3.512,
       "ebit": 1.185,
-      "capital": 20.9206,
-      "capital_nocash": 19.0142
+      "capital": 28.4724,
+      "capital_nocash": 26.566,
+      "gw_all": 7.5519,
+      "gw": 5.6542
      },
      "2023": {
       "revenue": 8.188,
       "gross": 3.96,
       "ebit": 1.526,
-      "capital": 22.047,
-      "capital_nocash": 19.951
+      "capital": 29.489,
+      "capital_nocash": 27.393,
+      "gw_all": 7.442,
+      "gw": 5.737
      },
      "2024": {
       "revenue": 8.748,
       "gross": 4.281,
       "ebit": 1.432,
-      "capital": 24.815,
-      "capital_nocash": 21.207
+      "capital": 31.736,
+      "capital_nocash": 28.128,
+      "gw_all": 6.921,
+      "gw": 5.504
      },
      "2025": {
       "revenue": 9.217,
       "gross": 4.709,
       "ebit": 2.035,
-      "capital": 28.948,
-      "capital_nocash": 25.721
+      "capital": 36.248,
+      "capital_nocash": 33.021,
+      "gw_all": 7.3,
+      "gw": 5.984
      }
     },
     "currency": "USD"
    },
    "ANT": {
     "end": "2025-12-31",
-    "Goodwill": 0.154,
     "TotalAssets": 24.661,
-    "TotalRevenue": 4.585,
+    "Goodwill": 0.154,
     "CurrentDebtAndCapitalLeaseObligation": 0.037,
-    "EBIT": -6.56,
+    "TotalRevenue": 4.585,
     "NetIncome": -41.965,
+    "EBIT": -6.56,
     "GrossProfit": 1.812,
     "StockholdersEquity": -50.505,
     "CurrentLiabilities": 2.817,
@@ -4103,78 +4960,36 @@
       "gross": -0.366,
       "ebit": -2.98,
       "capital": 7.378,
-      "capital_nocash": 4.237
+      "capital_nocash": 4.237,
+      "gw_all": 0,
+      "gw": 0
      },
      "2025": {
       "revenue": 4.585,
       "gross": 1.812,
       "ebit": -6.56,
-      "capital": 21.69,
-      "capital_nocash": 1.413
+      "capital": 21.844,
+      "capital_nocash": 1.567,
+      "gw_all": 0.154,
+      "gw": 0.154
      },
      "2023": {
       "revenue": 0.041,
       "gross": 0.015,
       "ebit": -0.551,
       "capital": null,
-      "capital_nocash": null
+      "capital_nocash": null,
+      "gw_all": 0,
+      "gw": 0
      }
     },
     "currency": "USD"
    },
-   "KSPI": {
-    "end": "2025-12-31",
-    "CurrentLiabilities": 7994.286,
-    "GoodwillAndOtherIntangibleAssets": 847.59,
-    "LongTermDebtAndCapitalLeaseObligation": 369.76,
-    "EBITDA": 2240.616,
-    "TotalRevenue": 4027.824,
-    "CashCashEquivalentsAndShortTermInvestments": 2058.425,
-    "Goodwill": 447.128,
-    "TotalAssets": 11081.748,
-    "CurrentDebtAndCapitalLeaseObligation": 100.816,
-    "EBIT": 2240.616,
-    "NetIncome": 1073.177,
-    "StockholdersEquity": 2491.843,
-    "TotalDebt": 470.576,
-    "GrossProfit": 2848.683,
-    "hist": {
-     "2022": {
-      "revenue": 1254.208,
-      "gross": 1171.461,
-      "ebit": 999.25,
-      "capital": 847.723,
-      "capital_nocash": -869.547
-     },
-     "2023": {
-      "revenue": 1890.29,
-      "gross": 1723.934,
-      "ebit": 1500.014,
-      "capital": 1056.98,
-      "capital_nocash": -1142.895
-     },
-     "2024": {
-      "revenue": 2520.927,
-      "gross": 2217.069,
-      "ebit": 1898.405,
-      "capital": 1583.034,
-      "capital_nocash": -526.118
-     },
-     "2025": {
-      "revenue": 4027.824,
-      "gross": 2848.683,
-      "ebit": 2240.616,
-      "capital": 2239.872,
-      "capital_nocash": 181.447
-     }
-    },
-    "currency": "KZT"
-   },
    "AVGO": {
     "end": "2025-10-31",
     "EBIT": 25.939,
-    "CashCashEquivalentsAndShortTermInvestments": 16.178,
     "GrossProfit": 43.294,
+    "CashCashEquivalentsAndShortTermInvestments": 16.178,
     "CurrentDebtAndCapitalLeaseObligation": 3.152,
     "StockholdersEquity": 81.292,
     "TotalRevenue": 63.887,
@@ -4229,14 +5044,14 @@
    "MU": {
     "end": "2026-08-31",
     "EBIT": 99.777,
-    "EBITDA": 109.28,
     "GrossProfit": 107.504,
+    "EBITDA": 109.28,
     "StockholdersEquity": 138.378,
     "GoodwillAndOtherIntangibleAssets": 1.15,
     "TotalAssets": 195.888,
     "Goodwill": 1.15,
-    "TotalRevenue": 133.188,
     "CurrentDebtAndCapitalLeaseObligation": 0.491,
+    "TotalRevenue": 133.188,
     "CashCashEquivalentsAndShortTermInvestments": 43.434,
     "NetIncome": 84.969,
     "LongTermDebtAndCapitalLeaseObligation": 4.688,
@@ -4285,12 +5100,12 @@
    "AMD": {
     "end": "2025-12-31",
     "CashCashEquivalentsAndShortTermInvestments": 10.552,
-    "Goodwill": 25.126,
     "TotalAssets": 76.926,
+    "Goodwill": 25.126,
     "EBITDA": 7.275,
     "GoodwillAndOtherIntangibleAssets": 41.831,
-    "TotalRevenue": 34.639,
     "CurrentDebtAndCapitalLeaseObligation": 0.874,
+    "TotalRevenue": 34.639,
     "TotalDebt": 3.847,
     "LongTermDebtAndCapitalLeaseObligation": 2.973,
     "NetIncome": 4.335,
@@ -4357,8 +5172,8 @@
     "TotalDebt": 29.533,
     "StockholdersEquity": 50.285,
     "CurrentDebtAndCapitalLeaseObligation": 10.161,
-    "Goodwill": 59.477,
     "CashCashEquivalentsAndShortTermInvestments": 15.918,
+    "Goodwill": 59.477,
     "TotalAssets": 129.637,
     "EBITDA": 20.019,
     "GoodwillAndOtherIntangibleAssets": 67.034,
@@ -4406,8 +5221,8 @@
    "PLTR": {
     "end": "2025-12-31",
     "TotalAssets": 8.9004,
-    "TotalRevenue": 4.4754,
     "CurrentDebtAndCapitalLeaseObligation": 0.0459,
+    "TotalRevenue": 4.4754,
     "NetIncome": 1.625,
     "TotalDebt": 0.2293,
     "GrossProfit": 3.6863,
@@ -4508,6 +5323,210 @@
     },
     "currency": "USD"
    },
+   "WFC": {
+    "end": "2025-12-31",
+    "TotalAssets": 2148.631,
+    "Goodwill": 24.967,
+    "CurrentDebtAndCapitalLeaseObligation": 18.323,
+    "TotalRevenue": 83.699,
+    "NetIncome": 21.338,
+    "GoodwillAndOtherIntangibleAssets": 31.294,
+    "TotalDebt": 193.035,
+    "LongTermDebtAndCapitalLeaseObligation": 174.712,
+    "StockholdersEquity": 181.117,
+    "hist": {
+     "2022": {
+      "revenue": 74.368,
+      "gross": null,
+      "ebit": null,
+      "capital": 1881.02,
+      "capital_nocash": 1881.02,
+      "gw_all": 35.653,
+      "gw": 25.173
+     },
+     "2023": {
+      "revenue": 82.597,
+      "gross": null,
+      "ebit": null,
+      "capital": 1932.468,
+      "capital_nocash": 1932.468,
+      "gw_all": 33.683,
+      "gw": 25.175
+     },
+     "2024": {
+      "revenue": 82.296,
+      "gross": null,
+      "ebit": null,
+      "capital": 1929.845,
+      "capital_nocash": 1929.845,
+      "gw_all": 32.946,
+      "gw": 25.167
+     },
+     "2025": {
+      "revenue": 83.699,
+      "gross": null,
+      "ebit": null,
+      "capital": 2148.631,
+      "capital_nocash": 2148.631,
+      "gw_all": 31.294,
+      "gw": 24.967
+     }
+    },
+    "currency": "USD"
+   },
+   "MS": {
+    "end": "2025-12-31",
+    "TotalDebt": 370.538,
+    "LongTermDebtAndCapitalLeaseObligation": 349.392,
+    "StockholdersEquity": 111.632,
+    "TotalAssets": 1420.27,
+    "Goodwill": 16.726,
+    "CurrentDebtAndCapitalLeaseObligation": 21.146,
+    "TotalRevenue": 65.966,
+    "NetIncome": 16.861,
+    "GoodwillAndOtherIntangibleAssets": 22.736,
+    "hist": {
+     "2022": {
+      "revenue": 50.21,
+      "gross": null,
+      "ebit": null,
+      "capital": 1180.231,
+      "capital_nocash": 1180.231,
+      "gw_all": 24.27,
+      "gw": 16.652
+     },
+     "2023": {
+      "revenue": 50.667,
+      "gross": null,
+      "ebit": null,
+      "capital": 1193.693,
+      "capital_nocash": 1193.693,
+      "gw_all": 23.762,
+      "gw": 16.707
+     },
+     "2024": {
+      "revenue": 57.621,
+      "gross": null,
+      "ebit": null,
+      "capital": 1215.071,
+      "capital_nocash": 1215.071,
+      "gw_all": 23.159,
+      "gw": 16.706
+     },
+     "2025": {
+      "revenue": 65.966,
+      "gross": null,
+      "ebit": null,
+      "capital": 1420.27,
+      "capital_nocash": 1420.27,
+      "gw_all": 22.736,
+      "gw": 16.726
+     }
+    },
+    "currency": "USD"
+   },
+   "GS": {
+    "end": "2025-12-31",
+    "Goodwill": 5.949,
+    "TotalRevenue": 58.283,
+    "GoodwillAndOtherIntangibleAssets": 6.791,
+    "TotalAssets": 1809.32,
+    "CurrentDebtAndCapitalLeaseObligation": 87.768,
+    "NetIncome": 17.176,
+    "LongTermDebtAndCapitalLeaseObligation": 298.382,
+    "StockholdersEquity": 124.972,
+    "TotalDebt": 386.15,
+    "hist": {
+     "2022": {
+      "revenue": 47.365,
+      "gross": null,
+      "ebit": null,
+      "capital": 1441.799,
+      "capital_nocash": 1441.799,
+      "gw_all": 8.383,
+      "gw": 6.374
+     },
+     "2023": {
+      "revenue": 46.254,
+      "gross": null,
+      "ebit": null,
+      "capital": 1641.594,
+      "capital_nocash": 1641.594,
+      "gw_all": 7.093,
+      "gw": 5.916
+     },
+     "2024": {
+      "revenue": 53.512,
+      "gross": null,
+      "ebit": null,
+      "capital": 1675.972,
+      "capital_nocash": 1675.972,
+      "gw_all": 6.7,
+      "gw": 5.853
+     },
+     "2025": {
+      "revenue": 58.283,
+      "gross": null,
+      "ebit": null,
+      "capital": 1809.32,
+      "capital_nocash": 1809.32,
+      "gw_all": 6.791,
+      "gw": 5.949
+     }
+    },
+    "currency": "USD"
+   },
+   "C": {
+    "end": "2025-12-31",
+    "LongTermDebtAndCapitalLeaseObligation": 315.827,
+    "NetIncome": 14.306,
+    "TotalDebt": 367.705,
+    "StockholdersEquity": 212.291,
+    "GoodwillAndOtherIntangibleAssets": 23.382,
+    "TotalAssets": 2657.202,
+    "Goodwill": 19.098,
+    "TotalRevenue": 85.213,
+    "CurrentDebtAndCapitalLeaseObligation": 51.878,
+    "hist": {
+     "2022": {
+      "revenue": 74.48,
+      "gross": null,
+      "ebit": null,
+      "capital": 2416.676,
+      "capital_nocash": 2416.676,
+      "gw_all": 24.119,
+      "gw": 19.691
+     },
+     "2023": {
+      "revenue": 78.09,
+      "gross": null,
+      "ebit": null,
+      "capital": 2411.834,
+      "capital_nocash": 2411.834,
+      "gw_all": 24.519,
+      "gw": 20.098
+     },
+     "2024": {
+      "revenue": 80.672,
+      "gross": null,
+      "ebit": null,
+      "capital": 2352.945,
+      "capital_nocash": 2352.945,
+      "gw_all": 23.794,
+      "gw": 19.3
+     },
+     "2025": {
+      "revenue": 85.213,
+      "gross": null,
+      "ebit": null,
+      "capital": 2657.202,
+      "capital_nocash": 2657.202,
+      "gw_all": 23.382,
+      "gw": 19.098
+     }
+    },
+    "currency": "USD"
+   },
    "LRCX": {
     "end": "2026-06-30",
     "LongTermDebtAndCapitalLeaseObligation": 3.7305,
@@ -4520,8 +5539,8 @@
     "StockholdersEquity": 12.4709,
     "GoodwillAndOtherIntangibleAssets": 1.8959,
     "TotalAssets": 23.5297,
-    "TotalRevenue": 23.2327,
     "CurrentDebtAndCapitalLeaseObligation": 0.0041,
+    "TotalRevenue": 23.2327,
     "CashCashEquivalentsAndShortTermInvestments": 5.5792,
     "hist": {
      "2023": {
@@ -4575,8 +5594,8 @@
    "AMAT": {
     "end": "2025-10-31",
     "StockholdersEquity": 20.415,
-    "GoodwillAndOtherIntangibleAssets": 3.933,
     "EBIT": 9.54,
+    "GoodwillAndOtherIntangibleAssets": 3.933,
     "GrossProfit": 13.808,
     "EBITDA": 9.975,
     "CurrentDebtAndCapitalLeaseObligation": 0.191,
@@ -4628,17 +5647,73 @@
     },
     "currency": "USD"
    },
+   "KLAC": {
+    "end": "2026-06-30",
+    "TotalDebt": 6.1517,
+    "CurrentLiabilities": 4.3049,
+    "GrossProfit": 8.3244,
+    "EBITDA": 6.2843,
+    "EBIT": 5.8904,
+    "LongTermDebtAndCapitalLeaseObligation": 6.0988,
+    "StockholdersEquity": 6.3498,
+    "CurrentDebtAndCapitalLeaseObligation": 0.0529,
+    "CashCashEquivalentsAndShortTermInvestments": 4.9024,
+    "Goodwill": 1.7888,
+    "TotalAssets": 17.9515,
+    "NetIncome": 4.8308,
+    "TotalRevenue": 13.5795,
+    "GoodwillAndOtherIntangibleAssets": 2.0446,
+    "hist": {
+     "2023": {
+      "revenue": 10.4961,
+      "gross": 6.2777,
+      "ebit": 4.0861,
+      "capital": 10.3295,
+      "capital_nocash": 7.0864,
+      "gw_all": 3.2141,
+      "gw": 2.2788
+     },
+     "2024": {
+      "revenue": 9.8122,
+      "gross": 5.8842,
+      "ebit": 3.5013,
+      "capital": 10.7728,
+      "capital_nocash": 6.2688,
+      "gw_all": 2.6845,
+      "gw": 2.0157
+     },
+     "2025": {
+      "revenue": 12.1562,
+      "gross": 7.4043,
+      "ebit": 4.9466,
+      "capital": 11.9821,
+      "capital_nocash": 7.4875,
+      "gw_all": 2.237,
+      "gw": 1.7922
+     },
+     "2026": {
+      "revenue": 13.5795,
+      "gross": 8.3244,
+      "ebit": 5.8904,
+      "capital": 13.6466,
+      "capital_nocash": 8.7442,
+      "gw_all": 2.0446,
+      "gw": 1.7888
+     }
+    },
+    "currency": "USD"
+   },
    "MRK": {
     "end": "2025-12-31",
     "EBIT": 22.424,
-    "EBITDA": 28.262,
     "GrossProfit": 48.629,
+    "EBITDA": 28.262,
     "GoodwillAndOtherIntangibleAssets": 48.26,
     "StockholdersEquity": 52.606,
     "TotalAssets": 136.866,
     "Goodwill": 21.579,
-    "TotalRevenue": 65.011,
     "CurrentDebtAndCapitalLeaseObligation": 2.589,
+    "TotalRevenue": 65.011,
     "CashCashEquivalentsAndShortTermInvestments": 14.565,
     "NetIncome": 18.254,
     "LongTermDebtAndCapitalLeaseObligation": 46.75,
@@ -4686,17 +5761,17 @@
    },
    "UNH": {
     "end": "2025-12-31",
-    "GoodwillAndOtherIntangibleAssets": 130.973,
     "StockholdersEquity": 94.11,
+    "GoodwillAndOtherIntangibleAssets": 130.973,
     "GrossProfit": 82.917,
     "CurrentLiabilities": 114.897,
-    "EBITDA": 23.06,
     "EBIT": 18.699,
+    "EBITDA": 23.06,
     "CashCashEquivalentsAndShortTermInvestments": 28.121,
     "CurrentDebtAndCapitalLeaseObligation": 6.069,
     "TotalRevenue": 447.567,
-    "TotalAssets": 309.581,
     "LongTermDebtAndCapitalLeaseObligation": 72.32,
+    "TotalAssets": 309.581,
     "NetIncome": 12.056,
     "TotalDebt": 78.389,
     "Goodwill": 110.499,
@@ -4744,10 +5819,10 @@
     "end": "2025-12-31",
     "EBIT": 13.4991,
     "EBITDA": 30.2546,
-    "CashCashEquivalentsAndShortTermInvestments": 9.0624,
     "StockholdersEquity": 26.6155,
-    "GrossProfit": 21.9077,
+    "CashCashEquivalentsAndShortTermInvestments": 9.0624,
     "CurrentDebtAndCapitalLeaseObligation": 0.9989,
+    "GrossProfit": 21.9077,
     "CurrentLiabilities": 10.9809,
     "GoodwillAndOtherIntangibleAssets": 32.7784,
     "LongTermDebtAndCapitalLeaseObligation": 13.464,
@@ -4809,14 +5884,14 @@
     "CashCashEquivalentsAndShortTermInvestments": 3.071,
     "TotalRevenue": 11.48,
     "GrossProfit": 8.077,
-    "GoodwillAndOtherIntangibleAssets": 29.027,
     "EBIT": 0.536,
+    "GoodwillAndOtherIntangibleAssets": 29.027,
     "NetIncome": 0.307,
     "CurrentLiabilities": 9.923,
     "TotalDebt": 2.5,
     "StockholdersEquity": 27.492,
-    "Goodwill": 22.01,
     "TotalAssets": 48.46,
+    "Goodwill": 22.01,
     "EBITDA": 1.391,
     "LongTermDebtAndCapitalLeaseObligation": 2.5,
     "hist": {
@@ -4871,19 +5946,19 @@
    "PM": {
     "end": "2025-12-31",
     "EBIT": 15.467,
-    "EBITDA": 17.463,
     "GrossProfit": 27.282,
-    "GoodwillAndOtherIntangibleAssets": 28.148,
+    "EBITDA": 17.463,
     "StockholdersEquity": -9.994,
-    "Goodwill": 17.264,
+    "GoodwillAndOtherIntangibleAssets": 28.148,
     "TotalAssets": 69.185,
+    "Goodwill": 17.264,
     "CurrentDebtAndCapitalLeaseObligation": 3.701,
     "TotalRevenue": 40.648,
     "CashCashEquivalentsAndShortTermInvestments": 4.872,
     "NetIncome": 11.348,
     "LongTermDebtAndCapitalLeaseObligation": 45.134,
-    "TotalDebt": 48.835,
     "CurrentLiabilities": 25.427,
+    "TotalDebt": 48.835,
     "hist": {
      "2022": {
       "revenue": 31.762,
@@ -4928,16 +6003,16 @@
     "end": "2025-12-31",
     "EBIT": 10.568,
     "StockholdersEquity": 65.245,
-    "CashCashEquivalentsAndShortTermInvestments": 7.435,
     "GrossProfit": 17.789,
+    "CashCashEquivalentsAndShortTermInvestments": 7.435,
     "CurrentDebtAndCapitalLeaseObligation": 3.616,
     "CurrentLiabilities": 58.784,
     "GoodwillAndOtherIntangibleAssets": 85.188,
     "NetIncome": 6.732,
-    "TotalDebt": 39.506,
     "TotalRevenue": 88.603,
-    "Goodwill": 53.343,
+    "TotalDebt": 39.506,
     "TotalAssets": 171.079,
+    "Goodwill": 53.343,
     "EBITDA": 14.946,
     "LongTermDebtAndCapitalLeaseObligation": 35.89,
     "hist": {
@@ -4980,62 +6055,11 @@
     },
     "currency": "USD"
    },
-   "WFC": {
-    "end": "2025-12-31",
-    "Goodwill": 24.967,
-    "TotalAssets": 2148.631,
-    "CurrentDebtAndCapitalLeaseObligation": 18.323,
-    "TotalRevenue": 83.699,
-    "NetIncome": 21.338,
-    "GoodwillAndOtherIntangibleAssets": 31.294,
-    "TotalDebt": 193.035,
-    "LongTermDebtAndCapitalLeaseObligation": 174.712,
-    "StockholdersEquity": 181.117,
-    "hist": {
-     "2022": {
-      "revenue": 74.368,
-      "gross": null,
-      "ebit": null,
-      "capital": 1881.02,
-      "capital_nocash": 1881.02,
-      "gw_all": 35.653,
-      "gw": 25.173
-     },
-     "2023": {
-      "revenue": 82.597,
-      "gross": null,
-      "ebit": null,
-      "capital": 1932.468,
-      "capital_nocash": 1932.468,
-      "gw_all": 33.683,
-      "gw": 25.175
-     },
-     "2024": {
-      "revenue": 82.296,
-      "gross": null,
-      "ebit": null,
-      "capital": 1929.845,
-      "capital_nocash": 1929.845,
-      "gw_all": 32.946,
-      "gw": 25.167
-     },
-     "2025": {
-      "revenue": 83.699,
-      "gross": null,
-      "ebit": null,
-      "capital": 2148.631,
-      "capital_nocash": 2148.631,
-      "gw_all": 31.294,
-      "gw": 24.967
-     }
-    },
-    "currency": "USD"
-   },
    "ORCL": {
     "end": "2026-05-31",
     "StockholdersEquity": 42.508,
-    "GoodwillAndOtherIntangibleAssets": 62.261,
     "GrossProfit": 44.336,
+    "GoodwillAndOtherIntangibleAssets": 62.261,
     "EBIT": 24.153,
     "EBITDA": 33.447,
     "CashCashEquivalentsAndShortTermInvestments": 31.894,
@@ -5097,8 +6121,8 @@
     "EBITDA": 2.242,
     "TotalAssets": 63.016,
     "StockholdersEquity": 11.178,
-    "GoodwillAndOtherIntangibleAssets": 5.165,
     "GrossProfit": 7.535,
+    "GoodwillAndOtherIntangibleAssets": 5.165,
     "CurrentLiabilities": 40.972,
     "TotalDebt": 1.172,
     "EBIT": 1.389,
@@ -5155,8 +6179,8 @@
     "TotalAssets": 34.585,
     "Goodwill": 4.33,
     "GrossProfit": 10.083,
-    "NetIncome": 5.001,
     "StockholdersEquity": 16.273,
+    "NetIncome": 5.001,
     "CurrentLiabilities": 3.159,
     "EBIT": 6.253,
     "hist": {
@@ -5201,19 +6225,19 @@
    },
    "CRWD": {
     "end": "2026-01-31",
-    "EBITDA": 0.1825,
     "EBIT": -0.099,
+    "EBITDA": 0.1825,
     "GrossProfit": 3.5931,
     "GoodwillAndOtherIntangibleAssets": 1.5,
     "StockholdersEquity": 4.4284,
     "CurrentLiabilities": 4.1842,
     "NetIncome": -0.1625,
     "LongTermDebtAndCapitalLeaseObligation": 0.8018,
-    "TotalDebt": 0.8201,
     "TotalRevenue": 4.812,
+    "TotalDebt": 0.8201,
     "CurrentDebtAndCapitalLeaseObligation": 0.0182,
-    "Goodwill": 1.3633,
     "CashCashEquivalentsAndShortTermInvestments": 5.2301,
+    "Goodwill": 1.3633,
     "TotalAssets": 11.0867,
     "hist": {
      "2023": {
@@ -5255,178 +6279,20 @@
     },
     "currency": "USD"
    },
-   "MS": {
-    "end": "2025-12-31",
-    "TotalDebt": 370.538,
-    "LongTermDebtAndCapitalLeaseObligation": 349.392,
-    "StockholdersEquity": 111.632,
-    "Goodwill": 16.726,
-    "TotalAssets": 1420.27,
-    "TotalRevenue": 65.966,
-    "CurrentDebtAndCapitalLeaseObligation": 21.146,
-    "NetIncome": 16.861,
-    "GoodwillAndOtherIntangibleAssets": 22.736,
-    "hist": {
-     "2022": {
-      "revenue": 50.21,
-      "gross": null,
-      "ebit": null,
-      "capital": 1180.231,
-      "capital_nocash": 1180.231,
-      "gw_all": 24.27,
-      "gw": 16.652
-     },
-     "2023": {
-      "revenue": 50.667,
-      "gross": null,
-      "ebit": null,
-      "capital": 1193.693,
-      "capital_nocash": 1193.693,
-      "gw_all": 23.762,
-      "gw": 16.707
-     },
-     "2024": {
-      "revenue": 57.621,
-      "gross": null,
-      "ebit": null,
-      "capital": 1215.071,
-      "capital_nocash": 1215.071,
-      "gw_all": 23.159,
-      "gw": 16.706
-     },
-     "2025": {
-      "revenue": 65.966,
-      "gross": null,
-      "ebit": null,
-      "capital": 1420.27,
-      "capital_nocash": 1420.27,
-      "gw_all": 22.736,
-      "gw": 16.726
-     }
-    },
-    "currency": "USD"
-   },
-   "GS": {
-    "end": "2025-12-31",
-    "Goodwill": 5.949,
-    "GoodwillAndOtherIntangibleAssets": 6.791,
-    "TotalRevenue": 58.283,
-    "TotalAssets": 1809.32,
-    "CurrentDebtAndCapitalLeaseObligation": 87.768,
-    "NetIncome": 17.176,
-    "LongTermDebtAndCapitalLeaseObligation": 298.382,
-    "StockholdersEquity": 124.972,
-    "TotalDebt": 386.15,
-    "hist": {
-     "2022": {
-      "revenue": 47.365,
-      "gross": null,
-      "ebit": null,
-      "capital": 1441.799,
-      "capital_nocash": 1441.799,
-      "gw_all": 8.383,
-      "gw": 6.374
-     },
-     "2023": {
-      "revenue": 46.254,
-      "gross": null,
-      "ebit": null,
-      "capital": 1641.594,
-      "capital_nocash": 1641.594,
-      "gw_all": 7.093,
-      "gw": 5.916
-     },
-     "2024": {
-      "revenue": 53.512,
-      "gross": null,
-      "ebit": null,
-      "capital": 1675.972,
-      "capital_nocash": 1675.972,
-      "gw_all": 6.7,
-      "gw": 5.853
-     },
-     "2025": {
-      "revenue": 58.283,
-      "gross": null,
-      "ebit": null,
-      "capital": 1809.32,
-      "capital_nocash": 1809.32,
-      "gw_all": 6.791,
-      "gw": 5.949
-     }
-    },
-    "currency": "USD"
-   },
-   "KLAC": {
-    "end": "2026-06-30",
-    "TotalDebt": 6.1517,
-    "CurrentLiabilities": 4.3049,
-    "EBITDA": 6.2843,
-    "GrossProfit": 8.3244,
-    "EBIT": 5.8904,
-    "LongTermDebtAndCapitalLeaseObligation": 6.0988,
-    "StockholdersEquity": 6.3498,
-    "CurrentDebtAndCapitalLeaseObligation": 0.0529,
-    "Goodwill": 1.7888,
-    "CashCashEquivalentsAndShortTermInvestments": 4.9024,
-    "TotalAssets": 17.9515,
-    "NetIncome": 4.8308,
-    "GoodwillAndOtherIntangibleAssets": 2.0446,
-    "TotalRevenue": 13.5795,
-    "hist": {
-     "2023": {
-      "revenue": 10.4961,
-      "gross": 6.2777,
-      "ebit": 4.0861,
-      "capital": 10.3295,
-      "capital_nocash": 7.0864,
-      "gw_all": 3.2141,
-      "gw": 2.2788
-     },
-     "2024": {
-      "revenue": 9.8122,
-      "gross": 5.8842,
-      "ebit": 3.5013,
-      "capital": 10.7728,
-      "capital_nocash": 6.2688,
-      "gw_all": 2.6845,
-      "gw": 2.0157
-     },
-     "2025": {
-      "revenue": 12.1562,
-      "gross": 7.4043,
-      "ebit": 4.9466,
-      "capital": 11.9821,
-      "capital_nocash": 7.4875,
-      "gw_all": 2.237,
-      "gw": 1.7922
-     },
-     "2026": {
-      "revenue": 13.5795,
-      "gross": 8.3244,
-      "ebit": 5.8904,
-      "capital": 13.6466,
-      "capital_nocash": 8.7442,
-      "gw_all": 2.0446,
-      "gw": 1.7888
-     }
-    },
-    "currency": "USD"
-   },
    "SNDK": {
     "end": "2026-06-30",
     "CashCashEquivalentsAndShortTermInvestments": 4.762,
     "EBITDA": 13.239,
-    "Goodwill": 4.994,
     "TotalAssets": 22.507,
+    "Goodwill": 4.994,
     "GoodwillAndOtherIntangibleAssets": 4.994,
     "TotalRevenue": 20.248,
     "NetIncome": 11.433,
     "LongTermDebtAndCapitalLeaseObligation": 0.177,
     "EBIT": 13.09,
     "GrossProfit": 14.472,
-    "CurrentLiabilities": 5.581,
     "StockholdersEquity": 15.736,
+    "CurrentLiabilities": 5.581,
     "TotalDebt": 0.177,
     "hist": {
      "2024": {
@@ -5477,8 +6343,8 @@
     "CurrentDebtAndCapitalLeaseObligation": 3.533,
     "TotalRevenue": 44.557,
     "Goodwill": 49.362,
-    "TotalAssets": 110.343,
     "LongTermDebtAndCapitalLeaseObligation": 35.852,
+    "TotalAssets": 110.343,
     "NetIncome": 6.704,
     "EBIT": 8.727,
     "GrossProfit": 18.239,
@@ -5529,15 +6395,15 @@
     "TotalDebt": 54.604,
     "CurrentLiabilities": 25.489,
     "LongTermDebtAndCapitalLeaseObligation": 50.005,
-    "EBITDA": 16.898,
     "TotalAssets": 90.586,
+    "EBITDA": 16.898,
     "CurrentDebtAndCapitalLeaseObligation": 4.599,
-    "Goodwill": 18.68,
     "CashCashEquivalentsAndShortTermInvestments": 9.129,
+    "Goodwill": 18.68,
     "TotalRevenue": 36.751,
     "StockholdersEquity": 8.658,
-    "GoodwillAndOtherIntangibleAssets": 40.956,
     "EBIT": 11.731,
+    "GoodwillAndOtherIntangibleAssets": 40.956,
     "GrossProfit": 24.714,
     "NetIncome": 7.711,
     "hist": {
@@ -5580,57 +6446,6 @@
     },
     "currency": "USD"
    },
-   "C": {
-    "end": "2025-12-31",
-    "LongTermDebtAndCapitalLeaseObligation": 315.827,
-    "NetIncome": 14.306,
-    "TotalDebt": 367.705,
-    "StockholdersEquity": 212.291,
-    "GoodwillAndOtherIntangibleAssets": 23.382,
-    "Goodwill": 19.098,
-    "TotalAssets": 2657.202,
-    "TotalRevenue": 85.213,
-    "CurrentDebtAndCapitalLeaseObligation": 51.878,
-    "hist": {
-     "2022": {
-      "revenue": 74.48,
-      "gross": null,
-      "ebit": null,
-      "capital": 2416.676,
-      "capital_nocash": 2416.676,
-      "gw_all": 24.119,
-      "gw": 19.691
-     },
-     "2023": {
-      "revenue": 78.09,
-      "gross": null,
-      "ebit": null,
-      "capital": 2411.834,
-      "capital_nocash": 2411.834,
-      "gw_all": 24.519,
-      "gw": 20.098
-     },
-     "2024": {
-      "revenue": 80.672,
-      "gross": null,
-      "ebit": null,
-      "capital": 2352.945,
-      "capital_nocash": 2352.945,
-      "gw_all": 23.794,
-      "gw": 19.3
-     },
-     "2025": {
-      "revenue": 85.213,
-      "gross": null,
-      "ebit": null,
-      "capital": 2657.202,
-      "capital_nocash": 2657.202,
-      "gw_all": 23.382,
-      "gw": 19.098
-     }
-    },
-    "currency": "USD"
-   },
    "IBM": {
     "end": "2025-12-31",
     "GoodwillAndOtherIntangibleAssets": 79.107,
@@ -5639,13 +6454,13 @@
     "CurrentDebtAndCapitalLeaseObligation": 7.224,
     "TotalRevenue": 67.536,
     "NetIncome": 10.593,
-    "Goodwill": 67.717,
     "TotalAssets": 151.88,
+    "Goodwill": 67.717,
     "LongTermDebtAndCapitalLeaseObligation": 57.383,
     "EBIT": 12.263,
     "GrossProfit": 39.297,
-    "CurrentLiabilities": 38.658,
     "StockholdersEquity": 32.648,
+    "CurrentLiabilities": 38.658,
     "TotalDebt": 64.607,
     "hist": {
      "2022": {
@@ -5694,12 +6509,12 @@
     "GrossProfit": 32.255,
     "EBIT": 8.917,
     "LongTermDebtAndCapitalLeaseObligation": 12.628,
-    "EBITDA": 12.548,
     "StockholdersEquity": 59.142,
-    "Goodwill": 57.941,
+    "EBITDA": 12.548,
     "TotalAssets": 112.305,
-    "TotalRevenue": 41.525,
+    "Goodwill": 57.941,
     "CurrentDebtAndCapitalLeaseObligation": 4.548,
+    "TotalRevenue": 41.525,
     "CashCashEquivalentsAndShortTermInvestments": 9.565,
     "NetIncome": 7.457,
     "GoodwillAndOtherIntangibleAssets": 64.756,
@@ -5755,8 +6570,8 @@
     "TotalRevenue": 138.191,
     "NetIncome": 17.174,
     "LongTermDebtAndCapitalLeaseObligation": 158.483,
-    "GrossProfit": 81.426,
     "StockholdersEquity": 104.46,
+    "GrossProfit": 81.426,
     "TotalDebt": 181.643,
     "CurrentLiabilities": 62.37,
     "hist": {
@@ -5805,15 +6620,15 @@
     "EBIT": 5.9685,
     "GrossProfit": 8.5177,
     "StockholdersEquity": 13.4131,
-    "TotalRevenue": 23.0947,
     "CurrentDebtAndCapitalLeaseObligation": 0.9372,
+    "TotalRevenue": 23.0947,
     "GoodwillAndOtherIntangibleAssets": 12.8168,
     "NetIncome": 4.2703,
     "CurrentLiabilities": 6.8028,
     "TotalDebt": 15.502,
     "EBITDA": 6.8909,
-    "Goodwill": 10.5754,
     "TotalAssets": 36.2369,
+    "Goodwill": 10.5754,
     "LongTermDebtAndCapitalLeaseObligation": 14.5648,
     "hist": {
      "2022": {
@@ -5864,10 +6679,10 @@
     "LongTermDebtAndCapitalLeaseObligation": 4.234,
     "EBITDA": 4.5398,
     "StockholdersEquity": 14.3084,
-    "Goodwill": 11.0622,
     "TotalAssets": 22.2853,
-    "TotalRevenue": 8.1946,
+    "Goodwill": 11.0622,
     "CurrentDebtAndCapitalLeaseObligation": 0.5563,
+    "TotalRevenue": 8.1946,
     "CashCashEquivalentsAndShortTermInvestments": 2.6388,
     "NetIncome": 2.6701,
     "GoodwillAndOtherIntangibleAssets": 13.1132,
@@ -5914,13 +6729,13 @@
    "STX": {
     "end": "2026-06-30",
     "GrossProfit": 5.558,
-    "EBITDA": 4.25,
-    "EBIT": 3.974,
     "StockholdersEquity": 2.167,
+    "EBIT": 3.974,
+    "EBITDA": 4.25,
     "GoodwillAndOtherIntangibleAssets": 1.221,
     "CurrentDebtAndCapitalLeaseObligation": 0.185,
-    "Goodwill": 1.221,
     "CashCashEquivalentsAndShortTermInvestments": 1.704,
+    "Goodwill": 1.221,
     "TotalAssets": 9.972,
     "NetIncome": 3.184,
     "LongTermDebtAndCapitalLeaseObligation": 3.673,
@@ -5984,13 +6799,13 @@
     "NetIncome": 9.899,
     "GoodwillAndOtherIntangibleAssets": 84.173,
     "GrossProfit": 38.914,
-    "CurrentLiabilities": 34.907,
     "StockholdersEquity": 111.6,
+    "CurrentLiabilities": 34.907,
     "TotalDebt": 47.318,
     "CashCashEquivalentsAndShortTermInvestments": 6.679,
     "EBITDA": 21.723,
-    "Goodwill": 74.7,
     "TotalAssets": 206.138,
+    "Goodwill": 74.7,
     "LongTermDebtAndCapitalLeaseObligation": 39.987,
     "hist": {
      "2023": {
@@ -6036,10 +6851,10 @@
     "end": "2025-12-31",
     "EBIT": 11.365,
     "EBITDA": 15.543,
-    "CashCashEquivalentsAndShortTermInvestments": 9.53,
     "StockholdersEquity": 20.406,
-    "GrossProfit": 50.859,
+    "CashCashEquivalentsAndShortTermInvestments": 9.53,
     "CurrentDebtAndCapitalLeaseObligation": 7.58,
+    "GrossProfit": 50.859,
     "CurrentLiabilities": 32.764,
     "GoodwillAndOtherIntangibleAssets": 33.982,
     "LongTermDebtAndCapitalLeaseObligation": 42.321,
@@ -6093,16 +6908,16 @@
     "GoodwillAndOtherIntangibleAssets": 29.561,
     "EBIT": 8.959,
     "GrossProfit": 25.009,
-    "CurrentLiabilities": 16.496,
     "StockholdersEquity": 52.13,
+    "CurrentLiabilities": 16.496,
     "TotalDebt": 13.86,
     "CashCashEquivalentsAndShortTermInvestments": 8.939,
     "EBITDA": 12.075,
-    "Goodwill": 24.035,
     "TotalAssets": 86.713,
+    "Goodwill": 24.035,
     "LongTermDebtAndCapitalLeaseObligation": 10.827,
-    "TotalRevenue": 44.328,
     "CurrentDebtAndCapitalLeaseObligation": 3.033,
+    "TotalRevenue": 44.328,
     "NetIncome": 6.524,
     "hist": {
      "2022": {
@@ -6146,14 +6961,14 @@
    },
    "MCD": {
     "end": "2025-12-31",
-    "EBITDA": 14.678,
     "GrossProfit": 15.434,
+    "EBITDA": 14.678,
     "EBIT": 12.479,
     "GoodwillAndOtherIntangibleAssets": 3.354,
     "StockholdersEquity": -1.79,
     "CurrentDebtAndCapitalLeaseObligation": 0.694,
-    "Goodwill": 3.354,
     "CashCashEquivalentsAndShortTermInvestments": 0.774,
+    "Goodwill": 3.354,
     "TotalAssets": 59.515,
     "NetIncome": 8.563,
     "LongTermDebtAndCapitalLeaseObligation": 54.12,
@@ -6204,8 +7019,8 @@
     "end": "2025-12-31",
     "TotalDebt": 24.936,
     "CurrentLiabilities": 11.813,
-    "EBITDA": 13.58,
     "GrossProfit": 23.208,
+    "EBITDA": 13.58,
     "EBIT": 10.82,
     "LongTermDebtAndCapitalLeaseObligation": 22.129,
     "StockholdersEquity": 22.702,
@@ -6214,8 +7029,8 @@
     "Goodwill": 8.314,
     "TotalAssets": 59.023,
     "NetIncome": 8.51,
-    "GoodwillAndOtherIntangibleAssets": 25.292,
     "TotalRevenue": 29.442,
+    "GoodwillAndOtherIntangibleAssets": 25.292,
     "hist": {
      "2022": {
       "revenue": 27.281,
@@ -6258,8 +7073,8 @@
    },
    "SAMSUNG": {
     "end": "2025-12-31",
-    "EBITDA": 97013.846,
     "GrossProfit": 131370.425,
+    "EBITDA": 97013.846,
     "EBIT": 50087.254,
     "CurrentLiabilities": 106411.348,
     "StockholdersEquity": 424313.255,
@@ -6269,8 +7084,8 @@
     "TotalDebt": 25239.139,
     "CurrentDebtAndCapitalLeaseObligation": 18752.488,
     "TotalAssets": 566942.11,
-    "Goodwill": 11105.233,
     "CashCashEquivalentsAndShortTermInvestments": 125847.114,
+    "Goodwill": 11105.233,
     "LongTermDebtAndCapitalLeaseObligation": 6486.651,
     "hist": {
      "2022": {
@@ -6317,8 +7132,8 @@
     "NetIncome": 22.285,
     "LongTermDebtAndCapitalLeaseObligation": 256.139,
     "TotalRevenue": 71.02,
-    "Goodwill": 4.419,
     "TotalAssets": 3233.034,
+    "Goodwill": 4.419,
     "TotalDebt": 256.139,
     "StockholdersEquity": 198.225,
     "GoodwillAndOtherIntangibleAssets": 13.107,
@@ -6421,18 +7236,18 @@
    "SKHYNIX": {
     "end": "2025-12-31",
     "GrossProfit": 58690.79,
-    "GoodwillAndOtherIntangibleAssets": 4049.402,
     "EBIT": 51389.255,
+    "GoodwillAndOtherIntangibleAssets": 4049.402,
     "CurrentLiabilities": 37378.999,
     "StockholdersEquity": 120516.178,
     "TotalDebt": 24757.848,
     "NetIncome": 42919.287,
-    "TotalRevenue": 97146.675,
     "CurrentDebtAndCapitalLeaseObligation": 8709.053,
+    "TotalRevenue": 97146.675,
     "CashCashEquivalentsAndShortTermInvestments": 35137.512,
-    "Goodwill": 807.523,
-    "TotalAssets": 176107.659,
     "LongTermDebtAndCapitalLeaseObligation": 16048.795,
+    "TotalAssets": 176107.659,
+    "Goodwill": 807.523,
     "EBITDA": 65319.385,
     "hist": {
      "2022": {
@@ -6478,16 +7293,16 @@
     "end": "2025-12-31",
     "LongTermDebtAndCapitalLeaseObligation": 29.592,
     "NetIncome": 13.984,
-    "TotalDebt": 35.376,
     "TotalRevenue": 56.674,
-    "Goodwill": 25.567,
+    "TotalDebt": 35.376,
     "TotalAssets": 110.949,
+    "Goodwill": 25.567,
     "EBIT": 17.496,
-    "EBITDA": 22.821,
     "StockholdersEquity": 46.13,
+    "EBITDA": 22.821,
     "CurrentLiabilities": 27.278,
-    "CashCashEquivalentsAndShortTermInvestments": 11.533,
     "GrossProfit": 42.975,
+    "CashCashEquivalentsAndShortTermInvestments": 11.533,
     "CurrentDebtAndCapitalLeaseObligation": 5.784,
     "GoodwillAndOtherIntangibleAssets": 54.978,
     "hist": {
@@ -6533,8 +7348,8 @@
    "TSEM": {
     "end": "2025-12-31",
     "GrossProfit": 0.3639,
-    "EBITDA": 0.5472,
     "StockholdersEquity": 2.9193,
+    "EBITDA": 0.5472,
     "CurrentLiabilities": 0.2637,
     "CashCashEquivalentsAndShortTermInvestments": 1.1519,
     "EBIT": 0.244,
@@ -6543,8 +7358,8 @@
     "LongTermDebtAndCapitalLeaseObligation": 0.1334,
     "NetIncome": 0.2205,
     "TotalRevenue": 1.5661,
-    "TotalDebt": 0.1615,
     "TotalAssets": 3.3223,
+    "TotalDebt": 0.1615,
     "Goodwill": 0.007,
     "hist": {
      "2022": {
@@ -6591,16 +7406,16 @@
     "GoodwillAndOtherIntangibleAssets": 59.088,
     "EBITDA": 19.506,
     "CashCashEquivalentsAndShortTermInvestments": 5.719,
-    "TotalRevenue": 58.739,
     "CurrentDebtAndCapitalLeaseObligation": 3.013,
+    "TotalRevenue": 58.739,
     "NetIncome": 10.225,
-    "Goodwill": 21.242,
     "TotalAssets": 114.074,
+    "Goodwill": 21.242,
     "LongTermDebtAndCapitalLeaseObligation": 26.136,
     "EBIT": 14.016,
     "GrossProfit": 48.106,
-    "CurrentLiabilities": 30.617,
     "StockholdersEquity": 48.667,
+    "CurrentLiabilities": 30.617,
     "TotalDebt": 29.149,
     "hist": {
      "2022": {
@@ -6649,15 +7464,14 @@
     "Goodwill": 27.636,
     "LongTermDebtAndCapitalLeaseObligation": 46.246,
     "EBIT": 12.574,
-    "GrossProfit": 41.191,
     "StockholdersEquity": 32.81,
+    "GrossProfit": 41.191,
     "TotalDebt": 57.852,
     "CurrentLiabilities": 40.694,
-    "GoodwillAndOtherIntangibleAssets": 44.308,
     "EBITDA": 16.207,
     "CashCashEquivalentsAndShortTermInvestments": 5.93,
-    "TotalRevenue": 89.885,
     "CurrentDebtAndCapitalLeaseObligation": 11.606,
+    "TotalRevenue": 89.885,
     "hist": {
      "2022": {
       "revenue": 94.78,
@@ -6665,7 +7479,7 @@
       "ebit": 12.535,
       "capital": 95.206,
       "capital_nocash": 88.519,
-      "gw_all": 51.499,
+      "gw_all": 31.262,
       "gw": 31.262
      },
      "2023": {
@@ -6674,7 +7488,7 @@
       "ebit": 14.346,
       "capital": 89.466,
       "capital_nocash": 83.615,
-      "gw_all": 46.918,
+      "gw_all": 28.693,
       "gw": 28.693
      },
      "2024": {
@@ -6683,7 +7497,7 @@
       "ebit": 15.08,
       "capital": 96.401,
       "capital_nocash": 88.83,
-      "gw_all": 49.84,
+      "gw_all": 30.595,
       "gw": 30.595
      },
      "2025": {
@@ -6692,7 +7506,7 @@
       "ebit": 12.574,
       "capital": 86.457,
       "capital_nocash": 80.527,
-      "gw_all": 44.308,
+      "gw_all": 27.636,
       "gw": 27.636
      }
     },
@@ -6700,10 +7514,10 @@
    },
    "SIE": {
     "end": "2026-09-30",
-    "Goodwill": 41.684,
     "TotalAssets": 169.866,
-    "TotalRevenue": 83.372,
+    "Goodwill": 41.684,
     "CurrentDebtAndCapitalLeaseObligation": 7.809,
+    "TotalRevenue": 83.372,
     "CashCashEquivalentsAndShortTermInvestments": 23.524,
     "NetIncome": 8.488,
     "GoodwillAndOtherIntangibleAssets": 53.347,
@@ -6712,8 +7526,8 @@
     "GrossProfit": 32.988,
     "EBIT": 14.089,
     "LongTermDebtAndCapitalLeaseObligation": 39.413,
-    "EBITDA": 17.598,
     "StockholdersEquity": 69.24,
+    "EBITDA": 17.598,
     "hist": {
      "2023": {
       "revenue": 74.882,
@@ -6764,12 +7578,12 @@
     "CurrentLiabilities": 17.416,
     "StockholdersEquity": 44.586,
     "CashCashEquivalentsAndShortTermInvestments": 9.772,
-    "Goodwill": 29.014,
     "TotalAssets": 70.362,
+    "Goodwill": 29.014,
     "EBITDA": 12.073,
     "GoodwillAndOtherIntangibleAssets": 31.296,
-    "TotalRevenue": 36.8,
     "CurrentDebtAndCapitalLeaseObligation": 1.852,
+    "TotalRevenue": 36.8,
     "hist": {
      "2022": {
       "revenue": 29.519,
@@ -6863,8 +7677,8 @@
    },
    "SU": {
     "end": "2025-12-31",
-    "EBITDA": 8.372,
     "GrossProfit": 16.895,
+    "EBITDA": 8.372,
     "EBIT": 6.72,
     "StockholdersEquity": 24.199,
     "CashCashEquivalentsAndShortTermInvestments": 4.634,
@@ -6899,7 +7713,7 @@
      "2024": {
       "revenue": 38.153,
       "gross": 16.268,
-      "ebit": 6.539,
+      "ebit": 6.523,
       "capital": 46.374,
       "capital_nocash": 39.487,
       "gw_all": 32.561,
@@ -6920,8 +7734,8 @@
    "ALV": {
     "end": "2025-12-31",
     "GoodwillAndOtherIntangibleAssets": 18.622,
-    "EBIT": 16.218,
     "StockholdersEquity": 62.722,
+    "EBIT": 16.218,
     "TotalDebt": 35.275,
     "Goodwill": 16.651,
     "LongTermDebtAndCapitalLeaseObligation": 34.9,
@@ -6972,17 +7786,17 @@
    },
    "TTE": {
     "end": "2025-12-31",
-    "GoodwillAndOtherIntangibleAssets": 16.645,
     "StockholdersEquity": 114.883,
+    "GoodwillAndOtherIntangibleAssets": 16.645,
     "GrossProfit": 51.847,
     "CurrentLiabilities": 92.563,
-    "EBITDA": 38.854,
     "EBIT": 25.007,
+    "EBITDA": 38.854,
     "CashCashEquivalentsAndShortTermInvestments": 27.164,
     "CurrentDebtAndCapitalLeaseObligation": 12.038,
     "TotalRevenue": 182.344,
-    "TotalAssets": 291.055,
     "LongTermDebtAndCapitalLeaseObligation": 48.033,
+    "TotalAssets": 291.055,
     "NetIncome": 13.127,
     "TotalDebt": 60.071,
     "Goodwill": 12.501,
@@ -7032,16 +7846,16 @@
     "GoodwillAndOtherIntangibleAssets": 4.598,
     "EBITDA": 8.139,
     "CashCashEquivalentsAndShortTermInvestments": 6.048,
-    "TotalRevenue": 21.207,
     "CurrentDebtAndCapitalLeaseObligation": 1.426,
-    "Goodwill": 1.028,
+    "TotalRevenue": 21.207,
     "TotalAssets": 38.115,
+    "Goodwill": 1.028,
     "NetIncome": 5.841,
     "LongTermDebtAndCapitalLeaseObligation": 2.846,
     "GrossProfit": 6.175,
     "EBIT": 7.237,
-    "TotalDebt": 4.272,
     "StockholdersEquity": 2.726,
+    "TotalDebt": 4.272,
     "hist": {
      "2022": {
       "revenue": 13.52,
@@ -7087,10 +7901,10 @@
     "LongTermDebtAndCapitalLeaseObligation": 89.075,
     "TotalDebt": 89.302,
     "StockholdersEquity": 57.355,
-    "Goodwill": 0.715,
     "TotalAssets": 859.576,
-    "TotalRevenue": 39.415,
+    "Goodwill": 0.715,
     "CurrentDebtAndCapitalLeaseObligation": 0.227,
+    "TotalRevenue": 39.415,
     "NetIncome": 10.511,
     "GoodwillAndOtherIntangibleAssets": 2.855,
     "hist": {
@@ -7186,17 +8000,16 @@
    },
    "TENCENT": {
     "end": "2025-12-31",
-    "Goodwill": 153.789,
     "TotalAssets": 2038.986,
+    "Goodwill": 153.789,
     "EBITDA": 356.733,
     "CashCashEquivalentsAndShortTermInvestments": 426.753,
-    "TotalRevenue": 751.766,
     "CurrentDebtAndCapitalLeaseObligation": 58.546,
+    "TotalRevenue": 751.766,
     "GoodwillAndOtherIntangibleAssets": 237.729,
     "LongTermDebtAndCapitalLeaseObligation": 347.853,
-    "EBIT": 290.705,
     "NetIncome": 224.842,
-    "TotalDebt": 406.399,
+    "EBIT": 290.705,
     "StockholdersEquity": 1154.152,
     "GrossProfit": 422.593,
     "CurrentLiabilities": 412.751,
@@ -7243,17 +8056,17 @@
    "ABBN": {
     "end": "2025-12-31",
     "GrossProfit": 13.64,
-    "GoodwillAndOtherIntangibleAssets": 10.756,
     "EBIT": 6.305,
+    "GoodwillAndOtherIntangibleAssets": 10.756,
     "CurrentLiabilities": 16.421,
     "StockholdersEquity": 16.087,
     "CashCashEquivalentsAndShortTermInvestments": 6.621,
-    "Goodwill": 9.637,
-    "TotalAssets": 44.885,
     "LongTermDebtAndCapitalLeaseObligation": 8.362,
+    "TotalAssets": 44.885,
+    "Goodwill": 9.637,
     "EBITDA": 7.118,
-    "TotalRevenue": 33.22,
     "CurrentDebtAndCapitalLeaseObligation": 0.728,
+    "TotalRevenue": 33.22,
     "TotalDebt": 9.09,
     "NetIncome": 4.734,
     "hist": {
@@ -7304,7 +8117,6 @@
     "StockholdersEquity": 50.068,
     "NetIncome": 6.285,
     "CurrentLiabilities": 28.343,
-    "EBIT": 10.27,
     "GrossProfit": 24.048,
     "CurrentDebtAndCapitalLeaseObligation": 12.493,
     "TotalAssets": 160.762,
@@ -7316,7 +8128,7 @@
      "2022": {
       "revenue": 53.949,
       "gross": 20.199,
-      "ebit": 7.991,
+      "ebit": null,
       "capital": 121.275,
       "capital_nocash": 116.284,
       "gw_all": 20.118,
@@ -7325,7 +8137,7 @@
      "2023": {
       "revenue": 49.335,
       "gross": 23.302,
-      "ebit": 9.096,
+      "ebit": null,
       "capital": 121.961,
       "capital_nocash": 118.349,
       "gw_all": 20.255,
@@ -7343,7 +8155,7 @@
      "2025": {
       "revenue": 44.076,
       "gross": 24.048,
-      "ebit": 10.27,
+      "ebit": null,
       "capital": 132.419,
       "capital_nocash": 127.068,
       "gw_all": 22.24,
@@ -7358,8 +8170,8 @@
     "GoodwillAndOtherIntangibleAssets": 2.94,
     "NetIncome": 10.915,
     "TotalDebt": 129.938,
-    "Goodwill": 0.843,
     "TotalAssets": 870.238,
+    "Goodwill": 0.843,
     "TotalRevenue": 25.039,
     "LongTermDebtAndCapitalLeaseObligation": 129.938,
     "hist": {
@@ -7412,8 +8224,8 @@
     "TotalDebt": 5.325,
     "LongTermDebtAndCapitalLeaseObligation": 2.721,
     "Goodwill": 5.773,
-    "TotalRevenue": 31.189,
     "NetIncome": 7.177,
+    "TotalRevenue": 31.189,
     "TotalAssets": 61.814,
     "CashCashEquivalentsAndShortTermInvestments": 6.904,
     "CurrentDebtAndCapitalLeaseObligation": 2.604,
@@ -7463,12 +8275,12 @@
     "LongTermDebtAndCapitalLeaseObligation": 25.14,
     "NetIncome": 9.469,
     "TotalRevenue": 50.503,
-    "TotalDebt": 27.597,
     "TotalAssets": 70.471,
+    "TotalDebt": 27.597,
     "Goodwill": 17.709,
     "GrossProfit": 23.709,
-    "EBITDA": 11.144,
     "StockholdersEquity": 15.53,
+    "EBITDA": 11.144,
     "CurrentLiabilities": 21.662,
     "CashCashEquivalentsAndShortTermInvestments": 5.012,
     "EBIT": 9.791,
@@ -7517,10 +8329,10 @@
    "NOVO": {
     "end": "2025-12-31",
     "CurrentDebtAndCapitalLeaseObligation": 12.017,
-    "Goodwill": 19.845,
     "TotalAssets": 542.902,
-    "GrossProfit": 250.276,
+    "Goodwill": 19.845,
     "NetIncome": 102.434,
+    "GrossProfit": 250.276,
     "StockholdersEquity": 194.047,
     "CurrentLiabilities": 215.661,
     "EBIT": 134.747,
@@ -7569,6 +8381,62 @@
      }
     },
     "currency": "DKK"
+   },
+   "KSPI": {
+    "end": "2025-12-31",
+    "CurrentLiabilities": 7994.286,
+    "GoodwillAndOtherIntangibleAssets": 847.59,
+    "LongTermDebtAndCapitalLeaseObligation": 369.76,
+    "EBITDA": 2240.616,
+    "TotalRevenue": 4027.824,
+    "CashCashEquivalentsAndShortTermInvestments": 2058.425,
+    "TotalAssets": 11081.748,
+    "Goodwill": 447.128,
+    "CurrentDebtAndCapitalLeaseObligation": 100.816,
+    "EBIT": 2240.616,
+    "StockholdersEquity": 2491.843,
+    "NetIncome": 1073.177,
+    "TotalDebt": 470.576,
+    "GrossProfit": 2848.683,
+    "hist": {
+     "2022": {
+      "revenue": 1254.208,
+      "gross": 1171.461,
+      "ebit": 999.25,
+      "capital": 863.026,
+      "capital_nocash": -854.244,
+      "gw_all": 15.303,
+      "gw": 0
+     },
+     "2023": {
+      "revenue": 1890.29,
+      "gross": 1723.934,
+      "ebit": 1500.014,
+      "capital": 1122.675,
+      "capital_nocash": -1077.2,
+      "gw_all": 65.695,
+      "gw": 34.078
+     },
+     "2024": {
+      "revenue": 2520.927,
+      "gross": 2217.069,
+      "ebit": 1898.405,
+      "capital": 1676.556,
+      "capital_nocash": -432.596,
+      "gw_all": 93.522,
+      "gw": 17.438
+     },
+     "2025": {
+      "revenue": 4027.824,
+      "gross": 2848.683,
+      "ebit": 2240.616,
+      "capital": 3087.462,
+      "capital_nocash": 1029.037,
+      "gw_all": 847.59,
+      "gw": 447.128
+     }
+    },
+    "currency": "KZT"
    }
   }
  },
@@ -8254,17 +9122,71 @@
   "X5": [],
   "MTSS": [],
   "MGNT": [],
-  "VTBR": [
-   {
-    "kind": "mgmt",
-    "date": "2026-11-27",
-    "text": "Пьянов: ВТБ будет стараться закончить допэмиссию и закрыть сделку с RWB до конца года",
-    "url": "https://smart-lab.ru/blog/1380368.php"
-   }
-  ],
+  "VTBR": [],
   "VKCO": [],
   "ROSN": [],
-  "GAZP": []
+  "GAZP": [],
+  "TRNFP": [],
+  "SMLT": [
+   {
+    "kind": "mgmt",
+    "date": "2026-11-11",
+    "text": "СД Группы Самолет назначил Ивана Иванова гендиректором компании",
+    "url": "https://smart-lab.ru/blog/1373516.php"
+   }
+  ],
+  "AFKS": [],
+  "RUAL": [],
+  "MTLR": [],
+  "SGZH": [],
+  "ETLN": [],
+  "RTKM": [],
+  "LSRG": [
+   {
+    "kind": "mgmt",
+    "date": "2026-12-02",
+    "text": "Европлан не считает делистинг вероятным после перевода бумаг на третий уровень листинга — РБК",
+    "url": "https://smart-lab.ru/blog/1382589.php"
+   },
+   {
+    "kind": "mgmt",
+    "date": "2026-11-24",
+    "text": "ЛСР установила цену выкупа акций при делистинге на уровне 710,2 руб. — компания",
+    "url": "https://smart-lab.ru/blog/1379066.php"
+   },
+   {
+    "kind": "mgmt",
+    "date": "2026-11-24",
+    "text": "ЛСР объяснила обсуждение делистинга: присутствие акций на бирже «не дает ощутимых преимуществ» — РБК Инвестиции",
+    "url": "https://smart-lab.ru/blog/1379061.php"
+   },
+   {
+    "kind": "mgmt",
+    "date": "2026-11-24",
+    "text": "📉 Акции ЛСР теряют 6,5% после сообщения о том, что СД рассмотрит вопрос о делистинге акций",
+    "url": "https://smart-lab.ru/blog/1378997.php"
+   },
+   {
+    "kind": "mgmt",
+    "date": "2026-11-24",
+    "text": "СД ЛСР сегодня рассмотрит вопрос о делистинге",
+    "url": "https://smart-lab.ru/blog/1378994.php"
+   }
+  ],
+  "AFLT": [
+   {
+    "kind": "mgmt",
+    "date": "2026-12-01",
+    "text": "Силуанов: SPO Аэрофлота и Совкомфлота запланированы на 2027 год",
+    "url": "https://smart-lab.ru/blog/1382093.php"
+   },
+   {
+    "kind": "mgmt",
+    "date": "2026-12-01",
+    "text": "Иностранные авиакомпании увеличили долю международных перевозок в России почти до 50%. Российские перевозчики призывают ограничить дальнейшее расширение конкурентов — Ведомости",
+    "url": "https://smart-lab.ru/blog/1381663.php"
+   }
+  ]
  },
  "ru": [
   {
@@ -9128,6 +10050,118 @@
    "total": 71.3215
   },
   {
+   "ticker": "LSRG",
+   "name": "LSR",
+   "moat": [
+    "Scale",
+    "Housing and building materials in St Petersburg and Moscow"
+   ],
+   "kind": "ROCE",
+   "ebit": 58.9,
+   "cap": 497.5,
+   "cap_nocash": 252.3,
+   "roce": 11.8392,
+   "roce_nocash": 23.3452,
+   "debt": 364.1,
+   "cash": 245.2,
+   "net_debt": 118.9,
+   "ebitda": 68.4,
+   "nd_ebitda": 1.7383,
+   "year": "2025",
+   "debt_note": null,
+   "ccy": "RUB",
+   "ret": 23.3452,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "G",
+     "Manager with a stake"
+    ],
+    [
+     "B",
+     "The founder controls ~50% (Molchanov)"
+    ],
+    [
+     "B",
+     "Chairman of the board"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "O",
+     "Scale"
+    ],
+    [
+     "Y",
+     "5–10 years"
+    ],
+    [
+     "O",
+     "Many"
+    ],
+    [
+     "O",
+     "The market sets it"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "B",
+     "Bank or heavy debt"
+    ],
+    [
+     "O",
+     "Little"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
+   "scores": {
+    "roce": 9.9239,
+    "debt": 6.2794,
+    "mgmt": 8.6,
+    "moat": 2.5,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": 7.6
+   },
+   "signals": [
+    {
+     "kind": "mgmt",
+     "text": "2026-12-02: Европлан не считает делистинг вероятным после перевода бумаг на третий уровень листинга — РБК",
+     "url": "https://smart-lab.ru/blog/1382589.php"
+    },
+    {
+     "kind": "mgmt",
+     "text": "2026-11-24: ЛСР установила цену выкупа акций при делистинге на уровне 710,2 руб. — компания",
+     "url": "https://smart-lab.ru/blog/1379066.php"
+    },
+    {
+     "kind": "mgmt",
+     "text": "2026-11-24: ЛСР объяснила обсуждение делистинга: присутствие акций на бирже «не дает ощутимых преимуществ» — РБК Инвестиции",
+     "url": "https://smart-lab.ru/blog/1379061.php"
+    },
+    {
+     "kind": "mgmt",
+     "text": "2026-11-24: 📉 Акции ЛСР теряют 6,5% после сообщения о том, что СД рассмотрит вопрос о делистинге акций",
+     "url": "https://smart-lab.ru/blog/1378997.php"
+    },
+    {
+     "kind": "mgmt",
+     "text": "2026-11-24: СД ЛСР сегодня рассмотрит вопрос о делистинге",
+     "url": "https://smart-lab.ru/blog/1378994.php"
+    }
+   ],
+   "total": 72.7909
+  },
+  {
    "ticker": "POSI",
    "name": "Positive Technologies",
    "moat": [
@@ -9800,6 +10834,184 @@
    "total": 61.3257
   },
   {
+   "ticker": "SMLT",
+   "name": "Samolet",
+   "moat": [
+    "Scale",
+    "The largest housing developer, but many competitors"
+   ],
+   "kind": "ROCE",
+   "ebit": 99.6,
+   "cap": 775.8,
+   "cap_nocash": 399.9,
+   "roce": 12.8384,
+   "roce_nocash": 24.9062,
+   "debt": 749.1,
+   "cash": 375.9,
+   "net_debt": 373.2,
+   "ebitda": 125.2,
+   "nd_ebitda": 2.9808,
+   "year": "2025",
+   "debt_note": null,
+   "ccy": "RUB",
+   "ret": 24.9062,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "B",
+     "The founders control, chair the board (Kenin)"
+    ],
+    [
+     "B",
+     "Chairman of the board"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "O",
+     "Scale"
+    ],
+    [
+     "Y",
+     "5–10 years"
+    ],
+    [
+     "O",
+     "Many"
+    ],
+    [
+     "O",
+     "The market sets it"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "B",
+     "Bank or heavy debt"
+    ],
+    [
+     "O",
+     "Little"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
+   "scores": {
+    "roce": 9.9792,
+    "debt": 1.2329,
+    "mgmt": 6.5,
+    "moat": 2.5,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": 7.6
+   },
+   "signals": [
+    {
+     "kind": "mgmt",
+     "text": "2026-11-11: СД Группы Самолет назначил Ивана Иванова гендиректором компании",
+     "url": "https://smart-lab.ru/blog/1373516.php"
+    }
+   ],
+   "total": 61.1868
+  },
+  {
+   "ticker": "RTKM",
+   "name": "Rostelecom",
+   "moat": [
+    "Licence",
+    "Fixed lines and state IT contracts, tariffs partly regulated"
+   ],
+   "kind": "ROCE",
+   "ebit": 149.4,
+   "cap": 794.6,
+   "cap_nocash": 768.4,
+   "roce": 18.8019,
+   "roce_nocash": 19.443,
+   "debt": 572.2,
+   "cash": 26.2,
+   "net_debt": 546.0,
+   "ebitda": 331.0,
+   "nd_ebitda": 1.6495,
+   "year": "2025",
+   "debt_note": null,
+   "ccy": "RUB",
+   "ret": 19.443,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "R",
+     "Privatisation"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "R",
+     "State"
+    ],
+    [
+     "R",
+     "State"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "B",
+     "15+ years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "Y",
+     "Regulated"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "B",
+     "Bank or heavy debt"
+    ],
+    [
+     "Y",
+     "Some gain"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
+   "scores": {
+    "roce": 8.3468,
+    "debt": 6.6839,
+    "mgmt": 0.0,
+    "moat": 6.9,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": 8.2
+   },
+   "signals": [],
+   "total": 61.1662
+  },
+  {
    "ticker": "PHOR",
    "name": "PhosAgro",
    "moat": [
@@ -9980,94 +11192,28 @@
    "total": 55.5997
   },
   {
-   "ticker": "LSRG",
-   "name": "LSR",
+   "ticker": "AFLT",
+   "name": "Aeroflot",
    "moat": [
     "Scale",
-    "Housing and building materials in St Petersburg and Moscow"
+    "The largest airline, but fares follow the market"
    ],
-   "kind": null,
+   "kind": "ROCE",
+   "ebit": 138.6,
+   "cap": 675.9,
+   "cap_nocash": 602.0,
+   "roce": 20.506,
+   "roce_nocash": 23.0233,
+   "debt": 609.4,
+   "cash": 73.9,
+   "net_debt": 535.5,
+   "ebitda": 185.0,
+   "nd_ebitda": 2.8946,
+   "year": "2025",
+   "debt_note": null,
    "ccy": "RUB",
-   "ret": null,
-   "basis": "by hand",
-   "mgmt_cells": [
-    [
-     "B",
-     "Built from scratch"
-    ],
-    [
-     "G",
-     "Manager with a stake"
-    ],
-    [
-     "B",
-     "The founder controls ~50% (Molchanov)"
-    ],
-    [
-     "B",
-     "Chairman of the board"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "O",
-     "Scale"
-    ],
-    [
-     "Y",
-     "5–10 years"
-    ],
-    [
-     "O",
-     "Many"
-    ],
-    [
-     "O",
-     "The market sets it"
-    ]
-   ],
-   "politics_cells": [
-    [
-     "G",
-     "Gain"
-    ],
-    [
-     "B",
-     "Bank or heavy debt"
-    ],
-    [
-     "O",
-     "Little"
-    ],
-    [
-     "B",
-     "Nobody comes back"
-    ]
-   ],
-   "scores": {
-    "roce": 5,
-    "debt": 5,
-    "mgmt": 8.6,
-    "moat": 2.5,
-    "debt_by_hand": true,
-    "roce_by_hand": true,
-    "politics": 6.8
-   },
-   "signals": [],
-   "total": 54.9
-  },
-  {
-   "ticker": "TRNFP",
-   "name": "Transneft",
-   "moat": [
-    "Monopoly",
-    "The only oil pipeline operator, tariffs set by the state"
-   ],
-   "kind": null,
-   "ccy": "RUB",
-   "ret": null,
-   "basis": "by hand",
+   "ret": 23.0233,
+   "basis": "without cash",
    "mgmt_cells": [
     [
      "R",
@@ -10089,51 +11235,58 @@
    "mgmt_src": "own",
    "moat_cells": [
     [
-     "B",
-     "Network effect / monopoly"
-    ],
-    [
-     "B",
-     "15+ years"
-    ],
-    [
-     "B",
-     "Monopoly"
+     "O",
+     "Scale"
     ],
     [
      "Y",
-     "Regulated"
+     "5–10 years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "O",
+     "The market sets it"
     ]
    ],
    "politics_cells": [
     [
-     "Y",
-     "Some gain"
-    ],
-    [
-     "O",
-     "Little effect"
-    ],
-    [
-     "G",
-     "Gain"
+     "B",
+     "Bank or heavy debt"
     ],
     [
      "B",
-     "Nobody comes back"
+     "Under sanctions directly"
+    ],
+    [
+     "Y",
+     "Real risk"
     ]
    ],
    "scores": {
-    "roce": 5,
-    "debt": 10,
+    "roce": 9.9007,
+    "debt": 1.4317,
     "mgmt": 0.0,
-    "moat": 8.5,
-    "debt_by_hand": true,
-    "roce_by_hand": true,
-    "politics": 4.8
+    "moat": 3.7,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": 8.8
    },
-   "signals": [],
-   "total": 54.2
+   "signals": [
+    {
+     "kind": "mgmt",
+     "text": "2026-12-01: Силуанов: SPO Аэрофлота и Совкомфлота запланированы на 2027 год",
+     "url": "https://smart-lab.ru/blog/1382093.php"
+    },
+    {
+     "kind": "mgmt",
+     "text": "2026-12-01: Иностранные авиакомпании увеличили долю международных перевозок в России почти до 50%. Российские перевозчики призывают ограничить дальнейшее расширение конкурентов — Ведомости",
+     "url": "https://smart-lab.ru/blog/1381663.php"
+    }
+   ],
+   "total": 52.4498
   },
   {
    "ticker": "NVTK",
@@ -10315,14 +11468,8 @@
     "roce_by_hand": false,
     "politics": 9.1
    },
-   "signals": [
-    {
-     "kind": "mgmt",
-     "text": "2026-11-27: Пьянов: ВТБ будет стараться закончить допэмиссию и закрыть сделку с RWB до конца года",
-     "url": "https://smart-lab.ru/blog/1380368.php"
-    }
-   ],
-   "total": 47.5355
+   "signals": [],
+   "total": 48.2855
   },
   {
    "ticker": "CHMF",
@@ -10415,6 +11562,92 @@
    "total": 45.6858
   },
   {
+   "ticker": "ETLN",
+   "name": "Etalon",
+   "moat": [
+    "Scale",
+    "A housing developer, many competitors"
+   ],
+   "kind": "ROCE",
+   "ebit": 25.4,
+   "cap": 245.6,
+   "cap_nocash": 131.4,
+   "roce": 10.342,
+   "roce_nocash": 19.3303,
+   "debt": 222.5,
+   "cash": 114.2,
+   "net_debt": 108.3,
+   "ebitda": 29.8,
+   "nd_ebitda": 3.6342,
+   "year": "2025",
+   "debt_note": null,
+   "ccy": "RUB",
+   "ret": 19.3303,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "O",
+     "Holding company (AFK Sistema)"
+    ],
+    [
+     "O",
+     "Left the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "O",
+     "Scale"
+    ],
+    [
+     "Y",
+     "5–10 years"
+    ],
+    [
+     "O",
+     "Many"
+    ],
+    [
+     "O",
+     "The market sets it"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "B",
+     "Bank or heavy debt"
+    ],
+    [
+     "O",
+     "Little"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
+   "scores": {
+    "roce": 8.2131,
+    "debt": 0.3667,
+    "mgmt": 2.5,
+    "moat": 2.5,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": 7.6
+   },
+   "signals": [],
+   "total": 46.5893
+  },
+  {
    "ticker": "LKOH",
    "name": "Lukoil",
    "moat": [
@@ -10503,84 +11736,6 @@
    },
    "signals": [],
    "total": 43.6317
-  },
-  {
-   "ticker": "SMLT",
-   "name": "Samolet",
-   "moat": [
-    "Scale",
-    "The largest housing developer, but many competitors"
-   ],
-   "kind": null,
-   "ccy": "RUB",
-   "ret": null,
-   "basis": "by hand",
-   "mgmt_cells": [
-    [
-     "B",
-     "Built from scratch"
-    ],
-    [
-     "R",
-     "Hired manager, minimal stake"
-    ],
-    [
-     "B",
-     "The founders control, chair the board (Kenin)"
-    ],
-    [
-     "B",
-     "Chairman of the board"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "O",
-     "Scale"
-    ],
-    [
-     "Y",
-     "5–10 years"
-    ],
-    [
-     "O",
-     "Many"
-    ],
-    [
-     "O",
-     "The market sets it"
-    ]
-   ],
-   "politics_cells": [
-    [
-     "G",
-     "Gain"
-    ],
-    [
-     "B",
-     "Bank or heavy debt"
-    ],
-    [
-     "O",
-     "Little"
-    ],
-    [
-     "B",
-     "Nobody comes back"
-    ]
-   ],
-   "scores": {
-    "roce": 5,
-    "debt": 0,
-    "mgmt": 6.5,
-    "moat": 2.5,
-    "debt_by_hand": true,
-    "roce_by_hand": true,
-    "politics": 6.8
-   },
-   "signals": [],
-   "total": 43.2
   },
   {
    "ticker": "NLMK",
@@ -10673,16 +11828,28 @@
    "total": 39.583
   },
   {
-   "ticker": "RTKM",
-   "name": "Rostelecom",
+   "ticker": "TRNFP",
+   "name": "Transneft",
    "moat": [
-    "Licence",
-    "Fixed lines and state IT contracts, tariffs partly regulated"
+    "Monopoly",
+    "The only oil pipeline operator, tariffs set by the state"
    ],
-   "kind": null,
+   "kind": "ROCE",
+   "ebit": 249.7,
+   "cap": 3131.0,
+   "cap_nocash": 2639.1,
+   "roce": 7.9751,
+   "roce_nocash": 9.4616,
+   "debt": 207.0,
+   "cash": 491.9,
+   "net_debt": -284.9,
+   "ebitda": 584.6,
+   "nd_ebitda": -0.4873,
+   "year": "2025",
+   "debt_note": null,
    "ccy": "RUB",
-   "ret": null,
-   "basis": "by hand",
+   "ret": 9.4616,
+   "basis": "without cash",
    "mgmt_cells": [
     [
      "R",
@@ -10704,16 +11871,16 @@
    "mgmt_src": "own",
    "moat_cells": [
     [
-     "G",
-     "Brand, patents, licence"
+     "B",
+     "Network effect / monopoly"
     ],
     [
      "B",
      "15+ years"
     ],
     [
-     "D",
-     "2–3 players"
+     "B",
+     "Monopoly"
     ],
     [
      "Y",
@@ -10722,16 +11889,12 @@
    ],
    "politics_cells": [
     [
-     "Y",
-     "Some gain"
+     "O",
+     "Little effect"
     ],
     [
-     "B",
-     "Bank or heavy debt"
-    ],
-    [
-     "Y",
-     "Some gain"
+     "G",
+     "Gain"
     ],
     [
      "B",
@@ -10739,16 +11902,111 @@
     ]
    ],
    "scores": {
-    "roce": 5,
-    "debt": 0,
+    "roce": 0.0123,
+    "debt": 9.9314,
     "mgmt": 0.0,
-    "moat": 6.9,
-    "debt_by_hand": true,
-    "roce_by_hand": true,
-    "politics": 6.7
+    "moat": 8.5,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": 4.8
+   },
+   "signals": [
+    {
+     "kind": "moat",
+     "text": "operating margin falling 3 years running: 25% → 23% → 20% → 17%"
+    },
+    {
+     "kind": "moat",
+     "text": "moat graded 8.5, but ROCE under 15% in 4 of 4 years"
+    }
+   ],
+   "total": 39.134
+  },
+  {
+   "ticker": "SGZH",
+   "name": "Segezha",
+   "moat": [
+    "Low costs",
+    "Own forests, but timber and paper are commodities"
+   ],
+   "kind": "ROCE",
+   "ebit": -50.6,
+   "cap": 70.336,
+   "cap_nocash": 67.236,
+   "roce": -71.9404,
+   "roce_nocash": -75.2573,
+   "debt": 70.1,
+   "cash": 3.1,
+   "net_debt": 67.0,
+   "ebitda": -36.1,
+   "nd_ebitda": -1.856,
+   "year": "2025",
+   "debt_note": null,
+   "ccy": "RUB",
+   "ret": -75.2573,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "O",
+     "Built inside AFK Sistema"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "O",
+     "Holding company (AFK Sistema)"
+    ],
+    [
+     "O",
+     "Left the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "Y",
+     "Low costs"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "R",
+     "Commodity market"
+    ],
+    [
+     "R",
+     "Commodity"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "B",
+     "Bank or heavy debt"
+    ],
+    [
+     "B",
+     "Under sanctions directly"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
+   "scores": {
+    "roce": 0.0,
+    "debt": 9.9955,
+    "mgmt": 1.3,
+    "moat": 3.2,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": 10.0
    },
    "signals": [],
-   "total": 38.85
+   "total": 38.9933
   },
   {
    "ticker": "IRAO",
@@ -10841,94 +12099,28 @@
    "total": 37.7399
   },
   {
-   "ticker": "AFLT",
-   "name": "Aeroflot",
-   "moat": [
-    "Scale",
-    "The largest airline, but fares follow the market"
-   ],
-   "kind": null,
-   "ccy": "RUB",
-   "ret": null,
-   "basis": "by hand",
-   "mgmt_cells": [
-    [
-     "R",
-     "Privatisation"
-    ],
-    [
-     "R",
-     "Hired manager, minimal stake"
-    ],
-    [
-     "R",
-     "State"
-    ],
-    [
-     "R",
-     "State"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "O",
-     "Scale"
-    ],
-    [
-     "Y",
-     "5–10 years"
-    ],
-    [
-     "D",
-     "2–3 players"
-    ],
-    [
-     "O",
-     "The market sets it"
-    ]
-   ],
-   "politics_cells": [
-    [
-     "B",
-     "Big direct gain"
-    ],
-    [
-     "B",
-     "Bank or heavy debt"
-    ],
-    [
-     "B",
-     "Under sanctions directly"
-    ],
-    [
-     "Y",
-     "Real risk"
-    ]
-   ],
-   "scores": {
-    "roce": 5,
-    "debt": 0,
-    "mgmt": 0.0,
-    "moat": 3.7,
-    "debt_by_hand": true,
-    "roce_by_hand": true,
-    "politics": 9.1
-   },
-   "signals": [],
-   "total": 36.05
-  },
-  {
    "ticker": "AFKS",
    "name": "AFK Sistema",
    "moat": [
     "Scale",
     "A holding of stakes (MTS, Ozon, Segezha, Etalon), its own debt heavy"
    ],
-   "kind": null,
+   "kind": "ROCE",
+   "ebit": 134.0,
+   "cap": 1377.2,
+   "cap_nocash": 1261.2,
+   "roce": 9.7299,
+   "roce_nocash": 10.6248,
+   "debt": 1550.0,
+   "cash": 116.0,
+   "net_debt": 1434.0,
+   "ebitda": 306.2,
+   "nd_ebitda": 4.6832,
+   "year": "2025",
+   "debt_note": null,
    "ccy": "RUB",
-   "ret": null,
-   "basis": "by hand",
+   "ret": 10.6248,
+   "basis": "without cash",
    "mgmt_cells": [
     [
      "B",
@@ -10985,16 +12177,16 @@
     ]
    ],
    "scores": {
-    "roce": 0,
-    "debt": 0,
+    "roce": 0.0324,
+    "debt": 0.0465,
     "mgmt": 6.5,
     "moat": 2.5,
-    "debt_by_hand": true,
-    "roce_by_hand": true,
-    "politics": 6.7
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": 7.4
    },
    "signals": [],
-   "total": 28.05
+   "total": 29.2669
   },
   {
    "ticker": "ROSN",
@@ -11093,10 +12285,22 @@
     "Low costs",
     "Own coal and steel, but a commodity and a crushing debt"
    ],
-   "kind": null,
+   "kind": "ROCE",
+   "ebit": -33.2,
+   "cap": 51.3,
+   "cap_nocash": 50.8,
+   "roce": -64.7173,
+   "roce_nocash": -65.3543,
+   "debt": 246.8,
+   "cash": 0.5,
+   "net_debt": 246.3,
+   "ebitda": 7.73,
+   "nd_ebitda": 31.8629,
+   "year": "2025",
+   "debt_note": null,
    "ccy": "RUB",
-   "ret": null,
-   "basis": "by hand",
+   "ret": -65.3543,
+   "basis": "without cash",
    "mgmt_cells": [
     [
      "R",
@@ -11153,16 +12357,16 @@
     ]
    ],
    "scores": {
-    "roce": 0,
-    "debt": 0,
+    "roce": 0.0,
+    "debt": 0.0,
     "mgmt": 3.5,
     "moat": 2.2,
-    "debt_by_hand": true,
-    "roce_by_hand": true,
-    "politics": 8.3
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": 9.4
    },
    "signals": [],
-   "total": 23.85
+   "total": 25.5
   },
   {
    "ticker": "GAZP",
@@ -11423,94 +12627,28 @@
    "total": 20.4
   },
   {
-   "ticker": "ETLN",
-   "name": "Etalon",
-   "moat": [
-    "Scale",
-    "A housing developer, many competitors"
-   ],
-   "kind": null,
-   "ccy": "RUB",
-   "ret": null,
-   "basis": "by hand",
-   "mgmt_cells": [
-    [
-     "B",
-     "Built from scratch"
-    ],
-    [
-     "R",
-     "Hired manager, minimal stake"
-    ],
-    [
-     "O",
-     "Holding company (AFK Sistema)"
-    ],
-    [
-     "O",
-     "Left the company"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "O",
-     "Scale"
-    ],
-    [
-     "Y",
-     "5–10 years"
-    ],
-    [
-     "O",
-     "Many"
-    ],
-    [
-     "O",
-     "The market sets it"
-    ]
-   ],
-   "politics_cells": [
-    [
-     "G",
-     "Gain"
-    ],
-    [
-     "B",
-     "Bank or heavy debt"
-    ],
-    [
-     "O",
-     "Little"
-    ],
-    [
-     "B",
-     "Nobody comes back"
-    ]
-   ],
-   "scores": {
-    "roce": 0,
-    "debt": 0,
-    "mgmt": 2.5,
-    "moat": 2.5,
-    "debt_by_hand": true,
-    "roce_by_hand": true,
-    "politics": 6.8
-   },
-   "signals": [],
-   "total": 20.2
-  },
-  {
    "ticker": "RUAL",
    "name": "Rusal",
    "moat": [
     "Low costs",
     "Cheap hydropower aluminium, but aluminium is a commodity"
    ],
-   "kind": null,
+   "kind": "ROCE",
+   "ebit": 10.5,
+   "cap": 1668.4,
+   "cap_nocash": 1539.6,
+   "roce": 0.6293,
+   "roce_nocash": 0.682,
+   "debt": 751.1,
+   "cash": 128.8,
+   "net_debt": 622.3,
+   "ebitda": 88.1,
+   "nd_ebitda": 7.0636,
+   "year": "2025",
+   "debt_note": null,
    "ccy": "RUB",
-   "ret": null,
-   "basis": "by hand",
+   "ret": 0.682,
+   "basis": "without cash",
    "mgmt_cells": [
     [
      "R",
@@ -11567,16 +12705,16 @@
     ]
    ],
    "scores": {
-    "roce": 0,
-    "debt": 0,
+    "roce": 0.0,
+    "debt": 0.0004,
     "mgmt": 0.7,
     "moat": 3.2,
-    "debt_by_hand": true,
-    "roce_by_hand": true,
-    "politics": 5.8
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": 7.0
    },
    "signals": [],
-   "total": 16.5
+   "total": 18.3006
   }
  ],
  "us": [
@@ -11749,17 +12887,17 @@
    "ebit": 1.6526,
    "cap": 8.7623,
    "cap_nocash": 4.2725,
-   "roce": 18.8603,
-   "roce_nocash": 38.6799,
+   "roce": 18.8602,
+   "roce_nocash": 38.6798,
    "debt": 0.0884,
    "cash": 4.4898,
    "net_debt": -4.4014,
    "ebitda": 1.8911,
-   "nd_ebitda": -2.3274,
+   "nd_ebitda": -2.3275,
    "year": "2026-07",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 38.6799,
+   "ret": 38.6798,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -11893,19 +13031,19 @@
    "kind": "ROCE",
    "goodwill": 0.4702,
    "ebit": 0.9164,
-   "cap": 6.872,
-   "cap_nocash": 0.3112,
-   "roce": 13.3353,
-   "roce_nocash": 294.473,
+   "cap": 6.8721,
+   "cap_nocash": 0.3113,
+   "roce": 13.3346,
+   "roce_nocash": 294.3855,
    "debt": 0.0959,
    "cash": 6.5608,
-   "net_debt": -6.4649,
+   "net_debt": -6.465,
    "ebitda": 0.9543,
-   "nd_ebitda": -6.7745,
+   "nd_ebitda": -6.7743,
    "year": "2026-01",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 294.473,
+   "ret": 294.3855,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -11968,17 +13106,17 @@
    "ebit": 1.414,
    "cap": 7.7248,
    "cap_nocash": 0.5478,
-   "roce": 18.3047,
-   "roce_nocash": 258.1234,
+   "roce": 18.3048,
+   "roce_nocash": 258.1412,
    "debt": 0.2293,
    "cash": 7.177,
    "net_debt": -6.9477,
    "ebitda": 1.4402,
-   "nd_ebitda": -4.8241,
+   "nd_ebitda": -4.8243,
    "year": "2025-12",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 258.1234,
+   "ret": 258.1412,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -12464,10 +13602,10 @@
    "kind": "ROCE",
    "goodwill": 2.7109,
    "ebit": 2.4194,
-   "cap": 5.8302,
-   "cap_nocash": 3.065,
-   "roce": 41.4977,
-   "roce_nocash": 78.9364,
+   "cap": 5.8303,
+   "cap_nocash": 3.0651,
+   "roce": 41.4965,
+   "roce_nocash": 78.9335,
    "debt": 0.0,
    "cash": 2.7652,
    "net_debt": -2.7652,
@@ -12476,7 +13614,7 @@
    "year": "2025-12",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 78.9364,
+   "ret": 78.9335,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -12767,28 +13905,28 @@
    "total": 88.0476
   },
   {
-   "ticker": "ISRG",
-   "name": "Intuitive Surgical",
+   "ticker": "KLAC",
+   "name": "KLA",
    "moat": [
-    "Switching costs",
-    "da Vinci robots: surgeons are trained on them, hospitals don't switch"
+    "Technology",
+    "Chip inspection: over half the market"
    ],
    "kind": "ROCE",
-   "goodwill": 0.3814,
-   "ebit": 2.9455,
-   "cap": 18.0711,
-   "cap_nocash": 12.1362,
-   "roce": 16.2995,
-   "roce_nocash": 24.2704,
-   "debt": 0.0,
-   "cash": 5.9349,
-   "net_debt": -5.9349,
-   "ebitda": 3.6226,
-   "nd_ebitda": -1.6383,
-   "year": "2025-12",
+   "goodwill": 2.0446,
+   "ebit": 5.8904,
+   "cap": 11.602,
+   "cap_nocash": 6.6996,
+   "roce": 50.7702,
+   "roce_nocash": 87.9211,
+   "debt": 6.1517,
+   "cash": 4.9024,
+   "net_debt": 1.2493,
+   "ebitda": 6.2843,
+   "nd_ebitda": 0.1988,
+   "year": "2026-06",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 24.2704,
+   "ret": 87.9211,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -12811,8 +13949,81 @@
    "mgmt_src": "own",
    "moat_cells": [
     [
-     "D",
-     "Switching costs"
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "B",
+     "15+ years"
+    ],
+    [
+     "B",
+     "Monopoly"
+    ],
+    [
+     "B",
+     "Raises prices above inflation"
+    ]
+   ],
+   "scores": {
+    "roce": 10.0,
+    "debt": 9.7347,
+    "mgmt": 4.6,
+    "moat": 8.8,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": null
+   },
+   "signals": [],
+   "total": 87.302
+  },
+  {
+   "ticker": "GOOGL",
+   "name": "Alphabet",
+   "moat": [
+    "Network effect",
+    "Search and YouTube: the most users and data"
+   ],
+   "kind": "ROCE",
+   "goodwill": 33.38,
+   "ebit": 159.562,
+   "cap": 459.156,
+   "cap_nocash": 332.313,
+   "roce": 34.7512,
+   "roce_nocash": 48.0156,
+   "debt": 59.291,
+   "cash": 126.843,
+   "net_debt": -67.552,
+   "ebitda": 180.698,
+   "nd_ebitda": -0.3738,
+   "year": "2025-12",
+   "debt_note": null,
+   "ccy": "USD",
+   "ret": 48.0156,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "Y",
+     "Founders control the vote, not in management"
+    ],
+    [
+     "Y",
+     "On the board, stepped back"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "B",
+     "Network effect / monopoly"
     ],
     [
      "D",
@@ -12828,16 +14039,89 @@
     ]
    ],
    "scores": {
-    "roce": 9.9647,
-    "debt": 9.9931,
-    "mgmt": 4.6,
-    "moat": 8.5,
+    "roce": 10.0,
+    "debt": 9.914,
+    "mgmt": 3.5,
+    "moat": 9.1,
     "debt_by_hand": false,
     "roce_by_hand": false,
     "politics": null
    },
    "signals": [],
-   "total": 86.516
+   "total": 86.971
+  },
+  {
+   "ticker": "BKNG",
+   "name": "Booking",
+   "moat": [
+    "Network effect",
+    "The most hotels and travellers"
+   ],
+   "kind": "ROCE",
+   "goodwill": 3.587,
+   "ebit": 8.449,
+   "cap": 8.979,
+   "cap_nocash": -8.224,
+   "roce": 94.0973,
+   "roce_nocash": "inf",
+   "debt": 19.293,
+   "cash": 17.203,
+   "net_debt": 2.09,
+   "ebitda": 9.217,
+   "nd_ebitda": 0.2268,
+   "year": "2025-12",
+   "debt_note": null,
+   "ccy": "USD",
+   "ret": 94.0973,
+   "basis": "plain: capital without cash <= 0",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "O",
+     "Left the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "B",
+     "Network effect / monopoly"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "scores": {
+    "roce": 10.0,
+    "debt": 9.7198,
+    "mgmt": 4.6,
+    "moat": 8.6,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": null
+   },
+   "signals": [],
+   "total": 86.5797
   },
   {
    "ticker": "EQIX",
@@ -13749,6 +15033,152 @@
    "total": 82.6737
   },
   {
+   "ticker": "LRCX",
+   "name": "Lam Research",
+   "moat": [
+    "Technology",
+    "Etch and deposition equipment, an oligopoly"
+   ],
+   "kind": "ROCE",
+   "goodwill": 1.8959,
+   "ebit": 8.4194,
+   "cap": 15.6966,
+   "cap_nocash": 10.1175,
+   "roce": 53.638,
+   "roce_nocash": 83.2161,
+   "debt": 3.7346,
+   "cash": 5.5792,
+   "net_debt": -1.8446,
+   "ebitda": 8.8609,
+   "nd_ebitda": -0.2082,
+   "year": "2026-06",
+   "debt_note": null,
+   "ccy": "USD",
+   "ret": 83.2161,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "O",
+     "Left the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "scores": {
+    "roce": 10.0,
+    "debt": 9.8807,
+    "mgmt": 4.6,
+    "moat": 7.4,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": null
+   },
+   "signals": [],
+   "total": 82.621
+  },
+  {
+   "ticker": "AMAT",
+   "name": "Applied Materials",
+   "moat": [
+    "Technology",
+    "The widest range of chipmaking equipment"
+   ],
+   "kind": "ROCE",
+   "goodwill": 3.933,
+   "ebit": 9.54,
+   "cap": 24.367,
+   "cap_nocash": 15.794,
+   "roce": 39.1513,
+   "roce_nocash": 60.4027,
+   "debt": 7.05,
+   "cash": 8.573,
+   "net_debt": -1.523,
+   "ebitda": 9.975,
+   "nd_ebitda": -0.1527,
+   "year": "2025-10",
+   "debt_note": null,
+   "ccy": "USD",
+   "ret": 60.4027,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "O",
+     "Left the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "scores": {
+    "roce": 10.0,
+    "debt": 9.8668,
+    "mgmt": 4.6,
+    "moat": 7.4,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": null
+   },
+   "signals": [],
+   "total": 82.6003
+  },
+  {
    "ticker": "ANET",
    "name": "Arista Networks",
    "moat": [
@@ -13907,16 +15337,16 @@
    "cap": 11.8377,
    "cap_nocash": 2.7753,
    "roce": 114.0348,
-   "roce_nocash": 486.4015,
+   "roce_nocash": 486.398,
    "debt": 14.4628,
    "cash": 9.0624,
-   "net_debt": 5.4004,
+   "net_debt": 5.4005,
    "ebitda": 30.2546,
    "nd_ebitda": 0.1785,
    "year": "2025-12",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 486.4015,
+   "ret": 486.398,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -13979,17 +15409,17 @@
    "ebit": 3.0457,
    "cap": 16.0347,
    "cap_nocash": 4.0708,
-   "roce": 18.9944,
-   "roce_nocash": 74.8182,
+   "roce": 18.9941,
+   "roce_nocash": 74.8169,
    "debt": 8.9664,
    "cash": 11.9639,
-   "net_debt": -2.9975,
+   "net_debt": -2.9976,
    "ebitda": 3.4152,
    "nd_ebitda": -0.8777,
    "year": "2025-12",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 74.8182,
+   "ret": 74.8169,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -14650,8 +16080,8 @@
    "kind": "ROCE",
    "goodwill": 0.6958,
    "ebit": 0.5349,
-   "cap": -0.064,
-   "cap_nocash": -0.561,
+   "cap": -0.0641,
+   "cap_nocash": -0.5611,
    "roce": "inf",
    "roce_nocash": "inf",
    "debt": 0.1136,
@@ -14942,19 +16372,19 @@
    "kind": "ROCE",
    "goodwill": 0.0017,
    "ebit": 1.1854,
-   "cap": 1.5699,
-   "cap_nocash": 0.9587,
-   "roce": 75.508,
-   "roce_nocash": 123.6466,
+   "cap": 1.5698,
+   "cap_nocash": 0.9586,
+   "roce": 75.5143,
+   "roce_nocash": 123.6605,
    "debt": 0.08,
    "cash": 0.6112,
    "net_debt": -0.5312,
    "ebitda": 1.2044,
-   "nd_ebitda": -0.441,
+   "nd_ebitda": -0.4411,
    "year": "2026-06",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 123.6466,
+   "ret": 123.6605,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -15278,17 +16708,17 @@
    "ebit": 1.7041,
    "cap": 0.1169,
    "cap_nocash": -0.3948,
-   "roce": 1457.7417,
+   "roce": 1458.1419,
    "roce_nocash": "inf",
    "debt": 6.3098,
    "cash": 0.5117,
-   "net_debt": 5.7981,
+   "net_debt": 5.7982,
    "ebitda": 1.9227,
    "nd_ebitda": 3.0156,
    "year": "2025-12",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 1457.7417,
+   "ret": 1458.1419,
    "basis": "plain: capital without cash <= 0",
    "mgmt_cells": [
     [
@@ -15329,7 +16759,7 @@
    ],
    "scores": {
     "roce": 10.0,
-    "debt": 1.1597,
+    "debt": 1.1596,
     "mgmt": 6.4,
     "moat": 9.0,
     "debt_by_hand": false,
@@ -15424,8 +16854,8 @@
    "ebit": 1.3616,
    "cap": 4.9863,
    "cap_nocash": 4.8662,
-   "roce": 27.3068,
-   "roce_nocash": 27.9808,
+   "roce": 27.3072,
+   "roce_nocash": 27.9811,
    "debt": 0.04,
    "cash": 0.1201,
    "net_debt": -0.0801,
@@ -15434,7 +16864,7 @@
    "year": "2025-12",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 27.9808,
+   "ret": 27.9811,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -15745,6 +17175,79 @@
    "total": 76.2642
   },
   {
+   "ticker": "GRMN",
+   "name": "Garmin",
+   "moat": [
+    "Brand",
+    "Leader in niches: aviation, sports, marine"
+   ],
+   "kind": "ROCE",
+   "goodwill": 0.9586,
+   "ebit": 1.8761,
+   "cap": 8.315,
+   "cap_nocash": 5.5771,
+   "roce": 22.5626,
+   "roce_nocash": 33.6386,
+   "debt": 0.1648,
+   "cash": 2.7378,
+   "net_debt": -2.573,
+   "ebitda": 2.0648,
+   "nd_ebitda": -1.2461,
+   "year": "2025-12",
+   "debt_note": null,
+   "ccy": "USD",
+   "ret": 33.6386,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "Y",
+     "The founders hold stakes"
+    ],
+    [
+     "B",
+     "Chairman (Min Kao)"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "Y",
+     "5–10 years"
+    ],
+    [
+     "Y",
+     "Several strong"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "scores": {
+    "roce": 10.0,
+    "debt": 9.9849,
+    "mgmt": 4.4,
+    "moat": 5.6,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": null
+   },
+   "signals": [],
+   "total": 76.1773
+  },
+  {
    "ticker": "SO",
    "name": "Southern Company",
    "moat": [
@@ -16052,6 +17555,79 @@
    },
    "signals": [],
    "total": 75.7621
+  },
+  {
+   "ticker": "FICO",
+   "name": "Fair Isaac",
+   "moat": [
+    "Monopoly",
+    "The FICO credit score is the US standard"
+   ],
+   "kind": "ROCE",
+   "goodwill": 0.7919,
+   "ebit": 1.3234,
+   "cap": 0.3635,
+   "cap_nocash": 0.1459,
+   "roce": 364.1007,
+   "roce_nocash": 907.2713,
+   "debt": 5.2779,
+   "cash": 0.2176,
+   "net_debt": 5.0603,
+   "ebitda": 1.3401,
+   "nd_ebitda": 3.7761,
+   "year": "2026-09",
+   "debt_note": null,
+   "ccy": "USD",
+   "ret": 907.2713,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "O",
+     "Left the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "B",
+     "Network effect / monopoly"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "B",
+     "Monopoly"
+    ],
+    [
+     "B",
+     "Raises prices above inflation"
+    ]
+   ],
+   "scores": {
+    "roce": 10.0,
+    "debt": 0.2786,
+    "mgmt": 4.6,
+    "moat": 9.5,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": null
+   },
+   "signals": [],
+   "total": 75.5679
   },
   {
    "ticker": "HOOD",
@@ -17382,6 +18958,139 @@
    "total": 69.2638
   },
   {
+   "ticker": "ISRG",
+   "name": "Intuitive Surgical",
+   "moat": [
+    "Switching costs",
+    "da Vinci robots: surgeons are trained on them, hospitals don't switch"
+   ],
+   "kind": null,
+   "ccy": "USD",
+   "ret": null,
+   "basis": "by hand",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "O",
+     "Left the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "D",
+     "Switching costs"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "B",
+     "Raises prices above inflation"
+    ]
+   ],
+   "scores": {
+    "roce": 5,
+    "debt": 10,
+    "mgmt": 4.6,
+    "moat": 8.5,
+    "debt_by_hand": true,
+    "roce_by_hand": true,
+    "politics": null
+   },
+   "signals": [],
+   "total": 69.15
+  },
+  {
+   "ticker": "AMGN",
+   "name": "Amgen",
+   "moat": [
+    "Patents",
+    "Biotech drugs, some patents running out"
+   ],
+   "kind": "ROCE",
+   "goodwill": 18.68,
+   "ebit": 11.731,
+   "cap": 46.417,
+   "cap_nocash": 37.288,
+   "roce": 25.2731,
+   "roce_nocash": 31.4605,
+   "debt": 54.604,
+   "cash": 9.129,
+   "net_debt": 45.475,
+   "ebitda": 16.898,
+   "nd_ebitda": 2.6911,
+   "year": "2025-12",
+   "debt_note": null,
+   "ccy": "USD",
+   "ret": 31.4605,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "O",
+     "Left the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "Y",
+     "Several strong"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "scores": {
+    "roce": 9.9999,
+    "debt": 2.0064,
+    "mgmt": 4.6,
+    "moat": 6.6,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": null
+   },
+   "signals": [],
+   "total": 68.0093
+  },
+  {
    "ticker": "HD",
    "name": "Home Depot",
    "moat": [
@@ -17636,7 +19345,7 @@
    "goodwill": 0.5884,
    "ebit": 4.7416,
    "cap": 95.4548,
-   "cap_nocash": 94.3092,
+   "cap_nocash": 94.3091,
    "roce": 4.9674,
    "roce_nocash": 5.0277,
    "debt": 35.6805,
@@ -18237,17 +19946,17 @@
    "ebit": -0.099,
    "cap": 5.4025,
    "cap_nocash": 0.1724,
-   "roce": -1.8325,
-   "roce_nocash": -57.4246,
+   "roce": -1.8319,
+   "roce_nocash": -57.4157,
    "debt": 0.8201,
    "cash": 5.2301,
    "net_debt": -4.41,
    "ebitda": 0.1825,
-   "nd_ebitda": -24.1644,
+   "nd_ebitda": -24.1669,
    "year": "2026-01",
    "debt_note": null,
    "ccy": "USD",
-   "ret": -57.4246,
+   "ret": -57.4157,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -18530,7 +20239,7 @@
     "Online bank popular with the young, but many competitors"
    ],
    "kind": "ROE",
-   "ret": 4.5884,
+   "ret": 4.5886,
    "debt": 1.9346,
    "cash": 0,
    "net_debt": 1.9346,
@@ -18585,7 +20294,7 @@
     ]
    ],
    "scores": {
-    "roce": 0.6263,
+    "roce": 0.6264,
     "debt": 9.9873,
     "mgmt": 6.7,
     "moat": 3.7,
@@ -18594,7 +20303,7 @@
     "politics": null
    },
    "signals": [],
-   "total": 40.1731
+   "total": 40.1732
   },
   {
    "ticker": "C",
@@ -18683,17 +20392,17 @@
    "ebit": 0.244,
    "cap": 3.0476,
    "cap_nocash": 1.8957,
-   "roce": 8.0063,
-   "roce_nocash": 12.8712,
+   "roce": 8.0077,
+   "roce_nocash": 12.8737,
    "debt": 0.1615,
    "cash": 1.1519,
    "net_debt": -0.9904,
    "ebitda": 0.5472,
-   "nd_ebitda": -1.8099,
+   "nd_ebitda": -1.8101,
    "year": "2025-12",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 12.8712,
+   "ret": 12.8737,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -18733,7 +20442,7 @@
     ]
    ],
    "scores": {
-    "roce": 0.2069,
+    "roce": 0.2073,
     "debt": 9.9951,
     "mgmt": 4.3,
     "moat": 4.2,
@@ -18742,7 +20451,7 @@
     "politics": null
    },
    "signals": [],
-   "total": 36.8667
+   "total": 36.8682
   },
   {
    "ticker": "XOM",
@@ -18764,7 +20473,7 @@
    "ebitda": 67.864,
    "nd_ebitda": 0.4841,
    "year": "2025-12",
-   "debt_note": "long-term + current borrowings (no total in Yahoo)",
+   "debt_note": null,
    "ccy": "USD",
    "ret": 11.4411,
    "basis": "without cash",
@@ -19559,11 +21268,11 @@
    ],
    "kind": "ROCE",
    "goodwill": 22.24,
-   "ebit": 10.27,
+   "ebit": null,
    "cap": 110.179,
    "cap_nocash": 104.828,
-   "roce": 9.3212,
-   "roce_nocash": 9.797,
+   "roce": null,
+   "roce_nocash": null,
    "debt": 57.231,
    "cash": 5.351,
    "net_debt": 51.88,
@@ -19572,7 +21281,7 @@
    "year": "2025-12",
    "debt_note": null,
    "ccy": "EUR",
-   "ret": 9.797,
+   "ret": null,
    "basis": "ROE vs the ~9.5% regulators allow",
    "roce_sub": {
     "value": 12.5529,
@@ -19623,7 +21332,7 @@
     "mgmt": 5.5,
     "moat": 7.3,
     "debt_by_hand": false,
-    "roce_by_hand": false,
+    "roce_by_hand": true,
     "politics": null
    },
    "signals": [],
@@ -20453,12 +22162,12 @@
     "Food and coffee brands everywhere"
    ],
    "kind": "ROCE",
-   "goodwill": 44.308,
+   "goodwill": 27.636,
    "ebit": 12.574,
-   "cap": 42.149,
-   "cap_nocash": 36.219,
-   "roce": 29.8323,
-   "roce_nocash": 34.7166,
+   "cap": 58.821,
+   "cap_nocash": 52.891,
+   "roce": 21.3767,
+   "roce_nocash": 23.7734,
    "debt": 57.852,
    "cash": 5.93,
    "net_debt": 51.922,
@@ -20467,7 +22176,7 @@
    "year": "2025-12",
    "debt_note": null,
    "ccy": "CHF",
-   "ret": 34.7166,
+   "ret": 23.7734,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -20507,7 +22216,7 @@
     ]
    ],
    "scores": {
-    "roce": 10.0,
+    "roce": 9.9466,
     "debt": 0.8261,
     "mgmt": 3.4,
     "moat": 7.1,
@@ -20516,7 +22225,7 @@
     "politics": null
    },
    "signals": [],
-   "total": 66.1892
+   "total": 66.0024
   },
   {
    "ticker": "HSBA",
@@ -20834,7 +22543,7 @@
    "ebitda": 356.733,
    "nd_ebitda": -0.0571,
    "year": "2025-12",
-   "debt_note": null,
+   "debt_note": "long-term + current borrowings (no total in Yahoo)",
    "ccy": "CNY",
    "ret": 30.2266,
    "basis": "without cash",
