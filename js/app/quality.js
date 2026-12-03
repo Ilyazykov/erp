@@ -265,6 +265,8 @@ function qsRing(title, parts, center, was) {
   return `<div class="qs-ring"><div class="qs-h">${title}</div><svg viewBox="0 0 220 220" role="img" aria-label="${title}">${s}<text x="${cx}" y="${cy + 5}" text-anchor="middle" fill="#c9d1d9" font-size="14" font-weight="600">${center}</text></svg><ul>${li}</ul></div>`;
 }
 
+// one set of widths, %, for every sector's table: the columns line up from one sector to the next
+const QS_WIDTHS = [28, 7.5, 7.5, 7.5, 7.5, 6.5, 7.5, 8, 10, 10];
 function qSelection(d) {
   const c = qsCompute(d);
   const was = qsBase;
@@ -295,12 +297,12 @@ function qSelection(d) {
     }).join('');
     const bl = c.below[sec].length ? `<p class="note">Below the threshold or the limit: ${c.below[sec].map(x => `${x.r.name} ${Math.round(x.q)}`).join(', ')}</p>` : '';
     return `<div class="section-title">${sec} <span class="q-sub">${list.length} · ${(c.budget[sec] || 0)}% of the basket</span></div>`
-      + qTable(['Company', 'ROCE', 'Debt', 'Management', 'Moat', 'Total', 'Yield', 'vs usual', 'In sector', 'Portfolio'], [rowsH]) + bl;
+      + qTable(['Company', 'ROCE', 'Debt', 'Management', 'Moat', 'Total', 'Yield', 'vs usual', 'In sector', 'Portfolio'], [rowsH], QS_WIDTHS) + bl;
   }).join('');
   const cut = c.cut.slice().sort((a, b) => b.q - a.q);
   const cutH = `<div class="section-title">Out: a red or orange score <span class="q-sub">${cut.length}</span></div>`
     + qTable(['Company', 'Sector', 'ROCE', 'Debt', 'Management', 'Moat', 'Total', 'Why'], cut.map(x =>
-      `<tr>${qName(x.r)}<td>${x.sec}</td>${qScore(x.r.scores.roce)}${qScore(x.r.scores.debt)}${qScore(x.r.scores.mgmt)}${qScore(x.r.scores.moat)}<td>${Math.round(x.q)}</td><td class="q-text">${[...x.red.map(k => 'red ' + k), ...x.orange.map(k => 'orange ' + k)].join(', ')}</td></tr>`));
+      `<tr>${qName(x.r)}<td>${x.sec}</td>${qScore(x.r.scores.roce)}${qScore(x.r.scores.debt)}${qScore(x.r.scores.mgmt)}${qScore(x.r.scores.moat)}<td>${Math.round(x.q)}</td><td class="q-text">${[...x.red.map(k => 'red ' + k), ...x.orange.map(k => 'orange ' + k)].join(', ')}</td></tr>`), [28, 14, 7.5, 7.5, 7.5, 7.5, 6.5, 21.5]);
   const note = `<p class="note">The foreign companies of the rating without a red (&lt; 2) or orange (&lt; 4) score; the held ones stay. Each sector keeps its share of the US Stocks basket; inside it, the threshold (at least the best 3 not held), the limit, the curve (and the price tilt: the earnings yield against the usual for its measure — ${Object.entries(c.med).map(([k, v]) => `${k} ${v.toFixed(1)}%`).join(', ')}; * a country risk, no bonus), then the minimal position and the cap, inside the sector. "was": as when Remember was pressed (first: as the tab opened). An experiment: the basket's base weights are not changed.</p>`;
   return `<div class="qs-bar">${bar}</div>` + head + rings + note + sections + cutH;
 }
