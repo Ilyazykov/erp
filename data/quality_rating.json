@@ -9868,6 +9868,154 @@
    "total": 56.9497
   },
   {
+   "ticker": "LSRG",
+   "name": "LSR",
+   "moat": [
+    "Scale",
+    "Housing and building materials in St Petersburg and Moscow"
+   ],
+   "kind": null,
+   "ccy": "RUB",
+   "ret": null,
+   "basis": "by hand",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "G",
+     "Manager with a stake"
+    ],
+    [
+     "B",
+     "The founder controls ~50% (Molchanov)"
+    ],
+    [
+     "B",
+     "Chairman of the board"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "O",
+     "Scale"
+    ],
+    [
+     "Y",
+     "5–10 years"
+    ],
+    [
+     "O",
+     "Many"
+    ],
+    [
+     "O",
+     "The market sets it"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "B",
+     "Bank or heavy debt"
+    ],
+    [
+     "O",
+     "Little"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
+   "scores": {
+    "roce": 5,
+    "debt": 5,
+    "mgmt": 8.6,
+    "moat": 2.5,
+    "debt_by_hand": true,
+    "roce_by_hand": true,
+    "politics": 7.6
+   },
+   "signals": [],
+   "total": 56.1
+  },
+  {
+   "ticker": "TRNFP",
+   "name": "Transneft",
+   "moat": [
+    "Monopoly",
+    "The only oil pipeline operator, tariffs set by the state"
+   ],
+   "kind": null,
+   "ccy": "RUB",
+   "ret": null,
+   "basis": "by hand",
+   "mgmt_cells": [
+    [
+     "R",
+     "Privatisation"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "R",
+     "State"
+    ],
+    [
+     "R",
+     "State"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "B",
+     "Network effect / monopoly"
+    ],
+    [
+     "B",
+     "15+ years"
+    ],
+    [
+     "B",
+     "Monopoly"
+    ],
+    [
+     "Y",
+     "Regulated"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "O",
+     "Little effect"
+    ],
+    [
+     "G",
+     "Gain"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
+   "scores": {
+    "roce": 5,
+    "debt": 10,
+    "mgmt": 0.0,
+    "moat": 8.5,
+    "debt_by_hand": true,
+    "roce_by_hand": true,
+    "politics": 4.8
+   },
+   "signals": [],
+   "total": 54.2
+  },
+  {
    "ticker": "NVTK",
    "name": "Novatek",
    "moat": [
@@ -10221,6 +10369,154 @@
    "total": 44.6817
   },
   {
+   "ticker": "SMLT",
+   "name": "Samolet",
+   "moat": [
+    "Scale",
+    "The largest housing developer, but many competitors"
+   ],
+   "kind": null,
+   "ccy": "RUB",
+   "ret": null,
+   "basis": "by hand",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "B",
+     "The founders control, chair the board (Kenin)"
+    ],
+    [
+     "B",
+     "Chairman of the board"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "O",
+     "Scale"
+    ],
+    [
+     "Y",
+     "5–10 years"
+    ],
+    [
+     "O",
+     "Many"
+    ],
+    [
+     "O",
+     "The market sets it"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "B",
+     "Bank or heavy debt"
+    ],
+    [
+     "O",
+     "Little"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
+   "scores": {
+    "roce": 5,
+    "debt": 0,
+    "mgmt": 6.5,
+    "moat": 2.5,
+    "debt_by_hand": true,
+    "roce_by_hand": true,
+    "politics": 7.6
+   },
+   "signals": [],
+   "total": 44.4
+  },
+  {
+   "ticker": "RTKM",
+   "name": "Rostelecom",
+   "moat": [
+    "Licence",
+    "Fixed lines and state IT contracts, tariffs partly regulated"
+   ],
+   "kind": null,
+   "ccy": "RUB",
+   "ret": null,
+   "basis": "by hand",
+   "mgmt_cells": [
+    [
+     "R",
+     "Privatisation"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "R",
+     "State"
+    ],
+    [
+     "R",
+     "State"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "B",
+     "15+ years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "Y",
+     "Regulated"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "B",
+     "Bank or heavy debt"
+    ],
+    [
+     "Y",
+     "Some gain"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
+   "scores": {
+    "roce": 5,
+    "debt": 0,
+    "mgmt": 0.0,
+    "moat": 6.9,
+    "debt_by_hand": true,
+    "roce_by_hand": true,
+    "politics": 8.2
+   },
+   "signals": [],
+   "total": 41.1
+  },
+  {
    "ticker": "NLMK",
    "name": "NLMK",
    "moat": [
@@ -10393,6 +10689,154 @@
    "total": 38.0399
   },
   {
+   "ticker": "AFLT",
+   "name": "Aeroflot",
+   "moat": [
+    "Scale",
+    "The largest airline, but fares follow the market"
+   ],
+   "kind": null,
+   "ccy": "RUB",
+   "ret": null,
+   "basis": "by hand",
+   "mgmt_cells": [
+    [
+     "R",
+     "Privatisation"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "R",
+     "State"
+    ],
+    [
+     "R",
+     "State"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "O",
+     "Scale"
+    ],
+    [
+     "Y",
+     "5–10 years"
+    ],
+    [
+     "D",
+     "2–3 players"
+    ],
+    [
+     "O",
+     "The market sets it"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "B",
+     "Bank or heavy debt"
+    ],
+    [
+     "B",
+     "Under sanctions directly"
+    ],
+    [
+     "Y",
+     "Real risk"
+    ]
+   ],
+   "scores": {
+    "roce": 5,
+    "debt": 0,
+    "mgmt": 0.0,
+    "moat": 3.7,
+    "debt_by_hand": true,
+    "roce_by_hand": true,
+    "politics": 8.8
+   },
+   "signals": [],
+   "total": 35.6
+  },
+  {
+   "ticker": "AFKS",
+   "name": "AFK Sistema",
+   "moat": [
+    "Scale",
+    "A holding of stakes (MTS, Ozon, Segezha, Etalon), its own debt heavy"
+   ],
+   "kind": null,
+   "ccy": "RUB",
+   "ret": null,
+   "basis": "by hand",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "B",
+     "The founder controls ~60%, chairman (Evtushenkov)"
+    ],
+    [
+     "B",
+     "Chairman of the board"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "O",
+     "Scale"
+    ],
+    [
+     "Y",
+     "5–10 years"
+    ],
+    [
+     "O",
+     "Many"
+    ],
+    [
+     "O",
+     "The market sets it"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "B",
+     "Bank or heavy debt"
+    ],
+    [
+     "Y",
+     "Some gain"
+    ],
+    [
+     "G",
+     "Some risk"
+    ]
+   ],
+   "scores": {
+    "roce": 0,
+    "debt": 0,
+    "mgmt": 6.5,
+    "moat": 2.5,
+    "debt_by_hand": true,
+    "roce_by_hand": true,
+    "politics": 7.4
+   },
+   "signals": [],
+   "total": 29.1
+  },
+  {
    "ticker": "ROSN",
    "name": "Rosneft",
    "moat": [
@@ -10477,6 +10921,154 @@
    },
    "signals": [],
    "total": 27.6873
+  },
+  {
+   "ticker": "MTLR",
+   "name": "Mechel",
+   "moat": [
+    "Low costs",
+    "Own coal and steel, but a commodity and a crushing debt"
+   ],
+   "kind": null,
+   "ccy": "RUB",
+   "ret": null,
+   "basis": "by hand",
+   "mgmt_cells": [
+    [
+     "R",
+     "Privatisation"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "B",
+     "The largest holder chairs the board (Zyuzin)"
+    ],
+    [
+     "R",
+     "Privatisation"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "Y",
+     "Low costs"
+    ],
+    [
+     "Y",
+     "5–10 years"
+    ],
+    [
+     "R",
+     "Commodity market"
+    ],
+    [
+     "R",
+     "Commodity"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "B",
+     "Bank or heavy debt"
+    ],
+    [
+     "D",
+     "Strong gain"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
+   "scores": {
+    "roce": 0,
+    "debt": 0,
+    "mgmt": 3.5,
+    "moat": 2.2,
+    "debt_by_hand": true,
+    "roce_by_hand": true,
+    "politics": 9.4
+   },
+   "signals": [],
+   "total": 25.5
+  },
+  {
+   "ticker": "SGZH",
+   "name": "Segezha",
+   "moat": [
+    "Low costs",
+    "Own forests, but timber and paper are commodities"
+   ],
+   "kind": null,
+   "ccy": "RUB",
+   "ret": null,
+   "basis": "by hand",
+   "mgmt_cells": [
+    [
+     "O",
+     "Built inside AFK Sistema"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "O",
+     "Holding company (AFK Sistema)"
+    ],
+    [
+     "O",
+     "Left the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "Y",
+     "Low costs"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "R",
+     "Commodity market"
+    ],
+    [
+     "R",
+     "Commodity"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "B",
+     "Bank or heavy debt"
+    ],
+    [
+     "B",
+     "Under sanctions directly"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
+   "scores": {
+    "roce": 0,
+    "debt": 0,
+    "mgmt": 1.3,
+    "moat": 3.2,
+    "debt_by_hand": true,
+    "roce_by_hand": true,
+    "politics": 10.0
+   },
+   "signals": [],
+   "total": 24.0
   },
   {
    "ticker": "GAZP",
@@ -10649,6 +11241,154 @@
    },
    "signals": [],
    "total": 23.6563
+  },
+  {
+   "ticker": "ETLN",
+   "name": "Etalon",
+   "moat": [
+    "Scale",
+    "A housing developer, many competitors"
+   ],
+   "kind": null,
+   "ccy": "RUB",
+   "ret": null,
+   "basis": "by hand",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "O",
+     "Holding company (AFK Sistema)"
+    ],
+    [
+     "O",
+     "Left the company"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "O",
+     "Scale"
+    ],
+    [
+     "Y",
+     "5–10 years"
+    ],
+    [
+     "O",
+     "Many"
+    ],
+    [
+     "O",
+     "The market sets it"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "B",
+     "Bank or heavy debt"
+    ],
+    [
+     "O",
+     "Little"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
+   "scores": {
+    "roce": 0,
+    "debt": 0,
+    "mgmt": 2.5,
+    "moat": 2.5,
+    "debt_by_hand": true,
+    "roce_by_hand": true,
+    "politics": 7.6
+   },
+   "signals": [],
+   "total": 21.4
+  },
+  {
+   "ticker": "RUAL",
+   "name": "Rusal",
+   "moat": [
+    "Low costs",
+    "Cheap hydropower aluminium, but aluminium is a commodity"
+   ],
+   "kind": null,
+   "ccy": "RUB",
+   "ret": null,
+   "basis": "by hand",
+   "mgmt_cells": [
+    [
+     "R",
+     "Privatisation"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "O",
+     "Holding company (En+)"
+    ],
+    [
+     "R",
+     "Privatisation"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "Y",
+     "Low costs"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "R",
+     "Commodity market"
+    ],
+    [
+     "R",
+     "Commodity"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "Y",
+     "Some debt"
+    ],
+    [
+     "B",
+     "Under sanctions directly"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
+   "scores": {
+    "roce": 0,
+    "debt": 0,
+    "mgmt": 0.7,
+    "moat": 3.2,
+    "debt_by_hand": true,
+    "roce_by_hand": true,
+    "politics": 7.0
+   },
+   "signals": [],
+   "total": 18.3
   }
  ],
  "us": [
@@ -19825,29 +20565,6 @@
   {
    "ticker": "TATN",
    "name": "Tatneft",
-   "mgmt_cells": [
-    [
-     "R",
-     "Privatisation"
-    ],
-    [
-     "R",
-     "Hired manager, minimal stake"
-    ],
-    [
-     "R",
-     "State"
-    ],
-    [
-     "R",
-     "State"
-    ]
-   ],
-   "mgmt": 0.0
-  },
-  {
-   "ticker": "TRNFP",
-   "name": "Transneft",
    "mgmt_cells": [
     [
      "R",

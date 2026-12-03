@@ -28,8 +28,10 @@ const qMarket = m => ({ ru: 'Russia', us: 'US', eu: 'Europe', asia: 'Asia and CI
 // the sums are in each report's currency outside Russia and the US (marked on the row)
 const qCcy = m => m === 'ru' ? 'bn ₽' : m === 'us' ? 'bn $' : 'bn';
 
-function qTable(head, rows) {
-  return `<div style="overflow-x:auto"><table class="data-table q-table"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+// widths: optional column widths in % (the Total table: each criterion as wide as its weight)
+function qTable(head, rows, widths) {
+  const cols = widths ? `<colgroup>${widths.map(w => `<col style="width:${w.toFixed(1)}%">`).join('')}</colgroup>` : '';
+  return `<div style="overflow-x:auto"><table class="data-table q-table"${widths ? ' style="table-layout:fixed"' : ''}>${cols}<thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
 }
 
 // what may have made a hand grade stale (erp_valuation/quality_rating.py: signals): to check by hand,
@@ -57,7 +59,7 @@ function qTotal(d) {
     const w = d.weights[m], p = k => `<br><span class="q-sub">${Math.round(w[k] * 100)}%</span>`;
     return `<div class="section-title">${qMarket(m)}</div>` + qTable(
       ['Company', 'ROCE' + p('roce'), 'Debt' + p('debt'), 'Management' + p('mgmt'), 'Moat' + p('moat'), ...(w.politics ? ['Politics' + p('politics')] : []), 'Total'],
-      d[m].map(r => `<tr>${qName(r).replace('</td>', qOpen(r).length ? ' <span class="q-check" title="' + qOpen(r).map(x => x.text.replace(/"/g, '&quot;')).join('; ') + '">check</span></td>' : '</td>')}${qScore(r.scores.roce)}${qScore(r.scores.debt)}${qScore(r.scores.mgmt)}${qScore(r.scores.moat)}${w.politics ? qScore(r.scores.politics) : ''}<td><b>${Math.round(r.total)}</b></td></tr>`));
+      d[m].map(r => `<tr>${qName(r).replace('</td>', qOpen(r).length ? ' <span class="q-check" title="' + qOpen(r).map(x => x.text.replace(/"/g, '&quot;')).join('; ') + '">check</span></td>' : '</td>')}${qScore(r.scores.roce)}${qScore(r.scores.debt)}${qScore(r.scores.mgmt)}${qScore(r.scores.moat)}${w.politics ? qScore(r.scores.politics) : ''}<td><b>${Math.round(r.total)}</b></td></tr>`), [24, ...['roce', 'debt', 'mgmt', 'moat', ...(w.politics ? ['politics'] : [])].map(k => 68 * w[k]), 8])
   }).join('');
 }
 

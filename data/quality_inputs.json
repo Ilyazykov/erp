@@ -253,12 +253,31 @@
     "ROSN": {"name": "Rosneft", "hand": [1, 0, 0, 1], "moat": ["Scale", "The largest oil company, but oil is a commodity"], "moat_cells": "YDRR", "politics_cells": "YDB",
              "mgmt_cells": [["G", "State company IPO"], ["R", "Hired manager, minimal stake"], ["R", "State"], ["R", "State"]], "src": "slide"},
     "GAZP": {"name": "Gazprom", "hand": [0, 0, 0, 1], "moat": ["Monopoly", "Monopoly on pipeline gas exports, but the European market is lost"], "moat_cells": "GYOO", "politics_cells": "YDB",
-             "mgmt_cells": [["R", "Privatisation"], ["R", "Hired manager, minimal stake"], ["R", "State"], ["R", "State"]], "src": "slide"}
+             "mgmt_cells": [["R", "Privatisation"], ["R", "Hired manager, minimal stake"], ["R", "State"], ["R", "State"]], "src": "slide"},
+    "TRNFP": {"name": "Transneft", "hand": [1, 2, 0, 2], "moat": ["Monopoly", "The only oil pipeline operator, tariffs set by the state"], "moat_cells": "BBBY", "politics_cells": "OGB",
+             "mgmt_cells": [["R", "Privatisation"], ["R", "Hired manager, minimal stake"], ["R", "State"], ["R", "State"]], "src": "own"},
+    "SMLT": {"name": "Samolet", "hand": [1, 0, 1, 0], "moat": ["Scale", "The largest housing developer, but many competitors"], "moat_cells": "OYOO", "politics_cells": "BOB",
+             "mgmt_cells": [["B", "Built from scratch"], ["R", "Hired manager, minimal stake"], ["B", "The founders control, chair the board (Kenin)"], ["B", "Chairman of the board"]], "src": "own"},
+    "AFKS": {"name": "AFK Sistema", "hand": [0, 0, 1, 0], "moat": ["Scale", "A holding of stakes (MTS, Ozon, Segezha, Etalon), its own debt heavy"], "moat_cells": "OYOO", "politics_cells": "BYG",
+             "mgmt_cells": [["B", "Built from scratch"], ["R", "Hired manager, minimal stake"], ["B", "The founder controls ~60%, chairman (Evtushenkov)"], ["B", "Chairman of the board"]], "src": "own"},
+    "RUAL": {"name": "Rusal", "hand": [0, 0, 0, 0], "moat": ["Low costs", "Cheap hydropower aluminium, but aluminium is a commodity"], "moat_cells": "YDRR", "politics_cells": "YBB",
+             "mgmt_cells": [["R", "Privatisation"], ["R", "Hired manager, minimal stake"], ["O", "Holding company (En+)"], ["R", "Privatisation"]], "src": "own"},
+    "MTLR": {"name": "Mechel", "hand": [0, 0, 0, 0], "moat": ["Low costs", "Own coal and steel, but a commodity and a crushing debt"], "moat_cells": "YYRR", "politics_cells": "BDB",
+             "mgmt_cells": [["R", "Privatisation"], ["R", "Hired manager, minimal stake"], ["B", "The largest holder chairs the board (Zyuzin)"], ["R", "Privatisation"]], "src": "own"},
+    "SGZH": {"name": "Segezha", "hand": [0, 0, 0, 0], "moat": ["Low costs", "Own forests, but timber and paper are commodities"], "moat_cells": "YDRR", "politics_cells": "BBB",
+             "mgmt_cells": [["O", "Built inside AFK Sistema"], ["R", "Hired manager, minimal stake"], ["O", "Holding company (AFK Sistema)"], ["O", "Left the company"]], "src": "own"},
+    "ETLN": {"name": "Etalon", "hand": [0, 0, 0, 0], "moat": ["Scale", "A housing developer, many competitors"], "moat_cells": "OYOO", "politics_cells": "BOB",
+             "mgmt_cells": [["B", "Built from scratch"], ["R", "Hired manager, minimal stake"], ["O", "Holding company (AFK Sistema)"], ["O", "Left the company"]], "src": "own"},
+    "RTKM": {"name": "Rostelecom", "hand": [1, 0, 0, 1], "moat": ["Licence", "Fixed lines and state IT contracts, tariffs partly regulated"], "moat_cells": "GBDY", "politics_cells": "BYB",
+             "mgmt_cells": [["R", "Privatisation"], ["R", "Hired manager, minimal stake"], ["R", "State"], ["R", "State"]], "src": "own"},
+    "LSRG": {"name": "LSR", "hand": [1, 1, 2, 0], "moat": ["Scale", "Housing and building materials in St Petersburg and Moscow"], "moat_cells": "OYOO", "politics_cells": "BOB",
+             "mgmt_cells": [["B", "Built from scratch"], ["G", "Manager with a stake"], ["B", "The founder controls ~50% (Molchanov)"], ["B", "Chairman of the board"]], "src": "own"},
+    "AFLT": {"name": "Aeroflot", "hand": [1, 0, 0, 1], "moat": ["Scale", "The largest airline, but fares follow the market"], "moat_cells": "OYDO", "politics_cells": "BBY",
+             "mgmt_cells": [["R", "Privatisation"], ["R", "Hired manager, minimal stake"], ["R", "State"], ["R", "State"]], "src": "own"}
   },
   "ru_slide_only": {
     "SIBN": {"name": "Gazprom Neft", "mgmt_cells": [["R", "Loans-for-shares auction"], ["R", "Hired manager, minimal stake"], ["O", "Holding company"], ["R", "Privatisation"]]},
-    "TATN": {"name": "Tatneft", "mgmt_cells": [["R", "Privatisation"], ["R", "Hired manager, minimal stake"], ["R", "State"], ["R", "State"]]},
-    "TRNFP": {"name": "Transneft", "mgmt_cells": [["R", "Privatisation"], ["R", "Hired manager, minimal stake"], ["R", "State"], ["R", "State"]]}
+    "TATN": {"name": "Tatneft", "mgmt_cells": [["R", "Privatisation"], ["R", "Hired manager, minimal stake"], ["R", "State"], ["R", "State"]]}
   },
   "us": {
     "NVDA": {"name": "Nvidia", "hand": [2, 2, 2, 2], "moat": ["Switching costs", "CUDA: all AI software is written for its chips"], "moat_cells": "DDDB",
