@@ -157,3 +157,7 @@
   .qs-ring em.down, .qs-w em.down { color: #e05252; }
   .qs-tip { position: fixed; z-index: 50; display: none; pointer-events: none; background: #13191f; border: 1px solid #4da8c8; border-radius: 6px; padding: 6px 9px; font-size: 0.78rem; color: #c9d1d9; line-height: 1.4; max-width: 280px; }
   .qs-slice:hover { opacity: 0.8; cursor: default; }
+  .qs-sec { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 16px; align-items: start; }
+  .qs-sec .qs-ring ul, .qs-sec .qs-h { display: none; }
+  .qs-sec .qs-ring svg { width: 180px; }
+  @media (max-width: 760px) { .qs-sec { grid-template-columns: 1fr; } .qs-sec .qs-ring { justify-self: center; } }

@@ -10,8 +10,13 @@
 // smaller denominator than the RUB columns.
 const RU_STOCK_TICKERS = ['SBER', 'YDEX', 'T', 'DOMRF', 'TRND', 'OZON', 'AKME', 'AKFN', 'ROSN', 'VTBR', 'GMKN', 'PLZL', 'IRAO', 'VKCO'];
 // the US basket's tickers (valuation.js's US_TICKERS, without the weights)
-const US_STOCK_TICKERS = US_TICKERS.map(([t]) => t);
-const MP_US_SECTOR_OF = Object.fromEntries(Object.entries(US_SECTORS).flatMap(([s, ts]) => ts.map(t => [t, s])));
+let US_STOCK_TICKERS = US_TICKERS.map(([t]) => t);
+let MP_US_SECTOR_OF = Object.fromEntries(Object.entries(US_SECTORS).flatMap(([s, ts]) => ts.map(t => [t, s])));
+// the US Stocks tab's checkbox switched the basket (valuation.js, usUseSelection)
+function usBasketRefresh() {
+  US_STOCK_TICKERS = US_TICKERS.map(([t]) => t);
+  MP_US_SECTOR_OF = Object.fromEntries(Object.entries(US_SECTORS).flatMap(([s, ts]) => ts.map(t => [t, s])));
+}
 
 
 

@@ -689,7 +689,7 @@ function allocDonut(names, base, target, colors) {
 
 // EXPERIMENTAL: basket of 37 major US stocks (ticker, base weight %), Z-score
 // vs each stock's own rolling history. NOT part of the Russian ERP portfolio.
-const US_TICKERS = [
+const US_TICKERS_BASE = [
   ['GOOGL', 6],   ['NVDA', 5],   ['LLY', 5],    ['CAT', 5],    ['LIN', 5],
   ['GE', 4],      ['AMZN', 4],   ['WMT', 4],    ['XOM', 4],    ['NEE', 4],
   ['PLD', 4],     ['JPM', 3],    ['BRK-B', 3],  ['JNJ', 3],    ['META', 3],
@@ -700,7 +700,7 @@ const US_TICKERS = [
   ['SO', 1],      ['EQIX', 1],
 ];
 // the same sectors as public.securities (kept here: the tab also opens signed out)
-const US_SECTORS = {
+const US_SECTORS_BASE = {
   'Information Technology': ['NVDA', 'MSFT', 'AAPL', 'INTC'],
   Financials: ['JPM', 'BRK-B', 'V', 'MA', 'HOOD', 'SOFI', 'XYZ'],
   'Health Care': ['LLY', 'JNJ', 'ABBV'],
@@ -723,6 +723,10 @@ const RU_SECTORS = {
   Utilities: ['IRAO'],
   Funds: ['TRND', 'AKME', 'AKFN'],
 };
+// the basket the US Stocks tab, the My Portfolio pies and the purchase plan go by: today's, or the quality
+// selection when the tab's checkbox says so (usUseSelection, below)
+let US_TICKERS = US_TICKERS_BASE;
+let US_SECTORS = US_SECTORS_BASE;
 const US_COLORS = [
   '#4da8c8','#f0b429','#3dd68c','#22d3ee','#e05252','#a78bfa','#fb923c',
   '#34d399','#fbbf24','#f472b6','#60a5fa','#facc15','#c084fc','#fb7185',
@@ -894,6 +898,55 @@ function ruErpCharts(rows, eyRows, vkcoRows, vkcoRevenueRows, vkcoPredicted) {
   return { layer1, layer1Individual, revYield, fcfYield, vkcoRevenueV2, layer2Rebal, layer2Alloc };
 }
 
+let usRaw = null;
+// zscore_weights.py's correction, as calc_us_target_weights.py applies it: past |Z| 1.5 a cheap one gains
+// 3·√(Z−1.5) pp, a dear one shrinks toward 20% of its base on a bell curve; then all to 100%
+function usTargetFromBase(baseList, zRows) {
+  const last = {};
+  zRows.forEach(r => { if (r.z_score !== '' && r.z_score != null && (!last[r.ticker] || r.date > last[r.ticker].date)) last[r.ticker] = r; });
+  const sig = x => 1 / (1 + Math.exp(-x));
+  const adjusted = (b, z) => z == null ? b : z < -1.5 ? b * (0.2 + 0.8 * 4 * sig(20 * (z + 1.5)) * (1 - sig(20 * (z + 1.5)))) : z <= 1.5 ? b : b + 3 * Math.sqrt(z - 1.5);
+  const rows = baseList.map(([t, b]) => { const z = last[t] ? Number(last[t].z_score) : null; return { ticker: t, base: b, z, adj: adjusted(b, z) }; });
+  const tot = rows.reduce((a, r) => a + r.adj, 0);
+  const dates = Object.values(last).map(r => r.date).sort();
+  return { date: dates[dates.length - 1] || '', updated: 'the quality selection, now', weights: rows.map(r => ({ ticker: r.ticker, base: r.base, z: r.z,
+    signal: r.z == null ? 'n/a' : r.z > 1.5 ? 'buy' : r.z < -1.5 ? 'trim' : 'neutral', adjustment: r.z == null ? null : r.adj - r.base, target: 100 * r.adj / tot })) };
+}
+
+const usSelectionOn = () => { try { return localStorage.getItem('us_use_selection') === '1'; } catch (e) { return false; } };
+// the checkbox: the base from the Stock quality tab's Foreign selection (its switches as last set there), or today's
+async function usUseSelection(on) {
+  if (!DATA || !usRaw) return;
+  let list = US_TICKERS_BASE, sectors = US_SECTORS_BASE, tw = usRaw.usTargetWeightsData;
+  if (on) {
+    if (!qualityData) qualityData = await (await fetch('data/quality_rating.json', { cache: 'no-cache' })).json();
+    await qsLoadHeld();
+    const c = qsCompute(qualityData);
+    list = c.stk.map(y => [y.t, Math.round(y.w * 100) / 100]);
+    sectors = {};
+    c.stk.forEach(y => (sectors[y.sec] ??= []).push(y.t));
+    tw = usTargetFromBase(list, usRaw.usZscoreRows);
+  }
+  US_TICKERS = list;
+  US_SECTORS = sectors;
+  if (typeof usBasketRefresh === 'function') usBasketRefresh();
+  DATA.usZscore = usZscoreChart(usRaw.usZscoreRows);
+  const usT = usTargetCharts(tw, usRaw.usTargetAllocationData);
+  Object.assign(DATA, { usTargetWeights: usT.usTargetWeights, usTargetWeightsLayout: usT.usTargetWeightsLayout,
+    usSectors: usT.usSectors, usSectorsLayout: usT.usSectorsLayout, usTargetWeightsRaw: usT.usTwRows });
+  const n = document.getElementById('us_zscore_count');
+  if (n) n.textContent = on ? `the ${list.length} stocks of the quality selection` : `${list.length} US stocks`;
+  if (rendered.usstocks) renderChart('usstocks');
+  if (mpIsSignedIn) mpRenderPortfolioPies();
+}
+{
+  const cb = document.getElementById('us_use_selection');
+  if (cb) {
+    cb.checked = usSelectionOn();
+    cb.addEventListener('change', () => { try { localStorage.setItem('us_use_selection', cb.checked ? '1' : '0'); } catch (e) { /* no storage */ } usUseSelection(cb.checked); });
+  }
+}
+
 // The US basket's Z-scores (us_zscore.csv), a line a ticker, the first five shown.
 function usZscoreChart(usZscoreRows) {
   // the axis starts at the first month with a Z-score: before it there's too little history
@@ -1057,7 +1110,7 @@ function usTargetCharts(usTargetWeightsData, usTargetAllocationData) {
     chart, applied to this US-stocks basket. Each sector's <b>angular width</b> is its
     <b>base</b> weight; the <b>radial extent</b> shows the <b>target</b> weight after the same
     Z-score correction (<code>base + 3&middot;sqrt(|Z|&minus;1.5)&middot;sign(Z)</code>, applied
-    only when |Z| &gt; 1.5, then renormalized across all 37 positions to sum to 100%; if any
+    only when |Z| &gt; 1.5, then renormalized across all ${usTwRows.length} positions to sum to 100%; if any
     position would go negative, every position is shifted up by the same amount first so the
     minimum lands at exactly 0). No real rebalancing happens from this.<br>
     Sector extends past the dotted circle → overweight vs base. Sector ends short of it → underweight vs base.<br>
@@ -1340,6 +1393,8 @@ async function loadData() {
     fetchJson(`${DATA_DIR}/us_target_allocation.json`),
     fetchCsv(`${DATA_DIR}/damodaran_erp.csv`),
   ]);
+  // kept raw: the checkbox rebuilds the US Stocks tab from them
+  usRaw = { usZscoreRows, usTargetWeightsData, usTargetAllocationData };
   const usHist = await usAllocHistoryChart();
   const ruHist = await ruAllocHistoryChart();
   const ru = ruErpCharts(rows, eyRows, vkcoRows, vkcoRevenueRows, vkcoPredicted);

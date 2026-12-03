@@ -203,7 +203,7 @@ function qsCompute(d) {
   const ok = rows.filter(x => !cut.includes(x));
   // each sector's budget: today's basket
   const budget = {};
-  US_TICKERS.forEach(([t, w]) => { const s = Object.keys(US_SECTORS).find(k => US_SECTORS[k].includes(t)); if (s) budget[s] = (budget[s] || 0) + w; });
+  US_TICKERS_BASE.forEach(([t, w]) => { const s = Object.keys(US_SECTORS_BASE).find(k => US_SECTORS_BASE[k].includes(t)); if (s) budget[s] = (budget[s] || 0) + w; });
   const f = QS_CURVES.find(c => c[0] === qsState.curve)[2];
   const bySec = {}, below = {};
   for (const sec of Object.keys(budget)) {
@@ -271,8 +271,11 @@ const QS_WIDTHS = [28, 7.5, 7.5, 7.5, 7.5, 6.5, 7.5, 8, 10, 10];
 function qSelection(d) {
   const c = qsCompute(d);
   const was = qsBase;
+  // in a sector: the final shares, after the minimal position and the cap
+  const secSum = Object.fromEntries(c.secW.map(y => [y.k, y.w]));
+  c.live.forEach(k => c.bySec[k].forEach(x => { const y = c.stk.find(z => z.t === x.t); x.fin = y && secSum[k] ? 100 * y.w / secSum[k] : null; }));
   const now = { stk: Object.fromEntries(c.stk.map(y => [y.t, y.w])), sec: Object.fromEntries(c.secW.map(y => [y.k, y.w])), inSec: {}, n: c.stk.length };
-  c.live.forEach(k => c.bySec[k].forEach(x => { now.inSec[x.t] = x.inSec; }));
+  c.live.forEach(k => c.bySec[k].forEach(x => { if (x.fin != null) now.inSec[x.t] = x.fin; }));
   if (!qsBase) qsBase = now;
   window.__qsNow = now;
   const bar = Object.keys(QS_OPTS).map(k => `<span class="qs-opt"><span>${QS_LABEL[k]}:</span>${QS_OPTS[k].map(([v, n]) =>
@@ -291,17 +294,20 @@ function qSelection(d) {
   const sections = c.live.slice().sort((a, b) => c.bySec[b].length - c.bySec[a].length).map(sec => {
     const list = c.bySec[sec].slice().sort((a, b) => b.q - a.q);
     const rowsH = list.map(x => {
-      const b = was && was.inSec ? was.inSec[x.t] : undefined, dd = b == null ? null : x.inSec - b;
-      const em = !was ? '' : b == null ? ' <em class="up">new</em>' : Math.abs(dd) < 0.05 ? '' : ` <em class="${dd > 0 ? 'up' : 'down'}">was ${b.toFixed(1)}</em>`;
+      const b = was && was.inSec ? was.inSec[x.t] : undefined, dd = b == null || x.fin == null ? null : x.fin - b;
+      const em = !was || x.fin == null ? '' : b == null ? ' <em class="up">new</em>' : Math.abs(dd) < 0.05 ? '' : ` <em class="${dd > 0 ? 'up' : 'down'}">was ${b.toFixed(1)}</em>`;
       const tag = x.mine ? ` <span class="q-own">held</span>${x.red.length ? ' <span class="q-check">red</span>' : x.orange.length ? ' <span class="q-check">orange</span>' : x.q < qsState.th ? ' <span class="q-own">below threshold</span>' : ''}` : '';
       const v = x.r.value;
       return `<tr>${qName(x.r).replace('</td>', tag + '</td>')}${qScore(x.r.scores.roce)}${qScore(x.r.scores.debt)}${qScore(x.r.scores.mgmt)}${qScore(x.r.scores.moat)}<td><b>${Math.round(x.q)}</b></td>`
         + `<td title="${v ? v.metric : ''}">${v && v.yield != null ? v.yield.toFixed(1) + '%' : '—'}</td><td class="${x.r.country_risk ? '' : x.rel >= 1.3 ? 'pos' : x.rel <= 0.7 ? 'neg' : ''}">${x.rel ? '×' + x.rel.toFixed(2) : '—'}${x.r.country_risk ? ' *' : ''}</td>`
-        + `<td class="qs-w">${x.inSec.toFixed(1)}%${em}</td><td><b>${wIn[x.t] != null ? (wIn[x.t] < 1 ? wIn[x.t].toFixed(2) : wIn[x.t].toFixed(1)) + '%' : '—'}</b></td></tr>`;
+        + `<td class="qs-w">${x.fin == null ? `<span class="q-sub">out: under ${qsState.mp}%</span>` : x.fin.toFixed(1) + '%' + em}</td><td><b>${wIn[x.t] != null ? (wIn[x.t] < 1 ? wIn[x.t].toFixed(2) : wIn[x.t].toFixed(1)) + '%' : '—'}</b></td></tr>`;
     }).join('');
     const bl = c.below[sec].length ? `<p class="note">Below the threshold or the limit: ${c.below[sec].map(x => `${x.r.name} ${Math.round(x.q)}`).join(', ')}</p>` : '';
-    return `<div class="section-title">${sec} <span class="q-sub">${list.length} · ${(c.budget[sec] || 0)}% of the basket</span></div>`
-      + qTable(['Company', 'ROCE', 'Debt', 'Management', 'Moat', 'Total', 'Yield', 'vs usual', 'In sector', 'Portfolio'], [rowsH], QS_WIDTHS) + bl;
+    const inS = list.filter(x => x.fin != null).sort((a, b) => b.fin - a.fin);
+    const parts = inS.map((x, i) => ({ k: x.t, w: x.fin, col: `hsl(${(i * 137.508 + 210) % 360}, 62%, 56%)`, tip: `<b>${x.r.name}</b> (${x.t}): ${x.fin.toFixed(1)}% of the sector, ${(wIn[x.t] || 0).toFixed(2)}% of the portfolio` }));
+    return `<div class="section-title">${sec} <span class="q-sub">${inS.length} in the portfolio · ${(secSum[sec] || 0).toFixed(1)}% of it (${(c.budget[sec] || 0)}% of the basket)</span></div>`
+      + `<div class="qs-sec">${qsRing('', parts, inS.length ? inS[0].t : '', null)}<div style="min-width:0">`
+      + qTable(['Company', 'ROCE', 'Debt', 'Management', 'Moat', 'Total', 'Yield', 'vs usual', 'In sector', 'Portfolio'], [rowsH], QS_WIDTHS) + bl + '</div></div>';
   }).join('');
   const cut = c.cut.slice().sort((a, b) => b.q - a.q);
   const cutH = `<div class="section-title">Out: a red or orange score <span class="q-sub">${cut.length}</span></div>`

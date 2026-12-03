@@ -108,6 +108,21 @@ TICKERS: dict[str, tuple[str, float]] = {
 }
 
 
+# Every foreign company of the quality rating (data/quality_inputs.json) as well: the US Stocks tab can take the
+# Stock quality tab's Foreign selection as the base, and that picks among all of them. The basket's own metric
+# where it has one; for the rest: FCF Yield for the capital-heavy (REITs, utilities, industrial gases, mining),
+# Revenue Yield where earnings are thin or swing, EY otherwise. YAHOO: the symbol where it isn't the ticker (a
+# listing outside the US) -- the yield is in the report's currency over the price in the quote's, a steady
+# ratio, so the Z-score against the stock's own history holds.
+_QI = json.loads((Path(__file__).resolve().parent.parent / "data" / "quality_inputs.json").read_text(encoding="utf-8"))
+_FCF = {"EQIX", "AMT", "PSA", "PLD", "IBE", "SO", "NEE", "AEP", "DUK", "LIN", "AI", "FCX", "CAT", "GE", "XOM", "CVX", "SHEL", "TTE"}
+_REV = {"AMZN", "HOOD", "SOFI", "XYZ", "SPCX", "TSEM", "NBIS", "ANT", "BRK-B", "INTC"}
+ALL_TICKERS: dict[str, str] = {t: m for t, (m, _w) in TICKERS.items()}
+for _t in _QI["us"]:
+    ALL_TICKERS.setdefault(_t, "FCF" if _t in _FCF else "Revenue" if _t in _REV else "EY")
+YAHOO: dict[str, str] = {t: c["yahoo"] for t, c in _QI["us"].items() if c.get("yahoo")}
+
+
 def fetch_url(url: str) -> str:
     headers = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"}
     req = urllib.request.Request(url, headers=headers)
@@ -226,11 +241,11 @@ def fill_from_trailing(rows: list[dict], trailing: dict[str, float]) -> None:
 
 
 def update_prices() -> None:
-    for ticker in TICKERS:
+    for ticker in ALL_TICKERS:
         existing = read_csv(PRICES_PATH)
         existing_for_ticker = {r["date"] for r in existing if r["ticker"] == ticker}
         try:
-            fetched = fetch_daily_prices(ticker)
+            fetched = fetch_daily_prices(YAHOO.get(ticker, ticker))
         except Exception as e:
             print(f"  {ticker} prices error: {e}")
             continue
@@ -253,9 +268,9 @@ def update_prices() -> None:
 
 def update_quarterly() -> None:
     all_rows = []
-    for ticker in TICKERS:
+    for ticker in ALL_TICKERS:
         try:
-            rows = fetch_quarterly_fundamentals(ticker)
+            rows = fetch_quarterly_fundamentals(YAHOO.get(ticker, ticker))
         except Exception as e:
             print(f"  {ticker} quarterly fundamentals error: {e}")
             continue
@@ -289,9 +304,9 @@ def update_quarterly() -> None:
 
 def update_annual() -> None:
     all_rows = []
-    for ticker in TICKERS:
+    for ticker in ALL_TICKERS:
         try:
-            rows = fetch_annual_fundamentals(ticker)
+            rows = fetch_annual_fundamentals(YAHOO.get(ticker, ticker))
         except Exception as e:
             print(f"  {ticker} annual fundamentals error: {e}")
             continue
@@ -491,7 +506,7 @@ def main() -> int:
             m, y = 1, y + 1
 
     out_rows = []
-    for ticker, (metric, _weight) in TICKERS.items():
+    for ticker, metric in ALL_TICKERS.items():
         prices = prices_by_ticker.get(ticker, {})
         annual_data = annual_by_ticker.get(ticker, [])
         if not prices or not annual_data:
