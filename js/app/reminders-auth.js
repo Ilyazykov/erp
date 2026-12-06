@@ -38,7 +38,7 @@ const mpIsDayOff = d => {
 async function mpRenderCardReminders() {
   const box = document.getElementById('card_reminders');
   const { data: rules, error } = await sb.from('credit_card_reminders').select('*');
-  const out = [...await mpStaleDataReminders(), ...await mpOneOffReminders(), ...await mpEarnReminders(), ...await mpDepositEndReminders()];
+  const out = [...await mpTaxReminders(), ...await mpStaleDataReminders(), ...await mpOneOffReminders(), ...await mpEarnReminders(), ...await mpDepositEndReminders()];
   if (error || !rules?.length) { box.innerHTML = out.join(''); return; }
   const today = new Date(); today.setHours(0, 0, 0, 0);
   for (const r of rules) {
@@ -247,6 +247,37 @@ async function mpEarnReminders() {
   }
   return out;
 }
+
+// Monthly tax filings (table tax_reminders, migration ...296): due_day of every month, for the month
+// before; Georgia's days off are taken as the weekends alone
+async function mpTaxReminders() {
+  const { data, error } = await sb.from('tax_reminders').select('id, name, due_day, remind_days, done_for');
+  if (error || !data?.length) return [];
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const fmt = d => d.toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'long' });
+  const month = d => d.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' });
+  const out = [];
+  for (const r of data) {
+    let due = new Date(today.getFullYear(), today.getMonth(), r.due_day);
+    if (r.done_for && mpIsoDay(due) <= r.done_for) due = new Date(today.getFullYear(), today.getMonth() + 1, r.due_day);
+    const left = Math.round((due - today) / 86400000);
+    if (left > r.remind_days) continue;
+    let work = 0;
+    for (const d = new Date(today); d <= due; d.setDate(d.getDate() + 1)) if (d.getDay() !== 0 && d.getDay() !== 6) work++;
+    const daysTxt = left < 0 ? 'просрочено' : left === 0 ? 'сегодня последний день' : `рабочих дней: ${work}`;
+    out.push(`<div class="card-reminder${work <= 3 ? ' urgent' : ''}">
+      <span>🧾 <b>${mpEscapeHtml(r.name)}</b> за ${month(new Date(due.getFullYear(), due.getMonth() - 1, 1))}: подать и оплатить до <b>${fmt(due)}</b> (${daysTxt})</span>
+      <button type="button" onclick="mpTaxReminderDone(${Number(r.id)}, '${mpIsoDay(due)}', this)">готово</button>
+    </div>`);
+  }
+  return out;
+}
+window.mpTaxReminderDone = async (id, due, btn) => {
+  btn.disabled = true;
+  const { error } = await sb.from('tax_reminders').update({ done_for: due }).eq('id', id);
+  if (error) { btn.disabled = false; alert(error.message); return; }
+  btn.closest('.card-reminder')?.remove();
+};
 
 // One-off reminders (table reminders, 27.11.2026: a subscription's free trial to cancel): a banner
 // from remind_days before the day on, red from the day before, until "готово" marks it done
