@@ -248,38 +248,73 @@ async function mpEarnReminders() {
   return out;
 }
 
-// Monthly tax filings (table tax_reminders, migration ...296): the month's payment due on first_due's
-// day of the next month; the payments found so far pay the months from first_due's on. Georgia's days
-// off are taken as the weekends alone
+// Monthly taxes (table tax_reminders, migrations ...296-299): a declaration due every month on
+// first_due's day, done by its button; a payment due the same day for a month with income only, done
+// when the statements or receipts show it. Georgia's days off are taken as the weekends alone
+const mpIsWeekend = d => d.getDay() === 0 || d.getDay() === 6;
 async function mpTaxReminders() {
-  const { data, error } = await sb.from('tax_reminders').select('name, first_due, paid_from, remind_days, paid_match, link, hint');
+  const { data, error } = await sb.from('tax_reminders')
+    .select('id, name, kind, first_due, paid_from, remind_days, paid_match, income_match, pay_lead_workdays, done_for, link, hint');
   if (error || !data?.length) return [];
+  const { data: profile } = await sb.from('user_profile').select('ge_ie_id').maybeSingle();
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const fmt = d => d.toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'long' });
   const month = d => d.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' });
+  const workLeft = until => { let n = 0; for (const d = new Date(today); d <= until; d.setDate(d.getDate() + 1)) if (!mpIsWeekend(d)) n++; return n; };
+  const daysTxt = (left, work) => left < 0 ? 'просрочено' : left === 0 ? 'сегодня последний день' : `рабочих дней: ${work}`;
   const out = [];
   for (const r of data) {
-    const { count: paid, error: e } = await sb.from('bank_transactions').select('id', { count: 'exact', head: true })
-      .gte('tx_date', r.paid_from).lt('amount', 0).is('synthetic_kind', null).filter('description', 'imatch', r.paid_match);
-    if (e) continue;
-    const [y, m, d] = r.first_due.split('-').map(Number);
-    const due = new Date(y, m - 1 + paid, d);
-    const left = Math.round((due - today) / 86400000);
+    const [fy, fm, day] = r.first_due.split('-').map(Number);
+    let period, due, by, extra = '', action, how, note;
+    if (r.kind === 'declaration') {
+      due = new Date(today.getFullYear(), today.getMonth(), day);
+      if (due < new Date(fy, fm - 1, day)) due = new Date(fy, fm - 1, day);
+      if (r.done_for && mpIsoDay(due) <= r.done_for) due = new Date(due.getFullYear(), due.getMonth() + 1, day);
+      by = due;
+      period = new Date(due.getFullYear(), due.getMonth() - 1, 1);
+      action = 'подать';
+      how = 'как подать';
+      note = `<button type="button" onclick="mpTaxDeclarationDone(${Number(r.id)}, '${mpIsoDay(due)}', this)">подана</button>`;
+    } else {
+      const [{ data: income, error: e1 }, { count: paid, error: e2 }] = await Promise.all([
+        sb.from('bank_transactions').select('tx_date').gte('tx_date', mpIsoDay(new Date(fy, fm - 2, 1)))
+          .gt('amount', 0).is('synthetic_kind', null).filter('description', 'imatch', r.income_match),
+        sb.from('bank_transactions').select('id', { count: 'exact', head: true }).gte('tx_date', r.paid_from)
+          .lt('amount', 0).is('synthetic_kind', null).filter('description', 'imatch', r.paid_match),
+      ]);
+      if (e1 || e2) continue;
+      const months = [...new Set((income || []).map(x => x.tx_date.slice(0, 7)))].sort();
+      if (paid >= months.length) continue;
+      const [py, pm] = months[paid].split('-').map(Number);
+      period = new Date(py, pm - 1, 1);
+      due = new Date(py, pm, day);
+      by = new Date(due);
+      for (let n = r.pay_lead_workdays; n > 0;) { by.setDate(by.getDate() - 1); if (!mpIsWeekend(by)) n--; }
+      if (by < due) extra = ` (срок ${fmt(due)}, деньги идут до ${r.pay_lead_workdays} раб. дней)`;
+      action = 'оплатить';
+      how = 'как оплатить';
+      note = '<span class="note">уйдёт, когда оплата появится в выписке или чеке</span>';
+    }
+    const left = Math.round((by - today) / 86400000);
     if (left > r.remind_days) continue;
-    let work = 0;
-    for (const d = new Date(today); d <= due; d.setDate(d.getDate() + 1)) if (d.getDay() !== 0 && d.getDay() !== 6) work++;
-    const daysTxt = left < 0 ? 'просрочено' : left === 0 ? 'сегодня последний день' : `рабочих дней: ${work}`;
-    const period = new Date(due.getFullYear(), due.getMonth() - 1, 1);
+    const work = workLeft(by);
     const name = r.link ? `<a href="${mpEscapeHtml(r.link)}" target="_blank" rel="noopener">${mpEscapeHtml(r.name)}</a>` : mpEscapeHtml(r.name);
-    const hint = r.hint ? r.hint.replaceAll('{month}', period.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })) : '';
+    const hint = r.hint ? r.hint.replaceAll('{month}', period.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }))
+      .replaceAll('{ie_id}', profile?.ge_ie_id || '<номер ИП не задан>') : '';
     out.push(`<div class="card-reminder${work <= 3 ? ' urgent' : ''}">
-      <span>🧾 <b>${name}</b> за ${month(period)}: подать и оплатить до <b>${fmt(due)}</b> (${daysTxt})</span>
-      ${hint ? `<span class="mp-src mp-lines" data-src="${mpEscapeHtml(hint)}">как оплатить</span>` : ''}
-      <span class="note">уйдёт, когда оплата появится в выписке или чеке</span>
+      <span>🧾 <b>${name}</b> за ${month(period)}: ${action} до <b>${fmt(by)}</b>${extra} (${daysTxt(left, work)})</span>
+      ${hint ? `<span class="mp-src mp-lines" data-src="${mpEscapeHtml(hint)}">${how}</span>` : ''}
+      ${note}
     </div>`);
   }
   return out;
 }
+window.mpTaxDeclarationDone = async (id, due, btn) => {
+  btn.disabled = true;
+  const { error } = await sb.from('tax_reminders').update({ done_for: due }).eq('id', id);
+  if (error) { btn.disabled = false; alert(error.message); return; }
+  btn.closest('.card-reminder')?.remove();
+};
 
 // One-off reminders (table reminders, 27.11.2026: a subscription's free trial to cancel): a banner
 // from remind_days before the day on, red from the day before, until "готово" marks it done
