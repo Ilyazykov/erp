@@ -252,7 +252,7 @@ async function mpEarnReminders() {
 // day of the next month; the payments found so far pay the months from first_due's on. Georgia's days
 // off are taken as the weekends alone
 async function mpTaxReminders() {
-  const { data, error } = await sb.from('tax_reminders').select('name, first_due, paid_from, remind_days, paid_match');
+  const { data, error } = await sb.from('tax_reminders').select('name, first_due, paid_from, remind_days, paid_match, link, hint');
   if (error || !data?.length) return [];
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const fmt = d => d.toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'long' });
@@ -269,8 +269,12 @@ async function mpTaxReminders() {
     let work = 0;
     for (const d = new Date(today); d <= due; d.setDate(d.getDate() + 1)) if (d.getDay() !== 0 && d.getDay() !== 6) work++;
     const daysTxt = left < 0 ? 'просрочено' : left === 0 ? 'сегодня последний день' : `рабочих дней: ${work}`;
+    const period = new Date(due.getFullYear(), due.getMonth() - 1, 1);
+    const name = r.link ? `<a href="${mpEscapeHtml(r.link)}" target="_blank" rel="noopener">${mpEscapeHtml(r.name)}</a>` : mpEscapeHtml(r.name);
+    const hint = r.hint ? r.hint.replaceAll('{month}', period.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })) : '';
     out.push(`<div class="card-reminder${work <= 3 ? ' urgent' : ''}">
-      <span>🧾 <b>${mpEscapeHtml(r.name)}</b> за ${month(new Date(due.getFullYear(), due.getMonth() - 1, 1))}: подать и оплатить до <b>${fmt(due)}</b> (${daysTxt})</span>
+      <span>🧾 <b>${name}</b> за ${month(period)}: подать и оплатить до <b>${fmt(due)}</b> (${daysTxt})</span>
+      ${hint ? `<span class="mp-src mp-lines" data-src="${mpEscapeHtml(hint)}">как оплатить</span>` : ''}
       <span class="note">уйдёт, когда оплата появится в выписке или чеке</span>
     </div>`);
   }
