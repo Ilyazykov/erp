@@ -44,7 +44,7 @@ function mpExpAmount(n, ccy) {
   return `${n.toLocaleString('en-US', { maximumFractionDigits: 8 })} ${ccy}`;
 }
 async function mpExpDrawSpent(c) {
-  const { cats, ccy, conv, daysIn, esc, from, groupedTop, meta, money, perDayText, rowMoney, sym, to, total } = c;
+  const { cats, ccy, conv, daysIn, esc, from, groupedTop, meta, money, perDay, perDayText, rowMoney, sym, to, total } = c;
   const donut = document.getElementById('plot_exp_donut');
   await Plotly.react(donut, [{
     type: 'pie', hole: 0.78, sort: false, direction: 'clockwise',
@@ -57,7 +57,7 @@ async function mpExpDrawSpent(c) {
       { text: 'Total spent', showarrow: false, x: 0.5, y: 0.58, font: { size: 14, color: '#8b949e' } },
       { text: `<b>${money(total)}</b>`, showarrow: false, x: 0.5, y: 0.46, font: { size: 30, color: '#e6edf3' } },
       { text: `${from} – ${to}`, showarrow: false, x: 0.5, y: 0.35, font: { size: 11, color: '#6a7381' } },
-      { text: daysIn(from, to) ? `${perDayText(total / daysIn(from, to))} · ${daysIn(from, to)} days` : '',
+      { text: daysIn(from, to) ? `${perDayText(perDay(from, to))} · ${daysIn(from, to)} days` : '',
         showarrow: false, x: 0.5, y: 0.28, font: { size: 13, color: '#8b949e' } },
     ],
   }, { ...CONFIG, displayModeBar: false });
@@ -713,13 +713,21 @@ async function mpRenderExpenses() {
   // (none to come in a period not over yet)
   const today = new Date().toISOString().slice(0, 10);
   const daysIn = (f, t) => Math.max(0, Math.round((Date.parse(t < today ? t : today) - Date.parse(f)) / 86400000) + 1);
-  const perDay = (f, t) => {
+  // Rent and bills are paid for the whole month: in a period not over yet they count over the days to the
+  // month's end, not the days so far (Dec 1..6 with $400 rent: 400/31 a day, not 400/6)
+  const monthEnd = new Date(Date.UTC(+today.slice(0, 4), +today.slice(5, 7), 0)).toISOString().slice(0, 10);
+  const rentDaysIn = (f, t) => Math.max(0, Math.round((Date.parse(t < monthEnd ? t : monthEnd) - Date.parse(f)) / 86400000) + 1);
+  const isRent = r => r.cat === 'Rent & housing' || r.cat === 'Bills & utilities';
+  const perDayOf = (list, f, t) => {
     const n = daysIn(f, t);
     if (!n) return null;
-    let sum = 0;
-    for (const r of spent) if (r.day >= f && r.day <= t && Number.isFinite(r.usd)) sum += r.usd / usdPer(ccy, r.day);
-    return sum / n;
+    let rest = 0, rent = 0;
+    for (const r of list) if (r.day >= f && r.day <= t && Number.isFinite(r.usd)) {
+      if (isRent(r)) rent += r.usd / usdPer(ccy, r.day); else rest += r.usd / usdPer(ccy, r.day);
+    }
+    return rest / n + (rent ? rent / rentDaysIn(f, t) : 0);
   };
+  const perDay = (f, t) => perDayOf(spent, f, t);
   const perDayText = v => v == null ? '' : (ccy === 'RUB' ? `${Math.round(v).toLocaleString('en-US')} ₽` : sym + Math.round(v).toLocaleString('en-US')) + ' a day';
   const lifeKey = [ccy, spreadOn, withExtrapolated, spent.length].join('|');
   if (periods.length && lifeSel.mpKey !== lifeKey) {
@@ -770,7 +778,7 @@ async function mpRenderExpenses() {
   };
   cats.sort((a, b) => rank(a.cat) - rank(b.cat) || b.total - a.total);
   const total = cats.reduce((s, c) => s + c.total, 0);
-  const c = { ccy, sym, from, to, today, periods, spent, spreadOn, withExtrapolated, usdPer, skipped, lifeName, dmy, daysIn, perDayText,
+  const c = { ccy, sym, from, to, today, periods, spent, spreadOn, withExtrapolated, usdPer, skipped, lifeName, dmy, daysIn, perDayText, perDay,
     conv, money, rowMoney, esc, inPeriod, known, meta, groupedTop, group, cats, total };
   await mpExpDrawSpent(c);
   await mpExpDrawIncome(c);
