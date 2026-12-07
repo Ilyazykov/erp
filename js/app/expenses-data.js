@@ -721,7 +721,7 @@ function mpEditPlace(src, xid) {
     st.textContent = 'Finding the address…';
     if (p.name) form.pname.value = p.name;
     form.lat.value = p.lat ?? ''; form.lng.value = p.lng ?? '';
-    form.url.value = p.url; form.gid.value = p.google_id ?? '';
+    form.url.value = p.url; form.gid.value = p.google_id ?? ya?.google_id ?? '';
     // the address at that point (to check): what tells two Spars apart
     if (p.lat == null) return;
     const near = await mpAddressAt(p.lat, p.lng, p.name).catch(() => null);

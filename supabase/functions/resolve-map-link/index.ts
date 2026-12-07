@@ -4,7 +4,8 @@
 // (27.11.2026: a pasted maps.app.goo.gl link filled nothing). Google's hosts only.
 // A Yandex Maps link (yandex.ru/maps/-/CXDLBY2y, or the full /maps/org/<slug>/<id>/, 08.12.2026):
 // opened the same way, then the organisation's page read for its name, point and address (the
-// link itself has only the map's centre and a transliterated slug, "magnoliya").
+// link itself has only the map's centre and a transliterated slug, "magnoliya"), and Google's id
+// of the same place looked up by its name and address (googleId).
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
 const SHORT = /^https:\/\/(maps\.app\.goo\.gl|goo\.gl)\//;
@@ -12,12 +13,17 @@ const GOOGLE = /^https:\/\/([a-z0-9-]+\.)*(google\.[a-z.]+|goo\.gl)(\/|$)/;
 const YANDEX = /^https:\/\/(www\.)?yandex\.[a-z.]+\/maps\//;
 const YA_SHORT = /^https:\/\/(www\.)?yandex\.[a-z.]+\/maps\/-\//;
 
+const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/120 Safari/537.36';
+
+type Org = { name: string; lat: number | null; lng: number | null; city: string; street: string; house: string };
+
 // The organisation's card on its page: {"type":"business",...,"title":..,"coordinates":[lng,lat],
-// "compositeAddress":{"country","locality","street","house"},...,"id":"<oid>"}.
-async function yandexOrg(oid: string, slug: string) {
-  const res = await fetch(`https://yandex.com/maps/org/${slug}/${oid}/`, {
-    headers: { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/120 Safari/537.36' },
-  });
+// "compositeAddress":{"country","locality","street","house"},...,"uri":"ymapsbm1://org?oid=<oid>"}.
+// In English for the form; in Russian to look the place up on Google (Google finds a Moscow cafe by
+// "Му-Му, Москва, Климентовский переулок, 10, стр. 1", not by "Mu-Mu, Moscow, Klimentovskiy Lane").
+async function yandexOrg(oid: string, slug: string, lang: 'en' | 'ru'): Promise<Org | null> {
+  const url = lang === 'ru' ? `https://yandex.ru/maps/org/${slug}/${oid}/?lang=ru` : `https://yandex.com/maps/org/${slug}/${oid}/`;
+  const res = await fetch(url, { headers: { 'User-Agent': UA, 'Accept-Language': lang } });
   if (!res.ok) return null;
   const html = await res.text();
   const at = html.indexOf(`"uri":"ymapsbm1://org?oid=${oid}"`);
@@ -34,6 +40,43 @@ async function yandexOrg(oid: string, slug: string) {
     lat: pt ? Number(pt[2]) : null, lng: pt ? Number(pt[1]) : null,
     city: addr.locality || '', street: addr.street || '', house: addr.house || '',
   };
+}
+
+// Google's id (0x…:0x…) of the same place, from Google Maps' search (an undocumented answer: a
+// list whose results hold [14][9] = [,,lat,lng], [14][10] = the id, [14][11] = the name). Taken only
+// when it's sure: the name the same as Yandex's (in English or Russian, letters and digits alone),
+// within 100 m of Yandex's point, and one such place only -- else none, the field left to fill.
+// (08.12.2026: "Магнолия" on Maly Gnezdnikovsky 9с7 found only the building -- no id.)
+const norm = (s: string) => s.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+function metres(a: [number, number], b: [number, number]) {
+  const r = Math.PI / 180, x = (b[1] - a[1]) * r * Math.cos((a[0] + b[0]) / 2 * r), y = (b[0] - a[0]) * r;
+  return Math.hypot(x, y) * 6371000;
+}
+async function googleSearch(q: string) {
+  const res = await fetch(`https://www.google.com/search?tbm=map&hl=en&q=${encodeURIComponent(q)}`, { headers: { 'User-Agent': UA } });
+  if (!res.ok) return [];
+  const text = await res.text();
+  const data = JSON.parse(text.slice(text.indexOf('\n') + 1));
+  return ((data?.[0]?.[1] || []) as unknown[]).flatMap(r => {
+    const e = Array.isArray(r) ? r[14] : null;
+    return Array.isArray(e) && typeof e[10] === 'string' && Array.isArray(e[9])
+      ? [{ id: e[10] as string, name: String(e[11] ?? ''), lat: Number(e[9][2]), lng: Number(e[9][3]) }] : [];
+  });
+}
+async function googleId(orgs: (Org | null)[]) {
+  const own = orgs.filter((o): o is Org => !!o && !!o.name && o.lat != null);
+  if (!own.length) return null;
+  const names = new Set(own.map(o => norm(o.name)));
+  const at: [number, number] = [own[0].lat!, own[0].lng!];
+  const queries = [...new Set(own.map(o => [o.name, o.city, o.street, o.house].filter(Boolean).join(', ')))].reverse();
+  const ids = new Set<string>();
+  for (const q of queries) {
+    for (const r of await googleSearch(q).catch(() => [])) {
+      if (/^0x0:/.test(r.id) || !names.has(norm(r.name)) || !(metres(at, [r.lat, r.lng]) <= 100)) continue;
+      ids.add(r.id);
+    }
+  }
+  return ids.size === 1 ? [...ids][0] : null;
 }
 
 Deno.serve(async (req) => {
@@ -69,7 +112,11 @@ Deno.serve(async (req) => {
       }
       if (YA_SHORT.test(cur)) return json({ error: 'The link did not open' }, 400);
       const org = cur.match(/\/maps\/(?:\d+\/[^/]+\/)?org\/(?:([^/?\d][^/?]*)\/)?(\d+)/);
-      const place = org ? await yandexOrg(org[2], org[1] || 'org').catch(() => null) : null;
+      const [en, ru] = org
+        ? await Promise.all((['en', 'ru'] as const).map(l => yandexOrg(org[2], org[1] || 'org', l).catch(() => null)))
+        : [null, null];
+      const google_id = en || ru ? await googleId([en, ru]).catch(() => null) : null;
+      const place = en || ru ? { ...(en || ru)!, google_id } : null;
       return json({ url: cur, place });
     }
     if (typeof url !== 'string' || !SHORT.test(url)) return json({ error: 'Not a short Google Maps link' }, 400);

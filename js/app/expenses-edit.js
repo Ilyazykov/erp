@@ -656,15 +656,17 @@ document.getElementById('expenses').addEventListener('click', async e => {
     const ya = r.place;
     if (!ya?.name) { alert('No place read from the Yandex link -- add it in the place form'); return; }
     const near = await mpAddressAt(ya.lat, ya.lng, ya.name).catch(() => null);
-    found = { name: ya.name, lat: ya.lat, lng: ya.lng, url: p?.url || r.url, google_id: null,
+    found = { name: ya.name, lat: ya.lat, lng: ya.lng, url: p?.url || r.url, google_id: ya.google_id || null,
       city: ya.city || near?.city || null, street: ya.street || near?.street || null, house: ya.house || near?.house || null, country: near?.country || null };
   } else if (link) found = mpPlaceFromLink(link[0]);
   const note = (found ? text.replace(`(${link[0]})`, '').replace(link[0], '').replace(/\s{2,}/g, ' ') : text).trim() || null;
   const patch = { expense_note: note };
   if (found) {
-    // the same place again (by Google's id, a Yandex one by its link) is the same row of places
-    const same = !found.google_id && /yandex\./.test(found.url)
-      ? (await sb.from('places').select('id').eq('url', found.url).limit(1)).data?.[0] : null;
+    // the same place again (by Google's id, a Yandex one by its link) is the same row of places;
+    // one from a Yandex link that's already there (by either) kept as it is, not written over
+    const yandex = /yandex\./.test(found.url);
+    const same = yandex
+      ? (await sb.from('places').select('id').or(`url.eq."${found.url}"${found.google_id ? `,google_id.eq."${found.google_id}"` : ''}`).limit(1)).data?.[0] : null;
     const { data: place, error: pErr } = same ? { data: same, error: null }
       : found.google_id
       ? await sb.from('places').upsert(found, { onConflict: 'user_id,google_id' }).select('id').single()
