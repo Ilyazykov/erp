@@ -10,6 +10,7 @@ import { createClient } from 'jsr:@supabase/supabase-js@2';
 
 const SHORT = /^https:\/\/(maps\.app\.goo\.gl|goo\.gl)\//;
 const GOOGLE = /^https:\/\/([a-z0-9-]+\.)*(google\.[a-z.]+|goo\.gl)(\/|$)/;
+const GOOGLE_SEARCH = /^https:\/\/(www\.)?google\.[a-z.]+\/maps\/search\//;
 const YANDEX = /^https:\/\/(www\.)?yandex\.[a-z.]+\/maps\//;
 const YA_SHORT = /^https:\/\/(www\.)?yandex\.[a-z.]+\/maps\/-\//;
 
@@ -53,15 +54,17 @@ function metres(a: [number, number], b: [number, number]) {
   const r = Math.PI / 180, x = (b[1] - a[1]) * r * Math.cos((a[0] + b[0]) / 2 * r), y = (b[0] - a[0]) * r;
   return Math.hypot(x, y) * 6371000;
 }
-async function googleSearch(q: string) {
-  const res = await fetch(`https://www.google.com/search?tbm=map&hl=en&q=${encodeURIComponent(q)}`, { headers: { 'User-Agent': UA } });
+async function googleSearch(q: string, map?: { lat: number; lng: number; alt: number }) {
+  // the map the search is typed over (as the browser sends it: its centre and height in metres)
+  const pb = map ? `&pb=${encodeURIComponent(`!4m12!1m3!1d${map.alt}!2d${map.lng}!3d${map.lat}!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!7i20!10b1`).replace(/%21/g, '!')}` : '';
+  const res = await fetch(`https://www.google.com/search?tbm=map&hl=en&q=${encodeURIComponent(q)}${pb}`, { headers: { 'User-Agent': UA } });
   if (!res.ok) return [];
   const text = await res.text();
   const data = JSON.parse(text.slice(text.indexOf('\n') + 1));
   return ((data?.[0]?.[1] || []) as unknown[]).flatMap(r => {
     const e = Array.isArray(r) ? r[14] : null;
     return Array.isArray(e) && typeof e[10] === 'string' && Array.isArray(e[9])
-      ? [{ id: e[10] as string, name: String(e[11] ?? ''), lat: Number(e[9][2]), lng: Number(e[9][3]) }] : [];
+      ? [{ id: e[10] as string, name: String(e[11] ?? ''), lat: Number(e[9][2]), lng: Number(e[9][3]), address: String(e[39] ?? '') }] : [];
   });
 }
 async function googleId(orgs: (Org | null)[]) {
@@ -78,6 +81,28 @@ async function googleId(orgs: (Org | null)[]) {
     }
   }
   return ids.size === 1 ? [...ids][0] : null;
+}
+
+// A search's link (google.com/maps/search/Superdry/@51.89,-0.36,10z), shared from the list of results
+// and not from the place's card, holds no place: only the words and the map (08.12.2026: Superdry at
+// Stansted). The same search over the same map, the places on that map, nearest its centre first --
+// the form fills itself from one, offers the list to choose from when there are more.
+async function searchLinkPlaces(url: string) {
+  const m = url.match(/\/maps\/search\/([^/]+)\/@(-?[\d.]+),(-?[\d.]+),([\d.]+)z/);
+  if (!m || /!3d-?[\d.]+!4d/.test(url)) return [];
+  const q = decodeURIComponent(m[1].replace(/\+/g, ' '));
+  const lat = Number(m[2]), lng = Number(m[3]), zoom = Number(m[4]);
+  const alt = Math.round(1.5e8 / 2 ** zoom);
+  // the map 1024 px wide: half of it, about the height (Google answers beyond the map, and by where
+  // the asker is: Tbilisi's shops first, from Tbilisi)
+  const reach = alt;
+  const found = await googleSearch(q, { lat, lng, alt }).catch(() => []);
+  return found
+    .filter(r => !/^0x0:/.test(r.id))
+    .map(r => ({ ...r, metres: Math.round(metres([lat, lng], [r.lat, r.lng])) }))
+    .filter(r => r.metres <= reach)
+    .sort((a, b) => a.metres - b.metres)
+    .slice(0, 20);
 }
 
 Deno.serve(async (req) => {
@@ -124,6 +149,7 @@ Deno.serve(async (req) => {
       const place = en || ru ? { ...(en || ru)!, google_id } : null;
       return json({ url: cur, place });
     }
+    if (typeof url === 'string' && GOOGLE_SEARCH.test(url)) return json({ url, results: await searchLinkPlaces(url) });
     if (typeof url !== 'string' || !SHORT.test(url)) return json({ error: 'Not a short Google Maps link' }, 400);
 
     let cur = url;
@@ -141,7 +167,7 @@ Deno.serve(async (req) => {
       if (!SHORT.test(cur)) break;
     }
     if (SHORT.test(cur)) return json({ error: 'The link did not open' }, 400);
-    return json({ url: cur });
+    return json({ url: cur, results: GOOGLE_SEARCH.test(cur) ? await searchLinkPlaces(cur) : undefined });
   } catch (err) {
     return json({ error: String(err) }, 500);
   }

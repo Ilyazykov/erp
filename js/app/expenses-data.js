@@ -436,6 +436,10 @@ function mpExpBucketDays(b) {
 function mpPlaceFromLink(url) {
   if (/yandex\.[a-z.]+\/maps\//.test(url)) return mpPlaceFromYandexLink(url);
   if (!/google\.[a-z.]+\/maps\//.test(url)) return null;
+  // a search's link (/maps/search/Superdry/@51.89,-0.36,10z) has no place in it, only the map
+  // it was typed over: its centre was taken for the shop (08.12.2026: Superdry at Stansted put
+  // near Luton)
+  if (/\/maps\/search\//.test(url) && !/!3d-?[\d.]+!4d/.test(url)) return null;
   const name = url.match(/\/maps\/place\/([^/]+)/);
   // the place's own point (!3d<lat>!4d<lng>), else the map's centre (@lat,lng);
   // a link from one place to another lists both -- the last is the one shown
@@ -655,8 +659,9 @@ function mpEditPlace(src, xid) {
     ${delivery ? picker('to', '→ 🏠 Delivered to', r.deliveredToId) : ''}
     <fieldset name="nw" style="display:none;border:1px solid #30363d;border-radius:6px;padding:8px;gap:6px;flex-direction:column">
       <legend>New place</legend>
-      <input name="link" placeholder="Google Maps link -- fills the fields" style="${MP_FIELD}">
+      <input name="link" placeholder="Google or Yandex Maps link -- fills the fields" style="${MP_FIELD}">
       <small data-st style="color:#8b949e;min-height:1em"></small>
+      <div data-hits style="display:none;flex-direction:column;gap:2px;max-height:180px;overflow:auto"></div>
       <input name="pname" placeholder="name" style="${MP_FIELD}">
       <div style="display:flex;gap:6px"><input name="lat" placeholder="lat" style="${MP_FIELD}"><input name="lng" placeholder="lng" style="${MP_FIELD}"></div>
       <div style="display:flex;gap:6px"><input name="city" placeholder="city" style="${MP_FIELD}"><input name="country" placeholder="country (GE)" style="${MP_FIELD};width:30%"></div>
@@ -701,35 +706,62 @@ function mpEditPlace(src, xid) {
   // what the link's being turned into, under it (a short link takes the server a few seconds -- nothing
   // showed meanwhile, 28.11.2026)
   const st = form.querySelector('[data-st]');
-  form.link.addEventListener('input', async () => {
-    let link = form.link.value.trim();
-    st.textContent = '';
-    // a short link (maps.app.goo.gl, yandex.ru/maps/-/...) has nothing in it: opened to the full one
-    // first; a Yandex organisation's name, point and address come from its page, read by the server
-    let ya = null;
-    const yandex = /^https:\/\/(www\.)?yandex\.[a-z.]+\/maps\//.test(link);
-    if (yandex || /^https:\/\/(maps\.app\.goo\.gl|goo\.gl)\//.test(link)) {
-      st.textContent = 'Opening the link…';
-      const r = await mpOpenShortMapLink(link).catch(err => { st.textContent = `The link did not open: ${err.message}`; return null; });
-      if (form.link.value.trim() !== link) return;
-      if (!r && !yandex) return;
-      if (r) { link = r.url; ya = r.place; }
-    }
-    // the organisation's own link (yandex.com/maps/org/<oid>/) has no point in it: Yandex's card has
-    const p = mpPlaceFromLink(link) || (ya?.lat != null ? { name: '', lat: null, lng: null, url: link, google_id: null } : null);
-    if (p && ya?.lat != null) Object.assign(p, { name: ya.name || p.name, lat: ya.lat, lng: ya.lng });
-    if (!p) { if (link && !/did not open/.test(st.textContent)) st.textContent = 'No place in this link'; return; }
+  const hits = form.querySelector('[data-hits]');
+  // the fields from a place: the name, point and link; the address at the point (to check), Yandex's
+  // own over it when the link was Yandex's
+  async function fill(p, ya) {
     st.textContent = 'Finding the address…';
     if (p.name) form.pname.value = p.name;
     form.lat.value = p.lat ?? ''; form.lng.value = p.lng ?? '';
     form.url.value = p.url; form.gid.value = p.google_id ?? ya?.google_id ?? '';
-    // the address at that point (to check): what tells two Spars apart
-    if (p.lat == null) return;
+    if (p.lat == null) { st.textContent = ''; return; }
     const near = await mpAddressAt(p.lat, p.lng, p.name).catch(() => null);
-    // Yandex's own address over the guess from the point (the country still from the point)
     const a = ya?.street ? { country: near?.country || '', city: ya.city || near?.city || '', street: ya.street, house: ya.house || '' } : near;
     if (a) { form.city.value = a.city; form.street.value = a.street; form.house.value = a.house; form.country.value = a.country; }
     st.textContent = a ? '' : 'No address found -- fill it in';
+  }
+  // a Google search's link: the places the server found on its map -- one fills the form, more are
+  // listed to pick from (08.12.2026: a link shared from the results, Superdry at Stansted)
+  const fromHit = h => ({ name: h.name, lat: h.lat, lng: h.lng, url: `https://www.google.com/maps?ftid=${h.id}`, google_id: h.id });
+  function offer(results) {
+    hits.innerHTML = results.map((h, i) => `<a href="#" data-i="${i}" style="font-size:12px;color:#58a6ff">${mpEscapeHtml(h.name)}<span style="color:#8b949e"> · ${mpEscapeHtml(h.address)}</span></a>`).join('');
+    hits.style.display = 'flex';
+    hits.onclick = e => {
+      const a = e.target.closest('[data-i]');
+      if (!a) return;
+      e.preventDefault();
+      hits.style.display = 'none';
+      fill(fromHit(results[Number(a.dataset.i)]));
+    };
+  }
+  form.link.addEventListener('input', async () => {
+    let link = form.link.value.trim();
+    st.textContent = '';
+    hits.style.display = 'none';
+    // a short link (maps.app.goo.gl, yandex.ru/maps/-/...) has nothing in it: opened to the full one
+    // first; a Yandex organisation's name, point and address come from its page, read by the server;
+    // a Google search's link, the places on its map
+    let ya = null, results = null;
+    const yandex = /^https:\/\/(www\.)?yandex\.[a-z.]+\/maps\//.test(link);
+    const search = /^https:\/\/(www\.)?google\.[a-z.]+\/maps\/search\//.test(link) && !/!3d-?[\d.]+!4d/.test(link);
+    if (yandex || search || /^https:\/\/(maps\.app\.goo\.gl|goo\.gl)\//.test(link)) {
+      st.textContent = 'Opening the link…';
+      const r = await mpOpenShortMapLink(link).catch(err => { st.textContent = `The link did not open: ${err.message}`; return null; });
+      if (form.link.value.trim() !== link) return;
+      if (!r && !yandex) return;
+      if (r) { link = r.url; ya = r.place; results = r.results; }
+    }
+    if (results) {
+      if (results.length === 1) return fill(fromHit(results[0]));
+      if (results.length) { st.textContent = `${results.length} places for this search -- pick one`; return offer(results); }
+      st.textContent = 'A search link, nothing found on its map -- open the place itself and share its link';
+      return;
+    }
+    // the organisation's own link (yandex.com/maps/org/<oid>/) has no point in it: Yandex's card has
+    const p = mpPlaceFromLink(link) || (ya?.lat != null ? { name: '', lat: null, lng: null, url: link, google_id: null } : null);
+    if (p && ya?.lat != null) Object.assign(p, { name: ya.name || p.name, lat: ya.lat, lng: ya.lng });
+    if (!p) { if (link && !/did not open/.test(st.textContent)) st.textContent = /\/maps\/search\//.test(link) ? 'A search link -- open the place itself and share its link' : 'No place in this link'; return; }
+    await fill(p, ya);
   });
   // a Google link in the Google id field: its id taken out, the rest of the place kept (08.12.2026:
   // a place from a Yandex link wanted Google's id too)
