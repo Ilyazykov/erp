@@ -22,7 +22,8 @@ type Org = { name: string; lat: number | null; lng: number | null; city: string;
 // In English for the form; in Russian to look the place up on Google (Google finds a Moscow cafe by
 // "Му-Му, Москва, Климентовский переулок, 10, стр. 1", not by "Mu-Mu, Moscow, Klimentovskiy Lane").
 async function yandexOrg(oid: string, slug: string, lang: 'en' | 'ru'): Promise<Org | null> {
-  const url = lang === 'ru' ? `https://yandex.ru/maps/org/${slug}/${oid}/?lang=ru` : `https://yandex.com/maps/org/${slug}/${oid}/`;
+  const path = slug ? `${slug}/${oid}` : oid;
+  const url = lang === 'ru' ? `https://yandex.ru/maps/org/${path}/?lang=ru` : `https://yandex.com/maps/org/${path}/`;
   const res = await fetch(url, { headers: { 'User-Agent': UA, 'Accept-Language': lang } });
   if (!res.ok) return null;
   const html = await res.text();
@@ -111,9 +112,13 @@ Deno.serve(async (req) => {
         if (!YANDEX.test(cur)) return json({ error: `Redirected off Yandex: ${new URL(cur).hostname}` }, 400);
       }
       if (YA_SHORT.test(cur)) return json({ error: 'The link did not open' }, 400);
-      const org = cur.match(/\/maps\/(?:\d+\/[^/]+\/)?org\/(?:([^/?\d][^/?]*)\/)?(\d+)/);
+      // the organisation's page (/maps/org/<slug>/<oid>/), or a point on the map with the organisation
+      // chosen (/maps/2/saint-petersburg/?mode=poi&poi[uri]=ymapsbm1://org?oid=<oid>, 08.12.2026)
+      const poi = decodeURIComponent(cur).match(/ymapsbm1:\/\/org\?oid=(\d+)/);
+      const org = cur.match(/\/maps\/(?:\d+\/[^/]+\/)?org\/(?:([^/?\d][^/?]*)\/)?(\d+)/) || (poi ? [poi[0], '', poi[1]] : null);
+      if (poi && !/\/org\//.test(cur)) cur = `https://yandex.com/maps/org/${poi[1]}/`;
       const [en, ru] = org
-        ? await Promise.all((['en', 'ru'] as const).map(l => yandexOrg(org[2], org[1] || 'org', l).catch(() => null)))
+        ? await Promise.all((['en', 'ru'] as const).map(l => yandexOrg(org[2], org[1] || '', l).catch(() => null)))
         : [null, null];
       const google_id = en || ru ? await googleId([en, ru]).catch(() => null) : null;
       const place = en || ru ? { ...(en || ru)!, google_id } : null;

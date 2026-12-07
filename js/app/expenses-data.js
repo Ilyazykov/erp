@@ -453,7 +453,7 @@ function mpPlaceFromYandexLink(url) {
   let u;
   try { u = new URL(url); } catch { return null; }
   const q = u.searchParams;
-  const pt = (q.get('whatshere[point]') || q.get('pt') || q.get('ll') || '').match(/^(-?[\d.]+),(-?[\d.]+)/);
+  const pt = (q.get('whatshere[point]') || q.get('poi[point]') || q.get('pt') || q.get('ll') || '').match(/^(-?[\d.]+),(-?[\d.]+)/);
   if (!pt) return null;
   const org = u.pathname.match(/\/org\/(?:[^/]+\/)?(\d+)/);
   u.search = '';
@@ -715,7 +715,8 @@ function mpEditPlace(src, xid) {
       if (!r && !yandex) return;
       if (r) { link = r.url; ya = r.place; }
     }
-    const p = mpPlaceFromLink(link);
+    // the organisation's own link (yandex.com/maps/org/<oid>/) has no point in it: Yandex's card has
+    const p = mpPlaceFromLink(link) || (ya?.lat != null ? { name: '', lat: null, lng: null, url: link, google_id: null } : null);
     if (p && ya?.lat != null) Object.assign(p, { name: ya.name || p.name, lat: ya.lat, lng: ya.lng });
     if (!p) { if (link && !/did not open/.test(st.textContent)) st.textContent = 'No place in this link'; return; }
     st.textContent = 'Finding the address…';
