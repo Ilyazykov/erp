@@ -497,11 +497,23 @@ async function mpOpenShortMapLink(url) {
   return r.url;
 }
 // A point's address, from OpenStreetMap (Nominatim): city, street, house.
-async function mpAddressAt(lat, lng) {
+// The nearest object can have no street (07.12.2026: SPAR at Nyugati tér, Budapest -- the point
+// fell on a nameless square, so no street and no house). Then the place itself, by its name,
+// within ~100 m of the point (Spar, Nyugati tér 1-2), gives the address.
+async function mpAddressAt(lat, lng, name) {
+  const pick = a => ({ city: a.city || a.town || a.village || '', street: a.road || a.pedestrian || a.square || '', house: a.house_number || '', country: (a.country_code || '').toUpperCase() });
   const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&accept-language=en`);
-  if (!res.ok) return null;
-  const a = (await res.json()).address || {};
-  return { city: a.city || a.town || a.village || '', street: a.road || a.pedestrian || '', house: a.house_number || '', country: (a.country_code || '').toUpperCase() };
+  const near = res.ok ? pick((await res.json()).address || {}) : null;
+  if (near?.street && near.house) return near;
+  const word = (name || '').split(/\s+/)[0];
+  if (!word) return near;
+  const d = 0.001;
+  const s = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&accept-language=en&bounded=1&q=${encodeURIComponent(word)}`
+    + `&viewbox=${lng - d},${lat + d},${lng + d},${lat - d}`).catch(() => null);
+  const hits = s?.ok ? await s.json() : [];
+  const hit = hits.map(h => ({ h, dist: (h.lat - lat) ** 2 + (h.lon - lng) ** 2 })).sort((x, y) => x.dist - y.dist)[0]?.h;
+  const own = hit && pick(hit.address || {});
+  return own?.street ? { ...own, city: own.city || near?.city || '', country: own.country || near?.country || '' } : near;
 }
 // A row's place, its own column: the name, a click opens the map (when
 // there's a link), under it what tells it from another of its name; a
@@ -693,7 +705,7 @@ function mpEditPlace(src, xid) {
     form.url.value = p.url; form.gid.value = p.google_id ?? '';
     // the address at that point (to check): what tells two Spars apart
     if (p.lat == null) return;
-    const a = await mpAddressAt(p.lat, p.lng).catch(() => null);
+    const a = await mpAddressAt(p.lat, p.lng, p.name).catch(() => null);
     if (a) { form.city.value = a.city; form.street.value = a.street; form.house.value = a.house; form.country.value = a.country; }
     st.textContent = a ? '' : 'No address found -- fill it in';
   });
