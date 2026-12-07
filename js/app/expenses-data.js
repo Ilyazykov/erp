@@ -662,7 +662,7 @@ function mpEditPlace(src, xid) {
       <div style="display:flex;gap:6px"><input name="city" placeholder="city" style="${MP_FIELD}"><input name="country" placeholder="country (GE)" style="${MP_FIELD};width:30%"></div>
       <div style="display:flex;gap:6px"><input name="street" placeholder="street" style="${MP_FIELD}"><input name="house" placeholder="house" style="${MP_FIELD};width:30%"></div>
       <input name="url" placeholder="map link" style="${MP_FIELD}">
-      <input name="gid" placeholder="Google id (0x…:0x…)" style="${MP_FIELD}">
+      <input name="gid" placeholder="Google id (0x…:0x…) or a Google Maps link" style="${MP_FIELD}">
     </fieldset>`);
   form.querySelectorAll('input[data-for]').forEach(box => box.addEventListener('input', () => {
     const q = box.value.trim().toLowerCase();
@@ -729,6 +729,21 @@ function mpEditPlace(src, xid) {
     const a = ya?.street ? { country: near?.country || '', city: ya.city || near?.city || '', street: ya.street, house: ya.house || '' } : near;
     if (a) { form.city.value = a.city; form.street.value = a.street; form.house.value = a.house; form.country.value = a.country; }
     st.textContent = a ? '' : 'No address found -- fill it in';
+  });
+  // a Google link in the Google id field: its id taken out, the rest of the place kept (08.12.2026:
+  // a place from a Yandex link wanted Google's id too)
+  form.gid.addEventListener('input', async () => {
+    let v = form.gid.value.trim();
+    if (!/^https?:\/\//.test(v)) return;
+    if (/^https:\/\/(maps\.app\.goo\.gl|goo\.gl)\//.test(v)) {
+      st.textContent = 'Opening the link…';
+      const r = await mpOpenShortMapLink(v).catch(err => { st.textContent = `The link did not open: ${err.message}`; return null; });
+      if (!r || form.gid.value.trim() !== v) return;
+      v = r.url;
+    }
+    const id = mpPlaceFromLink(v)?.google_id;
+    st.textContent = id ? '' : 'No Google id in this link';
+    if (id) form.gid.value = id;
   });
   form.addEventListener('submit', async e => {
     e.preventDefault();
