@@ -434,6 +434,7 @@ function mpExpBucketDays(b) {
 // A link to a bare point on the map ("/maps/@41.70,44.78,21z" -- a place
 // the map doesn't know) gives the point alone, the name is one's own.
 function mpPlaceFromLink(url) {
+  if (/yandex\.[a-z.]+\/maps\//.test(url)) return mpPlaceFromYandexLink(url);
   if (!/google\.[a-z.]+\/maps\//.test(url)) return null;
   const name = url.match(/\/maps\/place\/([^/]+)/);
   // the place's own point (!3d<lat>!4d<lng>), else the map's centre (@lat,lng);
@@ -444,6 +445,19 @@ function mpPlaceFromLink(url) {
   const gid = [...url.matchAll(/!1s(0x[0-9a-f]+:0x[0-9a-f]+)/gi)].pop();
   if (!name && !pt) return null;
   return { name: name ? decodeURIComponent(name[1].replace(/\+/g, ' ')) : '', lat: pt ? Number(pt[1]) : null, lng: pt ? Number(pt[2]) : null, url: clean, google_id: gid ? gid[1] : null };
+}
+// A full Yandex Maps link without the server (08.12.2026): the point it marks (whatshere / pt),
+// else the map's centre (ll -- lng,lat, near the place, not on it). The name is on the
+// organisation's page, which resolve-map-link reads.
+function mpPlaceFromYandexLink(url) {
+  let u;
+  try { u = new URL(url); } catch { return null; }
+  const q = u.searchParams;
+  const pt = (q.get('whatshere[point]') || q.get('pt') || q.get('ll') || '').match(/^(-?[\d.]+),(-?[\d.]+)/);
+  if (!pt) return null;
+  const org = u.pathname.match(/\/org\/(?:[^/]+\/)?(\d+)/);
+  u.search = '';
+  return { name: '', lat: Number(pt[2]), lng: Number(pt[1]), url: org ? u.toString() : url, google_id: null };
 }
 // A place's name, and when another has the same name, its address from the
 // city on, as far as it takes to tell them apart: the city, then the street,
@@ -494,7 +508,7 @@ async function mpOpenShortMapLink(url) {
   });
   const r = await res.json();
   if (!res.ok) throw new Error(r.error || res.statusText);
-  return r.url;
+  return r;
 }
 // A point's address, from OpenStreetMap (Nominatim): city, street, house.
 // The nearest object can have no street (07.12.2026: SPAR at Nyugati tér, Budapest -- the point
@@ -690,22 +704,29 @@ function mpEditPlace(src, xid) {
   form.link.addEventListener('input', async () => {
     let link = form.link.value.trim();
     st.textContent = '';
-    // a short link (maps.app.goo.gl) has nothing in it: opened to the full one first
-    if (/^https:\/\/(maps\.app\.goo\.gl|goo\.gl)\//.test(link)) {
+    // a short link (maps.app.goo.gl, yandex.ru/maps/-/...) has nothing in it: opened to the full one
+    // first; a Yandex organisation's name, point and address come from its page, read by the server
+    let ya = null;
+    const yandex = /^https:\/\/(www\.)?yandex\.[a-z.]+\/maps\//.test(link);
+    if (yandex || /^https:\/\/(maps\.app\.goo\.gl|goo\.gl)\//.test(link)) {
       st.textContent = 'Opening the link…';
-      const full = await mpOpenShortMapLink(link).catch(err => { st.textContent = `The link did not open: ${err.message}`; return null; });
-      if (!full || form.link.value.trim() !== link) return;
-      link = full;
+      const r = await mpOpenShortMapLink(link).catch(err => { st.textContent = `The link did not open: ${err.message}`; return null; });
+      if (form.link.value.trim() !== link) return;
+      if (!r && !yandex) return;
+      if (r) { link = r.url; ya = r.place; }
     }
     const p = mpPlaceFromLink(link);
-    if (!p) { if (link) st.textContent = 'No place in this link'; return; }
+    if (p && ya?.lat != null) Object.assign(p, { name: ya.name || p.name, lat: ya.lat, lng: ya.lng });
+    if (!p) { if (link && !/did not open/.test(st.textContent)) st.textContent = 'No place in this link'; return; }
     st.textContent = 'Finding the address…';
     if (p.name) form.pname.value = p.name;
     form.lat.value = p.lat ?? ''; form.lng.value = p.lng ?? '';
     form.url.value = p.url; form.gid.value = p.google_id ?? '';
     // the address at that point (to check): what tells two Spars apart
     if (p.lat == null) return;
-    const a = await mpAddressAt(p.lat, p.lng, p.name).catch(() => null);
+    const near = await mpAddressAt(p.lat, p.lng, p.name).catch(() => null);
+    // Yandex's own address over the guess from the point (the country still from the point)
+    const a = ya?.street ? { country: near?.country || '', city: ya.city || near?.city || '', street: ya.street, house: ya.house || '' } : near;
     if (a) { form.city.value = a.city; form.street.value = a.street; form.house.value = a.house; form.country.value = a.country; }
     st.textContent = a ? '' : 'No address found -- fill it in';
   });

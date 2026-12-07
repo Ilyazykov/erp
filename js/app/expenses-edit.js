@@ -644,14 +644,29 @@ document.getElementById('expenses').addEventListener('click', async e => {
   const all = [...(mpExpCache?.spent || []), ...(mpExpCache?.skipped || []), ...(mpExpCache?.incomeRows || [])].filter(r => r.src === src && r.xid === xid);
   const text = prompt('Note', all[0]?.note || '');
   if (text === null) return;
-  // a Google Maps link in it is the row's place, taken out of the note's text
-  const link = text.match(/https?:\/\/(?:www\.)?google\.[a-z.]+\/maps\/place\/[^\s)]+/);
-  const found = link && mpPlaceFromLink(link[0]);
+  // a Google or Yandex Maps link in it is the row's place, taken out of the note's text
+  // (Yandex since 08.12.2026: its link is opened by resolve-map-link, which reads the
+  // organisation's name, point and address from its page)
+  const link = text.match(/https?:\/\/(?:www\.)?(?:google\.[a-z.]+\/maps\/place|yandex\.[a-z.]+\/maps)\/[^\s)]+/);
+  let found = null;
+  if (link && /yandex\./.test(link[0])) {
+    const r = await mpOpenShortMapLink(link[0]).catch(err => { alert(`The Yandex link did not open: ${err.message}`); return null; });
+    if (!r) return;
+    const p = mpPlaceFromLink(r.url);
+    const ya = r.place;
+    if (!ya?.name) { alert('No place read from the Yandex link -- add it in the place form'); return; }
+    const near = await mpAddressAt(ya.lat, ya.lng, ya.name).catch(() => null);
+    found = { name: ya.name, lat: ya.lat, lng: ya.lng, url: p?.url || r.url, google_id: null,
+      city: ya.city || near?.city || null, street: ya.street || near?.street || null, house: ya.house || near?.house || null, country: near?.country || null };
+  } else if (link) found = mpPlaceFromLink(link[0]);
   const note = (found ? text.replace(`(${link[0]})`, '').replace(link[0], '').replace(/\s{2,}/g, ' ') : text).trim() || null;
   const patch = { expense_note: note };
   if (found) {
-    // the same place again (by Google's id) is the same row of places
-    const { data: place, error: pErr } = found.google_id
+    // the same place again (by Google's id, a Yandex one by its link) is the same row of places
+    const same = !found.google_id && /yandex\./.test(found.url)
+      ? (await sb.from('places').select('id').eq('url', found.url).limit(1)).data?.[0] : null;
+    const { data: place, error: pErr } = same ? { data: same, error: null }
+      : found.google_id
       ? await sb.from('places').upsert(found, { onConflict: 'user_id,google_id' }).select('id').single()
       : await sb.from('places').insert(found).select('id').single();
     if (pErr) { alert(pErr.message); return; }
