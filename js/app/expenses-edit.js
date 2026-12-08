@@ -419,39 +419,21 @@ async function mpOpenProductView(productId) {
   dlg.addEventListener('close', () => dlg.remove());
   dlg.showModal();
   dlg.querySelector('[data-act=close]').onclick = () => dlg.close();
-  // One line per currency, as it always was; "by place" ticked: a line per place (the shop
-  // itself, else its city and chain), each its own colour -- one place's price joined to
-  // another's can draw a trend that was never there (an airport's price, then a city's). Its
-  // legend names the city; the chain when the product was bought at more than one; the street
-  // when a city has more than one place.
-  const placeIds = [...new Set(rows.map(r => r.place_id).filter(id => id != null))];
-  const places = new Map();
-  if (placeIds.length) {
-    const { data: pl } = await sb.from('places').select('id, street, house').in('id', placeIds);
-    (pl || []).forEach(p => places.set(p.id, p));
-  }
+  // One line per currency, as it always was; "by place" ticked: a line per city, each its own
+  // colour -- one city's price joined to another's draws a trend that was never there. The
+  // shops of a city share its line (the user: not split by shop or street).
   const draw = () => {
     const usd = dlg.querySelector('#mp_prod_usd').checked;
     const byPlace = dlg.querySelector('#mp_prod_byplace').checked;
-    const shopOf = r => r.store || r.chain || '';
-    const severalShops = new Set(rows.map(shopOf)).size > 1;
-    const placeKey = r => (r.place_id != null ? `p${r.place_id}` : [r.country || '', r.city || '', shopOf(r)].join('|'));
-    const placesInCity = new Map();
-    rows.forEach(r => {
-      const c = r.city || r.country || '';
-      if (!placesInCity.has(c)) placesInCity.set(c, new Set());
-      placesInCity.get(c).add(placeKey(r));
-    });
+    // one line a city: the shops of a city together
+    const cityKey = r => [r.country || '', r.city || ''].join('|');
     const groups = new Map();
     for (const r of rows) {
       if (!usd && !r.currency) continue;
-      const key = [byPlace ? placeKey(r) : '', usd ? '' : r.currency].join('|');
+      const key = [byPlace ? cityKey(r) : '', usd ? '' : r.currency].join('|');
       if (!groups.has(key)) {
-        const p = places.get(r.place_id);
-        const street = placesInCity.get(r.city || r.country || '').size > 1 && p?.street ? [p.street, p.house].filter(Boolean).join(' ') : '';
         const name = !byPlace ? (usd ? 'USD' : r.currency)
-          : [r.city || r.country || '—', street, severalShops ? shopOf(r) : '', !usd && currencies.length > 1 ? r.currency : '']
-            .filter(Boolean).join(' · ');
+          : [r.city || r.country || '—', !usd && currencies.length > 1 ? r.currency : ''].filter(Boolean).join(' · ');
         groups.set(key, { x: [], y: [], name, mode: 'lines+markers', type: 'scatter' });
       }
       const g = groups.get(key);
@@ -459,6 +441,8 @@ async function mpOpenProductView(productId) {
       g.y.push(usd ? r.unit_price_usd : r.unit_price_paid);
     }
     const traces = [...groups.values()];
+    // a single purchase is a lone dot: drawn larger, so it isn't lost
+    traces.forEach(t => { if (t.x.length === 1) t.marker = { size: 11 }; });
     Plotly.react(dlg.querySelector('#mp_prod_chart'), traces.length ? traces : [{ x: [], y: [] }], {
       paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: { color: '#c9d1d9' },
       margin: { l: 45, r: 10, t: 10, b: traces.length > 1 ? 70 : 30 }, showlegend: traces.length > 1,
