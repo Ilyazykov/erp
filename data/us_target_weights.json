@@ -1,303 +1,303 @@
 {
-  "date": "2026-12-06",
-  "updated": "2026-12-06 20:35:36 UTC",
+  "date": "2026-12-08",
+  "updated": "2026-12-08 23:46:07 UTC",
   "z_threshold": 1.5,
   "weights": [
     {
       "ticker": "GOOGL",
       "base": 6,
-      "z": -0.274,
+      "z": -0.2964,
       "signal": "neutral",
       "adjustment": 0,
-      "target": 5.7257
+      "target": 5.8798
     },
     {
       "ticker": "NVDA",
       "base": 5,
-      "z": 4.6722,
+      "z": 5.1426,
       "signal": "buy",
-      "adjustment": 5.3432,
-      "target": 9.8704
+      "adjustment": 5.7257,
+      "target": 10.5108
     },
     {
       "ticker": "LLY",
       "base": 5,
-      "z": 0.5799,
+      "z": 0.5775,
       "signal": "neutral",
       "adjustment": 0,
-      "target": 4.7714
+      "target": 4.8998
     },
     {
       "ticker": "CAT",
       "base": 5,
-      "z": -0.8394,
+      "z": -0.7682,
       "signal": "neutral",
       "adjustment": 0,
-      "target": 4.7714
+      "target": 4.8998
     },
     {
       "ticker": "LIN",
       "base": 5,
-      "z": -1.5123,
-      "signal": "trim",
-      "adjustment": -0.0599,
-      "target": 4.7143
+      "z": -1.275,
+      "signal": "neutral",
+      "adjustment": 0,
+      "target": 4.8998
     },
     {
       "ticker": "GE",
       "base": 4,
-      "z": -0.0616,
+      "z": -0.0329,
       "signal": "neutral",
       "adjustment": 0,
-      "target": 3.8171
+      "target": 3.9199
     },
     {
       "ticker": "AMZN",
       "base": 4,
-      "z": -0.6218,
-      "signal": "neutral",
-      "adjustment": 0,
-      "target": 3.8171
+      "z": null,
+      "signal": "n/a",
+      "adjustment": null,
+      "target": 3.9199
     },
     {
       "ticker": "WMT",
       "base": 4,
-      "z": -1.568,
+      "z": -1.5433,
       "signal": "trim",
-      "adjustment": -1.1197,
-      "target": 2.7487
+      "adjustment": -0.5322,
+      "target": 3.3983
     },
     {
       "ticker": "XOM",
       "base": 4,
-      "z": -1.168,
+      "z": -1.1285,
       "signal": "neutral",
       "adjustment": 0,
-      "target": 3.8171
+      "target": 3.9199
     },
     {
       "ticker": "NEE",
       "base": 4,
-      "z": 0.0237,
+      "z": 0.0603,
       "signal": "neutral",
       "adjustment": 0,
-      "target": 3.8171
+      "target": 3.9199
     },
     {
       "ticker": "PLD",
       "base": 4,
-      "z": -0.5679,
+      "z": -0.396,
       "signal": "neutral",
       "adjustment": 0,
-      "target": 3.8171
+      "target": 3.9199
     },
     {
       "ticker": "JPM",
       "base": 3,
-      "z": -0.1477,
+      "z": 0.0565,
       "signal": "neutral",
       "adjustment": 0,
-      "target": 2.8629
+      "target": 2.9399
     },
     {
       "ticker": "BRK-B",
       "base": 3,
-      "z": -1.3319,
-      "signal": "neutral",
-      "adjustment": 0,
-      "target": 2.8629
+      "z": null,
+      "signal": "n/a",
+      "adjustment": null,
+      "target": 2.9399
     },
     {
       "ticker": "JNJ",
       "base": 3,
-      "z": -1.1588,
+      "z": -1.1529,
       "signal": "neutral",
       "adjustment": 0,
-      "target": 2.8629
+      "target": 2.9399
     },
     {
       "ticker": "META",
       "base": 3,
-      "z": 0.9292,
+      "z": 0.5654,
       "signal": "neutral",
       "adjustment": 0,
-      "target": 2.8629
+      "target": 2.9399
     },
     {
       "ticker": "V",
       "base": 2,
-      "z": -0.7021,
-      "signal": "neutral",
-      "adjustment": 0,
-      "target": 1.9086
+      "z": -1.5395,
+      "signal": "trim",
+      "adjustment": -0.2258,
+      "target": 1.7387
     },
     {
       "ticker": "MA",
       "base": 2,
-      "z": 0.0612,
+      "z": -0.1065,
       "signal": "neutral",
       "adjustment": 0,
-      "target": 1.9086
+      "target": 1.9599
     },
     {
       "ticker": "HOOD",
       "base": 2,
-      "z": 0.172,
-      "signal": "neutral",
-      "adjustment": 0,
-      "target": 1.9086
+      "z": null,
+      "signal": "n/a",
+      "adjustment": null,
+      "target": 1.9599
     },
     {
       "ticker": "MSFT",
       "base": 2,
-      "z": 1.9368,
-      "signal": "buy",
-      "adjustment": 1.9827,
-      "target": 3.8007
+      "z": 1.4877,
+      "signal": "neutral",
+      "adjustment": 0,
+      "target": 1.9599
     },
     {
       "ticker": "AAPL",
       "base": 2,
-      "z": -1.1585,
+      "z": -1.3645,
       "signal": "neutral",
       "adjustment": 0,
-      "target": 1.9086
+      "target": 1.9599
     },
     {
       "ticker": "ABBV",
       "base": 2,
-      "z": -1.1052,
+      "z": -1.1362,
       "signal": "neutral",
       "adjustment": 0,
-      "target": 1.9086
+      "target": 1.9599
     },
     {
       "ticker": "TSLA",
       "base": 2,
-      "z": -0.9113,
+      "z": -0.8593,
       "signal": "neutral",
       "adjustment": 0,
-      "target": 1.9086
+      "target": 1.9599
     },
     {
       "ticker": "HD",
       "base": 2,
-      "z": -0.0793,
+      "z": 0.1864,
       "signal": "neutral",
       "adjustment": 0,
-      "target": 1.9086
+      "target": 1.9599
     },
     {
       "ticker": "PG",
       "base": 2,
-      "z": -0.6711,
+      "z": -0.8028,
       "signal": "neutral",
       "adjustment": 0,
-      "target": 1.9086
+      "target": 1.9599
     },
     {
       "ticker": "KO",
       "base": 2,
-      "z": -1.3739,
-      "signal": "neutral",
-      "adjustment": 0,
-      "target": 1.9086
+      "z": -1.6439,
+      "signal": "trim",
+      "adjustment": -1.2773,
+      "target": 0.7082
     },
     {
       "ticker": "SHEL",
       "base": 2,
-      "z": -1.6296,
+      "z": -1.6614,
       "signal": "trim",
-      "adjustment": -1.1853,
-      "target": 0.7775
+      "adjustment": -1.3653,
+      "target": 0.622
     },
     {
       "ticker": "CVX",
       "base": 2,
-      "z": -0.9123,
+      "z": -0.9929,
       "signal": "neutral",
       "adjustment": 0,
-      "target": 1.9086
+      "target": 1.9599
     },
     {
       "ticker": "SHW",
       "base": 2,
-      "z": -0.2114,
+      "z": 0.1363,
       "signal": "neutral",
       "adjustment": 0,
-      "target": 1.9086
+      "target": 1.9599
     },
     {
       "ticker": "DUK",
       "base": 2,
-      "z": 0.2266,
+      "z": 0.2185,
       "signal": "neutral",
       "adjustment": 0,
-      "target": 1.9086
+      "target": 1.9599
     },
     {
       "ticker": "AMT",
       "base": 2,
-      "z": 0.7681,
+      "z": 0.7946,
       "signal": "neutral",
       "adjustment": 0,
-      "target": 1.9086
+      "target": 1.9599
     },
     {
       "ticker": "SOFI",
       "base": 1.5,
-      "z": 0.5482,
-      "signal": "neutral",
-      "adjustment": 0.0,
-      "target": 1.4314
+      "z": null,
+      "signal": "n/a",
+      "adjustment": null,
+      "target": 1.4699
     },
     {
       "ticker": "XYZ",
       "base": 1.5,
-      "z": -0.2221,
-      "signal": "neutral",
-      "adjustment": 0.0,
-      "target": 1.4314
+      "z": null,
+      "signal": "n/a",
+      "adjustment": null,
+      "target": 1.4699
     },
     {
       "ticker": "INTC",
       "base": 1,
-      "z": -1.025,
-      "signal": "neutral",
-      "adjustment": 0,
-      "target": 0.9543
+      "z": null,
+      "signal": "n/a",
+      "adjustment": null,
+      "target": 0.98
     },
     {
       "ticker": "SPCX",
       "base": 1,
-      "z": 0.3554,
-      "signal": "neutral",
-      "adjustment": 0,
-      "target": 0.9543
+      "z": null,
+      "signal": "n/a",
+      "adjustment": null,
+      "target": 0.98
     },
     {
       "ticker": "FCX",
       "base": 1,
-      "z": -0.4383,
+      "z": -0.4114,
       "signal": "neutral",
       "adjustment": 0,
-      "target": 0.9543
+      "target": 0.98
     },
     {
       "ticker": "SO",
       "base": 1,
-      "z": -1.0563,
+      "z": -1.0577,
       "signal": "neutral",
       "adjustment": 0,
-      "target": 0.9543
+      "target": 0.98
     },
     {
       "ticker": "EQIX",
       "base": 1,
-      "z": -1.55,
+      "z": -1.5681,
       "signal": "trim",
-      "adjustment": -0.1708,
-      "target": 0.7913
+      "adjustment": -0.2805,
+      "target": 0.7051
     }
   ]
 }
