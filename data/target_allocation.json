@@ -1,11 +1,11 @@
 {
   "date": "2026-12-08",
-  "updated": "2026-12-08 02:24:25 UTC",
+  "updated": "2026-12-08 23:40:10 UTC",
   "z_threshold": 1.5,
   "key_rate_midpoint": 10.322,
   "key_rate_slope": 2.531,
   "key_rate": 14.0,
-  "key_rate_date": "2026-12-07",
+  "key_rate_date": "2026-12-08",
   "composite_z_date": "2026-12",
   "base_stocks": 18.9513,
   "base_bonds": 81.0487,
