@@ -388,9 +388,32 @@ async function mpOpenProductView(productId) {
   const compare = cmp.error ? [] : (cmp.data || []);
   const dlg = document.createElement('dialog');
   dlg.style.cssText = 'background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:8px;padding:16px 18px;min-width:320px;max-width:min(92vw,720px)';
-  const usdToggle = `<div style="display:flex;gap:16px"><label><input type="checkbox" id="mp_prod_usd"> show in USD</label>
+  const currencies = [...new Set(rows.map(r => r.currency).filter(Boolean))];
+  // every price in one currency, picked: dollars (first) and the product's own currencies
+  const ccyChoices = ['USD', ...currencies.filter(c => c !== 'USD')];
+  const ccyDefault = 'USD';
+  const usdToggle = `<div style="display:flex;gap:16px;align-items:center"><label>Prices in <select id="mp_prod_ccy" style="${MP_FIELD};width:auto">${ccyChoices.map(c => `<option${c === ccyDefault ? ' selected' : ''}>${c}</option>`).join('')}</select></label>
     <label><input type="checkbox" id="mp_prod_byplace"> by place</label></div>`;
-  const currencies = [...new Set(rows.map(r => r.currency))];
+  // USD per unit of each currency on the purchases' days (the last rate on or before a day)
+  const fxCcys = currencies.filter(c => c !== 'USD');
+  const fx = new Map(fxCcys.map(c => [c, []]));
+  if (fxCcys.length && rows.length) {
+    const from = new Date(new Date(rows[0].day).getTime() - 14 * 864e5).toISOString().slice(0, 10);
+    const { data: fxRows } = await sb.from('fx_history').select('currency, day, usd_per_unit')
+      .in('currency', fxCcys).gte('day', from).lte('day', rows[rows.length - 1].day).order('day').limit(10000);
+    (fxRows || []).forEach(f => fx.get(f.currency).push([f.day, Number(f.usd_per_unit)]));
+  }
+  const usdPer = (ccy, day) => {
+    if (ccy === 'USD') return 1;
+    let v = null;
+    for (const [d, u] of fx.get(ccy) || []) { if (d > day) break; v = u; }
+    return v;
+  };
+  const priceIn = (r, ccy) => {
+    if (r.currency === ccy) return Number(r.unit_price_paid);
+    const k = usdPer(ccy, r.day);
+    return r.unit_price_usd != null && k ? Number(r.unit_price_usd) / k : null;
+  };
   const sizeUnits = ['g', 'kg', 'ml', 'l', 'pcs'];
   dlg.innerHTML = `<div style="display:flex;flex-direction:column;gap:10px">
     <div style="display:flex;justify-content:space-between;align-items:center"><b>${mpEscapeHtml(product?.name_en || '?')}</b><button type="button" data-act="close">✕</button></div>
@@ -419,26 +442,25 @@ async function mpOpenProductView(productId) {
   dlg.addEventListener('close', () => dlg.remove());
   dlg.showModal();
   dlg.querySelector('[data-act=close]').onclick = () => dlg.close();
-  // One line per currency, as it always was; "by place" ticked: a line per city, each its own
-  // colour -- one city's price joined to another's draws a trend that was never there. The
+  // One line, every price in the picked currency; "by place" ticked: a line per city, each its
+  // own colour -- one city's price joined to another's draws a trend that was never there. The
   // shops of a city share its line (the user: not split by shop or street).
   const draw = () => {
-    const usd = dlg.querySelector('#mp_prod_usd').checked;
+    const ccy = dlg.querySelector('#mp_prod_ccy').value;
     const byPlace = dlg.querySelector('#mp_prod_byplace').checked;
-    // one line a city: the shops of a city together
     const cityKey = r => [r.country || '', r.city || ''].join('|');
     const groups = new Map();
     for (const r of rows) {
-      if (!usd && !r.currency) continue;
-      const key = [byPlace ? cityKey(r) : '', usd ? '' : r.currency].join('|');
+      const y = priceIn(r, ccy);
+      if (y == null) continue;
+      const key = byPlace ? cityKey(r) : '';
       if (!groups.has(key)) {
-        const name = !byPlace ? (usd ? 'USD' : r.currency)
-          : [r.city || r.country || '—', !usd && currencies.length > 1 ? r.currency : ''].filter(Boolean).join(' · ');
+        const name = byPlace ? (r.city || r.country || '—') : ccy;
         groups.set(key, { x: [], y: [], name, mode: 'lines+markers', type: 'scatter' });
       }
       const g = groups.get(key);
       g.x.push(r.day);
-      g.y.push(usd ? r.unit_price_usd : r.unit_price_paid);
+      g.y.push(y);
     }
     const traces = [...groups.values()];
     // a single purchase is a lone dot: drawn larger, so it isn't lost; many purchases: the line
@@ -449,11 +471,11 @@ async function mpOpenProductView(productId) {
     });
     Plotly.react(dlg.querySelector('#mp_prod_chart'), traces.length ? traces : [{ x: [], y: [] }], {
       paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: { color: '#c9d1d9' },
-      margin: { l: 45, r: 10, t: 10, b: traces.length > 1 ? 70 : 30 }, showlegend: traces.length > 1,
-      legend: { orientation: 'h', y: -0.3 },
+      margin: { l: 45, r: 10, t: 10, b: traces.length > 1 ? 70 : 30 },
+      showlegend: traces.length > 1, legend: { orientation: 'h', y: -0.3 },
     }, { ...CONFIG, displayModeBar: false });
   };
-  dlg.querySelector('#mp_prod_usd').addEventListener('change', draw);
+  dlg.querySelector('#mp_prod_ccy').addEventListener('change', draw);
   dlg.querySelector('#mp_prod_byplace').addEventListener('change', draw);
   draw();
   // brand, size (value + unit, both or neither) and description: any signed-in
