@@ -441,8 +441,12 @@ async function mpOpenProductView(productId) {
       g.y.push(usd ? r.unit_price_usd : r.unit_price_paid);
     }
     const traces = [...groups.values()];
-    // a single purchase is a lone dot: drawn larger, so it isn't lost
-    traces.forEach(t => { if (t.x.length === 1) t.marker = { size: 11 }; });
+    // a single purchase is a lone dot: drawn larger, so it isn't lost; many purchases: the line
+    // alone -- their dots, days apart on a chart of months, merge into a thick bar
+    traces.forEach(t => {
+      if (t.x.length === 1) t.marker = { size: 11 };
+      else if (t.x.length > 10) t.mode = 'lines';
+    });
     Plotly.react(dlg.querySelector('#mp_prod_chart'), traces.length ? traces : [{ x: [], y: [] }], {
       paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: { color: '#c9d1d9' },
       margin: { l: 45, r: 10, t: 10, b: traces.length > 1 ? 70 : 30 }, showlegend: traces.length > 1,
