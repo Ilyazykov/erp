@@ -388,7 +388,8 @@ async function mpOpenProductView(productId) {
   const compare = cmp.error ? [] : (cmp.data || []);
   const dlg = document.createElement('dialog');
   dlg.style.cssText = 'background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:8px;padding:16px 18px;min-width:320px;max-width:min(92vw,720px)';
-  const usdToggle = `<label><input type="checkbox" id="mp_prod_usd"> show in USD</label>`;
+  const usdToggle = `<div style="display:flex;gap:16px"><label><input type="checkbox" id="mp_prod_usd"> show in USD</label>
+    <label><input type="checkbox" id="mp_prod_byplace"> by place</label></div>`;
   const currencies = [...new Set(rows.map(r => r.currency))];
   const sizeUnits = ['g', 'kg', 'ml', 'l', 'pcs'];
   dlg.innerHTML = `<div style="display:flex;flex-direction:column;gap:10px">
@@ -418,19 +419,54 @@ async function mpOpenProductView(productId) {
   dlg.addEventListener('close', () => dlg.remove());
   dlg.showModal();
   dlg.querySelector('[data-act=close]').onclick = () => dlg.close();
+  // One line per currency, as it always was; "by place" ticked: a line per place (the shop
+  // itself, else its city and chain), each its own colour -- one place's price joined to
+  // another's can draw a trend that was never there (an airport's price, then a city's). Its
+  // legend names the city; the chain when the product was bought at more than one; the street
+  // when a city has more than one place.
+  const placeIds = [...new Set(rows.map(r => r.place_id).filter(id => id != null))];
+  const places = new Map();
+  if (placeIds.length) {
+    const { data: pl } = await sb.from('places').select('id, street, house').in('id', placeIds);
+    (pl || []).forEach(p => places.set(p.id, p));
+  }
   const draw = () => {
     const usd = dlg.querySelector('#mp_prod_usd').checked;
-    const traces = (currencies.length > 1 || usd ? currencies : [currencies[0]]).filter(Boolean).map(c => {
-      const pts = rows.filter(r => usd || r.currency === c);
-      return { x: pts.map(r => r.day), y: pts.map(r => usd ? r.unit_price_usd : r.unit_price_paid),
-        name: usd ? 'USD' : c, mode: 'lines+markers', type: 'scatter' };
+    const byPlace = dlg.querySelector('#mp_prod_byplace').checked;
+    const shopOf = r => r.store || r.chain || '';
+    const severalShops = new Set(rows.map(shopOf)).size > 1;
+    const placeKey = r => (r.place_id != null ? `p${r.place_id}` : [r.country || '', r.city || '', shopOf(r)].join('|'));
+    const placesInCity = new Map();
+    rows.forEach(r => {
+      const c = r.city || r.country || '';
+      if (!placesInCity.has(c)) placesInCity.set(c, new Set());
+      placesInCity.get(c).add(placeKey(r));
     });
-    Plotly.react(dlg.querySelector('#mp_prod_chart'), usd ? [traces[0] || { x: [], y: [] }] : traces, {
+    const groups = new Map();
+    for (const r of rows) {
+      if (!usd && !r.currency) continue;
+      const key = [byPlace ? placeKey(r) : '', usd ? '' : r.currency].join('|');
+      if (!groups.has(key)) {
+        const p = places.get(r.place_id);
+        const street = placesInCity.get(r.city || r.country || '').size > 1 && p?.street ? [p.street, p.house].filter(Boolean).join(' ') : '';
+        const name = !byPlace ? (usd ? 'USD' : r.currency)
+          : [r.city || r.country || '—', street, severalShops ? shopOf(r) : '', !usd && currencies.length > 1 ? r.currency : '']
+            .filter(Boolean).join(' · ');
+        groups.set(key, { x: [], y: [], name, mode: 'lines+markers', type: 'scatter' });
+      }
+      const g = groups.get(key);
+      g.x.push(r.day);
+      g.y.push(usd ? r.unit_price_usd : r.unit_price_paid);
+    }
+    const traces = [...groups.values()];
+    Plotly.react(dlg.querySelector('#mp_prod_chart'), traces.length ? traces : [{ x: [], y: [] }], {
       paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: { color: '#c9d1d9' },
-      margin: { l: 45, r: 10, t: 10, b: 30 }, showlegend: traces.length > 1,
+      margin: { l: 45, r: 10, t: 10, b: traces.length > 1 ? 70 : 30 }, showlegend: traces.length > 1,
+      legend: { orientation: 'h', y: -0.3 },
     }, { ...CONFIG, displayModeBar: false });
   };
   dlg.querySelector('#mp_prod_usd').addEventListener('change', draw);
+  dlg.querySelector('#mp_prod_byplace').addEventListener('change', draw);
   draw();
   // brand, size (value + unit, both or neither) and description: any signed-in
   // user may edit the shared catalog (migration ...180's update policy)

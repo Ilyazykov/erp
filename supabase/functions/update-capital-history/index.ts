@@ -288,7 +288,8 @@ Deno.serve(async (req) => {
     // it (22.11.2026) -- Yahoo's <CCY>USD=X
     const FUND_CCYS = ['CAD', 'KRW', 'HKD', 'AUD', 'INR', 'BRL', 'ZAR', 'SGD', 'SAR', 'MXN', 'MYR', 'THB', 'IDR', 'CLP', 'QAR',
       'KWD', 'NZD', 'PHP', 'COP', 'EGP', 'JPY', 'CHF', 'TWD', 'SEK', 'NOK', 'DKK', 'PLN', 'CZK'];
-    const ccys = new Set<string>(['RUB', 'EUR', 'GBP', 'CNY', 'MKD', 'ALL', ...FUND_CCYS, ...trades.map(t => (t.currency || '').toUpperCase()), ...bankCcy.map(r => r.currency)]);
+    // AMD: card payments in Armenia from a ruble account (Ozon, 11.01.2026)
+    const ccys = new Set<string>(['RUB', 'EUR', 'GBP', 'CNY', 'MKD', 'ALL', 'AMD', ...FUND_CCYS, ...trades.map(t => (t.currency || '').toUpperCase()), ...bankCcy.map(r => r.currency)]);
     ccys.delete(''); ccys.delete('USD');
     for (const x of ['XAU', 'XAG', 'XPT', 'XPD']) ccys.delete(x);
     const fxDone: string[] = [];
@@ -303,7 +304,7 @@ Deno.serve(async (req) => {
       let rows: [string, number][] = [];
       if (ccy === 'RUB') rows = await cbrRubHistory(from);
       else if (ccy === 'MKD') rows = await nbrmMkdHistory(from);
-      else if (ccy === 'ALL') rows = await fawazHistory(ccy, from);
+      else if (ccy === 'ALL' || ccy === 'AMD') rows = await fawazHistory(ccy, from);
       else if (ccy === 'GEL') {
         const { data: first } = await db.from('bank_transactions').select('tx_date').eq('currency', 'GEL').order('tx_date').limit(1);
         rows = await nbgGelHistory(first?.[0] && addDays(String(first[0].tx_date).slice(0, 10), -7) > from
