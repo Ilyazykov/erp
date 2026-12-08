@@ -103,14 +103,13 @@ async function mpEditItems(src, xid) {
       const lineNo = Number(a.dataset.item);
       const line = receipt.lines.find(l => l.line_no === lineNo);
       mpResolveProduct(receipt.id, lineNo, line.name_printed, line.name_en, receipt.chain, async () => {
-        // the Resolve dialog has closed itself; the tab's data is re-read before the Items dialog
-        // opens again, so the line shows its product and not "resolve"
-        mpExpCache = null;
-        const y = window.scrollY;
-        await mpRenderExpenses();
-        window.scrollTo(0, y);
+        // back to the Items dialog at once: it reads its lines fresh from the database, so the
+        // line shows its product and not "resolve". The tab behind it (a product's category can
+        // split the purchase) is re-read in the background -- waiting for the whole tab's
+        // reload first left no dialog on screen for seconds, as if Save had closed it.
+        await mpEditItems(src, xid);
         mpRenderProductList();
-        mpEditItems(src, xid);
+        mpReloadPeriodKeepingHistory();
       });
     }));
     form.querySelectorAll('.item-product').forEach(a => a.addEventListener('click', e => { e.preventDefault(); mpOpenProductView(Number(a.dataset.pid)); }));
