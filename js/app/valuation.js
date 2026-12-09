@@ -1088,12 +1088,12 @@ function usErpCharts(usErpRows, damodaranErpRows) {
     const sd = Math.sqrt(h.reduce((s, x) => s + (x - m) ** 2, 0) / h.length);
     return sd < 1e-9 ? 0 : (v - m) / sd;
   });
+  // as the RU ERP Z chart (the user, 10.12.2026): the decision's green line thick, its two parts thin and
+  // faded, no fill under it
   const usErpZChart = [
-    jsSeries(usErpDates, usErpRollZ(usErpStocksYield), 'Stocks Z (1/CAPE)', '#4da8c8', { width: 1.5 }),
-    jsSeries(usErpDates, usErpRollZ(usErpBondsYield), 'Bonds Z (10Y real yield)', '#f0b429', { width: 1.5 }),
-    ...usErpLine(usErpZ, 'ERP Z (the gap; drives the donut)', '#3dd68c', 2.5),
-    erpFill(usErpDates, usErpZ, true),
-    erpFill(usErpDates, usErpZ, false),
+    jsSeries(usErpDates, usErpRollZ(usErpStocksYield), 'Stocks Z (1/CAPE)', '#4da8c8', { width: 1.2, opacity: 0.45 }),
+    jsSeries(usErpDates, usErpRollZ(usErpBondsYield), 'Bonds Z (10Y real yield)', '#f0b429', { width: 1.2, opacity: 0.45 }),
+    ...usErpLine(usErpZ, 'ERP Z (the gap; drives the donut)', '#3dd68c', 3),
   ];
 
   // Damodaran's OWN Z-score (informational only -- NOT used to drive the
