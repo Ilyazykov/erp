@@ -257,6 +257,14 @@ const MP_SAME_PAPER = { T: ['US87238U2033'] };
 async function mpOpenPriceDialog(asset, title, opts = {}) {
   if (asset === 'XAU' && !opts.via?.length) opts = { ...opts, via: MP_GOLD_FUNDS };
   for (const [main, olds] of Object.entries(MP_SAME_PAPER)) if (olds.includes(asset)) { asset = main; title = main; }
+  // a savings account's or deposit's ticker as the deals have it: investment_by_asset's rows are in capitals
+  // ("SAVINGS:YANDEX BANK RUB" found no deals of "SAVINGS:Yandex Bank RUB", and with none the chart took it
+  // for dollars, 10.12.2026)
+  if (/^(DEPOSIT|SAVINGS|ВКЛАД):/i.test(String(asset))) {
+    const { data } = await sb.from('trades').select('ticker').ilike('ticker', String(asset).replace(/[\\%_]/g, '\\$&')).limit(1);
+    const own = data?.[0]?.ticker;
+    if (own && own !== asset) { if (title === asset) title = own; asset = own; }
+  }
   const dealTickers = [...new Set([asset, ...(opts.also || []), ...(MP_SAME_PAPER[asset] || [])])];
   const numbered = mpCodeLike(asset);   // a number or an ISIN: its name instead
   if (numbered && MP_SHORT_NAMES[asset]) title = MP_SHORT_NAMES[asset];
