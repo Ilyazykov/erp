@@ -77,6 +77,9 @@ export function priceChange(ticker, period, prices, today) {
 // The tickers merged into one gold tile (mergeGold): the metal account and
 // the token are two parts of one holding of gold.
 export const GOLD_TICKERS = ['XAU', 'XAUT'];
+// A staked coin is the coin itself: tsTON (Tonstakers' staked TON, in the
+// Telegram wallet) is one tile with GRAM (Telegram's coin, prev. Toncoin).
+export const STAKED_COINS = { GRAM: ['TSTON'] };
 // Funds of one index, merged into one tile when the funds are "merged" (the
 // map's third way of showing funds): the S&P 500's (CSPX, VUAA and the like,
 // T-Bank's TSPX), and Vanguard FTSE All-World's two listings (VWRA in dollars,
@@ -128,6 +131,8 @@ export function savingsChains(links) {
 // rows after netting, the cushion counted even when not drawn -- so the
 // shares add up to 1 with the cushion shown.
 // mergeGold: XAU and XAUT are one tile 'GOLD' (isGold, parts).
+// Always: a coin and its staked form (STAKED_COINS) are one tile under the
+// coin's ticker (isStaked, parts).
 // mergeSavings: the products of a savings chain (savingsChains(savingsLinks))
 // are one tile (isChain, members), named after its most recent member -- the
 // latest savingsPeriods[ticker].last ({ first, last } days), else the
@@ -283,6 +288,11 @@ export function aggregate({ rows, holdings, fundHoldings, expandFunds = false, m
   if (mergeGold && GOLD_TICKERS.some(g => tiles.has(g))) {
     const parts = GOLD_TICKERS.filter(g => tiles.has(g)).map(g => ({ ticker: g, value_usd: tiles.get(g).value_usd }));
     merge('GOLD', GOLD_TICKERS, { isGold: true, parts });
+  }
+  for (const [coin, staked] of Object.entries(STAKED_COINS)) {
+    if (!staked.some(t => tiles.has(t))) continue;
+    const members = [coin, ...staked].filter(t => tiles.has(t));
+    merge(coin, members, { isStaked: true, parts: members.map(t => ({ ticker: t, value_usd: tiles.get(t).value_usd })) });
   }
 
   const out = [...tiles.values()].filter(t => t.value_usd > 0).sort((a, b) => b.value_usd - a.value_usd);
@@ -1221,6 +1231,8 @@ function wireTreemap() {
           weight: data.fundHoldings[s.from].filter(c => [t, ...(tile.parts || []).map(p => p.ticker)].includes(c.ticker)).reduce((a, c) => a + (Number(c.weight) || 0), 0),
         })).filter(v => v.weight > 0);
         if (t === 'GOLD') window.mpOpenPriceDialog('XAU', name, { also: ['XAUT'] });
+        // a coin with its staked form: the coin's price (GRAM's history goes on from TON's), the deals of both
+        else if (tile.isStaked) window.mpOpenPriceDialog(t, name, { also: [...STAKED_COINS[t], ...(t === 'GRAM' ? ['TON'] : [])] });
         else if (tile.parts && tile.isFund) window.mpOpenPriceDialog(tile.parts[0].ticker, name, { also: tile.parts.slice(1).map(p => p.ticker) });
         else if (tile.parts) window.mpOpenPriceDialog(tile.parts[0].ticker, name, { also: tile.parts.slice(1).map(p => p.ticker), via });
         else window.mpOpenPriceDialog(t, name, { via });

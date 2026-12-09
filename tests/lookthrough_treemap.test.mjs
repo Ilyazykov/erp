@@ -207,6 +207,12 @@ near(r.change, 0.10, 'one part nodata');
 assert.deepEqual(goldChange(gold.parts, '7d', {}, today), { state: 'nodata', change: null });
 assert.deepEqual(goldChange(gold.parts, '7d', { XAU: { current: 100, byDate: [{ day: '2026-11-01', price: 100 }] } }, today),
   { state: 'zero', change: 0 });
+// tsTON (staked TON) is in GRAM's tile, merged or not
+tiles = aggregate({ rows: [L('Telegram', 'GRAM', 100, 'crypto'), L('Telegram', 'TSTON', 250, 'crypto')], fundHoldings: {}, mergeGold: false });
+assert.deepEqual(tiles.map(t => [t.ticker, t.value_usd, t.isStaked]), [['GRAM', 350, true]]);
+assert.deepEqual(tiles[0].parts, [{ ticker: 'GRAM', value_usd: 100 }, { ticker: 'TSTON', value_usd: 250 }]);
+tiles = aggregate({ rows: [L('Telegram', 'TSTON', 250, 'crypto')], fundHoldings: {} });
+assert.deepEqual(tiles.map(t => [t.ticker, t.value_usd]), [['GRAM', 250]]);
 
 // ---- 8. earnedRatio / tileEarned ----
 // bought 1000 in the period, worth 1100 now: +10% on its own money

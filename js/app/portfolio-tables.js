@@ -602,14 +602,16 @@ const MP_UNIT_QUOTED_ASSET_CLASSES = new Set(['crypto', 'gold']);
 // prev. Toncoin) gets its own column (user's choice).
 const MP_MAJOR_CRYPTO_COLUMNS = new Set(['BTC', 'ETH', 'SOL', 'GRAM']);
 const MP_ALTCOINS_COLUMN = 'Altcoins';
-// Charts only: a staked coin is the coin itself -- tsTON (Tonstakers' staked
-// TON) is drawn as GRAM. The tables keep it apart (its price isn't GRAM's).
+// A staked coin is the coin itself -- tsTON (Tonstakers' staked TON) is
+// GRAM on the charts and in GRAM's column of the tables, at its own price
+// (a tsTON is worth a little more than a GRAM: the staking rewards).
 const MP_CHART_COIN_OF = { TSTON: 'GRAM' };
 const mpChartCoin = t => MP_CHART_COIN_OF[t] || t;
 function mpBrokerCurrencyUnit(r) {
   // any gold -- XAUT, a gold fund (TGLD) -- is the XAU column, its USD value in ounces at XAU's price
   if (r.ticker === 'XAUT' || r.asset_class === 'gold') return 'XAU';
-  if (r.asset_class === 'crypto' && !MP_MAJOR_CRYPTO_COLUMNS.has(r.ticker)) return MP_ALTCOINS_COLUMN;
+  if (r.asset_class === 'crypto' && !MP_MAJOR_CRYPTO_COLUMNS.has(mpChartCoin(r.ticker))) return MP_ALTCOINS_COLUMN;
+  if (r.asset_class === 'crypto') return mpChartCoin(r.ticker);
   // underlying_currency (not currency) so CNY-denominated MOEX funds like
   // SBBY/TLCB/AMNY land in the CNY column instead of RUB, which is only
   // the exchange's quote currency, not what the fund's holdings are in.
@@ -634,9 +636,15 @@ async function mpLoadPortfolioBase() {
     // no per-unit rate for the mixed Altcoins column -- it's shown in USD
     // (gold's ounce price from XAU / XAUT only: a gold fund's unit price isn't an ounce's)
     if (MP_UNIT_QUOTED_ASSET_CLASSES.has(r.asset_class) && r.price_usd !== null && mpBrokerCurrencyUnit(r) !== MP_ALTCOINS_COLUMN
-      && (r.asset_class !== 'gold' || r.ticker === 'XAU' || r.ticker === 'XAUT')) {
+      && (r.asset_class !== 'gold' || r.ticker === 'XAU' || r.ticker === 'XAUT') && !MP_CHART_COIN_OF[r.ticker]) {
       fxByCurrency[mpBrokerCurrencyUnit(r)] = r.price_usd;
     }
+  }
+  // a staked coin held without the coin itself: the coin's price for its column
+  const coinsMissing = [...new Set(data.filter(r => MP_CHART_COIN_OF[r.ticker]).map(r => MP_CHART_COIN_OF[r.ticker]))].filter(c => !(c in fxByCurrency));
+  if (coinsMissing.length) {
+    const { data: px } = await sb.from('market_prices').select('ticker, price_usd').in('ticker', coinsMissing);
+    for (const p of px || []) if (p.price_usd !== null) fxByCurrency[p.ticker] = Number(p.price_usd);
   }
   const cashRows = await mpFetchCashRows(fxByCurrency);
   const realEstateRows = await mpFetchRealEstateRows(fxByCurrency);
