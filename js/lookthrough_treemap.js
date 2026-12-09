@@ -77,9 +77,15 @@ export function priceChange(ticker, period, prices, today) {
 // The tickers merged into one gold tile (mergeGold): the metal account and
 // the token are two parts of one holding of gold.
 export const GOLD_TICKERS = ['XAU', 'XAUT'];
-// A staked coin is the coin itself: tsTON (Tonstakers' staked TON, in the
-// Telegram wallet) is one tile with GRAM (Telegram's coin, prev. Toncoin).
-export const STAKED_COINS = { GRAM: ['TSTON'] };
+// A staked coin is the coin itself: a liquid-staking token is one tile with
+// its coin -- tsTON (Tonstakers' staked TON, in the Telegram wallet) with
+// GRAM (Telegram's coin, prev. Toncoin). The same list as the tables'
+// (js/app/portfolio-tables.js MP_STAKED_TOKENS).
+export const STAKED_COINS = {
+  GRAM: ['TSTON', 'STTON', 'HTON'],
+  ETH: ['STETH', 'WSTETH', 'RETH', 'CBETH', 'METH', 'EETH', 'WEETH', 'SFRXETH', 'OSETH'],
+  SOL: ['JITOSOL', 'MSOL', 'BNSOL', 'JUPSOL', 'BSOL'],
+};
 // Funds of one index, merged into one tile when the funds are "merged" (the
 // map's third way of showing funds): the S&P 500's (CSPX, VUAA and the like,
 // T-Bank's TSPX), and Vanguard FTSE All-World's two listings (VWRA in dollars,

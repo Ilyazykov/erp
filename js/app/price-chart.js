@@ -267,11 +267,17 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
       <label style="margin-left:12px;display:none" id="mp_price_pay_box" title="Marked on the chart and taken off the average: interest in coins or units adds them at no cost, a dividend or coupon takes its money off the price paid"><input type="checkbox" id="mp_price_pay" checked> payouts</label>
       <label style="margin-left:12px;display:none" id="mp_price_inv_box"><input type="checkbox" id="mp_price_inv"> <span></span></label>
       <label style="margin-left:12px;display:none" id="mp_price_rate_box"><input type="checkbox" id="mp_price_rate" checked> <span></span></label>
-      <label style="margin-left:12px;display:none" id="mp_price_avg_box"><input type="checkbox" id="mp_price_avg_all"> avg over all time</label>`);
-  // a bond: its maturity (and offer) from update-moex-bonds' moex_bonds, beside the name (03.12.2026)
+      <label style="margin-left:12px;display:none" id="mp_price_avg_box"><input type="checkbox" id="mp_price_avg_all"> avg over all time</label>
+      <label style="margin-left:12px;display:none" id="mp_price_face_box" title="A bond's face paid back so far (amortisations, by MOEX's schedule) added to each day's price: the payback is no fall"><input type="checkbox" id="mp_price_face"> + face paid back</label>`);
+  // a bond: its maturity (and offer) from update-moex-bonds' moex_bonds, beside the name (03.12.2026);
+  // its amortisations a bond (allA: [day, money]) for the "+ face paid back" box -- the box only once one was paid
+  let bondBack = [], bondBackUnit = null, redraw = () => {};
   sb.from('moex_bonds').select('info').eq('secid', asset).maybeSingle().then(({ data }) => {
     const i = data?.info, d = s => s.split('-').reverse().join('.');
     if (!i?.mat) return;
+    bondBack = (i.allA || []).filter(([day]) => day < i.mat);
+    bondBackUnit = (i.unit || 'RUB').toUpperCase();
+    if (bondBack.some(([day]) => day <= new Date().toISOString().slice(0, 10))) { dlg.querySelector('#mp_price_face_box').style.display = ''; redraw(); }
     dlg.querySelector('#mp_price_mat').textContent = `· matures ${d(i.mat)}${i.offer && i.offer >= new Date().toISOString().slice(0, 10) ? ` · offer ${d(i.offer)}` : ''}`;
   }, () => { /* no date then */ });
   // the company, its country (a flag) and sector from the funds' lists (securities), instead of the
@@ -782,7 +788,32 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
     const unit = usd ? 'USD' : ccy;
     const val = (day, v) => (usd ? Number(v) : (rateOn(day) ? Number(v) / rateOn(day) : null));
     const from = startOf(period);
-    const pts = prices.filter(p => p.day >= from).map(p => ({ day: p.day, v: val(p.day, p.price_usd) })).filter(p => p.v != null);
+    // with the box: a bond's face paid back by that day added to its price, in the chart's unit (off by default, not remembered)
+    const faceOn = dlg.querySelector('#mp_price_face').checked && bondBack.length > 0;
+    const inUnit = (day, m) => (bondBackUnit === unit ? m : unit === 'USD' && bondBackUnit === ccy && rateOn(day) ? m * rateOn(day) : null);
+    // each payback from the day the exchange's price actually fell by it: MOEX's date is the payment's, the price
+    // can drop a day or two off it -- the biggest fall within 5 days of it, if at least half the payback (no
+    // one-day tooth on the line); else MOEX's date
+    const shiftDay = (d, k) => { const t = new Date(`${d}T00:00:00Z`); t.setUTCDate(t.getUTCDate() + k); return t.toISOString().slice(0, 10); };
+    const backDays = !faceOn ? [] : bondBack.map(([d, v]) => {
+      const lo = shiftDay(d, -5), hi = shiftDay(d, 5);
+      let best = null, prev = null;
+      for (const p of prices) {
+        if (p.day > hi) break;
+        const x = val(p.day, p.price_usd);
+        if (p.day >= lo && prev != null && x != null) { const fall = prev - x; if (!best || fall > best.fall) best = { day: p.day, fall }; }
+        if (x != null) prev = x;
+      }
+      const need = inUnit(d, Number(v));
+      return [best && need != null && best.fall >= need / 2 ? best.day : d, Number(v)];
+    });
+    const backOn = day => {
+      const m = backDays.filter(([d]) => d <= day).reduce((t, [, v]) => t + v, 0);
+      return m ? inUnit(day, m) : 0;
+    };
+    const val0 = val;
+    const valF = (day, v) => { const x = val0(day, v); if (x == null || !faceOn) return x; const b = backOn(day); return b == null ? null : x + b; };
+    const pts = prices.filter(p => p.day >= from).map(p => ({ day: p.day, v: valF(p.day, p.price_usd) })).filter(p => p.v != null);
     const priceOn = day => { const p = [...pts].reverse().find(x => x.day <= day) ?? pts[0]; return p?.v ?? null; };
     // the chart's price of a day in a deal's currency (null: the chart is in another one)
     const nativeAt = (day, at, dc) => (at == null ? null : dc === unit ? at : unit === 'USD' && dc === ccy && rateOn(day) ? at / rateOn(day) : null);
@@ -987,7 +1018,8 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
     const payIn = dlg.querySelector('#mp_price_pay').checked;
     // (and the face paid back always, the box or not: the money paid for it came back -- СФО Сплит Финанс's
     // average stayed 903 RUB a bond with 136 left of its face, 28.11.2026)
-    const pays = [...(payIn ? payouts.filter(p => p.kind !== 'deal') : []), ...principal]
+    // (with "+ face paid back" the line has it in already: the average keeps it)
+    const pays = [...(payIn ? payouts.filter(p => p.kind !== 'deal') : []), ...(faceOn ? [] : principal)]
       .filter(p => p.day <= today && (avgAll || p.day >= from));
     // the deals and the payouts by day, a day's deals first
     const events = list => [...list.map(d => ({ day: d.trade_date, d })), ...pays.map(p => ({ day: p.day, p }))].sort((a, b) => a.day.localeCompare(b.day));
@@ -1021,7 +1053,7 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
         const avg = cost / qty;
         lines.push({ type: 'line', xref: 'paper', x0: 0, x1: 1, yref: 'y', y0: avg, y1: avg, line: { color: '#8b949e', width: 1, dash: 'dot' }, layer: 'below' });
         label(avg, `avg ${fmt(avg)}`, '#30363d', '#e6edf3');
-        avgNote = ` · average buy price${payIn ? ' less payouts' : ''}${principal.length ? ' less face paid back' : ''} ${fmt(avg)} for ${Math.round(qty * 1e6) / 1e6} held (${last0 && avg > 0 ? `${last0.v >= avg ? '+' : ''}${((last0.v / avg - 1) * 100).toFixed(1)}%` : ''})`;
+        avgNote = ` · average buy price${payIn ? ' less payouts' : ''}${principal.length && !faceOn ? ' less face paid back' : ''} ${fmt(avg)} for ${Math.round(qty * 1e6) / 1e6} held (${last0 && avg > 0 ? `${last0.v >= avg ? '+' : ''}${((last0.v / avg - 1) * 100).toFixed(1)}%` : ''})`;
       }
     }
     // a deposit's, a savings account's or a money-market fund's (its currency's rate on the chart): the average
@@ -1143,5 +1175,7 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
   if (fxDeals.length || (!rateNote && deals.length) || depositAvg) dlg.querySelector('#mp_price_avg_box').style.display = '';
   avgBox.onchange = draw;
   viaBox.onchange = () => { mpSave('mp_price_via', viaBox.checked ? '1' : '0'); draw(); };
+  dlg.querySelector('#mp_price_face').onchange = draw;
+  redraw = draw;
   draw();
 }

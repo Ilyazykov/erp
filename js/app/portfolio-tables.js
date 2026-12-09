@@ -602,10 +602,18 @@ const MP_UNIT_QUOTED_ASSET_CLASSES = new Set(['crypto', 'gold']);
 // prev. Toncoin) gets its own column (user's choice).
 const MP_MAJOR_CRYPTO_COLUMNS = new Set(['BTC', 'ETH', 'SOL', 'GRAM']);
 const MP_ALTCOINS_COLUMN = 'Altcoins';
-// A staked coin is the coin itself -- tsTON (Tonstakers' staked TON) is
-// GRAM on the charts and in GRAM's column of the tables, at its own price
-// (a tsTON is worth a little more than a GRAM: the staking rewards).
-const MP_CHART_COIN_OF = { TSTON: 'GRAM' };
+// A staked coin is the coin itself (user's rule): a liquid-staking token is
+// its coin on the charts, in the coin's column of the tables, on the map and
+// in the invested table, at its own price (a tsTON is worth a little more
+// than a GRAM: the staking rewards). Only tsTON is held now; the others are
+// the common ones, so a new one needs no change. The map keeps the same list
+// (js/lookthrough_treemap.js STAKED_COINS).
+const MP_STAKED_TOKENS = {
+  GRAM: ['TSTON', 'STTON', 'HTON'],
+  ETH: ['STETH', 'WSTETH', 'RETH', 'CBETH', 'METH', 'EETH', 'WEETH', 'SFRXETH', 'OSETH'],
+  SOL: ['JITOSOL', 'MSOL', 'BNSOL', 'JUPSOL', 'BSOL'],
+};
+const MP_CHART_COIN_OF = Object.fromEntries(Object.entries(MP_STAKED_TOKENS).flatMap(([coin, ts]) => ts.map(t => [t, coin])));
 const mpChartCoin = t => MP_CHART_COIN_OF[t] || t;
 function mpBrokerCurrencyUnit(r) {
   // any gold -- XAUT, a gold fund (TGLD) -- is the XAU column, its USD value in ounces at XAU's price

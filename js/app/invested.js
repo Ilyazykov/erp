@@ -355,16 +355,19 @@ async function mpRenderInvestedAssets() {
   const fundGroupOf = new Map(Object.entries(window.mpFundIndexGroups || {}).flatMap(([g, ts]) => ts.map(t => [t, g])));
   // merge gold (its own box, on by default): the metal, the token and T-Capital's gold fund as one row
   const mergeGold = document.getElementById('invested_merge_gold').checked;
-  const groupOf = new Map([...(mergeFunds ? fundGroupOf : []), ...(mergeGold ? MP_INVESTED_GOLD.map(t => [t, 'Gold']) : [])]);
+  // a staked coin is the coin (always): tsTON is in GRAM's row
+  const stakedOf = Object.entries(MP_STAKED_TOKENS).flatMap(([coin, ts]) => [coin, ...ts].map(t => [t, coin]));
+  const groupOf = new Map([...(mergeFunds ? fundGroupOf : []), ...(mergeGold ? MP_INVESTED_GOLD.map(t => [t, 'Gold']) : []), ...stakedOf]);
   const byAsset = () => {
     if (!groupOf.size) return mpInvestedAssetsRows;
     const merged = mpInvestedAssetsRows.filter(r => groupOf.has(String(r.asset).toUpperCase()));
     const counts = new Map(); for (const r of merged) { const g = groupOf.get(String(r.asset).toUpperCase()); counts.set(g, (counts.get(g) || 0) + 1); }
-    const many = merged.filter(r => counts.get(groupOf.get(String(r.asset).toUpperCase())) > 1);
+    const many = merged.filter(r => counts.get(groupOf.get(String(r.asset).toUpperCase())) > 1 || MP_CHART_COIN_OF[String(r.asset).toUpperCase()]);
     if (!many.length) return mpInvestedAssetsRows;
     const groups = mpGroupAssetsByKind(many, from, to, r => groupOf.get(String(r.asset).toUpperCase()));
     // the group's name, its biggest fund first (the price chart's ticker, the others with it)
-    for (const g of groups) { g.name = g.asset = g.kind; g.members = [...g.members].sort((a, b) => Number(many.find(r => r.asset === b).value_end) - Number(many.find(r => r.asset === a).value_end)); }
+    // (a coin with its staked form: the coin first -- its chart, the staked one's deals with it)
+    for (const g of groups) { g.name = g.asset = g.kind; g.members = [...g.members].sort((a, b) => (b === g.kind) - (a === g.kind) || Number(many.find(r => r.asset === b).value_end) - Number(many.find(r => r.asset === a).value_end)); }
     return [...mpInvestedAssetsRows.filter(r => !many.includes(r)), ...groups];
   };
   const rows = (group === 'type' ? mpGroupAssetsByKind(mpInvestedAssetsRows, from, to) : byAsset())
