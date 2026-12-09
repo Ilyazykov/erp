@@ -271,12 +271,15 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
       <label style="margin-left:12px;display:none" id="mp_price_face_box" title="A bond's face paid back so far (amortisations, by MOEX's schedule) added to each day's price: the payback is no fall"><input type="checkbox" id="mp_price_face"> + face paid back</label>`);
   // a bond: its maturity (and offer) from update-moex-bonds' moex_bonds, beside the name (03.12.2026);
   // its amortisations a bond (allA: [day, money]) for the "+ face paid back" box -- the box only once one was paid
-  let bondBack = [], bondBackUnit = null, redraw = () => {};
+  // (bondFace: the face it was issued at -- all its amortisations together, the last one's at maturity in: the
+  // "+ face paid back" line in % of it)
+  let bondBack = [], bondBackUnit = null, bondFace = 0, redraw = () => {};
   sb.from('moex_bonds').select('info').eq('secid', asset).maybeSingle().then(({ data }) => {
     const i = data?.info, d = s => s.split('-').reverse().join('.');
     if (!i?.mat) return;
     bondBack = (i.allA || []).filter(([day]) => day < i.mat);
     bondBackUnit = (i.unit || 'RUB').toUpperCase();
+    bondFace = (i.allA || []).reduce((t, [, v]) => t + (Number(v) || 0), 0);
     if (bondBack.some(([day]) => day <= new Date().toISOString().slice(0, 10))) { dlg.querySelector('#mp_price_face_box').style.display = ''; redraw(); }
     dlg.querySelector('#mp_price_mat').textContent = `· matures ${d(i.mat)}${i.offer && i.offer >= new Date().toISOString().slice(0, 10) ? ` · offer ${d(i.offer)}` : ''}`;
   }, () => { /* no date then */ });
@@ -790,6 +793,7 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
     const from = startOf(period);
     // with the box: a bond's face paid back by that day added to its price, in the chart's unit (off by default, not remembered)
     const faceOn = dlg.querySelector('#mp_price_face').checked && bondBack.length > 0;
+    dlg.querySelector('#mp_price_avg_all').disabled = faceOn && bondFace > 0;   // no average then
     const inUnit = (day, m) => (bondBackUnit === unit ? m : unit === 'USD' && bondBackUnit === ccy && rateOn(day) ? m * rateOn(day) : null);
     // each payback from the day the exchange's price actually fell by it: MOEX's date is the payment's, the price
     // can drop a day or two off it -- the biggest fall within 5 days of it, if at least half the payback (no
@@ -813,7 +817,11 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
     };
     const val0 = val;
     const valF = (day, v) => { const x = val0(day, v); if (x == null || !faceOn) return x; const b = backOn(day); return b == null ? null : x + b; };
-    const pts = prices.filter(p => p.day >= from).map(p => ({ day: p.day, v: valF(p.day, p.price_usd) })).filter(p => p.v != null);
+    // with the box the line is in % of the face it was issued at, a bond's quote's way: price and face paid back
+    // per bond in money said little, and an average buy price less coupons under it meant nothing (the user, 09.12.2026)
+    const pctOn = faceOn && bondFace > 0;
+    const toPct = (day, m) => { if (!pctOn || m == null) return m; const f = inUnit(day, bondFace); return f ? m / f * 100 : null; };
+    const pts = prices.filter(p => p.day >= from).map(p => ({ day: p.day, v: toPct(p.day, valF(p.day, p.price_usd)) })).filter(p => p.v != null);
     const priceOn = day => { const p = [...pts].reverse().find(x => x.day <= day) ?? pts[0]; return p?.v ?? null; };
     // the chart's price of a day in a deal's currency (null: the chart is in another one)
     const nativeAt = (day, at, dc) => (at == null ? null : dc === unit ? at : unit === 'USD' && dc === ccy && rateOn(day) ? at / rateOn(day) : null);
@@ -850,16 +858,20 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
       }
       return px;
     };
-    const markY = d => dealPx(d) ?? priceOn(d.trade_date);
+    // a deal's price as the line has it: with the box, the face paid back before it added (a later buy got less face
+    // for its money, not a cheaper bond) and in % of the face
+    const dealPxShown = d => { const px = dealPx(d); return px == null || !pctOn ? px : toPct(d.trade_date, px + (backOn(d.trade_date) ?? 0)); };
+    const markY = d => dealPxShown(d) ?? priceOn(d.trade_date);
     // a money-market fund's or a deposit's "buys" and "sales" are the money moved in and out of it
     // (a withdrawal to the account is no sale): none on its currency's rate
     const viaOn = dlg.querySelector('#mp_price_via').checked;
     const shown = rateNote ? [] : deals.filter(d => d.trade_date >= from && (viaOn || !d.via));
-    const fmt = v => (unit === 'USD' ? `$${v.toLocaleString('en-US', { maximumFractionDigits: v < 10 ? 4 : 2 })}` : `${v.toLocaleString('en-US', { maximumFractionDigits: v < 10 ? 4 : 2 })} ${unit}`);
+    const fmtM = v => (unit === 'USD' ? `$${v.toLocaleString('en-US', { maximumFractionDigits: v < 10 ? 4 : 2 })}` : `${v.toLocaleString('en-US', { maximumFractionDigits: v < 10 ? 4 : 2 })} ${unit}`);
+    const fmt = pctOn ? v => `${v.toFixed(2)}%` : fmtM;
     // the line green when the period ended up, red when down (a broker app's way)
     const lineCol = pts.length > 1 && pts[pts.length - 1].v < pts[0].v ? '#f85149' : '#3fb950';
     const traces = [{ x: pts.map(p => p.day), y: pts.map(p => p.v), type: 'scatter', mode: 'lines', line: { color: lineCol, width: 2 },
-      name: 'price', hovertemplate: `%{x}: %{y:,.4~f} ${unit}<extra></extra>` }];
+      name: 'price', hovertemplate: pctOn ? '%{x}: %{y:.2f}% of face<extra></extra>' : `%{x}: %{y:,.4~f} ${unit}<extra></extra>` }];
     // the payouts (yellow dots on the line): each, or a month's together when there are many (Revolut's
     // funds pay every day); a fund's fee taken off its return nets within the month
     let payTrace = null, payFocus = null, payShapes = [], avgNote = '';
@@ -904,11 +916,11 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
       const sum = (v, c) => (c === 'USD' ? `$${v.toLocaleString('en-US', { maximumFractionDigits: 2 })}` : `${v.toLocaleString('en-US', { maximumFractionDigits: 2 })} ${c}`);
       if (d.money != null) return sum(d.money, 'USD');
       const dc = String(d.currency || ccy).toUpperCase();
-      const bond = mpBondUnitMoney(d, nativeAt(d.trade_date, priceOn(d.trade_date), dc));
+      const bond = mpBondUnitMoney(d, nativeAt(d.trade_date, chartOn(d.trade_date), dc));
       if (bond != null) return sum(Number(d.quantity) * bond, dc);
       if (Number(d.price) > 0) return sum(Number(d.quantity) * Number(d.price), dc);
-      const at = priceOn(d.trade_date);
-      return at == null ? '—' : `~${fmt(Number(d.quantity) * at)}`;
+      const at = chartOn(d.trade_date);
+      return at == null ? '—' : `~${fmtM(Number(d.quantity) * at)}`;
     };
     const house = (up, k) => {
       const g = 3, w = 3.5 * k, sh = g + 4 * k, b = g + 11 * k, sg = up ? -1 : 1;   // gap, half-width, shoulders, base
@@ -931,7 +943,7 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
           text: ds.map(d => {
             // what the price is made of (one deal's), and how far it was from the day's close
             // the price a unit, all in, first (the user, 29.11.2026: it says the most), against the day's close
-            const px = dealPx(d), close = priceOn(d.trade_date);
+            const px = dealPxShown(d), close = priceOn(d.trade_date);
             // (the close the last line: the first one the price alone)
             const head = px != null ? `<b>${side} at ${fmt(px)}</b><br>` : '';
             const off = px != null && close > 0 ? `<br>${px >= close ? '+' : ''}${((px / close - 1) * 100).toFixed(1)}% vs the day's close ${fmt(close)}` : '';
@@ -1023,7 +1035,34 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
       .filter(p => p.day <= today && (avgAll || p.day >= from));
     // the deals and the payouts by day, a day's deals first
     const events = list => [...list.map(d => ({ day: d.trade_date, d })), ...pays.map(p => ({ day: p.day, p }))].sort((a, b) => a.day.localeCompare(b.day));
-    if (!rateNote) {
+    // with "+ face paid back": no average -- the price bought at (the deals' average by units, in % of the face) and
+    // the return in money over all one's own deals: what's held at today's price, the face paid back, the coupons
+    // and the sales against all paid -- coupons off a face that shrinks counted as they came (the user, 09.12.2026)
+    if (!rateNote && pctOn) {
+      const payMoney = p => (p.ccy === unit ? p.amount : unit === 'USD' && p.ccy === ccy && rateOn(p.day) ? p.amount * rateOn(p.day)
+        : p.ccy === 'USD' && unit === ccy && rateOn(p.day) ? p.amount / rateOn(p.day) : null);
+      let paid = 0, got = 0, qty = 0, buyQ = 0, buyPct = 0, ok = true;
+      for (const d of deals.filter(x => !x.via)) {
+        const q = Number(d.quantity); if (!(q > 0)) continue;
+        const px = dealPx(d) ?? chartOn(d.trade_date);
+        if (px == null) { ok = false; continue; }
+        if (d.side === 'buy') {
+          paid += q * px; qty += q;
+          const pc = dealPxShown(d); if (pc != null) { buyQ += q; buyPct += q * pc; }
+        } else if (d.side === 'sell') { got += q * px; qty -= q; }
+      }
+      for (const p of [...payouts.filter(x => x.kind === 'cash'), ...principal].filter(x => x.day <= today)) {
+        const m = payMoney(p); if (m == null) ok = false; else got += m;
+      }
+      const now = chartOn(today);
+      if (qty > 1e-9 && now != null) got += qty * now;
+      if (ok && paid > 0) {
+        const ret = (got / paid - 1) * 100;
+        avgNote = `${buyQ > 0 ? ` · bought at ${(buyPct / buyQ).toFixed(2)}%${deals.filter(x => !x.via && x.side === 'buy').length > 1 ? ' avg' : ''}` : ''}`
+          + `${last0 ? ` · now ${last0.v.toFixed(2)}%` : ''} · ${ret >= 0 ? '+' : ''}${ret.toFixed(1)}% since bought (incl. coupons)`;
+      }
+    }
+    if (!rateNote && !pctOn) {
       // a payout's money in the chart's unit (null: no rate for it)
       const payMoney = p => (p.ccy === unit ? p.amount : unit === 'USD' && p.ccy === ccy && rateOn(p.day) ? p.amount * rateOn(p.day)
         : p.ccy === 'USD' && unit === ccy && rateOn(p.day) ? p.amount / rateOn(p.day) : null);
@@ -1110,7 +1149,7 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
     Plotly.react(dlg.querySelector('#mp_price_chart'), traces, Object.assign({}, LAYOUT_BASE, {
       margin: { l: 60, r: pol.length ? 172 : 130, t: 24, b: 40 }, showlegend: false, hovermode: 'closest', annotations: notes,
       xaxis: Object.assign({}, LAYOUT_BASE.xaxis, { type: 'date', dtick: undefined, tickformat: undefined, range: [from, end] }),
-      yaxis: Object.assign({}, LAYOUT_BASE.yaxis, { type: 'linear', tickformat: undefined, ticksuffix: unit === 'USD' ? '' : ` ${unit}`, tickprefix: unit === 'USD' ? '$' : '' },
+      yaxis: Object.assign({}, LAYOUT_BASE.yaxis, { type: 'linear', tickformat: undefined, ticksuffix: pctOn ? '%' : unit === 'USD' ? '' : ` ${unit}`, tickprefix: !pctOn && unit === 'USD' ? '$' : '' },
         // with the central bank's rate in the lower quarter, the currency's line (its marks and the low's label too)
         // keeps just above where the rate's line reaches
         pol.length ? (() => {
@@ -1128,7 +1167,9 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
     }), CONFIG);
     const first = pts[0], last = pts[pts.length - 1];
     const ch = first && last && first.v ? (last.v / first.v - 1) * 100 : null;
-    note.textContent = first ? `${rateNote ? `${rateNote}: ` : ''}${first.day} ${fmt(first.v)} → ${last.day} ${fmt(last.v)}${ch == null ? '' : ` (${ch >= 0 ? '+' : ''}${ch.toFixed(1)}%)`}`
+    // (in % of the face: the change in points of it)
+    const chText = ch == null ? '' : pctOn ? ` (${last.v >= first.v ? '+' : ''}${(last.v - first.v).toFixed(2)} pp)` : ` (${ch >= 0 ? '+' : ''}${ch.toFixed(1)}%)`;
+    note.textContent = first ? `${rateNote ? `${rateNote}: ` : ''}${first.day} ${fmt(first.v)} → ${last.day} ${fmt(last.v)}${chText}`
       + `${shown.length ? ` · deals marked: ${shown.length}` : ''}${fxShown.length ? ` · exchanges marked: ${fxShown.length} (at the rate each got)` : ''}${pol.length ? ` · ${policyName} now ${pol[pol.length - 1].rate}%` : ''}${avgNote}${splits.length ? ` · split-adjusted: ${splits.join(', ')}` : ''}` : 'No prices in this period.';
     // a currency's exchange rule: when the bank's rate is fair (from the marks' times, 23.11.2026)
     let rule = dlg.querySelector('#mp_price_fx_rule');
@@ -1146,7 +1187,7 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
       const big = sym && sym !== unit ? `${last.v.toLocaleString('en-US', { maximumFractionDigits: last.v < 10 ? 4 : 2 })} ${sym}` : fmt(last.v);
       head.innerHTML = `<span style="font-size:2em;font-weight:700">${mpEscapeHtml(big)}</span>`
         + (pol.length ? `<span style="color:#8b949e;font-size:1.3em" title="${mpEscapeHtml(policyName)}">(${pol[pol.length - 1].rate}%)</span>` : '')
-        + `<span style="color:${col};font-size:1.1em">${up ? '▲' : '▼'} ${Math.abs(ch).toFixed(2)}% · ${mpEscapeHtml(fmt(Math.abs(d)))}</span>`
+        + `<span style="color:${col};font-size:1.1em">${up ? '▲' : '▼'} ${pctOn ? `${Math.abs(d).toFixed(2)} pp` : `${Math.abs(ch).toFixed(2)}% · ${mpEscapeHtml(fmt(Math.abs(d)))}`}</span>`
         + `<span style="color:#8b949e">over ${mpEscapeHtml(period)}</span>`;
     } else head.innerHTML = '';
   };
