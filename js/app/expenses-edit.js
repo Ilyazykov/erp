@@ -63,7 +63,10 @@ async function mpEditItems(src, xid) {
         : `${mpEscapeHtml(receipt.source === 'receipt_csv' ? 'From a receipt' : 'From the statement')}${receipt.chain ? ` · ${mpEscapeHtml(receipt.chain)}` : ''}${receipt.store ? ` · ${mpEscapeHtml(receipt.store)}` : ''}`}${receipt.billTotal != null
         ? `<br>Shared bill ${mpFormatCurrency(receipt.billTotal, receipt.currency || r.ccy, true)}: the rest paid by others, mine ${mpFormatCurrency(real.reduce((a, l) => a + Number(l.line_total), 0), receipt.currency || r.ccy, true)}` : ''}</p>
       <div style="overflow-x:auto"><table class="data-table"><thead><tr><th style="text-align:left">Item</th><th>Qty</th><th>Price</th><th>Line</th><th>USD</th><th style="text-align:left">Category</th><th style="text-align:left">Note</th></tr></thead>
-        <tbody>${real.map(lineRow).join('')}${other ? lineRow(other) : ''}</tbody></table></div>
+        <tbody>${real.map(lineRow).join('')}${other ? lineRow(other) : ''}</tbody>
+        <tfoot><tr style="font-weight:600"><td style="text-align:left">Total</td><td></td><td></td>
+          <td>${mpFormatCurrency(receipt.lines.reduce((a, l) => a + Number(l.line_total), 0), receipt.currency || r.ccy, true)}</td>
+          <td>${usdOf(receipt.lines.reduce((a, l) => a + Number(l.line_total), 0))}</td><td></td><td></td></tr></tfoot></table></div>
       <label>Receipt note <input name="rnote" value="${mpEscapeHtml(receipt.note || '')}" style="${MP_FIELD}"></label>`);
     form.closest('dialog').style.maxWidth = 'min(96vw,960px)';   // seven columns don't fit in 460px
     form.querySelector('[data-act=save]').textContent = 'Close';
