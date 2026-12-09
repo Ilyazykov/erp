@@ -1039,7 +1039,9 @@ function usErpCharts(usErpRows, damodaranErpRows) {
   const usErpEstOnly = vals => vals.map((v, i) => (usErpEst[i] || usErpEst[i + 1] ? v : null));
   const usErpReal = vals => vals.map((v, i) => (usErpEst[i] ? null : v));
   const usErpEstSeries = (vals, color, width) => usErpEst.some(Boolean)
-    ? [jsSeries(usErpDates, usErpEstOnly(vals), 'estimated (Shiller not out yet)', color, { width, dash: 'dash' })] : [];
+    // thinner and paler than the line it goes on: a thick line's short dashes broke up on a steep turn and
+    // looked like a torn line (the user, 10.12.2026)
+    ? [jsSeries(usErpDates, usErpEstOnly(vals), 'estimated (Shiller not out yet)', color, { width: Math.max(1, width * 0.5), dash: 'dash', opacity: 0.6 })] : [];
   // one series as drawn: solid to Shiller's last month, dashed after it -- and one invisible
   // line over every month that alone answers the hover, so a month's hover shows that month
   // (the solid line has nothing there past Shiller's last month, and the unified hover fell
