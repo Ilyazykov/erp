@@ -174,12 +174,16 @@ function mpQuantile(sorted, q) {
 //   mix   -- each day's thresholds the median of the honest ones -- orig, cur, ter_b,
 //            qrt_b (the _a ones know the future): of four, the mean of the middle two
 //            (the user, 18.11.2026: quarters missed the sale at $110k, thirds bought too
-//            much in 2026, the original missed August 2023)
+//            much in 2026, the original missed August 2023); the green the median of three --
+//            orig, ter_b, qrt_b: orig and cur both have 1.2, and with ter_b's under it and
+//            qrt_b's over it the two 1.2s were the middle two, the green never moved since
+//            2018 (the user, 10.12.2026)
 function mpWithZones(rows, mode = mpZoneMode()) {
   if (mode === 'mix') {
-    const sets = ['orig', 'cur', 'ter_b', 'qrt_b'].map(m => mpWithZones(rows, m));
-    const med = vs => { const s = [...vs].sort((a, b) => a - b); return (s[1] + s[2]) / 2; };
-    return rows.map((r, i) => ({ ...r, red: med(sets.map(z => z[i].red)), green: med(sets.map(z => z[i].green)) }));
+    const [orig, cur, terB, qrtB] = ['orig', 'cur', 'ter_b', 'qrt_b'].map(m => mpWithZones(rows, m));
+    const med4 = vs => { const s = [...vs].sort((a, b) => a - b); return (s[1] + s[2]) / 2; };
+    const med3 = vs => [...vs].sort((a, b) => a - b)[1];
+    return rows.map((r, i) => ({ ...r, red: med4([orig, cur, terB, qrtB].map(z => z[i].red)), green: med3([orig, terB, qrtB].map(z => z[i].green)) }));
   }
   if (mode === 'orig') return rows.map(r => ({ ...r, red: 0.45, green: 1.2 }));
   if (mode === 'cur') return rows.map(r => ({ ...r, red: MP_AHR.red, green: MP_AHR.green }));
