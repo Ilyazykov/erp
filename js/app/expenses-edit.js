@@ -64,9 +64,10 @@ async function mpEditItems(src, xid) {
         ? `<br>Shared bill ${mpFormatCurrency(receipt.billTotal, receipt.currency || r.ccy, true)}: the rest paid by others, mine ${mpFormatCurrency(real.reduce((a, l) => a + Number(l.line_total), 0), receipt.currency || r.ccy, true)}` : ''}</p>
       <div style="overflow-x:auto"><table class="data-table"><thead><tr><th style="text-align:left">Item</th><th>Qty</th><th>Price</th><th>Line</th><th>USD</th><th style="text-align:left">Category</th><th style="text-align:left">Note</th></tr></thead>
         <tbody>${real.map(lineRow).join('')}${other ? lineRow(other) : ''}</tbody>
-        <tfoot><tr style="font-weight:600"><td style="text-align:left">Total</td><td></td><td></td>
-          <td>${mpFormatCurrency(receipt.lines.reduce((a, l) => a + Number(l.line_total), 0), receipt.currency || r.ccy, true)}</td>
-          <td>${usdOf(receipt.lines.reduce((a, l) => a + Number(l.line_total), 0))}</td><td></td><td></td></tr></tfoot></table></div>
+        <tfoot><tr style="font-weight:600">${['Total', '', '',
+          mpFormatCurrency(receipt.lines.reduce((a, l) => a + Number(l.line_total), 0), receipt.currency || r.ccy, true),
+          usdOf(receipt.lines.reduce((a, l) => a + Number(l.line_total), 0)), '', '']
+          .map((v, i) => `<td style="border-top:2px solid #8b949e${i === 0 ? ';text-align:left' : ''}">${v}</td>`).join('')}</tr></tfoot></table></div>
       <label>Receipt note <input name="rnote" value="${mpEscapeHtml(receipt.note || '')}" style="${MP_FIELD}"></label>`);
     form.closest('dialog').style.maxWidth = 'min(96vw,960px)';   // seven columns don't fit in 460px
     form.querySelector('[data-act=save]').textContent = 'Close';
