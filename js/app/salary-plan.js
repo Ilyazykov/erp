@@ -660,9 +660,14 @@ async function mpBuildCharts(baseIn, extra, draw, run, salary = 0, before = null
   //      bonds / deposits / liquid assets the rest in their current proportions;
   //   3: those four at chart 8's dollars, the emergency fund $10,000, gold 5%, crypto 5%.
   const GOLD_TARGET_PCT = 5;
-  // crypto: the AHR999 strategy's target for this month (mpCryptoPlan), 5% without its data
+  // crypto: the AHR999 strategy's target -- 5% (MP_AHR.target) in the red zone and the neutral one after it,
+  // whatever the share: over 5% the strategy keeps the share only so as not to buy, and the chart shows the
+  // crypto over its 5% (the user, 10.12.2026); in the green zone and the neutral one after it what the
+  // sales took it down to (mpCryptoPlan's target); 5% without its data
   const cryptoNow = types[MP_ASSET_CLASS_LABELS.crypto] || 0, total3Now = Object.values(types).reduce((s, v) => s + v, 0);
-  const CRYPTO_TARGET_PCT = mpCryptoPlan(total3Now > 0 ? cryptoNow / total3Now * 100 : 0)?.target ?? 5;
+  const cryptoPlan3 = mpCryptoPlan(total3Now > 0 ? cryptoNow / total3Now * 100 : 0);
+  const CRYPTO_TARGET_PCT = !cryptoPlan3 ? 5
+    : cryptoPlan3.zone === 'red' || cryptoPlan3.regime !== 'green' ? MP_AHR.target : cryptoPlan3.target;
   const total3 = Object.values(types).reduce((s, v) => s + v, 0);
   // The emergency fund's money (30.10.2026) is out of chart 9 and the group
   // its targets are split over: Revolut's funds (euro, then dollar, then pound) and TBC's savings in it
