@@ -860,12 +860,16 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
     };
     // a deal's price as the line has it: with the box, the face paid back before it added (a later buy got less face
     // for its money, not a cheaper bond) and in % of the face
-    const dealPxShown = d => { const px = dealPx(d); return px == null || !pctOn ? px : toPct(d.trade_date, px + (backOn(d.trade_date) ?? 0)); };
+    const dealPxShown = d => { if (rateNote) return priceOn(d.trade_date); const px = dealPx(d); return px == null || !pctOn ? px : toPct(d.trade_date, px + (backOn(d.trade_date) ?? 0)); };
     const markY = d => dealPxShown(d) ?? priceOn(d.trade_date);
     // a money-market fund's or a deposit's "buys" and "sales" are the money moved in and out of it
     // (a withdrawal to the account is no sale): none on its currency's rate
     const viaOn = dlg.querySelector('#mp_price_via').checked;
-    const shown = rateNote ? [] : deals.filter(d => d.trade_date >= from && (viaOn || !d.via));
+    // a deposit's or savings account's (its currency's rate on the chart): the money put in and taken out marked on
+    // the rate's line as a buy and a sale (the user, 10.12.2026: the deposit's opening wasn't), its interest not --
+    // the payouts' dots have it; a currency's own chart marks its exchanges (fxDeals) instead
+    const rateDeals = !!(rateNote && !opts.currency && moneyCcy);
+    const shown = rateDeals ? deals.filter(d => d.trade_date >= from && !d.interest) : rateNote ? [] : deals.filter(d => d.trade_date >= from && (viaOn || !d.via));
     const fmtM = v => (unit === 'USD' ? `$${v.toLocaleString('en-US', { maximumFractionDigits: v < 10 ? 4 : 2 })}` : `${v.toLocaleString('en-US', { maximumFractionDigits: v < 10 ? 4 : 2 })} ${unit}`);
     const fmt = pctOn ? v => `${v.toFixed(2)}%` : fmtM;
     // the line green when the period ended up, red when down (a broker app's way)
@@ -946,10 +950,12 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
             const px = dealPxShown(d), close = priceOn(d.trade_date);
             // (the close the last line: the first one the price alone)
             const head = px != null ? `<b>${side} at ${fmt(px)}</b><br>` : '';
-            const off = px != null && close > 0 ? `<br>${px >= close ? '+' : ''}${((px / close - 1) * 100).toFixed(1)}% vs the day's close ${fmt(close)}` : '';
+            const off = !rateNote && px != null && close > 0 ? `<br>${px >= close ? '+' : ''}${((px / close - 1) * 100).toFixed(1)}% vs the day's close ${fmt(close)}` : '';
             const fee = Number(d.fee_tax) || 0, feeCcy = String(d.fee_currency || d.currency || ccy).toUpperCase();
             const list = d.parts || (fee > 0 ? [`broker's fee: ${fee.toLocaleString('en-US', { maximumFractionDigits: 2 })} ${feeCcy}${d.n > 1 ? ` (${d.n} trades)` : ''}`] : []);
             const parts = d.n > 1 && d.parts ? '' : list.map(x => `<br>· ${x}`).join('');
+            // a deposit's money: how much went in or out, at the day's rate (no units of a paper)
+            if (rateDeals) return `<b>${side === 'buy' ? 'put in' : 'taken out'} ${dealMoney(d)}</b><br>at ${fmt(px)}<br>${d.account}${d.n > 1 ? ` (${d.n} moves)` : ''}`;
             return `${head}${px != null ? '' : `${side} `}${dealMoney(d)} for ${dealQty(d.quantity)} ${d.ticker || asset}<br>${d.account}${d.n > 1 ? ` (${d.n} trades)` : ''}${parts}${off}`;
           }), hovertemplate: '%{x}:<br>%{text}<extra></extra>' });
       }

@@ -115,8 +115,9 @@ async function mpLoadCryptoIndicators() {
     Object.assign(MP_FAIR_REFIT, { slope: Number(fit.slope), icpt: Number(fit.intercept), day: fit.day, days: fit.days_fitted });
     if (fit.red_threshold != null) MP_AHR_ZONES.refit.red = Number(fit.red_threshold);
   }
-  mpShowFairRefit();
   mpCryptoIndRaw = out.map(r => ({ day: r.day, btc: Number(r.btc_usd), dca: Number(r.dca200), fair: Number(r.fair_usd), ahr: Number(r.ahr999) }));
+  mpFitRefitGreen(mpCryptoIndRaw);
+  mpShowFairRefit();
   mpCryptoInd = mpCryptoWithFair(mpCryptoIndRaw);
   return mpCryptoInd;
 }
@@ -132,9 +133,21 @@ async function mpLoadCryptoIndicators() {
 const MP_FAIR_REFIT = { slope: 5.633, icpt: -16.3235, day: '2026-11-18', days: 5967 };
 function mpShowFairRefit() {
   const el = document.getElementById('cs_fair_refit_coef');
-  if (el) el.textContent = `${MP_FAIR_REFIT.slope.toFixed(3)} / ${MP_FAIR_REFIT.icpt.toFixed(2)}, красная < ${MP_AHR_ZONES.refit.red.toFixed(3)}; подгонка ${MP_FAIR_REFIT.day} по ${MP_FAIR_REFIT.days} дням`;
+  if (el) el.textContent = `${MP_FAIR_REFIT.slope.toFixed(3)} / ${MP_FAIR_REFIT.icpt.toFixed(2)}, красная < ${MP_AHR_ZONES.refit.red.toFixed(3)}, зелёная > ${MP_AHR_ZONES.refit.green.toFixed(3)}; подгонка ${MP_FAIR_REFIT.day} по ${MP_FAIR_REFIT.days} дням`;
 }
 const MP_GENESIS = Date.parse('2009-01-03T00:00:00Z');
+// The refit's green threshold the red one's way (the user, 10.12.2026): the level with the same share of days
+// above it as AHR999's own above 1.2, every stored day on the latest fit (the red: update-crypto-indicators,
+// crypto_fair_fit.red_threshold; the green here, the page has all it needs)
+function mpFitRefitGreen(raw) {
+  if (!raw.length) return;
+  const share = raw.filter(r => r.ahr > MP_AHR_ZONES.own.green).length / raw.length;
+  const refit = raw.map(r => {
+    const age = (Date.parse(r.day + 'T00:00:00Z') - MP_GENESIS) / 86400000;
+    return (r.btc / r.dca) * (r.btc / 10 ** (MP_FAIR_REFIT.slope * Math.log10(age) + MP_FAIR_REFIT.icpt));
+  }).filter(Number.isFinite).sort((a, b) => a - b);
+  if (refit.length) MP_AHR_ZONES.refit.green = mpQuantile(refit, 1 - share);
+}
 let mpCryptoIndRaw = null;
 // a: the latest coefficients for every day; b: each day its own, fitted on the prices
 // before it (the user's choice, 18.11.2026 -- an honest backtest); the red threshold is
@@ -149,14 +162,16 @@ function mpFairRefitOn() {
 // the zones' thresholds go with the fair price (the user, 18.11.2026): the refit index runs
 // ~1.2-1.27x higher, and 0.45 left it in the red on 10.5% of the days since 2015 instead of
 // 15.3% (September 2023's red was gone); 0.516 is the level with the same share of days as AHR999's own on its own
-// formula (crypto_indicators, 2015-04-05..2026-11-18) -- the red one only: the green stays at
-// 1.2, the wider green zones of the refit index (summer-autumn 2025, May-June 2024) suit the user
+// formula (crypto_indicators, 2015-04-05..2026-11-18); the green the same way since 10.12.2026
+// (mpFitRefitGreen; 1.2 until the page has the indicators) -- it stayed at 1.2 before, for
+// the refit index's wider green zones (summer-autumn 2025, May-June 2024)
 const MP_AHR_ZONES = { own: { red: 0.45, green: 1.2 }, refit: { red: 0.516, green: 1.2 } };
 function mpApplyAhrZones() { Object.assign(MP_AHR, MP_AHR_ZONES[mpFairRefitOn() ? 'refit' : 'own']); }
 // The zones' thresholds (the user, 18.11.2026), each day's on its row (r.red, r.green):
 //   orig  -- AHR999's own, 0.45 / 1.2;
 //   cur   -- 0.45 / 1.2, or with the whole-history fair price the red one moved to the
-//            same share of red days (crypto_fair_fit's red_threshold), the green 1.2;
+//            same share of red days (crypto_fair_fit's red_threshold), the green to the same
+//            share of green days (mpFitRefitGreen);
 //   ter_a -- thirds: a third of the days red, a third neutral, a third green -- the index's
 //            1/3 and 2/3 quantiles over every day there is (from 2015-04, crypto_indicators);
 //   ter_b -- the same thirds on each day over the days before it only (as one would have
