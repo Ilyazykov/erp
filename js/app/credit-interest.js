@@ -109,8 +109,8 @@ async function ciBalances(daily, comp) {
   const x = rows.map(r => r.day);
   const line = (name, y, color, extra = {}) => ({ x, y, name, type: 'scatter', mode: 'lines', line: { color, width: 2 },
     hovertemplate: `%{x|%d.%m.%Y}: %{y:,.0f} ₽<extra>${name}</extra>`, ...extra });
-  // "По банкам": card money split over the banks as the interest is (credit_interest_share): each
-  // bank's savings balance times card money / all savings, stacked; the layers add up to the blue line
+  // "По банкам": card money split over the banks (ciPlacedByBank), stacked; the layers add up to the
+  // blue line
   const box = document.getElementById('ci_by_bank');
   if (box && !box.dataset.wired) {
     box.dataset.wired = '1';
@@ -177,10 +177,17 @@ function ciPlacedByBank(rows) {
       bal.set(b, (bal.get(b) ?? 0) + moves[i].signed);
     }
     if (r.day < CI_FROM) continue;
-    const share = r.sav_rub > 0 ? r.placed_rub / r.sav_rub : 0;
-    for (const [b, v] of bal) {
+    // deposits take card money first, whole (a fixed sum, kept level); the rest is split over the
+    // savings accounts by their balances
+    const pos = [...bal].map(([b, v]) => [b, Math.max(0, v)]);
+    const dep = pos.filter(([b]) => b.endsWith(', вклад'));
+    const depSum = dep.reduce((a, [, v]) => a + v, 0);
+    const depShare = depSum > 0 ? Math.min(1, r.placed_rub / depSum) : 0;
+    const restSum = pos.reduce((a, [, v]) => a + v, 0) - depSum;
+    const restShare = restSum > 0 ? Math.max(0, r.placed_rub - depSum * depShare) / restSum : 0;
+    for (const [b, v] of pos) {
       if (!byBank.has(b)) byBank.set(b, new Map());
-      byBank.get(b).set(r.day, Math.max(0, v) * share);
+      byBank.get(b).set(r.day, v * (b.endsWith(', вклад') ? depShare : restShare));
     }
   }
   const banks = [...byBank.keys()].filter(b => [...byBank.get(b).values()].some(v => v >= 1))

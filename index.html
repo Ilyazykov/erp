@@ -287,7 +287,7 @@
     <div class="ci-tiles" id="ci_tiles"></div>
     <div class="section-title">Деньги с кредитки на накопительных</div>
     <p class="note">Переведённое с кредитки и ещё не погашенное, по дням.</p>
-    <label style="display:block;margin:4px 0" title="Доля кредитки в каждом банке = остаток в банке × с кредитки / накопительные всего"><input type="checkbox" id="ci_by_bank"> С кредитки по банкам</label>
+    <label style="display:block;margin:4px 0" title="Сначала весь вклад, остальное по накопительным пропорционально остаткам"><input type="checkbox" id="ci_by_bank"> С кредитки по банкам</label>
     <div id="plot_ci_balances" style="height:420px"></div>
     <div class="section-title">По месяцам и банкам</div>
     <p class="note">Проценты с денег кредитки за месяц, по банку; на столбцах — годовая ставка счёта, ниже нуля — подписка T-Bank Pro.</p>
@@ -670,7 +670,7 @@
 <script src="./js/app/price-chart.js?v=20261209a"></script>
 <script src="./js/app/account-transactions.js?v=20261201a"></script>
 <script src="./js/app/capital.js?v=20261127a"></script>
-<script src="./js/app/credit-interest.js?v=20261211a"></script>
+<script src="./js/app/credit-interest.js?v=20261211b"></script>
 <script src="./js/app/boot.js?v=20261204y"></script>
 <script type="module">
 import { RU_ACCOUNTS, FUND_INDEX_GROUPS, isRuInfra, netCreditIntoLiquid, periodIrr, portfolioCapital } from './js/lookthrough_treemap.js?v=20261209a';
