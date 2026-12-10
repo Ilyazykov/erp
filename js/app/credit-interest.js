@@ -108,7 +108,7 @@ async function ciBalances(daily, comp) {
   const rows = daily.map((r, i) => ({ ...r, k: comp[i].k })).filter(r => r.day >= CI_FROM);
   const x = rows.map(r => r.day);
   const line = (name, y, color, extra = {}) => ({ x, y, name, type: 'scatter', mode: 'lines', line: { color, width: 2 },
-    hovertemplate: `%{y:,.0f} ₽<extra>${name}</extra>`, ...extra });
+    hovertemplate: `%{x|%d.%m.%Y}: %{y:,.0f} ₽<extra>${name}</extra>`, ...extra });
   // "По банкам": card money split over the banks as the interest is (credit_interest_share): each
   // bank's savings balance times card money / all savings, stacked; the layers add up to the blue line
   const box = document.getElementById('ci_by_bank');
@@ -126,7 +126,44 @@ async function ciBalances(daily, comp) {
     line('накопительные всего', rows.map(r => r.sav_rub), '#d29922'),
     line('плюс заработанное со сложным процентом', rows.map(r => r.placed_rub + r.k), '#3dd68c', { opacity: 0.5, line: { color: '#3dd68c', width: 1 } }),
     ...placed,
-  ], ciLayout({ xaxis: Object.assign({}, LAYOUT_BASE.xaxis, { type: 'date', tickformat: '%m.%Y', dtick: 'M1', range: ciRange() }) }), CONFIG);
+  ], ciLayout({ hovermode: 'closest', xaxis: Object.assign({}, LAYOUT_BASE.xaxis, { type: 'date', tickformat: '%m.%Y', dtick: 'M1', range: ciRange() }) }), CONFIG);
+  ciHoverOne(document.getElementById('plot_ci_balances'));
+}
+
+// One hover label: the line under the cursor (within 6 px), else the layer the cursor is in, else
+// the nearest line. Plotly's own hover is stopped before it reaches the plot: inside a filled layer
+// it'd pick the nearest edge, often the layer's neighbour.
+function ciHoverOne(gd) {
+  if (!gd || gd.dataset.hoverOne) return;
+  gd.dataset.hoverOne = '1';
+  gd.addEventListener('mousemove', e => {
+    const fl = gd._fullLayout;
+    if (!fl || !gd.data?.length || !e.target.closest?.('.nsewdrag')) return;
+    e.stopPropagation();
+    const xa = fl.xaxis, ya = fl.yaxis, box = gd.getBoundingClientRect();
+    const px = e.clientX - box.left - xa._offset, py = e.clientY - box.top - ya._offset;
+    const xs = gd.data[0].x;
+    const t = xa.p2c(px);
+    let i = 0;
+    for (let j = 1; j < xs.length; j++) if (Math.abs(Date.parse(xs[j]) - t) < Math.abs(Date.parse(xs[i]) - t)) i = j;
+    const lines = [], layers = [];
+    gd.data.forEach((tr, n) => { if (tr.visible !== 'legendonly') (tr.stackgroup ? layers : lines).push(n); });
+    const dist = n => Math.abs(ya.c2p(gd.data[n].y[i]) - py);
+    const near = lines.reduce((a, n) => (a == null || dist(n) < dist(a) ? n : a), null);
+    let pick = near != null && dist(near) <= 6 ? near : null;
+    if (pick == null) {
+      const v = ya.p2c(py);
+      let acc = 0;
+      for (const n of layers) {
+        const h = gd.data[n].y[i] ?? 0;
+        if (h > 0 && v >= acc && v < acc + h) { pick = n; break; }
+        acc += h;
+      }
+    }
+    if (pick == null) pick = near;
+    if (pick == null) return;
+    Plotly.Fx.hover(gd, [{ curveNumber: pick, pointNumber: i }]);
+  }, true);
 }
 
 function ciPlacedByBank(rows) {
@@ -152,7 +189,7 @@ function ciPlacedByBank(rows) {
   return banks.map(b => ({
     x: rows.map(r => r.day), y: rows.map(r => Math.round(byBank.get(b).get(r.day) ?? 0)), name: b,
     type: 'scatter', mode: 'lines', stackgroup: 'placed', line: { color: '#0d1117', width: 1 }, fillcolor: `${ciColor(b)}99`,
-    hovertemplate: `%{y:,.0f} ₽<extra>с кредитки: ${b}</extra>`,
+    hovertemplate: `%{x|%d.%m.%Y}: %{y:,.0f} ₽<extra>с кредитки: ${b}</extra>`,
   }));
 }
 
