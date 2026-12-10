@@ -16,9 +16,9 @@ async function mpRenderCreditInterest() {
   const status = document.getElementById('ci_status');
   if (!mpCiData) {
     status.textContent = 'Считаю…';
-    const [daily, byBank, transfers, fees] = await Promise.all(['credit_interest_daily', 'credit_interest_by_bank', 'credit_interest_transfers', 'credit_interest_fees']
+    const [daily, byBank, transfers, fees, savings] = await Promise.all(['credit_interest_daily', 'credit_interest_by_bank', 'credit_interest_transfers', 'credit_interest_fees', 'credit_interest_savings']
       .map(f => sb.rpc(f)));
-    const error = daily.error || byBank.error || transfers.error || fees.error;
+    const error = daily.error || byBank.error || transfers.error || fees.error || savings.error;
     if (error) { status.textContent = error.message; return; }
     const num = (r, keys) => { for (const k of keys) r[k] = r[k] == null ? null : Number(r[k]); return r; };
     mpCiData = {
@@ -27,6 +27,7 @@ async function mpRenderCreditInterest() {
       transfers: transfers.data.map(r => num(r, ['amount'])),
       // the T-Bank Pro subscription, taken off the earnings (migration 308)
       fees: fees.data.map(r => num(r, ['amount'])),
+      savings: savings.data.map(r => num(r, ['signed'])),
     };
   }
   if (!mpCiData.daily.length) { status.textContent = 'Нет данных.'; return; }
@@ -108,12 +109,51 @@ async function ciBalances(daily, comp) {
   const x = rows.map(r => r.day);
   const line = (name, y, color, extra = {}) => ({ x, y, name, type: 'scatter', mode: 'lines', line: { color, width: 2 },
     hovertemplate: `%{y:,.0f} ₽<extra>${name}</extra>`, ...extra });
+  // "По банкам": card money split over the banks as the interest is (credit_interest_share): each
+  // bank's savings balance times card money / all savings, stacked; the layers add up to the blue line
+  const box = document.getElementById('ci_by_bank');
+  if (box && !box.dataset.wired) {
+    box.dataset.wired = '1';
+    try { box.checked = localStorage.getItem('mp_ci_by_bank') === '1'; } catch { /* no storage */ }
+    box.addEventListener('change', () => {
+      try { localStorage.setItem('mp_ci_by_bank', box.checked ? '1' : '0'); } catch { /* no storage */ }
+      ciBalances(mpCiData.daily, ciCompound(mpCiData.daily, mpCiData.fees));
+    });
+  }
+  const placed = box?.checked ? ciPlacedByBank(rows) : [line('с кредитки на накопительных', rows.map(r => r.placed_rub), '#58a6ff')];
   await Plotly.react('plot_ci_balances', [
     line('долг по кредиткам', rows.map(r => r.debt_rub), '#8b949e'),
     line('накопительные всего', rows.map(r => r.sav_rub), '#d29922'),
     line('плюс заработанное со сложным процентом', rows.map(r => r.placed_rub + r.k), '#3dd68c', { opacity: 0.5, line: { color: '#3dd68c', width: 1 } }),
-    line('с кредитки на накопительных', rows.map(r => r.placed_rub), '#58a6ff'),
+    ...placed,
   ], ciLayout({ xaxis: Object.assign({}, LAYOUT_BASE.xaxis, { type: 'date', tickformat: '%m.%Y', dtick: 'M1', range: ciRange() }) }), CONFIG);
+}
+
+function ciPlacedByBank(rows) {
+  const moves = [...mpCiData.savings].sort((a, b) => (a.trade_date < b.trade_date ? -1 : 1));
+  const bal = new Map();
+  const byBank = new Map();
+  let i = 0;
+  for (const r of mpCiData.daily) {
+    for (; i < moves.length && moves[i].trade_date <= r.day; i++) {
+      const b = moves[i].label.split(',')[0];
+      bal.set(b, (bal.get(b) ?? 0) + moves[i].signed);
+    }
+    if (r.day < CI_FROM) continue;
+    const share = r.sav_rub > 0 ? r.placed_rub / r.sav_rub : 0;
+    for (const [b, v] of bal) {
+      if (!byBank.has(b)) byBank.set(b, new Map());
+      byBank.get(b).set(r.day, Math.max(0, v) * share);
+    }
+  }
+  const order = [...new Set(CI_BANKS.map(b => b.split(',')[0]))];
+  const banks = [...byBank.keys()].filter(b => [...byBank.get(b).values()].some(v => v >= 1))
+    .sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99));
+  return banks.map(b => ({
+    x: rows.map(r => r.day), y: rows.map(r => Math.round(byBank.get(b).get(r.day) ?? 0)), name: b,
+    type: 'scatter', mode: 'lines', stackgroup: 'placed', line: { color: ciColor(b), width: 0.5 }, fillcolor: `${ciColor(b)}99`,
+    hovertemplate: `%{y:,.0f} ₽<extra>с кредитки: ${b}</extra>`,
+  }));
 }
 
 async function ciCumulative(comp) {
