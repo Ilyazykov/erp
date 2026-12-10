@@ -122,9 +122,17 @@ async function ciCumulative(comp) {
 async function ciMonthly(byBank, fees) {
   const rows = byBank.filter(r => r.month >= CI_FROM.slice(0, 7));
   const feeMonth = new Map();
-  // a payment in a month's last 5 days pays for the next month (30.09.2026 -> October)
-  const paysFor = day => { const t = new Date(`${day}T00:00:00Z`); t.setUTCDate(t.getUTCDate() + 5); return t.toISOString().slice(0, 7); };
-  for (const f of fees) if (f.day >= CI_FROM) feeMonth.set(paysFor(f.day), (feeMonth.get(paysFor(f.day)) ?? 0) + f.amount);
+  // each payment pays for the month from its day (05.05 -> 05.05-04.06): split over the months by days
+  for (const f of fees) {
+    if (f.day < CI_FROM) continue;
+    const from = new Date(`${f.day}T00:00:00Z`), to = new Date(from);
+    to.setUTCMonth(to.getUTCMonth() + 1);
+    const n = Math.round((to - from) / 86400000);
+    for (let i = 0; i < n; i++) {
+      const mo = new Date(from.getTime() + i * 86400000).toISOString().slice(0, 7);
+      feeMonth.set(mo, (feeMonth.get(mo) ?? 0) + f.amount / n);
+    }
+  }
   const months = [...new Set([...rows.filter(r => r.int_credit > 0).map(r => r.month), ...feeMonth.keys()])].sort();
   const present = [...new Set(rows.map(r => r.bank))];
   const banks = [...CI_BANKS.filter(b => present.includes(b)), ...present.filter(b => !CI_BANKS.includes(b))];
