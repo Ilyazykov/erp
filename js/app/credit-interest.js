@@ -230,7 +230,7 @@ function ciPlacedByBank(rows) {
 // Banks paying interest every day, on the day before's balance: the rate read off each payment
 // (amount × 365 / that balance) and set on that day before. A stretch keeps its rate until a payment differs by 0.2 points or
 // more; days without payments keep the last rate. [from, to] index the days x.
-const CI_RATE_ZONES = ['Ozon Bank'];
+const CI_RATE_ZONES = ['Ozon Bank', 'Yandex Bank'];
 const ciPct = r => `${r.toLocaleString('ru-RU', { maximumFractionDigits: 1 })}%`;
 function ciRateZones(label, x) {
   const t = mpCiData.savings.filter(m => m.label === label).sort((a, b) => (a.trade_date < b.trade_date ? -1 : 1));
