@@ -182,7 +182,9 @@ function ciHoverOne(gd) {
   });
 }
 
-function ciPlacedByBank(rows) {
+// Card money on each savings account by day (from CI_FROM): deposits take it first, whole (a fixed
+// sum, kept level); the rest is split over the savings accounts by their balances.
+function ciCardByBank() {
   const moves = [...mpCiData.savings].sort((a, b) => (a.trade_date < b.trade_date ? -1 : 1));
   const bal = new Map();
   const byBank = new Map();
@@ -193,8 +195,6 @@ function ciPlacedByBank(rows) {
       bal.set(b, (bal.get(b) ?? 0) + moves[i].signed);
     }
     if (r.day < CI_FROM) continue;
-    // deposits take card money first, whole (a fixed sum, kept level); the rest is split over the
-    // savings accounts by their balances
     const pos = [...bal].map(([b, v]) => [b, Math.max(0, v)]);
     const dep = pos.filter(([b]) => b.endsWith(', вклад'));
     const depSum = dep.reduce((a, [, v]) => a + v, 0);
@@ -206,6 +206,11 @@ function ciPlacedByBank(rows) {
       byBank.get(b).set(r.day, v * (b.endsWith(', вклад') ? depShare : restShare));
     }
   }
+  return byBank;
+}
+
+function ciPlacedByBank(rows) {
+  const byBank = ciCardByBank();
   const banks = [...byBank.keys()].filter(b => [...byBank.get(b).values()].some(v => v >= 1))
     .sort((a, b) => (CI_BANKS.indexOf(a) + 1 || 99) - (CI_BANKS.indexOf(b) + 1 || 99));
   // a bank's deposit shares its savings account's color; a dark edge parts the layers, as in the bars.
@@ -336,22 +341,55 @@ async function ciMonthly(byBank, fees) {
   const net = !!box?.checked;
   const monthTotal = new Map(months.map(m => [m, rows.filter(r => r.month === m && r.int_credit > 0).reduce((a, r) => a + r.int_credit, 0)]));
   const keep = m => (net && monthTotal.get(m) > 0 ? 1 - (feeMonth.get(m) ?? 0) / monthTotal.get(m) : 1);
-  const traces = banks.map(b => {
-    const cells = months.map(m => cell(m, b));
+  // A bank's month cut by its rate stretches (ciRateZones), in date order: the month's interest split
+  // over them by card money × rate, day by day. Only the split is worked out; the month's sum stays
+  // the reported one. A month with no card money on the layer keeps one part, at the month's rate.
+  const days = mpCiData.daily.filter(r => r.day >= CI_FROM).map(r => r.day);
+  const card = ciCardByBank();
+  const partsOf = new Map(banks.map(b => {
+    const zones = ciRateZones(b, days);
+    const by = new Map();
+    for (const z of zones) {
+      for (let i = z.from; i <= z.to; i++) {
+        const m = days[i].slice(0, 7);
+        if (!by.has(m)) by.set(m, []);
+        const parts = by.get(m);
+        let part = parts.find(p => p.zone === z);
+        if (!part) { part = { zone: z, rate: z.rate, w: 0 }; parts.push(part); }
+        part.w += (card.get(b)?.get(days[i]) ?? 0) * (z.rate ?? 1);
+      }
+    }
+    return [b, by];
+  }));
+  const parts = (b, m) => {
+    const c = cell(m, b);
+    if (!(c?.int_credit > 0)) return [];
+    const ps = (partsOf.get(b).get(m) ?? []).filter(p => p.w > 0);
+    const w = ps.reduce((a, p) => a + p.w, 0);
+    if (!w) return [{ v: c.int_credit, rate: c.rate_pct }];
+    return ps.map(p => ({ v: c.int_credit * p.w / w, rate: p.rate ?? c.rate_pct }));
+  };
+  const traces = [];
+  for (const b of banks) {
     const color = ciColor(b);
-    return {
-      x, y: cells.map((c, i) => (c?.int_credit ?? 0) * keep(months[i])), name: b, type: 'bar', marker: { color, line: { color: '#0d1117', width: 1 } },
-      // the bank's annual rate that month inside its part of the bar, where it fits
-      text: cells.map(c => (c?.int_credit > 0 && c.rate_pct != null ? pct(c.rate_pct) : '')),
-      textposition: 'inside', insidetextanchor: 'middle',
-      textfont: { color: d3Lightness(color) > 0.7 ? '#0d1117' : '#fff' },
-      customdata: cells.map((c, i) => (c?.rate_pct != null ? `, ${pct(c.rate_pct)} годовых` : '')
-        + (keep(months[i]) !== 1 && c?.int_credit > 0 ? ` (до подписки ${Math.round(c.int_credit).toLocaleString('ru-RU')} ₽)` : '')),
-      hovertemplate: `%{y:,.0f} ₽%{customdata}<extra>${b}</extra>`,
-      showlegend: !b.includes(',') || b === banks.find(o => o.split(',')[0] === b.split(',')[0]),
-      legendgroup: b.split(',')[0],
-    };
-  });
+    const cut = months.map(m => parts(b, m));
+    const n = Math.max(1, ...cut.map(c => c.length));
+    for (let k = 0; k < n; k++) {
+      const ps = cut.map(c => c[k]);
+      traces.push({
+        x, y: ps.map((p, i) => (p?.v ?? 0) * keep(months[i])), name: b, type: 'bar', marker: { color, line: { color: '#0d1117', width: 1 } },
+        // the annual rate inside its part of the bar, where it fits
+        text: ps.map(p => (p?.rate != null ? pct(p.rate) : '')),
+        textposition: 'inside', insidetextanchor: 'middle',
+        textfont: { color: d3Lightness(color) > 0.7 ? '#0d1117' : '#fff' },
+        customdata: ps.map((p, i) => (p?.rate != null ? `, ${pct(p.rate)} годовых` : '')
+          + (keep(months[i]) !== 1 && p?.v > 0 ? ` (до подписки ${Math.round(p.v).toLocaleString('ru-RU')} ₽)` : '')),
+        hovertemplate: `%{y:,.0f} ₽%{customdata}<extra>${b}</extra>`,
+        showlegend: k === 0 && (!b.includes(',') || b === banks.find(o => o.split(',')[0] === b.split(',')[0])),
+        legendgroup: b.split(',')[0],
+      });
+    }
+  }
   // one legend entry a bank: its first part named by the bank alone
   for (const t of traces) if (t.showlegend) t.name = t.name.split(',')[0];
   // the Pro subscription below zero
