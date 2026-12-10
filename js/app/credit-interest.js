@@ -16,9 +16,10 @@ async function mpRenderCreditInterest() {
   const status = document.getElementById('ci_status');
   if (!mpCiData) {
     status.textContent = 'Считаю…';
-    const [daily, byBank, transfers, fees, savings] = await Promise.all(['credit_interest_daily', 'credit_interest_by_bank', 'credit_interest_transfers', 'credit_interest_fees', 'credit_interest_savings']
-      .map(f => sb.rpc(f)));
-    const error = daily.error || byBank.error || transfers.error || fees.error || savings.error;
+    const [daily, byBank, transfers, fees, savings, rates] = await Promise.all([
+      ...['credit_interest_daily', 'credit_interest_by_bank', 'credit_interest_transfers', 'credit_interest_fees', 'credit_interest_savings'].map(f => sb.rpc(f)),
+      sb.from('savings_rates').select('ticker, rate, valid_from')]);
+    const error = daily.error || byBank.error || transfers.error || fees.error || savings.error || rates.error;
     if (error) { status.textContent = error.message; return; }
     const num = (r, keys) => { for (const k of keys) r[k] = r[k] == null ? null : Number(r[k]); return r; };
     mpCiData = {
@@ -28,6 +29,8 @@ async function mpRenderCreditInterest() {
       // the T-Bank Pro subscription, taken off the earnings (migration 308)
       fees: fees.data.map(r => num(r, ['amount'])),
       savings: savings.data.map(r => num(r, ['signed'])),
+      // the rates the banks set, where known (savings_rates): they come before rates worked out
+      rates: rates.data.filter(r => r.rate != null).map(r => num(r, ['rate'])),
     };
   }
   if (!mpCiData.daily.length) { status.textContent = 'Нет данных.'; return; }
@@ -239,7 +242,8 @@ function ciPlacedByBank(rows) {
   return { traces, notes };
 }
 
-// A layer's rate by day. Banks paying interest every day, on the day before's balance: the rate read
+// A layer's rate by day. A rate set in savings_rates for the layer's account comes first, from its
+// valid_from on. Otherwise, banks paying interest every day, on the day before's balance: the rate read
 // off each payment (amount × 365 / that balance) and set on that day before. The rest (monthly
 // payouts, deposits): the month's rate from credit_interest_by_bank. A stretch keeps its rate until
 // a day's rate differs by 0.2 points or more; days with no rate keep the last one. [from, to] index
@@ -248,7 +252,14 @@ const CI_DAILY_RATE = ['Ozon Bank', 'Yandex Bank'];
 const ciPct = r => `${r.toLocaleString('ru-RU', { maximumFractionDigits: 1 })}%`;
 function ciRateZones(label, x) {
   const rateOn = new Map();
-  if (CI_DAILY_RATE.includes(label)) {
+  const tickers = new Set(mpCiData.savings.filter(m => m.label === label).map(m => m.ticker));
+  const set = mpCiData.rates.filter(r => tickers.has(r.ticker)).sort((a, b) => (a.valid_from < b.valid_from ? -1 : 1));
+  if (set.length) {
+    for (const d of x) {
+      const r = set.filter(o => o.valid_from <= d).pop();
+      if (r) rateOn.set(d, r.rate);
+    }
+  } else if (CI_DAILY_RATE.includes(label)) {
     const t = mpCiData.savings.filter(m => m.label === label).sort((a, b) => (a.trade_date < b.trade_date ? -1 : 1));
     let bal = 0, j = 0;
     const days = [...new Set(t.filter(m => m.is_int).map(m => m.trade_date))].sort();
