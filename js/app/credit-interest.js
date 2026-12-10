@@ -208,11 +208,17 @@ function ciPlacedByBank(rows) {
         hovertemplate: `с кредитки: ${b}${z.rate != null ? `, ${ciPct(z.rate)}` : ''}<br>%{x|%d.%m.%Y}: %{y:,.0f} ₽<extra></extra>`,
       });
       if (z.rate == null) return;
-      // the label at the zone's widest day
-      let at = z.from;
-      for (let i = z.from; i <= z.to; i++) if (v[i] > v[at]) at = i;
-      if (v[at] >= 15000 && z.to - z.from >= 6) {
-        notes.push({ x: x[Math.round((z.from + z.to) / 2)], y: below[at] + v[at] / 2, text: ciPct(z.rate), showarrow: false,
+      // the label in the middle of the zone's longest unbroken stretch of 15 000 ₽ or more, at the
+      // half height of the layer that day
+      let best = null, start = null;
+      for (let i = z.from; i <= z.to + 1; i++) {
+        if (i <= z.to && v[i] >= 15000) { if (start == null) start = i; continue; }
+        if (start != null && (!best || i - start > best[1] - best[0])) best = [start, i - 1];
+        start = null;
+      }
+      if (best && best[1] - best[0] >= 6) {
+        const at = Math.round((best[0] + best[1]) / 2);
+        notes.push({ x: x[at], y: below[at] + v[at] / 2, text: ciPct(z.rate), showarrow: false,
           font: { color: '#e6edf3', size: 11 } });
       }
     });
