@@ -84,6 +84,15 @@ function ciTiles(daily, comp) {
   }));
 }
 
+// the days the balances and the monthly bars cover, the same for both (one above the other):
+// from the first month's start to the end of the last month with data
+function ciRange() {
+  const last = mpCiData.daily[mpCiData.daily.length - 1].day;
+  const end = new Date(`${last.slice(0, 7)}-01T00:00:00Z`);
+  end.setUTCMonth(end.getUTCMonth() + 1);
+  return [`${CI_FROM.slice(0, 7)}-01`, end.toISOString().slice(0, 10)];
+}
+
 function ciLayout(extra = {}) {
   return Object.assign({}, LAYOUT_BASE, {
     xaxis: Object.assign({}, LAYOUT_BASE.xaxis, { type: 'date', tickformat: '%m.%Y', dtick: 'M1' }),
@@ -104,7 +113,7 @@ async function ciBalances(daily, comp) {
     line('накопительные всего', rows.map(r => r.sav_rub), '#d29922'),
     line('плюс заработанное со сложным процентом', rows.map(r => r.placed_rub + r.k), '#3dd68c', { opacity: 0.5, line: { color: '#3dd68c', width: 1 } }),
     line('с кредитки на накопительных', rows.map(r => r.placed_rub), '#58a6ff'),
-  ], ciLayout(), CONFIG);
+  ], ciLayout({ xaxis: Object.assign({}, LAYOUT_BASE.xaxis, { type: 'date', tickformat: '%m.%Y', dtick: 'M1', range: ciRange() }) }), CONFIG);
 }
 
 async function ciCumulative(comp) {
@@ -179,7 +188,7 @@ async function ciMonthly(byBank, fees) {
   }
   await Plotly.react('plot_ci_monthly', traces, ciLayout({
     barmode: 'relative', uniformtext: { mode: 'hide', minsize: 10 },
-    xaxis: Object.assign({}, LAYOUT_BASE.xaxis, { type: 'date', tickformat: '%m.%y', dtick: 'M1', tickangle: 0 }),
+    xaxis: Object.assign({}, LAYOUT_BASE.xaxis, { type: 'date', tickformat: '%m.%Y', dtick: 'M1', range: ciRange() }),
   }), CONFIG);
 }
 
