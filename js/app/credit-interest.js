@@ -218,6 +218,9 @@ function ciPlacedByBank(rows) {
   const x = rows.map(r => r.day);
   const traces = [], notes = [];
   const below = x.map(() => 0);
+  const span = (Date.parse(ciRange()[1]) - Date.parse(ciRange()[0])) / 86400000;
+  const width = (document.getElementById('plot_ci_balances')?.offsetWidth || 1000) - 90;
+  const half = Math.max(1, Math.ceil(25 / (width / span)));
   for (const b of banks) {
     const v = x.map(d => Math.round(byBank.get(b).get(d) ?? 0));
     const zones = ciRateZones(b, x);
@@ -228,18 +231,24 @@ function ciPlacedByBank(rows) {
         meta: `с кредитки: ${b}${z.rate != null ? `, ${ciPct(z.rate)}` : ''}`, hoverinfo: 'none',
       });
       if (z.rate == null) return;
-      // the label in the middle of the zone's longest unbroken stretch of 15 000 ₽ or more, at the
-      // half height of the layer that day
-      let best = null, start = null;
-      for (let i = z.from; i <= z.to + 1; i++) {
-        if (i <= z.to && v[i] >= 15000) { if (start == null) start = i; continue; }
-        if (start != null && (!best || i - start > best[1] - best[0])) best = [start, i - 1];
-        start = null;
+      // the label where the layer is thickest across the label's whole width (about 50 px, in days
+      // from the chart's width), at the middle of that band; none where it's under 15 000 ₽ thick
+      // (of the days within 10% of the thickest, the middle of their longest run)
+      const fit = [];
+      for (let i = z.from + half; i <= z.to - half; i++) {
+        let lo = -Infinity, hi = Infinity;
+        for (let j = i - half; j <= i + half; j++) { lo = Math.max(lo, below[j]); hi = Math.min(hi, below[j] + v[j]); }
+        fit.push({ i, gap: hi - lo, y: (lo + hi) / 2 });
       }
-      if (best && best[1] - best[0] >= 6) {
-        const at = Math.round((best[0] + best[1]) / 2);
-        notes.push({ x: x[at], y: below[at] + v[at] / 2, text: ciPct(z.rate), showarrow: false,
-          font: { color: '#e6edf3', size: 11 } });
+      const top = Math.max(0, ...fit.map(f => f.gap));
+      let run = [], cur = [];
+      for (const f of fit) {
+        if (f.gap >= top * 0.9) cur.push(f); else cur = [];
+        if (cur.length > run.length) run = [...cur];
+      }
+      const best = run[Math.floor((run.length - 1) / 2)];
+      if (best && best.gap >= 15000) {
+        notes.push({ x: x[best.i], y: best.y, text: ciPct(z.rate), showarrow: false, font: { color: '#e6edf3', size: 11 } });
       }
     });
     v.forEach((y, i) => { below[i] += y; });
