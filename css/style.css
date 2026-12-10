@@ -162,3 +162,10 @@
   .qs-sec .qs-ring ul, .qs-sec .qs-h { display: none; }
   .qs-sec .qs-ring svg { width: 180px; }
   @media (max-width: 760px) { .qs-sec { grid-template-columns: 1fr; } .qs-sec .qs-ring { justify-self: center; } }
+
+  /* Credit interest tab: the totals as tiles */
+  .ci-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 8px 0 4px; }
+  .ci-tile { background: #13191f; border: 1px solid #1e2830; border-radius: 8px; padding: 12px 14px; }
+  .ci-tile .ci-v { font-size: 1.4rem; color: #e6edf3; font-variant-numeric: tabular-nums; margin: 4px 0; }
+  .ci-tile .ci-l { font-size: 0.78rem; color: #6a7381; }
+  .ci-transfers td:nth-child(3), .ci-transfers th:nth-child(3) { text-align: left; }

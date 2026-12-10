@@ -252,6 +252,7 @@ function showTab(id) {
   if (id === 'quality') mpRenderQuality();
   if (id === 'maturities' && mpIsSignedIn) mpRenderMaturities();
   if (id === 'invested' && mpIsSignedIn) mpRenderInvested();
+  if (id === 'creditint' && mpIsSignedIn) mpRenderCreditInterest();
   if (id === 'expenses' && mpIsSignedIn) mpRenderExpenses();
   if (id === 'products' && mpIsSignedIn) { mpRenderProductList(); mpRenderApplePurchases(); }
   if (DATA && !rendered[id]) {

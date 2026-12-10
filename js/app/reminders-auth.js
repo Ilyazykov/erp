@@ -372,7 +372,7 @@ async function mpDepositEndReminders() {
 
 let mpStartTabCounted = false;
 // Every tab's two panes: the one for the signed in, the one asking to sign in
-const MP_AUTH_PANES = ['mp', 'auto', 'crypto', 'lookthrough', 'charts', 'capital', 'capitalbrokers', 'invested', 'expenses', 'products'];
+const MP_AUTH_PANES = ['mp', 'auto', 'crypto', 'lookthrough', 'charts', 'capital', 'capitalbrokers', 'invested', 'ci', 'expenses', 'products'];
 function mpShowSignedIn(signedIn) {
   for (const p of MP_AUTH_PANES) {
     document.getElementById(`${p}_signed_out`).style.display = signedIn ? 'none' : '';
@@ -413,6 +413,7 @@ function mpUpdateAuthUi(session) {
     if (document.getElementById('capital').classList.contains('active')) mpRenderCapital();
     if (document.getElementById('capitalbrokers').classList.contains('active')) mpRenderCapitalBrokers();
     if (document.getElementById('invested').classList.contains('active')) mpRenderInvested();
+    if (document.getElementById('creditint').classList.contains('active')) mpRenderCreditInterest();
   } else {
     btn.textContent = 'Sign in with Google';
     document.getElementById('card_reminders').innerHTML = '';
@@ -427,6 +428,8 @@ function mpUpdateAuthUi(session) {
     mpCapitalRows = null;
     mpCapitalTypeRows = null;
     mpInvestedRows = null;
+    mpCiData = null;
+    ['plot_ci_balances', 'plot_ci_cumulative', 'plot_ci_monthly'].forEach(id => Plotly.purge(id));
     mpInvestedAssetsKey = '';
     Plotly.purge('plot_capital');
     Plotly.purge('plot_capital_types');

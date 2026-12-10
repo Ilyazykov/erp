@@ -6,7 +6,7 @@
 <title>ERP Portfolio Valuation</title>
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<link rel="stylesheet" href="./css/style.css?v=20261204c">
+<link rel="stylesheet" href="./css/style.css?v=20261210a">
 </head>
 <body>
 <h1>ERP Portfolio Valuation</h1>
@@ -26,6 +26,7 @@
   <div class="tab" data-tab="capital">Capital</div>
   <div class="tab" data-tab="capitalbrokers">Capital by broker</div>
   <div class="tab" data-tab="invested">Invested vs earned</div>
+  <div class="tab" data-tab="creditint">Credit interest</div>
   <div class="tab" data-tab="expenses">Expenses</div>
   <div class="tab" data-tab="products">Products</div>
   <div class="tab" data-tab="sigmoid">USD/RUB → CNY Weight (current + 5Y)</div>
@@ -274,6 +275,28 @@
     </div>
     <div id="invested_by_status" class="empty-note"></div>
     <div id="plot_invested_assets" style="height:400px"></div>
+  </div>
+</div>
+
+<div id="creditint" class="chart-wrap">
+  <div id="ci_signed_out" class="empty-note">Sign in with Google (top of page) to see interest on credit-card money.</div>
+  <div id="ci_signed_in" style="display:none">
+    <div class="section-title">Проценты на деньгах с кредитки</div>
+    <p class="note">Сколько принесли деньги с кредиток, пока лежали на накопительных.</p>
+    <p class="empty-note" id="ci_status"></p>
+    <div class="ci-tiles" id="ci_tiles"></div>
+    <div class="section-title">Деньги с кредитки на накопительных</div>
+    <p class="note">Переведённое с кредитки и ещё не погашенное, по дням.</p>
+    <div id="plot_ci_balances" style="height:420px"></div>
+    <div class="section-title">Как копились проценты</div>
+    <p class="note">Проценты с денег кредитки нарастающим итогом, по дням выплат. Серая — если выплаченное тоже приносило проценты, пока лежало на накопительных.</p>
+    <div id="plot_ci_cumulative" style="height:360px"></div>
+    <div class="section-title">По месяцам и банкам</div>
+    <p class="note">Проценты с денег кредитки за месяц, по банку; на столбцах — годовая ставка счёта.</p>
+    <div id="plot_ci_monthly" style="height:380px"></div>
+    <div class="section-title">Переводы с кредитки T-Bank</div>
+    <p class="note">Куда пришли деньги после перевода с кредитки.</p>
+    <table class="data-table ci-transfers"><thead><tr><th>Дата</th><th>Сумма</th><th>Куда пришло</th></tr></thead><tbody id="ci_transfers"></tbody></table>
   </div>
 </div>
 
@@ -626,7 +649,7 @@
 </div>
 
 <script src="./js/app/common.js?v=20261121b"></script>
-<script src="./js/app/valuation.js?v=20261205a"></script>
+<script src="./js/app/valuation.js?v=20261210a"></script>
 <script src="./js/app/quality.js?v=20261205b"></script>
 <script src="./js/app/portfolio-import.js?v=20261202e"></script>
 <script src="./js/app/exports.js?v=20261124a"></script>
@@ -637,7 +660,7 @@
 <script src="./js/app/salary-plan.js?v=20261127d"></script>
 <script src="./js/app/portfolio-pies.js?v=20261204y"></script>
 <script src="./js/app/automation.js?v=20261121b"></script>
-<script src="./js/app/reminders-auth.js?v=20261201b"></script>
+<script src="./js/app/reminders-auth.js?v=20261210a"></script>
 <script src="./js/app/expenses-data.js?v=20261208f"></script>
 <script src="./js/app/expenses-edit.js?v=20261208l"></script>
 <script src="./js/app/expenses-render.js?v=20261201a"></script>
@@ -645,6 +668,7 @@
 <script src="./js/app/price-chart.js?v=20261209a"></script>
 <script src="./js/app/account-transactions.js?v=20261201a"></script>
 <script src="./js/app/capital.js?v=20261127a"></script>
+<script src="./js/app/credit-interest.js?v=20261210a"></script>
 <script src="./js/app/boot.js?v=20261204y"></script>
 <script type="module">
 import { RU_ACCOUNTS, FUND_INDEX_GROUPS, isRuInfra, netCreditIntoLiquid, periodIrr, portfolioCapital } from './js/lookthrough_treemap.js?v=20261209a';

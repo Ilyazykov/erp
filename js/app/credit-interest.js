@@ -1,0 +1,159 @@
+// The Credit interest tab: interest earned on credit-card money while it sat on savings
+// (credit_interest_* functions, migration 307). Charts start in November 2025: before it no card
+// money was on savings; the totals count from 01.08.2025 all the same.
+
+const CI_FROM = '2025-11-01';
+// banks' brand colors; Yandex violet, as its red can't be told from Alfa's. A bank's deposit and
+// savings account ("Alfa, вклад") share its color.
+const CI_BRAND = { 'T-Bank': '#FFDD2D', 'Ozon Bank': '#005BFF', 'Finuslugi': '#00A3A3', 'Alfa': '#EF3124', 'Yandex Bank': '#8A3FFC', 'Sber': '#21A038' };
+// stack order, bottom up
+const CI_BANKS = ['T-Bank', 'Ozon Bank', 'Finuslugi', 'Alfa, вклад', 'Alfa, накопительный', 'Yandex Bank', 'Sber'];
+const ciColor = b => CI_BRAND[b.split(',')[0]] ?? '#8b949e';
+const ciRub = v => `${Math.round(v).toLocaleString('ru-RU')} ₽`;
+
+let mpCiData = null;
+async function mpRenderCreditInterest() {
+  const status = document.getElementById('ci_status');
+  if (!mpCiData) {
+    status.textContent = 'Считаю…';
+    const [daily, byBank, transfers] = await Promise.all(['credit_interest_daily', 'credit_interest_by_bank', 'credit_interest_transfers']
+      .map(f => sb.rpc(f)));
+    const error = daily.error || byBank.error || transfers.error;
+    if (error) { status.textContent = error.message; return; }
+    const num = (r, keys) => { for (const k of keys) r[k] = r[k] == null ? null : Number(r[k]); return r; };
+    mpCiData = {
+      daily: daily.data.map(r => num(r, ['debt_rub', 'sav_rub', 'placed_rub', 'int_all', 'int_credit', 'paid_credit'])),
+      byBank: byBank.data.map(r => num(r, ['int_all', 'int_credit', 'rate_pct'])),
+      transfers: transfers.data.map(r => num(r, ['amount'])),
+    };
+  }
+  if (!mpCiData.daily.length) { status.textContent = 'Нет данных.'; return; }
+  status.textContent = '';
+  const comp = ciCompound(mpCiData.daily);
+  ciTiles(mpCiData.daily, comp);
+  await ciBalances(mpCiData.daily, comp);
+  await ciCumulative(comp);
+  await ciMonthly(mpCiData.byBank);
+  ciTransfers(mpCiData.transfers);
+}
+
+// c: interest on card money, running total, booked the day the bank paid it. k: c plus interest on
+// it: what's paid earns that day's yield (all interest / savings balance) while it stays on savings.
+// live: the earned interest still there. A day savings hold less than card money + live, the
+// shortfall was spent: cut for good, it earns nothing later even when savings grow again. No yield
+// under 1000 ₽ of savings, where spread-out payouts give nonsense rates.
+function ciCompound(daily) {
+  let c = 0, ioi = 0, live = 0;
+  return daily.map(r => {
+    const y = r.sav_rub >= 1000 ? r.int_all / r.sav_rub : 0;
+    live = Math.min(live, Math.max(0, r.sav_rub - r.placed_rub));
+    const gain = live * y;
+    ioi += gain;
+    live += gain + r.paid_credit;
+    c += r.paid_credit;
+    return { day: r.day, c, k: c + ioi, paid: r.paid_credit };
+  });
+}
+
+function ciTiles(daily, comp) {
+  const on = daily.filter(r => r.placed_rub > 0);
+  const peak = daily.reduce((a, r) => (r.placed_rub > a.placed_rub ? r : a), daily[0]);
+  const avg = on.length ? on.reduce((s, r) => s + r.placed_rub, 0) / on.length : 0;
+  const tiles = [
+    ['Заработано на деньгах кредитки', ciRub(comp[comp.length - 1].c), 'с 01.08.2025'],
+    ['С процентами на проценты', ciRub(comp[comp.length - 1].k), 'если заработанное лежало на накопительных'],
+    ['В среднем с кредитки на накопительных', ciRub(avg), 'за дни, когда они там были'],
+    ['Больше всего с кредитки на накопительных', ciRub(peak.placed_rub), peak.day.split('-').reverse().join('.')],
+  ];
+  const wrap = document.getElementById('ci_tiles');
+  wrap.replaceChildren(...tiles.map(([label, value, sub]) => {
+    const d = document.createElement('div');
+    d.className = 'ci-tile';
+    for (const [cls, text] of [['ci-l', label], ['ci-v', value], ['ci-l', sub]]) {
+      const e = document.createElement('div'); e.className = cls; e.textContent = text; d.append(e);
+    }
+    return d;
+  }));
+}
+
+function ciLayout(extra = {}) {
+  return Object.assign({}, LAYOUT_BASE, {
+    xaxis: Object.assign({}, LAYOUT_BASE.xaxis, { type: 'date', tickformat: '%m.%Y', dtick: 'M1' }),
+    yaxis: Object.assign({}, LAYOUT_BASE.yaxis, { tickformat: ',.0f', rangemode: 'tozero' }),
+    legend: Object.assign({}, LAYOUT_BASE.legend, { orientation: 'h', y: -0.2 }),
+    margin: { t: 20, r: 20, b: 40, l: 70 },
+    separators: ', ',
+  }, extra);
+}
+
+async function ciBalances(daily, comp) {
+  const rows = daily.map((r, i) => ({ ...r, k: comp[i].k })).filter(r => r.day >= CI_FROM);
+  const x = rows.map(r => r.day);
+  const line = (name, y, color, extra = {}) => ({ x, y, name, type: 'scatter', mode: 'lines', line: { color, width: 2 },
+    hovertemplate: `%{y:,.0f} ₽<extra>${name}</extra>`, ...extra });
+  await Plotly.react('plot_ci_balances', [
+    line('долг по кредиткам', rows.map(r => r.debt_rub), '#8b949e'),
+    line('накопительные всего', rows.map(r => r.sav_rub), '#d29922'),
+    line('плюс заработанное со сложным процентом', rows.map(r => r.placed_rub + r.k), '#3dd68c', { opacity: 0.5, line: { color: '#3dd68c', width: 1 } }),
+    line('с кредитки на накопительных', rows.map(r => r.placed_rub), '#58a6ff'),
+  ], ciLayout(), CONFIG);
+}
+
+async function ciCumulative(comp) {
+  const rows = comp.filter(r => r.day >= CI_FROM);
+  const x = rows.map(r => r.day);
+  await Plotly.react('plot_ci_cumulative', [
+    { x, y: rows.map(r => r.k), name: 'с процентами на проценты', type: 'scatter', mode: 'lines', line: { color: '#8b949e', width: 2 },
+      hovertemplate: '%{y:,.0f} ₽<extra>с процентами на проценты</extra>' },
+    { x, y: rows.map(r => r.c), name: 'проценты с кредитки', type: 'scatter', mode: 'lines', line: { color: '#58a6ff', width: 2 },
+      customdata: rows.map(r => r.paid), hovertemplate: '%{y:,.0f} ₽, выплачено в этот день %{customdata:,.2f} ₽<extra>проценты с кредитки</extra>' },
+  ], ciLayout(), CONFIG);
+}
+
+async function ciMonthly(byBank) {
+  const rows = byBank.filter(r => r.month >= CI_FROM.slice(0, 7));
+  const months = [...new Set(rows.filter(r => r.int_credit > 0).map(r => r.month))].sort();
+  const present = [...new Set(rows.map(r => r.bank))];
+  const banks = [...CI_BANKS.filter(b => present.includes(b)), ...present.filter(b => !CI_BANKS.includes(b))];
+  const x = months.map(m => `${m}-15`);
+  const cell = (m, b) => rows.find(r => r.month === m && r.bank === b);
+  const pct = v => `${v.toLocaleString('ru-RU', { maximumFractionDigits: 1 })}%`;
+  const traces = banks.map(b => {
+    const cells = months.map(m => cell(m, b));
+    const color = ciColor(b);
+    return {
+      x, y: cells.map(c => c?.int_credit ?? 0), name: b, type: 'bar', marker: { color, line: { color: '#0d1117', width: 1 } },
+      // the bank's annual rate that month inside its part of the bar, where it fits
+      text: cells.map(c => (c?.int_credit > 0 && c.rate_pct != null ? pct(c.rate_pct) : '')),
+      textposition: 'inside', insidetextanchor: 'middle',
+      textfont: { color: d3Lightness(color) > 0.7 ? '#0d1117' : '#fff' },
+      customdata: cells.map(c => (c?.rate_pct != null ? `, ${pct(c.rate_pct)} годовых` : '')),
+      hovertemplate: `%{y:,.0f} ₽%{customdata}<extra>${b}</extra>`,
+      showlegend: !b.includes(',') || b === banks.find(o => o.split(',')[0] === b.split(',')[0]),
+      legendgroup: b.split(',')[0],
+    };
+  });
+  // one legend entry a bank: its first part named by the bank alone
+  for (const t of traces) if (t.showlegend) t.name = t.name.split(',')[0];
+  await Plotly.react('plot_ci_monthly', traces, ciLayout({
+    barmode: 'stack', uniformtext: { mode: 'hide', minsize: 10 },
+    xaxis: Object.assign({}, LAYOUT_BASE.xaxis, { type: 'date', tickformat: '%m.%y', dtick: 'M1', tickangle: 0 }),
+  }), CONFIG);
+}
+
+// relative lightness of a #rrggbb color, 0-1 (for the label's ink)
+function d3Lightness(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+}
+
+function ciTransfers(rows) {
+  const body = document.getElementById('ci_transfers');
+  body.replaceChildren(...rows.map(r => {
+    const tr = document.createElement('tr');
+    for (const v of [r.day.split('-').reverse().join('.'), ciRub(r.amount), r.destination]) {
+      const td = document.createElement('td'); td.textContent = v; tr.append(td);
+    }
+    return tr;
+  }));
+}
