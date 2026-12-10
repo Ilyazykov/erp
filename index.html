@@ -289,10 +289,10 @@
     <p class="note">Переведённое с кредитки и ещё не погашенное, по дням.</p>
     <div id="plot_ci_balances" style="height:420px"></div>
     <div class="section-title">Как копились проценты</div>
-    <p class="note">Проценты с денег кредитки нарастающим итогом, по дням выплат. Серая — если выплаченное тоже приносило проценты, пока лежало на накопительных.</p>
+    <p class="note">Проценты с денег кредитки нарастающим итогом за вычетом подписки T-Bank Pro, по дням выплат. Серая — если выплаченное тоже приносило проценты, пока лежало на накопительных.</p>
     <div id="plot_ci_cumulative" style="height:360px"></div>
     <div class="section-title">По месяцам и банкам</div>
-    <p class="note">Проценты с денег кредитки за месяц, по банку; на столбцах — годовая ставка счёта.</p>
+    <p class="note">Проценты с денег кредитки за месяц, по банку; на столбцах — годовая ставка счёта, ниже нуля — подписка T-Bank Pro.</p>
     <div id="plot_ci_monthly" style="height:380px"></div>
     <div class="section-title">Переводы с кредитки T-Bank</div>
     <p class="note">Куда пришли деньги после перевода с кредитки.</p>
@@ -668,7 +668,7 @@
 <script src="./js/app/price-chart.js?v=20261209a"></script>
 <script src="./js/app/account-transactions.js?v=20261201a"></script>
 <script src="./js/app/capital.js?v=20261127a"></script>
-<script src="./js/app/credit-interest.js?v=20261210a"></script>
+<script src="./js/app/credit-interest.js?v=20261210c"></script>
 <script src="./js/app/boot.js?v=20261204y"></script>
 <script type="module">
 import { RU_ACCOUNTS, FUND_INDEX_GROUPS, isRuInfra, netCreditIntoLiquid, periodIrr, portfolioCapital } from './js/lookthrough_treemap.js?v=20261209a';

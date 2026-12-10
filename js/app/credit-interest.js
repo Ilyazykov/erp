@@ -16,24 +16,26 @@ async function mpRenderCreditInterest() {
   const status = document.getElementById('ci_status');
   if (!mpCiData) {
     status.textContent = 'Считаю…';
-    const [daily, byBank, transfers] = await Promise.all(['credit_interest_daily', 'credit_interest_by_bank', 'credit_interest_transfers']
+    const [daily, byBank, transfers, fees] = await Promise.all(['credit_interest_daily', 'credit_interest_by_bank', 'credit_interest_transfers', 'credit_interest_fees']
       .map(f => sb.rpc(f)));
-    const error = daily.error || byBank.error || transfers.error;
+    const error = daily.error || byBank.error || transfers.error || fees.error;
     if (error) { status.textContent = error.message; return; }
     const num = (r, keys) => { for (const k of keys) r[k] = r[k] == null ? null : Number(r[k]); return r; };
     mpCiData = {
       daily: daily.data.map(r => num(r, ['debt_rub', 'sav_rub', 'placed_rub', 'int_all', 'int_credit', 'paid_credit'])),
       byBank: byBank.data.map(r => num(r, ['int_all', 'int_credit', 'rate_pct'])),
       transfers: transfers.data.map(r => num(r, ['amount'])),
+      // the T-Bank Pro subscription, taken off the earnings (migration 308)
+      fees: fees.data.map(r => num(r, ['amount'])),
     };
   }
   if (!mpCiData.daily.length) { status.textContent = 'Нет данных.'; return; }
   status.textContent = '';
-  const comp = ciCompound(mpCiData.daily);
+  const comp = ciCompound(mpCiData.daily, mpCiData.fees);
   ciTiles(mpCiData.daily, comp);
   await ciBalances(mpCiData.daily, comp);
   await ciCumulative(comp);
-  await ciMonthly(mpCiData.byBank);
+  await ciMonthly(mpCiData.byBank, mpCiData.fees);
   ciTransfers(mpCiData.transfers);
 }
 
@@ -41,9 +43,12 @@ async function mpRenderCreditInterest() {
 // it: what's paid earns that day's yield (all interest / savings balance) while it stays on savings.
 // live: the earned interest still there. A day savings hold less than card money + live, the
 // shortfall was spent: cut for good, it earns nothing later even when savings grow again. No yield
-// under 1000 ₽ of savings, where spread-out payouts give nonsense rates.
-function ciCompound(daily) {
-  let c = 0, ioi = 0, live = 0;
+// under 1000 ₽ of savings, where spread-out payouts give nonsense rates. f: the Pro subscription
+// paid by then (from the debit card: it leaves savings and their interest alone).
+function ciCompound(daily, fees) {
+  const feeOn = new Map();
+  for (const x of fees) feeOn.set(x.day, (feeOn.get(x.day) ?? 0) + x.amount);
+  let c = 0, ioi = 0, live = 0, f = 0;
   return daily.map(r => {
     const y = r.sav_rub >= 1000 ? r.int_all / r.sav_rub : 0;
     live = Math.min(live, Math.max(0, r.sav_rub - r.placed_rub));
@@ -51,7 +56,9 @@ function ciCompound(daily) {
     ioi += gain;
     live += gain + r.paid_credit;
     c += r.paid_credit;
-    return { day: r.day, c, k: c + ioi, paid: r.paid_credit };
+    const fee = feeOn.get(r.day) ?? 0;
+    f += fee;
+    return { day: r.day, c, k: c + ioi, f, fee, paid: r.paid_credit };
   });
 }
 
@@ -59,9 +66,10 @@ function ciTiles(daily, comp) {
   const on = daily.filter(r => r.placed_rub > 0);
   const peak = daily.reduce((a, r) => (r.placed_rub > a.placed_rub ? r : a), daily[0]);
   const avg = on.length ? on.reduce((s, r) => s + r.placed_rub, 0) / on.length : 0;
+  const last = comp[comp.length - 1];
   const tiles = [
-    ['Заработано на деньгах кредитки', ciRub(comp[comp.length - 1].c), 'с ноября 2025'],
-    ['С процентами на проценты', ciRub(comp[comp.length - 1].k), 'если заработанное лежало на накопительных'],
+    ['Заработано на деньгах кредитки', ciRub(last.c - last.f), `с ноября 2025, за вычетом Pro ${ciRub(last.f)}`],
+    ['С процентами на проценты', ciRub(last.k - last.f), 'если заработанное лежало на накопительных'],
     ['В среднем с кредитки на накопительных', ciRub(avg), 'за дни, когда они там были'],
     ['Больше всего с кредитки на накопительных', ciRub(peak.placed_rub), peak.day.split('-').reverse().join('.')],
   ];
@@ -103,16 +111,19 @@ async function ciCumulative(comp) {
   const rows = comp.filter(r => r.day >= CI_FROM);
   const x = rows.map(r => r.day);
   await Plotly.react('plot_ci_cumulative', [
-    { x, y: rows.map(r => r.k), name: 'с процентами на проценты', type: 'scatter', mode: 'lines', line: { color: '#8b949e', width: 2 },
+    { x, y: rows.map(r => r.k - r.f), name: 'с процентами на проценты', type: 'scatter', mode: 'lines', line: { color: '#8b949e', width: 2 },
       hovertemplate: '%{y:,.0f} ₽<extra>с процентами на проценты</extra>' },
-    { x, y: rows.map(r => r.c), name: 'проценты с кредитки', type: 'scatter', mode: 'lines', line: { color: '#58a6ff', width: 2 },
-      customdata: rows.map(r => r.paid), hovertemplate: '%{y:,.0f} ₽, выплачено в этот день %{customdata:,.2f} ₽<extra>проценты с кредитки</extra>' },
+    { x, y: rows.map(r => r.c - r.f), name: 'проценты с кредитки минус Pro', type: 'scatter', mode: 'lines', line: { color: '#58a6ff', width: 2 },
+      customdata: rows.map(r => `выплачено в этот день ${r.paid.toLocaleString('ru-RU', { maximumFractionDigits: 2 })} ₽${r.fee ? `, подписка Pro −${ciRub(r.fee)}` : ''}`),
+      hovertemplate: '%{y:,.0f} ₽, %{customdata}<extra>проценты с кредитки</extra>' },
   ], ciLayout(), CONFIG);
 }
 
-async function ciMonthly(byBank) {
+async function ciMonthly(byBank, fees) {
   const rows = byBank.filter(r => r.month >= CI_FROM.slice(0, 7));
-  const months = [...new Set(rows.filter(r => r.int_credit > 0).map(r => r.month))].sort();
+  const feeMonth = new Map();
+  for (const f of fees) if (f.day >= CI_FROM) feeMonth.set(f.day.slice(0, 7), (feeMonth.get(f.day.slice(0, 7)) ?? 0) + f.amount);
+  const months = [...new Set([...rows.filter(r => r.int_credit > 0).map(r => r.month), ...feeMonth.keys()])].sort();
   const present = [...new Set(rows.map(r => r.bank))];
   const banks = [...CI_BANKS.filter(b => present.includes(b)), ...present.filter(b => !CI_BANKS.includes(b))];
   const x = months.map(m => `${m}-15`);
@@ -135,8 +146,14 @@ async function ciMonthly(byBank) {
   });
   // one legend entry a bank: its first part named by the bank alone
   for (const t of traces) if (t.showlegend) t.name = t.name.split(',')[0];
+  // the Pro subscription below zero
+  if (feeMonth.size) {
+    traces.push({ x, y: months.map(m => -(feeMonth.get(m) ?? 0)), name: 'подписка T-Bank Pro', type: 'bar',
+      marker: { color: '#6a7381', line: { color: '#0d1117', width: 1 } },
+      hovertemplate: '%{y:,.0f} ₽<extra>подписка T-Bank Pro</extra>' });
+  }
   await Plotly.react('plot_ci_monthly', traces, ciLayout({
-    barmode: 'stack', uniformtext: { mode: 'hide', minsize: 10 },
+    barmode: 'relative', uniformtext: { mode: 'hide', minsize: 10 },
     xaxis: Object.assign({}, LAYOUT_BASE.xaxis, { type: 'date', tickformat: '%m.%y', dtick: 'M1', tickangle: 0 }),
   }), CONFIG);
 }
@@ -149,7 +166,8 @@ function d3Lightness(hex) {
 
 function ciTransfers(rows) {
   const body = document.getElementById('ci_transfers');
-  body.replaceChildren(...rows.map(r => {
+  // newest first
+  body.replaceChildren(...[...rows].reverse().map(r => {
     const tr = document.createElement('tr');
     for (const v of [r.day.split('-').reverse().join('.'), ciRub(r.amount), r.destination]) {
       const td = document.createElement('td'); td.textContent = v; tr.append(td);
