@@ -136,7 +136,7 @@ function ciPlacedByBank(rows) {
   let i = 0;
   for (const r of mpCiData.daily) {
     for (; i < moves.length && moves[i].trade_date <= r.day; i++) {
-      const b = moves[i].label.split(',')[0];
+      const b = moves[i].label;
       bal.set(b, (bal.get(b) ?? 0) + moves[i].signed);
     }
     if (r.day < CI_FROM) continue;
@@ -146,12 +146,13 @@ function ciPlacedByBank(rows) {
       byBank.get(b).set(r.day, Math.max(0, v) * share);
     }
   }
-  const order = [...new Set(CI_BANKS.map(b => b.split(',')[0]))];
   const banks = [...byBank.keys()].filter(b => [...byBank.get(b).values()].some(v => v >= 1))
-    .sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99));
+    .sort((a, b) => (CI_BANKS.indexOf(a) + 1 || 99) - (CI_BANKS.indexOf(b) + 1 || 99));
+  // a bank's deposit shares its savings account's color, hatched
   return banks.map(b => ({
     x: rows.map(r => r.day), y: rows.map(r => Math.round(byBank.get(b).get(r.day) ?? 0)), name: b,
     type: 'scatter', mode: 'lines', stackgroup: 'placed', line: { color: ciColor(b), width: 0.5 }, fillcolor: `${ciColor(b)}99`,
+    ...(b.endsWith(', вклад') ? { fillpattern: { shape: '/', fgcolor: ciColor(b), bgcolor: `${ciColor(b)}55`, size: 8, solidity: 0.4 } } : {}),
     hovertemplate: `%{y:,.0f} ₽<extra>с кредитки: ${b}</extra>`,
   }));
 }
