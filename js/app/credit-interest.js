@@ -108,7 +108,7 @@ async function ciBalances(daily, comp) {
   const rows = daily.map((r, i) => ({ ...r, k: comp[i].k })).filter(r => r.day >= CI_FROM);
   const x = rows.map(r => r.day);
   const line = (name, y, color, extra = {}) => ({ x, y, name, type: 'scatter', mode: 'lines', line: { color, width: 2 },
-    hovertemplate: `%{x|%d.%m.%Y}: %{y:,.0f} ₽<extra>${name}</extra>`, ...extra });
+    hovertemplate: `${name}<br>%{x|%d.%m.%Y}: %{y:,.0f} ₽<extra></extra>`, ...extra });
   // "По банкам": card money split over the banks (ciPlacedByBank), stacked; the layers add up to the
   // blue line
   const box = document.getElementById('ci_by_bank');
@@ -126,7 +126,7 @@ async function ciBalances(daily, comp) {
     line('накопительные всего', rows.map(r => r.sav_rub), '#d29922'),
     line('плюс заработанное со сложным процентом', rows.map(r => r.placed_rub + r.k), '#3dd68c', { opacity: 0.5, line: { color: '#3dd68c', width: 1 } }),
     ...placed,
-  ], ciLayout({ hovermode: 'closest', xaxis: Object.assign({}, LAYOUT_BASE.xaxis, { type: 'date', tickformat: '%m.%Y', dtick: 'M1', range: ciRange() }) }), CONFIG);
+  ], ciLayout({ hovermode: 'closest', hoverlabel: { bgcolor: '#13191f', bordercolor: '#30363d', font: { color: '#e6edf3' } }, xaxis: Object.assign({}, LAYOUT_BASE.xaxis, { type: 'date', tickformat: '%m.%Y', dtick: 'M1', range: ciRange() }) }), CONFIG);
   ciHoverOne(document.getElementById('plot_ci_balances'));
 }
 
@@ -196,7 +196,7 @@ function ciPlacedByBank(rows) {
   return banks.map(b => ({
     x: rows.map(r => r.day), y: rows.map(r => Math.round(byBank.get(b).get(r.day) ?? 0)), name: b,
     type: 'scatter', mode: 'lines', stackgroup: 'placed', line: { color: '#0d1117', width: 1 }, fillcolor: `${ciColor(b)}99`,
-    hovertemplate: `%{x|%d.%m.%Y}: %{y:,.0f} ₽<extra>с кредитки: ${b}</extra>`,
+    hovertemplate: `с кредитки: ${b}<br>%{x|%d.%m.%Y}: %{y:,.0f} ₽<extra></extra>`,
   }));
 }
 
