@@ -558,6 +558,131 @@ async function mpTbankPdfCsvs(docs) {
   }
   return out;
 }
+// Ozon Bank's «Справка о движении средств» / "Operations Statement" (PDF, Russian or English,
+// 10.12.2026) as this project's bank CSV (statements/ozon/ozon_*.csv, import-bank-csv): the
+// current account, the savings accounts, the credit card (its contract number in place of the
+// account). A transaction starts at a row with its day and time, its document number, the start
+// of its description and its amount; the rows under it carry the rest of the number and the
+// description. The statement's in and out totals and its opening / closing balances must match
+// the rows: a statement read wrong is left out, not loaded.
+function mpIsOzonPdf(rows) {
+  const t = rows.slice(0, 25).map(r => r.cells.map(c => c.s).join(' ')).join('\n');
+  return /«ОЗОН Банк»|OZON Bank LLC/.test(t) && /Справка о движении средств|Operations Statement/.test(t);
+}
+// { account, from, to, opening, closing, inflow, outflow, txs: [{ date, time, amount, desc, doc }]
+// (the oldest first) } or { error }
+function mpOzonPdfParse({ rows }) {
+  const iso = d => d.replace(/^(\d{2})\.(\d{2})\.(\d{4})$/, '$3-$2-$1');
+  const num = s => { const m = String(s ?? '').replace(/[\s ₽]|RUR/g, '').match(/^([+-]?\d+(?:\.\d{1,2})?)$/); return m ? Number(m[1]) : null; };
+  const txt = rows.map(r => r.cells.map(c => c.s).join(' ')).join('\n');
+  const account = txt.match(/(?:Номер лицевого сч[её]та|Номер договора|Account number):\s*№\s*([\w-]+)/)?.[1];
+  const period = txt.match(/(?:Период выписки|Statement period):\s*(\d{2}\.\d{2}\.\d{4})\s*[–-]\s*(\d{2}\.\d{2}\.\d{4})/);
+  if (!account || !period) return { error: 'Ozon Bank statement: its account or period not found -- not loaded' };
+  const figure = label => { const m = txt.match(new RegExp(`(?:${label}):\\s*([^\\n]+)`)); return m ? num(m[1]) : null; };
+  const opening = figure('Входящий остаток|Incoming balance'), closing = figure('Исходящий остаток|Outgoing balance');
+  const inflow = figure('Итого зачислений за период|Total deposits for the period'), outflow = figure('Итого списаний за период|Total withdrawals for the period');
+  if ([opening, closing, inflow, outflow].some(v => v == null)) return { error: 'Ozon Bank statement: its balances or in / out totals not found -- not loaded' };
+  const txs = [];
+  let cur = null;
+  for (const { cells: c } of rows) {
+    const line = c.map(x => x.s).join(' ');
+    if (/^(Итого зачислений|Total deposits)/.test(line)) break;
+    if (/Дата операции|Date of transaction|Сумма операции|Transaction amount|Российские рубли|Russian ruble/.test(line)) continue;
+    const at = (a, b) => c.filter(x => x.x >= a && x.x < b);
+    const m = c[0] && c[0].x < 100 && c[0].s.match(/^(\d{2}\.\d{2}\.\d{4}) (\d{2}:\d{2}:\d{2})$/);
+    if (m) {
+      const amount = num(at(340, 450)[0]?.s);
+      if (amount == null) return { error: `Ozon Bank statement: a row of ${m[1]} without its amount -- not loaded` };
+      cur = { date: iso(m[1]), time: m[2], amount, doc: at(140, 220).map(x => x.s).join(''), desc: at(220, 340).map(x => x.s) };
+      txs.push(cur);
+      continue;
+    }
+    // the rest of the document number and of the description (a page's number, far right, isn't)
+    if (cur && c.length && c.every(x => x.x >= 140 && x.x < 340)) {
+      cur.doc += at(140, 220).map(x => x.s).join('');
+      cur.desc.push(...at(220, 340).map(x => x.s));
+    }
+  }
+  for (const t of txs) t.desc = t.desc.join(' ').replace(/\s+/g, ' ').trim();
+  const r2 = x => Math.round(x * 100) / 100;
+  const ins = r2(txs.filter(t => t.amount > 0).reduce((a, t) => a + t.amount, 0)), outs = r2(-txs.filter(t => t.amount < 0).reduce((a, t) => a + t.amount, 0));
+  if (Math.abs(ins - inflow) > 0.005 || Math.abs(outs - outflow) > 0.005) {
+    return { error: `Ozon Bank statement: in ${ins} / out ${outs} read, the statement says ${inflow} / ${outflow} -- not loaded` };
+  }
+  // the credit card's balances are its debt (a purchase adds to it)
+  if (Math.abs(r2(/-KK-/.test(account) ? opening - ins + outs : opening + ins - outs) - closing) > 0.005) {
+    return { error: `Ozon Bank statement: the rows don't take the opening balance ${opening} to the closing ${closing} -- not loaded` };
+  }
+  // the statement lists the newest first: the oldest first, by day and time (stable)
+  txs.reverse().sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+  return { account, from: iso(period[1]), to: iso(period[2]), opening, closing, inflow, outflow, txs };
+}
+// docs: [{ name, rows }] of Ozon Bank's statements (mpIsOzonPdf) -> [{ text, file?, checked? }]: a
+// bank CSV per statement (ozon_<account>_<from>_<to>.csv), a line on each. The product is the one the
+// account's rows already stored have (a savings account's go to trades); an account with none stored
+// isn't guessed -- to Claude. A row already stored (the same account, day, time and amount) keeps its
+// stored description (the older rows are from English statements): its key, so it's updated, not
+// doubled, and its labels stay. The balance: an account's from the statement's opening; the credit
+// card's (the statement's opening isn't its debt) from the stored row before the first day.
+async function mpOzonPdfCsvs(docs) {
+  const out = [], seen = new Map();
+  const r2 = x => Math.round(x * 100) / 100;
+  const q = v => (/[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
+  for (const d of docs) {
+    const p = mpOzonPdfParse(d);
+    if (p.error) { out.push({ text: `${d.name}: ${p.error}` }); continue; }
+    const key = `${p.account}|${p.from}|${p.to}|${p.txs.length}|${p.inflow}|${p.outflow}`;
+    if (seen.has(key)) { out.push({ text: `${d.name}: the same statement as ${seen.get(key)} -- left out.` }); continue; }
+    seen.set(key, d.name);
+    const { account } = p;
+    const credit = /-KK-/.test(account);
+    const [{ data: dep }, { data: bank }] = await Promise.all([
+      sb.from('trades').select('id').eq('external_source', `ozon_bank_deposit_csv:${account}`).limit(1),
+      sb.from('bank_transactions').select('id').eq('external_source', `ozon_bank_csv:${account}`).limit(1)]);
+    const product = dep?.length ? 'savings_account' : bank?.length ? (credit ? 'credit_card' : 'current_account') : null;
+    const what = `${d.name}: Ozon Bank statement, ${product || 'account'} …${account.slice(-4)} RUB, ${p.from} – ${p.to}`;
+    if (!product) { out.push({ text: `${what}: an account with nothing stored yet -- its kind isn't guessed, to Claude.` }); continue; }
+    const txs = p.txs.filter(t => t.amount !== 0);
+    if (!txs.length) { out.push({ text: `${what}: no transactions -- noted as checked to ${p.to}.`, checked: { name: d.name, from: p.from, to: p.to } }); continue; }
+    const deposit = product === 'savings_account';
+    const first = txs[0].date, last = txs[txs.length - 1].date;
+    const stored = deposit
+      ? await mpFetchAll(() => sb.from('trades').select('external_id').eq('external_source', `ozon_bank_deposit_csv:${account}`)
+        .gte('trade_date', first).lte('trade_date', last).order('id'))
+      : await mpFetchAll(() => sb.from('bank_transactions').select('external_id').eq('external_source', `ozon_bank_csv:${account}`)
+        .gte('tx_date', `${first}T00:00:00Z`).lte('tx_date', `${last}T23:59:59.999Z`).order('id'));
+    const ids = stored.map(s => s.external_id.replace(/:dup\d+$/, ''));
+    const takenIds = new Set();
+    let kept = 0;
+    for (const t of txs) {
+      t.description = t.desc || '(no description in statement)';
+      const head = `${account}:${t.date}:${t.time}:`, tail = `:${Number(t.amount.toFixed(2))}`;
+      const i = ids.findIndex((id, n) => !takenIds.has(n) && id.startsWith(head) && id.endsWith(tail) && id.length > head.length + tail.length);
+      if (i < 0) continue;
+      takenIds.add(i);
+      const desc = ids[i].slice(head.length, -tail.length);
+      if (desc !== t.description) kept++;
+      t.description = desc;
+    }
+    let bal = p.opening;
+    if (credit) {
+      const { data: prev, error } = await sb.from('bank_transactions').select('balance_after').eq('external_source', `ozon_bank_csv:${account}`)
+        .lt('tx_date', `${first}T00:00:00Z`).not('balance_after', 'is', null).order('tx_date', { ascending: false }).limit(1);
+      if (error) { out.push({ text: `${what}: ${error.message}` }); continue; }
+      bal = Number(prev?.[0]?.balance_after ?? 0);
+    }
+    const csv = ['bank,account_number,product,currency,date,time,card,description,amount,balance,document,source_file',
+      ...txs.map(t => {
+        bal = r2(bal + t.amount);
+        return ['Ozon Bank', account, product, 'RUB', t.date, t.time, '', t.description, t.amount.toFixed(2), bal.toFixed(2), t.doc, d.name].map(q).join(',');
+      })].join('\n') + '\n';
+    out.push({
+      text: `${what}: ${txs.length} transaction(s)${kept ? ` (${kept} under the description already stored)` : ''}, balance after the last ${bal.toFixed(2)}.`,
+      file: new File([csv], `ozon_${account}_${p.from}_${p.to}.csv`, { type: 'text/csv' }),
+    });
+  }
+  return out;
+}
 // Sber's statements (PDF, СберБанк Онлайн -> Выписки и справки, Russian or English, 21.11.2026)
 // as this project's bank CSV (statements/sber/sber_*.csv, import-bank-csv): the debit card's
 // payment account, the credit card, the savings account and a deposit. Every row carries the
@@ -1667,9 +1792,10 @@ async function mpImportFiles(files) {
       const tbank = docs.filter(d => mpIsTbankPdf(d.rows));
       const sber = docs.filter(d => !tbank.includes(d) && mpIsSberPdf(d.rows));
       const tbc = docs.filter(d => !tbank.includes(d) && !sber.includes(d) && mpIsTbcPdf(d.rows));
-      docs = docs.filter(d => !tbank.includes(d) && !sber.includes(d) && !tbc.includes(d));
-      if (tbank.length || sber.length || tbc.length) {
-        const bankWise = [['T-Bank', tbank, mpTbankPdfCsvs], ['Sber', sber, mpSberPdfCsvs], ['TBC Bank', tbc, mpTbcPdfCsvs]];
+      const ozon = docs.filter(d => !tbank.includes(d) && !sber.includes(d) && !tbc.includes(d) && mpIsOzonPdf(d.rows));
+      docs = docs.filter(d => !tbank.includes(d) && !sber.includes(d) && !tbc.includes(d) && !ozon.includes(d));
+      if (tbank.length || sber.length || tbc.length || ozon.length) {
+        const bankWise = [['T-Bank', tbank, mpTbankPdfCsvs], ['Sber', sber, mpSberPdfCsvs], ['TBC Bank', tbc, mpTbcPdfCsvs], ['Ozon Bank', ozon, mpOzonPdfCsvs]];
         for (const r of (await Promise.all(bankWise.map(([bank, ds, f]) => Promise.resolve(ds.length ? f(ds) : []).then(rs => rs.map(r => ({ ...r, bank })))))).flat()) {
           const rl = document.createElement('div');
           rl.textContent = r.text;
@@ -1845,7 +1971,7 @@ const MP_ACCOUNT_SOURCE = {
   Sber: 'Broker: SberBank Online → Инвестиции → account → Отчёты и справки → broker report (.html, one per month), upload as is. Cards, credit card, savings account, deposits: Выписки и справки → PDF (Russian or English), uploaded as is.',
   Alfa: 'Alfa-Online → statements of the current, salary and Alfa-Account (PDF), uploaded as is; broker account: Alfa-Investments → broker report (XML), uploaded as is.',
   'Yandex Bank': 'Yandex Bank app → statement for each contract (current account, «Сейв») (PDF) → to Claude.',
-  'Ozon Bank': 'Ozon Bank app → Ещё → Получить справку → О движении средств → language → основной / накопительный / кредитная карта (PDF, one each) → to Claude.',
+  'Ozon Bank': 'Ozon Bank app → Ещё → Получить справку → О движении средств → language → основной / накопительный / кредитная карта (PDF, one each), uploaded as is.',
   'TBC Bank': 'tbconline.ge → Transactions / the account → statement (CSV or PDF), one for each account and currency (GEL, EUR, My Safe); keep the file name of a CSV. Upload as is.',
   'Credo Bank': 'mycredo.ge → Transactions (screenshots or the statement) → to Claude, who builds the Credo Bank CSV (import-bank-csv).',
   Wise: 'Wise → balance statement, CSV, one per currency. Upload as is.',
@@ -1863,9 +1989,9 @@ const MP_ACCOUNT_SOURCE = {
 // a part not here shows its account's (MP_ACCOUNT_SOURCE).
 const MP_OZON_STATEMENT = 'Ozon Bank app → Ещё → Получить справку → О движении средств → language';
 const MP_PART_SOURCE = {
-  'Ozon Bank|Cards & current accounts': `${MP_OZON_STATEMENT} → основной (PDF) → to Claude.`,
-  'Ozon Bank|Credit card': `${MP_OZON_STATEMENT} → кредитная карта (PDF) → to Claude.`,
-  'Ozon Bank|Deposits & savings': `${MP_OZON_STATEMENT} → накопительный, each (PDF) → to Claude.`,
+  'Ozon Bank|Cards & current accounts': `${MP_OZON_STATEMENT} → основной (PDF), uploaded as is.`,
+  'Ozon Bank|Credit card': `${MP_OZON_STATEMENT} → кредитная карта (PDF), uploaded as is.`,
+  'Ozon Bank|Deposits & savings': `${MP_OZON_STATEMENT} → накопительный, each (PDF), uploaded as is.`,
   'T-Bank|Broker': 'Synced every morning through the T-Invest API (T-Bank broker automatic sync, below the uploads); or T-Investments → reports → broker report (.xlsx), upload as is.',
   'T-Bank|ЦФА (Atomyze)': 'Synced every morning through the T-Invest API; or the Atomyze report, upload as is.',
   'T-Bank|Cards & current accounts': '«Справка о движении средств» (PDF) for each card / current account contract, uploaded as is.',
