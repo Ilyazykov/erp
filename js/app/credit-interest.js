@@ -108,7 +108,7 @@ async function ciBalances(daily, comp) {
   const rows = daily.map((r, i) => ({ ...r, k: comp[i].k })).filter(r => r.day >= CI_FROM);
   const x = rows.map(r => r.day);
   const line = (name, y, color, extra = {}) => ({ x, y, name, type: 'scatter', mode: 'lines', line: { color, width: 2 },
-    hovertemplate: `${name}<br>%{x|%d.%m.%Y}: %{y:,.0f} ₽<extra></extra>`, ...extra });
+    meta: name, hoverinfo: 'none', ...extra });
   // "По банкам": card money split over the banks (ciPlacedByBank), stacked; the layers add up to the
   // blue line
   const box = document.getElementById('ci_by_bank');
@@ -127,20 +127,25 @@ async function ciBalances(daily, comp) {
     line('накопительные всего', rows.map(r => r.sav_rub), '#d29922'),
     line('плюс заработанное со сложным процентом', rows.map(r => r.placed_rub + r.k), '#3dd68c', { opacity: 0.5, line: { color: '#3dd68c', width: 1 } }),
     ...placed,
-  ], ciLayout({ annotations: split?.notes ?? [], hovermode: 'closest', hoverlabel: { bgcolor: '#13191f', bordercolor: '#30363d', font: { color: '#e6edf3' } }, xaxis: Object.assign({}, LAYOUT_BASE.xaxis, { type: 'date', tickformat: '%m.%Y', dtick: 'M1', range: ciRange() }) }), CONFIG);
+  ], ciLayout({ annotations: split?.notes ?? [], hovermode: false, xaxis: Object.assign({}, LAYOUT_BASE.xaxis, { type: 'date', tickformat: '%m.%Y', dtick: 'M1', range: ciRange() }) }), CONFIG);
   ciHoverOne(document.getElementById('plot_ci_balances'));
 }
 
-// One hover label: the line under the cursor (within 6 px), else the layer the cursor is in, else
-// the nearest line. Plotly's own hover is stopped before it reaches the plot: inside a filled layer
-// it'd pick the nearest edge, often the layer's neighbour.
+// One hover label, next to the cursor: the line under it (within 6 px), else the layer it is in,
+// else the nearest line. Plotly's own hover is off: inside a filled layer it'd pick the nearest edge,
+// often the neighbour's, and put the label at the layer's top. A trace's label title is its meta.
 function ciHoverOne(gd) {
   if (!gd || gd.dataset.hoverOne) return;
   gd.dataset.hoverOne = '1';
+  const tip = document.createElement('div');
+  tip.style.cssText = 'position:fixed;display:none;pointer-events:none;z-index:1000;padding:4px 8px;background:#13191f;'
+    + 'border:1px solid #30363d;border-radius:4px;color:#e6edf3;font-size:12px;line-height:1.4;white-space:nowrap';
+  document.body.appendChild(tip);
+  const hide = () => { tip.style.display = 'none'; };
+  gd.addEventListener('mouseleave', hide);
   gd.addEventListener('mousemove', e => {
     const fl = gd._fullLayout;
-    if (!fl || !gd.data?.length || !e.target.closest?.('.nsewdrag')) return;
-    e.stopPropagation();
+    if (!fl || !gd.data?.length || !e.target.closest?.('.nsewdrag')) { hide(); return; }
     const xa = fl.xaxis, ya = fl.yaxis, box = gd.getBoundingClientRect();
     const px = e.clientX - box.left - xa._offset, py = e.clientY - box.top - ya._offset;
     const xs = gd.data[0].x;
@@ -162,9 +167,16 @@ function ciHoverOne(gd) {
       }
     }
     if (pick == null) pick = near;
-    if (pick == null) return;
-    Plotly.Fx.hover(gd, [{ curveNumber: pick, pointNumber: i }]);
-  }, true);
+    if (pick == null) { hide(); return; }
+    const tr = gd.data[pick];
+    tip.textContent = '';
+    tip.append(tr.meta ?? tr.name, document.createElement('br'),
+      `${xs[i].split('-').reverse().join('.')}: ${ciRub(tr.y[i] ?? 0)}`);
+    tip.style.display = 'block';
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    tip.style.left = `${e.clientX + 14 + w > window.innerWidth ? e.clientX - 14 - w : e.clientX + 14}px`;
+    tip.style.top = `${e.clientY + 14 + h > window.innerHeight ? e.clientY - 14 - h : e.clientY + 14}px`;
+  });
 }
 
 function ciPlacedByBank(rows) {
@@ -194,18 +206,18 @@ function ciPlacedByBank(rows) {
   const banks = [...byBank.keys()].filter(b => [...byBank.get(b).values()].some(v => v >= 1))
     .sort((a, b) => (CI_BANKS.indexOf(a) + 1 || 99) - (CI_BANKS.indexOf(b) + 1 || 99));
   // a bank's deposit shares its savings account's color; a dark edge parts the layers, as in the bars.
-  // A bank paying interest daily is cut into its rate's stretches, the rate written inside.
+  // Each layer is cut into its rate's stretches, the rate written inside.
   const x = rows.map(r => r.day);
   const traces = [], notes = [];
   const below = x.map(() => 0);
   for (const b of banks) {
     const v = x.map(d => Math.round(byBank.get(b).get(d) ?? 0));
-    const zones = CI_RATE_ZONES.includes(b) ? ciRateZones(b, x) : [{ from: 0, to: x.length - 1, rate: null }];
+    const zones = ciRateZones(b, x);
     zones.forEach((z, k) => {
       traces.push({
         x, y: v.map((y, i) => (i >= z.from && i <= z.to ? y : 0)), name: b, legendgroup: b, showlegend: k === 0,
         type: 'scatter', mode: 'lines', stackgroup: 'placed', line: { color: '#0d1117', width: 1 }, fillcolor: `${ciColor(b)}99`,
-        hovertemplate: `с кредитки: ${b}${z.rate != null ? `, ${ciPct(z.rate)}` : ''}<br>%{x|%d.%m.%Y}: %{y:,.0f} ₽<extra></extra>`,
+        meta: `с кредитки: ${b}${z.rate != null ? `, ${ciPct(z.rate)}` : ''}`, hoverinfo: 'none',
       });
       if (z.rate == null) return;
       // the label in the middle of the zone's longest unbroken stretch of 15 000 ₽ or more, at the
@@ -227,30 +239,35 @@ function ciPlacedByBank(rows) {
   return { traces, notes };
 }
 
-// Banks paying interest every day, on the day before's balance: the rate read off each payment
-// (amount × 365 / that balance) and set on that day before. A stretch keeps its rate until a payment differs by 0.2 points or
-// more; days without payments keep the last rate. [from, to] index the days x.
-const CI_RATE_ZONES = ['Ozon Bank', 'Yandex Bank'];
+// A layer's rate by day. Banks paying interest every day, on the day before's balance: the rate read
+// off each payment (amount × 365 / that balance) and set on that day before. The rest (monthly
+// payouts, deposits): the month's rate from credit_interest_by_bank. A stretch keeps its rate until
+// a day's rate differs by 0.2 points or more; days with no rate keep the last one. [from, to] index
+// the days x.
+const CI_DAILY_RATE = ['Ozon Bank', 'Yandex Bank'];
 const ciPct = r => `${r.toLocaleString('ru-RU', { maximumFractionDigits: 1 })}%`;
 function ciRateZones(label, x) {
-  const t = mpCiData.savings.filter(m => m.label === label).sort((a, b) => (a.trade_date < b.trade_date ? -1 : 1));
   const rateOn = new Map();
-  let bal = 0, j = 0;
-  const days = [...new Set(t.filter(m => m.is_int).map(m => m.trade_date))].sort();
-  for (const d of days) {
-    for (; j < t.length && t[j].trade_date < d; j++) bal += t[j].signed;
-    const paid = t.filter(m => m.is_int && m.trade_date === d).reduce((a, m) => a + m.signed, 0);
-    // the payment is for the balance at the end of the day before: the rate marks that day
-    const prev = new Date(`${d}T00:00:00Z`);
-    prev.setUTCDate(prev.getUTCDate() - 1);
-    if (bal >= 1000) rateOn.set(prev.toISOString().slice(0, 10), Math.round(paid * 365 / bal * 1000) / 10);
+  if (CI_DAILY_RATE.includes(label)) {
+    const t = mpCiData.savings.filter(m => m.label === label).sort((a, b) => (a.trade_date < b.trade_date ? -1 : 1));
+    let bal = 0, j = 0;
+    const days = [...new Set(t.filter(m => m.is_int).map(m => m.trade_date))].sort();
+    for (const d of days) {
+      for (; j < t.length && t[j].trade_date < d; j++) bal += t[j].signed;
+      const paid = t.filter(m => m.is_int && m.trade_date === d).reduce((a, m) => a + m.signed, 0);
+      const prev = new Date(`${d}T00:00:00Z`);
+      prev.setUTCDate(prev.getUTCDate() - 1);
+      if (bal >= 1000) rateOn.set(prev.toISOString().slice(0, 10), Math.round(paid * 365 / bal * 1000) / 10);
+    }
+  } else {
+    const month = new Map(mpCiData.byBank.filter(r => r.bank === label && r.rate_pct != null).map(r => [r.month, r.rate_pct]));
+    for (const d of x) if (month.has(d.slice(0, 7))) rateOn.set(d, month.get(d.slice(0, 7)));
   }
   const zones = [];
   let cur = null;
   x.forEach((d, i) => {
     const r = rateOn.get(d);
     if (r != null && (cur == null || cur.rate == null || Math.abs(r - cur.rate) >= 0.2)) {
-      if (cur) cur.to = i - 1;
       cur = { from: i, to: i, rate: r };
       zones.push(cur);
     } else if (cur == null) {
