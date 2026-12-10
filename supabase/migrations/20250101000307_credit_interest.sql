@@ -1,6 +1,6 @@
 -- Interest earned on credit-card money parked on savings (the Credit interest tab).
 -- Money counts as from the card when it left the T-Bank credit card for another bank or T-Bank
--- savings, or paid for purchases while savings were left untouched (two periods below). It stays
+-- savings, or paid for purchases while savings were left untouched (see credit_interest_share). It stays
 -- there until the card debt falls below it. Each day that money's share of the savings balance
 -- takes the same share of the day's interest. Runs as the caller: RLS and auth.uid() apply.
 
@@ -65,8 +65,8 @@ language sql stable security invoker set search_path = public as $$
 $$;
 
 -- Each day from 01.08.2025: card debt (RUB), savings balance, card money on savings and its share.
--- Card purchases count as card money only on the trip of 22.12.2025-10.01.2026 and on the Ozon card
--- 23.05-17.06.2026: spent on credit while savings stayed untouched.
+-- Card purchases count as card money, spent on credit while savings stayed untouched: every one on the
+-- Ozon and Sber cards, on the T-Bank card only on the trip of 22.12.2025-10.01.2026.
 create or replace function public.credit_interest_share()
 returns table (dd date, debt numeric, sav numeric, placed numeric, share numeric)
 language sql stable security invoker set search_path = public as $$
@@ -75,8 +75,7 @@ language sql stable security invoker set search_path = public as $$
        union all
        select tx_date::date, -amount from bank_transactions
        where user_id = auth.uid() and product = 'credit_card' and amount < 0 and coalesce(category, '') not in ('internal_transfer', 'transfer')
-         and (tx_date::date between '2025-12-22' and '2026-01-10'
-              or (account = 'Ozon Bank' and tx_date::date between '2026-05-23' and '2026-06-17'))) z
+         and (account <> 'T-Bank' or tx_date::date between '2025-12-22' and '2026-01-10')) z
      group by 1),
   t as (select * from credit_interest_savings()),
   days as (select g::date as dd from generate_series('2025-08-01'::date, current_date, interval '1 day') g),

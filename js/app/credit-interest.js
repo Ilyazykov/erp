@@ -60,7 +60,7 @@ function ciTiles(daily, comp) {
   const peak = daily.reduce((a, r) => (r.placed_rub > a.placed_rub ? r : a), daily[0]);
   const avg = on.length ? on.reduce((s, r) => s + r.placed_rub, 0) / on.length : 0;
   const tiles = [
-    ['Заработано на деньгах кредитки', ciRub(comp[comp.length - 1].c), 'с 01.08.2025'],
+    ['Заработано на деньгах кредитки', ciRub(comp[comp.length - 1].c), 'с ноября 2025'],
     ['С процентами на проценты', ciRub(comp[comp.length - 1].k), 'если заработанное лежало на накопительных'],
     ['В среднем с кредитки на накопительных', ciRub(avg), 'за дни, когда они там были'],
     ['Больше всего с кредитки на накопительных', ciRub(peak.placed_rub), peak.day.split('-').reverse().join('.')],
