@@ -7,7 +7,7 @@ const CI_FROM = '2025-11-01';
 // savings account ("Alfa, вклад") share its color.
 const CI_BRAND = { 'T-Bank': '#FFDD2D', 'Ozon Bank': '#005BFF', 'Finuslugi': '#00A3A3', 'Alfa': '#EF3124', 'Yandex Bank': '#8A3FFC', 'Sber': '#21A038' };
 // stack order, bottom up
-const CI_BANKS = ['T-Bank', 'Ozon Bank', 'Finuslugi', 'Alfa, вклад', 'Alfa, накопительный', 'Yandex Bank', 'Sber'];
+const CI_BANKS = ['T-Bank', 'Alfa, вклад', 'Alfa, накопительный', 'Ozon Bank', 'Finuslugi', 'Yandex Bank', 'Sber'];
 const ciColor = b => CI_BRAND[b.split(',')[0]] ?? '#8b949e';
 const ciRub = v => `${Math.round(v).toLocaleString('ru-RU')} ₽`;
 
@@ -148,11 +148,10 @@ function ciPlacedByBank(rows) {
   }
   const banks = [...byBank.keys()].filter(b => [...byBank.get(b).values()].some(v => v >= 1))
     .sort((a, b) => (CI_BANKS.indexOf(a) + 1 || 99) - (CI_BANKS.indexOf(b) + 1 || 99));
-  // a bank's deposit shares its savings account's color, hatched
+  // a bank's deposit shares its savings account's color; a dark edge parts the layers, as in the bars
   return banks.map(b => ({
     x: rows.map(r => r.day), y: rows.map(r => Math.round(byBank.get(b).get(r.day) ?? 0)), name: b,
-    type: 'scatter', mode: 'lines', stackgroup: 'placed', line: { color: ciColor(b), width: 0.5 }, fillcolor: `${ciColor(b)}99`,
-    ...(b.endsWith(', вклад') ? { fillpattern: { shape: '/', fgcolor: ciColor(b), bgcolor: `${ciColor(b)}55`, size: 8, solidity: 0.4 } } : {}),
+    type: 'scatter', mode: 'lines', stackgroup: 'placed', line: { color: '#0d1117', width: 1 }, fillcolor: `${ciColor(b)}99`,
     hovertemplate: `%{y:,.0f} ₽<extra>с кредитки: ${b}</extra>`,
   }));
 }
