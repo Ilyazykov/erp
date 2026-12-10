@@ -139,16 +139,31 @@ async function ciMonthly(byBank, fees) {
   const x = months.map(m => `${m}-15`);
   const cell = (m, b) => rows.find(r => r.month === m && r.bank === b);
   const pct = v => `${v.toLocaleString('ru-RU', { maximumFractionDigits: 1 })}%`;
+  // "Вычесть подписку": each month's fee taken off its banks' interest in proportion to it (a month
+  // with no interest keeps its fee below zero); the box's state kept in the browser
+  const box = document.getElementById('ci_fee_net');
+  if (box && !box.dataset.wired) {
+    box.dataset.wired = '1';
+    try { box.checked = localStorage.getItem('mp_ci_fee_net') === '1'; } catch { /* no storage */ }
+    box.addEventListener('change', () => {
+      try { localStorage.setItem('mp_ci_fee_net', box.checked ? '1' : '0'); } catch { /* no storage */ }
+      ciMonthly(mpCiData.byBank, mpCiData.fees);
+    });
+  }
+  const net = !!box?.checked;
+  const monthTotal = new Map(months.map(m => [m, rows.filter(r => r.month === m && r.int_credit > 0).reduce((a, r) => a + r.int_credit, 0)]));
+  const keep = m => (net && monthTotal.get(m) > 0 ? 1 - (feeMonth.get(m) ?? 0) / monthTotal.get(m) : 1);
   const traces = banks.map(b => {
     const cells = months.map(m => cell(m, b));
     const color = ciColor(b);
     return {
-      x, y: cells.map(c => c?.int_credit ?? 0), name: b, type: 'bar', marker: { color, line: { color: '#0d1117', width: 1 } },
+      x, y: cells.map((c, i) => (c?.int_credit ?? 0) * keep(months[i])), name: b, type: 'bar', marker: { color, line: { color: '#0d1117', width: 1 } },
       // the bank's annual rate that month inside its part of the bar, where it fits
       text: cells.map(c => (c?.int_credit > 0 && c.rate_pct != null ? pct(c.rate_pct) : '')),
       textposition: 'inside', insidetextanchor: 'middle',
       textfont: { color: d3Lightness(color) > 0.7 ? '#0d1117' : '#fff' },
-      customdata: cells.map(c => (c?.rate_pct != null ? `, ${pct(c.rate_pct)} годовых` : '')),
+      customdata: cells.map((c, i) => (c?.rate_pct != null ? `, ${pct(c.rate_pct)} годовых` : '')
+        + (keep(months[i]) !== 1 && c?.int_credit > 0 ? ` (до подписки ${Math.round(c.int_credit).toLocaleString('ru-RU')} ₽)` : '')),
       hovertemplate: `%{y:,.0f} ₽%{customdata}<extra>${b}</extra>`,
       showlegend: !b.includes(',') || b === banks.find(o => o.split(',')[0] === b.split(',')[0]),
       legendgroup: b.split(',')[0],
@@ -158,7 +173,7 @@ async function ciMonthly(byBank, fees) {
   for (const t of traces) if (t.showlegend) t.name = t.name.split(',')[0];
   // the Pro subscription below zero
   if (feeMonth.size) {
-    traces.push({ x, y: months.map(m => -(feeMonth.get(m) ?? 0)), name: 'подписка T-Bank Pro', type: 'bar',
+    traces.push({ x, y: months.map(m => (keep(m) !== 1 ? 0 : -(feeMonth.get(m) ?? 0))), name: 'подписка T-Bank Pro', type: 'bar', showlegend: !net,
       marker: { color: '#6a7381', line: { color: '#0d1117', width: 1 } },
       hovertemplate: '%{y:,.0f} ₽<extra>подписка T-Bank Pro</extra>' });
   }
