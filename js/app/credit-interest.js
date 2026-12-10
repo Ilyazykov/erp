@@ -120,13 +120,14 @@ async function ciBalances(daily, comp) {
       ciBalances(mpCiData.daily, ciCompound(mpCiData.daily, mpCiData.fees));
     });
   }
-  const placed = box?.checked ? ciPlacedByBank(rows) : [line('с кредитки на накопительных', rows.map(r => r.placed_rub), '#58a6ff')];
+  const split = box?.checked ? ciPlacedByBank(rows) : null;
+  const placed = split ? split.traces : [line('с кредитки на накопительных', rows.map(r => r.placed_rub), '#58a6ff')];
   await Plotly.react('plot_ci_balances', [
     line('долг по кредиткам', rows.map(r => r.debt_rub), '#8b949e'),
     line('накопительные всего', rows.map(r => r.sav_rub), '#d29922'),
     line('плюс заработанное со сложным процентом', rows.map(r => r.placed_rub + r.k), '#3dd68c', { opacity: 0.5, line: { color: '#3dd68c', width: 1 } }),
     ...placed,
-  ], ciLayout({ hovermode: 'closest', hoverlabel: { bgcolor: '#13191f', bordercolor: '#30363d', font: { color: '#e6edf3' } }, xaxis: Object.assign({}, LAYOUT_BASE.xaxis, { type: 'date', tickformat: '%m.%Y', dtick: 'M1', range: ciRange() }) }), CONFIG);
+  ], ciLayout({ annotations: split?.notes ?? [], hovermode: 'closest', hoverlabel: { bgcolor: '#13191f', bordercolor: '#30363d', font: { color: '#e6edf3' } }, xaxis: Object.assign({}, LAYOUT_BASE.xaxis, { type: 'date', tickformat: '%m.%Y', dtick: 'M1', range: ciRange() }) }), CONFIG);
   ciHoverOne(document.getElementById('plot_ci_balances'));
 }
 
@@ -192,12 +193,67 @@ function ciPlacedByBank(rows) {
   }
   const banks = [...byBank.keys()].filter(b => [...byBank.get(b).values()].some(v => v >= 1))
     .sort((a, b) => (CI_BANKS.indexOf(a) + 1 || 99) - (CI_BANKS.indexOf(b) + 1 || 99));
-  // a bank's deposit shares its savings account's color; a dark edge parts the layers, as in the bars
-  return banks.map(b => ({
-    x: rows.map(r => r.day), y: rows.map(r => Math.round(byBank.get(b).get(r.day) ?? 0)), name: b,
-    type: 'scatter', mode: 'lines', stackgroup: 'placed', line: { color: '#0d1117', width: 1 }, fillcolor: `${ciColor(b)}99`,
-    hovertemplate: `с кредитки: ${b}<br>%{x|%d.%m.%Y}: %{y:,.0f} ₽<extra></extra>`,
-  }));
+  // a bank's deposit shares its savings account's color; a dark edge parts the layers, as in the bars.
+  // A bank paying interest daily is cut into its rate's stretches, the rate written inside.
+  const x = rows.map(r => r.day);
+  const traces = [], notes = [];
+  const below = x.map(() => 0);
+  for (const b of banks) {
+    const v = x.map(d => Math.round(byBank.get(b).get(d) ?? 0));
+    const zones = CI_RATE_ZONES.includes(b) ? ciRateZones(b, x) : [{ from: 0, to: x.length - 1, rate: null }];
+    zones.forEach((z, k) => {
+      traces.push({
+        x, y: v.map((y, i) => (i >= z.from && i <= z.to ? y : 0)), name: b, legendgroup: b, showlegend: k === 0,
+        type: 'scatter', mode: 'lines', stackgroup: 'placed', line: { color: '#0d1117', width: 1 }, fillcolor: `${ciColor(b)}99`,
+        hovertemplate: `с кредитки: ${b}${z.rate != null ? `, ${ciPct(z.rate)}` : ''}<br>%{x|%d.%m.%Y}: %{y:,.0f} ₽<extra></extra>`,
+      });
+      if (z.rate == null) return;
+      // the label at the zone's widest day
+      let at = z.from;
+      for (let i = z.from; i <= z.to; i++) if (v[i] > v[at]) at = i;
+      if (v[at] >= 15000 && z.to - z.from >= 6) {
+        notes.push({ x: x[Math.round((z.from + z.to) / 2)], y: below[at] + v[at] / 2, text: ciPct(z.rate), showarrow: false,
+          font: { color: '#e6edf3', size: 11 } });
+      }
+    });
+    v.forEach((y, i) => { below[i] += y; });
+  }
+  return { traces, notes };
+}
+
+// Banks paying interest every day, on the day before's balance: the rate read off each payment
+// (amount × 365 / that balance) and set on that day before. A stretch keeps its rate until a payment differs by 0.2 points or
+// more; days without payments keep the last rate. [from, to] index the days x.
+const CI_RATE_ZONES = ['Ozon Bank'];
+const ciPct = r => `${r.toLocaleString('ru-RU', { maximumFractionDigits: 1 })}%`;
+function ciRateZones(label, x) {
+  const t = mpCiData.savings.filter(m => m.label === label).sort((a, b) => (a.trade_date < b.trade_date ? -1 : 1));
+  const rateOn = new Map();
+  let bal = 0, j = 0;
+  const days = [...new Set(t.filter(m => m.is_int).map(m => m.trade_date))].sort();
+  for (const d of days) {
+    for (; j < t.length && t[j].trade_date < d; j++) bal += t[j].signed;
+    const paid = t.filter(m => m.is_int && m.trade_date === d).reduce((a, m) => a + m.signed, 0);
+    // the payment is for the balance at the end of the day before: the rate marks that day
+    const prev = new Date(`${d}T00:00:00Z`);
+    prev.setUTCDate(prev.getUTCDate() - 1);
+    if (bal >= 1000) rateOn.set(prev.toISOString().slice(0, 10), Math.round(paid * 365 / bal * 1000) / 10);
+  }
+  const zones = [];
+  let cur = null;
+  x.forEach((d, i) => {
+    const r = rateOn.get(d);
+    if (r != null && (cur == null || cur.rate == null || Math.abs(r - cur.rate) >= 0.2)) {
+      if (cur) cur.to = i - 1;
+      cur = { from: i, to: i, rate: r };
+      zones.push(cur);
+    } else if (cur == null) {
+      cur = { from: i, to: i, rate: null };
+      zones.push(cur);
+    }
+    cur.to = i;
+  });
+  return zones;
 }
 
 async function ciCumulative(comp) {
