@@ -490,6 +490,7 @@ interface MoexPriceInfo {
   price_rub: number;
   currency: string | null;
   as_of: string | null;
+  lot_size?: number | null;   // TQBR's LOTSIZE (shares and funds)
 }
 
 // MOEX ISS responses are columnar (parallel `columns`/`data` arrays whose
@@ -530,6 +531,7 @@ async function moexFetchSharesBatchOnBoard(tickers: string[], board: string): Pr
       price_rub: Number(price),
       currency: String(sec.CURRENCYID ?? 'RUB'),
       as_of: sec.PREVDATE === null || sec.PREVDATE === undefined ? null : String(sec.PREVDATE),
+      lot_size: Number(sec.LOTSIZE) || null,
     };
   }
   return out;
@@ -1014,6 +1016,7 @@ interface PriceRow {
   underlying_currency: string | null;
   source: string;
   as_of: string | null;
+  lot_size?: number | null;
 }
 
 // deno-lint-ignore no-explicit-any
@@ -1029,7 +1032,11 @@ async function upsertMarketPrices(supabase: any, rows: PriceRow[]): Promise<{ up
   let upserted = 0;
   for (let i = 0; i < withTimestamp.length; i += batchSize) {
     const batch = withTimestamp.slice(i, i + batchSize);
-    const { error } = await supabase.from('market_prices').upsert(batch, { onConflict: 'ticker' });
+    let { error } = await supabase.from('market_prices').upsert(batch, { onConflict: 'ticker' });
+    // the column not there yet (the function deployed before migration ...319): the prices without it
+    if (error && /lot_size/.test(error.message)) {
+      ({ error } = await supabase.from('market_prices').upsert(batch.map(({ lot_size: _, ...r }) => r), { onConflict: 'ticker' }));
+    }
     if (error) {
       return { upserted, error: error.message };
     }
@@ -1381,6 +1388,7 @@ async function runUpdate(): Promise<Record<string, unknown>> {
         underlying_currency: underlyingCurrency,
         source: 'moex_iss',
         as_of: info.as_of,
+        lot_size: info.lot_size ?? null,
       });
       resolved.add(ticker);
     }

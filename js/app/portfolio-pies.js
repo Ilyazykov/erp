@@ -179,6 +179,8 @@ function mpAllocatePoolByZPriorityLegacy(usable, totalUsd, userInjectionUsd) {
 //
 // Returns the same shape as the legacy function.
 function mpAllocatePoolByZPriorityWithLots(usable, totalUsd, userInjectionUsd, options = {}) {
+  // what one buy costs: a MOEX lot (ELFV's is 1 000 shares: "Buy 424" couldn't be placed), else a share
+  for (const it of usable) it.lotUsd = it.priceUsd ? it.priceUsd * (it.lot || 1) : null;
   const totalTarget = usable.reduce((s, it) => s + it.target, 0);
   const injection = Math.max(0, userInjectionUsd || 0);
   const newTotalUsd = totalUsd + injection;
@@ -191,11 +193,11 @@ function mpAllocatePoolByZPriorityWithLots(usable, totalUsd, userInjectionUsd, o
   // in the pool. Flooring `usdAmount` alone (ignoring the real remaining
   // balance) would then round to a share count the pool can't afford.
   const roundDownToLot = (it, usdAmount, poolAvailable) => {
-    if (!it.priceUsd || usdAmount <= 0) return 0;
+    if (!it.lotUsd || usdAmount <= 0) return 0;
     const capped = poolAvailable !== undefined ? Math.min(usdAmount, poolAvailable) : usdAmount;
     if (capped <= 0) return 0;
-    const shares = Math.floor(capped / it.priceUsd);
-    return shares * it.priceUsd;
+    const shares = Math.floor(capped / it.lotUsd);
+    return shares * it.lotUsd;
   };
   // For Z>1.5 (green-zone) tickers only: if the fractional remainder after
   // rounding down is at least half a share AND there's enough pool left to
@@ -204,14 +206,14 @@ function mpAllocatePoolByZPriorityWithLots(usable, totalUsd, userInjectionUsd, o
   // Gray/red-zone tickers never get this -- they only ever round down, so
   // they can approach target but never cross it.
   const roundToLotAllowOvershoot = (it, usdAmount, poolAvailable) => {
-    if (!it.priceUsd || usdAmount <= 0) return 0;
+    if (!it.lotUsd || usdAmount <= 0) return 0;
     // The floor/fallback path must also be capped by poolAvailable, not
     // just the overshoot path -- usdAmount is this ticker's nominal
     // pro-rata cut, which can exceed what's actually left in the pool if
     // an earlier ticker in this same pass already overshot past its own
     // cut (see roundDownToLot for the same issue on the non-green path).
-    const affordableShares = Math.floor(poolAvailable / it.priceUsd);
-    const exactShares = usdAmount / it.priceUsd;
+    const affordableShares = Math.floor(poolAvailable / it.lotUsd);
+    const exactShares = usdAmount / it.lotUsd;
     const flooredShares = Math.min(Math.floor(exactShares), affordableShares);
     const remainder = exactShares - Math.floor(exactShares);
     // poolAvailable must cover the FULL cost of the rounded-up share
@@ -220,11 +222,11 @@ function mpAllocatePoolByZPriorityWithLots(usable, totalUsd, userInjectionUsd, o
     // yet at the point this is called, so the whole (flooredShares+1)
     // purchase competes for the same uncommitted pool as every other
     // ticker still to be processed this pass.
-    const roundedUpCost = (flooredShares + 1) * it.priceUsd;
+    const roundedUpCost = (flooredShares + 1) * it.lotUsd;
     if (remainder > 0 && flooredShares === Math.floor(exactShares) && poolAvailable >= roundedUpCost) {
       return roundedUpCost;
     }
-    return Math.max(0, flooredShares) * it.priceUsd;
+    return Math.max(0, flooredShares) * it.lotUsd;
   };
 
   const deltaUsdByItem = new Map(usable.map(it => [it, 0]));
@@ -265,13 +267,13 @@ function mpAllocatePoolByZPriorityWithLots(usable, totalUsd, userInjectionUsd, o
     for (;;) {
       const factors = mpSectorFactors(usable, targetUsdOf, it => currentUsdOf(it) + deltaUsdByItem.get(it));
       const next = usable
-        .filter(it => !bought.has(it) && !(it.z < -1.5) && isBelowTarget(it) && it.priceUsd > (options.expensiveUsd ?? MP_EXPENSIVE_USD)
-          && it.priceUsd <= pool && (!bought.size || budget - pool + it.priceUsd <= budget * MP_EXPENSIVE_BUDGET))
-        .sort((a, b) => zRank(a) - zRank(b) || factors.get(b) - factors.get(a) || b.priceUsd - a.priceUsd)[0];
+        .filter(it => !bought.has(it) && !(it.z < -1.5) && isBelowTarget(it) && it.lotUsd > (options.expensiveUsd ?? MP_EXPENSIVE_USD)
+          && it.lotUsd <= pool && (!bought.size || budget - pool + it.lotUsd <= budget * MP_EXPENSIVE_BUDGET))
+        .sort((a, b) => zRank(a) - zRank(b) || factors.get(b) - factors.get(a) || b.lotUsd - a.lotUsd)[0];
       if (!next) break;
       bought.add(next);
-      deltaUsdByItem.set(next, deltaUsdByItem.get(next) + next.priceUsd);
-      pool -= next.priceUsd;
+      deltaUsdByItem.set(next, deltaUsdByItem.get(next) + next.lotUsd);
+      pool -= next.lotUsd;
     }
   }
   const groupFilters = [
@@ -332,8 +334,8 @@ function mpAllocatePoolByZPriorityWithLots(usable, totalUsd, userInjectionUsd, o
         // the most underweight sector first, the cheapest within it
         const factors = mpSectorFactors(usable, targetUsdOf, heldUsdOf);
         const candidates = usable
-          .filter(it => groupFilter(it) && isBelowTarget(it) && it.priceUsd > 0)
-          .sort((a, b) => factors.get(b) - factors.get(a) || a.priceUsd - b.priceUsd);
+          .filter(it => groupFilter(it) && isBelowTarget(it) && it.lotUsd > 0)
+          .sort((a, b) => factors.get(b) - factors.get(a) || a.lotUsd - b.lotUsd);
         let placedThisRound = 0;
         for (const it of candidates) {
           if (pool <= 0) break;
@@ -365,12 +367,12 @@ function mpAllocatePoolByZPriorityWithLots(usable, totalUsd, userInjectionUsd, o
       if (placedThisPass <= 0 && placedFallback <= 0 && !isGreenGroup && groupIdx === 1) {
         const factors = mpSectorFactors(usable, targetUsdOf, heldUsdOf);
         const cheapest = usable
-          .filter(it => groupFilter(it) && isBelowTarget(it) && it.priceUsd > 0 && it.priceUsd <= pool)
-          .sort((a, b) => factors.get(b) - factors.get(a) || a.priceUsd - b.priceUsd)[0];
+          .filter(it => groupFilter(it) && isBelowTarget(it) && it.lotUsd > 0 && it.lotUsd <= pool)
+          .sort((a, b) => factors.get(b) - factors.get(a) || a.lotUsd - b.lotUsd)[0];
         if (cheapest) {
-          deltaUsdByItem.set(cheapest, deltaUsdByItem.get(cheapest) + cheapest.priceUsd);
-          pool -= cheapest.priceUsd;
-          placedOvershootLastResort = cheapest.priceUsd;
+          deltaUsdByItem.set(cheapest, deltaUsdByItem.get(cheapest) + cheapest.lotUsd);
+          pool -= cheapest.lotUsd;
+          placedOvershootLastResort = cheapest.lotUsd;
         }
       }
       // Nothing placed anywhere this iteration (neither pro-rata, the
@@ -728,6 +730,7 @@ async function mpRenderPortfolioPies() {
   const priced = data.filter(r => r.value_usd !== null);
   const valueByTicker = {};
   const priceUsdByTicker = {};
+  const lotByTicker = {};   // MOEX's lot size (market_prices.lot_size)
   priced.forEach(r => {
     valueByTicker[r.ticker] = (valueByTicker[r.ticker] || 0) + r.value_usd;
     if (r.price_usd) priceUsdByTicker[r.ticker] = r.price_usd;
@@ -740,11 +743,12 @@ async function mpRenderPortfolioPies() {
   // rest of the target universe to fill those in.
   const targetUniverseTickers = [...RU_STOCK_TICKERS, ...US_STOCK_TICKERS];
   const missingPriceTickers = targetUniverseTickers.filter(t => !(t in priceUsdByTicker));
-  if (missingPriceTickers.length) {
+  {
     const { data: extraPrices } = await sb.from('market_prices')
-      .select('ticker, price_usd').in('ticker', missingPriceTickers);
+      .select('ticker, price_usd, lot_size').in('ticker', targetUniverseTickers);
     (extraPrices || []).forEach(r => {
-      if (r.price_usd) priceUsdByTicker[r.ticker] = r.price_usd;
+      if (r.price_usd && missingPriceTickers.includes(r.ticker)) priceUsdByTicker[r.ticker] = r.price_usd;
+      if (r.lot_size > 1) lotByTicker[r.ticker] = r.lot_size;
     });
   }
 
@@ -790,6 +794,7 @@ async function mpRenderPortfolioPies() {
       color: (DATA.ruTickerColors || {})[r.ticker] || '#8b949e',
       z: r.z,
       priceUsd: priceUsdByTicker[r.ticker] || null,
+      lot: lotByTicker[r.ticker] || 1,
     })), ruStockTotal, null, {
       zPriorityAllocation: true, userInjectionRub: ruUserInjectionRub,
       investRowId: 'mp_ru_stocks_invest_row', respectLotSize: ruRespectLotSize,
