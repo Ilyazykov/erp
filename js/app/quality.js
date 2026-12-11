@@ -486,8 +486,9 @@ function qDraw() {
   const t = document.getElementById('quality_show_reviewed');
   if (t) t.addEventListener('click', () => { qualityShowReviewed = !qualityShowReviewed; qDraw(); });
   document.querySelectorAll('#quality_body .q-review').forEach(b => b.addEventListener('click', () => qReview(b.dataset.key, !b.dataset.done)));
-  // a Russian company's name opens its price chart (MOEX prices are loaded for all of them; the foreign ones mostly have none)
-  const ru = new Map((d.ru || []).map(r => [r.ticker, r.name]));
+  // a company's name opens its price chart (update-capital-history loads five years of each; ADI is the
+  // Telegram Wallet token in the site's prices, not Analog Devices: no chart)
+  const ru = new Map(['ru', 'us', 'eu', 'asia'].flatMap(m => (d[m] || []).map(r => [r.ticker, r.name])).filter(([t]) => t !== 'ADI'));
   document.querySelectorAll('#quality_body td.ticker').forEach(td => {
     const t = td.querySelector('.q-tk')?.textContent;
     if (!ru.has(t)) return;

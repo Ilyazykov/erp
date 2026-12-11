@@ -49,6 +49,15 @@ const CRYPTO_BYBIT: Record<string, string> = { GRAM: 'GRAMUSDT' };
 // Shell plc (one share for one, January 2022).
 const RENAMED_YAHOO: Record<string, string> = { 'RDS.A': 'SHEL' };
 const ETF_OVERRIDE: Record<string, string> = { XSX6: '.DE' };
+// A stock of the quality rating listed outside the US: its Yahoo symbol (as update-market-prices'
+// FOREIGN_STOCK_YAHOO). The bare ticker was another company (ROG = Rogers Corp, not Roche; RR = Richtech
+// Robotics, not Rolls-Royce) or nothing (NOVO, TENCENT: source 'none'), 11.12.2026.
+const FOREIGN_STOCK_YAHOO: Record<string, string> = {
+  AI: 'AI.PA', GIVN: 'GIVN.SW', SHINETSU: '4063.T', SAMSUNG: '005930.KS', HSBA: 'HSBA.L', ROG: 'RO.SW',
+  SKHYNIX: '000660.KS', NOVN: 'NOVN.SW', AZN: 'AZN.L', NESN: 'NESN.SW', SIE: 'SIE.DE', SAP: 'SAP.DE',
+  SAN: 'SAN.MC', SU: 'SU.PA', ALV: 'ALV.DE', TTE: 'TTE.PA', RR: 'RR.L', BBVA: 'BBVA.MC', UBSG: 'UBSG.SW',
+  TENCENT: '0700.HK', ABBN: 'ABBN.SW', IBE: 'IBE.MC', UCG: 'UCG.MI', SAF: 'SAF.PA', ULVR: 'ULVR.L', NOVO: 'NOVO-B.CO',
+};
 const NO_PRICE = /^(DEPOSIT|ВКЛАД|SAVINGS|BLOCKED):/i;
 // Valued at 1 USD / not priced by refresh_capital_daily (exchange balances).
 const STABLE_OR_FIAT = new Set(['USDT', 'USDC', 'DAI', 'USDS', 'USDE', 'FDUSD', 'PYUSD', 'TUSD', 'BUSD', 'USDP',
@@ -378,6 +387,7 @@ Deno.serve(async (req) => {
     // (delisted: ICPT, DISCA, ...) came first every night and took the whole
     // run; nothing else was priced from 26.10.2026 on.
     const lastDay = new Map<string, string>();
+    const backfill = new Set<string>();
     for (const t of since.keys()) {
       const { data } = await db.from('price_history').select('day').eq('ticker', t).order('day', { ascending: false }).limit(1);
       if (data?.[0]) lastDay.set(t, data[0].day);
@@ -387,6 +397,11 @@ Deno.serve(async (req) => {
         const { data: f } = await db.from('price_history').select('day').eq('ticker', t).order('day').limit(1);
         const first = f?.[0]?.day;
         const recentOnly = !!first && Date.parse(data[0].day) - Date.parse(first) <= 7 * 86400_000;
+        // a US stock wanted for its chart alone (the Stock quality tab's companies) with only its last weeks or
+        // months -- update-market-prices' days, the constituents' loader's from 08.2025: fetched from the
+        // five years' start (over the days stored), a day at a time (once a day: one listed since, SNDK, GEV,
+        // has nothing earlier)
+        if (targetOnly.has(t) && !recentOnly && mp.get(t)?.asset_class === 'us_stock' && first > addDays(since.get(t)!, 30)) backfill.add(t);
         if (targetOnly.has(t) && recentOnly && first > addDays(since.get(t)!, 30)) {
           await db.from('price_history').delete().eq('ticker', t);
           lastDay.delete(t);
@@ -460,17 +475,30 @@ Deno.serve(async (req) => {
     report.derived_prices = derived;
 
     const queue = [...since.keys()].filter(t => !dead(t))
-      .sort((a, b) => Number(!held.has(a)) - Number(!held.has(b)) || (lastDay.get(a) ?? '').localeCompare(lastDay.get(b) ?? '') || tried(a).localeCompare(tried(b)));
+      .sort((a, b) => Number(!held.has(a)) - Number(!held.has(b)) || (backfill.has(a) ? since.get(a)! : lastDay.get(a) ?? '').localeCompare(backfill.has(b) ? since.get(b)! : lastDay.get(b) ?? '') || tried(a).localeCompare(tried(b)));
     // Six tickers at a time (05.11.2026): one by one, a run got through some
     // 40 of ~250 in its budget. More would have Yahoo throttle.
     let next = 0;
     const one = async (ticker: string) => {
-      const from = lastDay.has(ticker) ? addDays(lastDay.get(ticker)!, -OVERLAP_DAYS) : addDays(since.get(ticker)!, -7);
-      if (lastDay.get(ticker) === today()) return;
+      let from = lastDay.has(ticker) && !backfill.has(ticker) ? addDays(lastDay.get(ticker)!, -OVERLAP_DAYS) : addDays(since.get(ticker)!, -7);
+      if (lastDay.get(ticker) === today() && !backfill.has(ticker)) return;
       // tried already today by an earlier run of the night (the job runs every
       // 10 minutes, migration ...170): one run gets through some 40 tickers
       // (a hole is filled on: a run gets some 270 days of a share, its years take a few)
       if (String(sources.get(ticker)?.updated_at ?? '').slice(0, 10) === today() && !holed.has(ticker)) return;
+      // a foreign listing under another symbol than the one it has: its closes (another company's, or none)
+      // go, and it's fetched from the start on the right one
+      const own = mp.get(ticker)?.asset_class === 'us_stock' ? FOREIGN_STOCK_YAHOO[ticker.toUpperCase()] : undefined;
+      if (own && (sources.get(ticker)?.source !== 'yahoo' || sources.get(ticker)?.symbol !== own)) {
+        await db.from('price_history').delete().eq('ticker', ticker);
+        await db.from('stock_splits').delete().eq('ticker', ticker);
+        splits.delete(ticker);
+        const fresh = { ticker, source: 'yahoo', symbol: own, currency: null, splits_checked_at: null, real_gap_from: [] as string[] };
+        await db.from('price_sources').upsert({ ...fresh, updated_at: new Date().toISOString() });
+        sources.set(ticker, fresh);
+        lastDay.delete(ticker); newest.delete(ticker);
+        from = addDays(since.get(ticker)!, -7);
+      }
       // Found nowhere: try again once a week, not every run.
       const cached = sources.get(ticker);
       if (cached?.source === 'none' && Date.now() - Date.parse(cached.updated_at) < 7 * 86400_000) { failed.push(ticker); return; }
@@ -559,7 +587,7 @@ Deno.serve(async (req) => {
         else if (m?.asset_class === 'western_etf') {
           const o = ETF_OVERRIDE[ticker.toUpperCase()];
           for (const s of o ? [o] : ETF_SUFFIXES) candidates.push(viaYahoo(`${ticker}${s}`));
-        } else if (m?.asset_class === 'us_stock') candidates.push(viaYahoo(ticker));
+        } else if (m?.asset_class === 'us_stock') candidates.push(viaYahoo(FOREIGN_STOCK_YAHOO[ticker.toUpperCase()] ?? ticker));
         else {
           candidates.push(viaMoex('shares'), viaYahoo(ticker), viaYahoo(crypto));
           for (const s of ETF_SUFFIXES) candidates.push(viaYahoo(`${ticker}${s}`));
