@@ -207,7 +207,7 @@ const QF_OPTS = {
   smin: ['Sector minimum', QS_SMIN],
   red: ['Drop red (< 2)', [[0, 'no'], [1, 'yes']]],
   orange: ['Drop orange (< 4)', [[0, 'no'], [1, 'yes']]],
-  th: ['Quality at least', [[0, 'any'], [50, '50'], [60, '60'], [70, '70'], [75, '75']]],
+  th: ['Quality at least', [[0, 'any'], [50, '50'], [60, '60'], [65, '65'], [70, '70'], [75, '75'], [80, '80'], [85, '85'], [90, '90']]],
   minN: ['At least in a sector', [[0, 'none'], [1, '1'], [2, '2'], [3, '3']]],
   mx: ['At most in a sector', [[0, 'no limit'], [10, '10'], [8, '8'], [5, '5'], [3, '3']]],
   tilt: ['Price tilt', [[0, 'off'], [1, 'on: × √(vs usual), ×0.5..×2']]],
