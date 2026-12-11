@@ -398,7 +398,15 @@ Deno.serve(async (req) => {
         }
       }
     }
-    const tried = (t: string) => {
+    // ...or a hole in the middle (a fetch that stopped part way -- a MOEX page that failed -- and
+    // update-market-prices' days after it: ELFV had 2023, then 03.12.2026 on): fetched again from
+    // the hole's start. A real pause in trading (an illiquid bond) is asked for again once a day.
+    const { data: holes, error: holesErr } = await db.rpc('price_history_holes', { tickers: [...lastDay.keys()] });
+    if (holesErr) console.warn('price_history_holes:', holesErr.message);   // the run goes on without
+    for (const h of holes ?? []) {
+      if (lastDay.has(h.ticker) && h.hole_from >= since.get(h.ticker)!) lastDay.set(h.ticker, h.hole_from);
+    }
+    const tried =(t: string) => {
       const a = lastDay.get(t) ?? '', b = String(sources.get(t)?.updated_at ?? '').slice(0, 10);
       return a > b ? a : b;
     };

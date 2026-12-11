@@ -516,6 +516,10 @@ async function mpRenderQuality() {
       status.textContent = `data/quality_rating.json not loaded (${e.message})`;
       return;
     }
+  }
+  // the buttons once -- apart from the loading: RU / US ERP's "Use the quality selection" loads the
+  // rating first, and the tab then opened without them
+  if (!document.querySelector('#quality_views .btn')) {
     // the selection apart from the rating's tabs: an experiment built on it, not one of its criteria
     document.getElementById('quality_views').innerHTML = Q_VIEWS.map(([k, t]) => `<button class="btn" type="button" data-view="${k}">${t}</button>`).join('')
       + '<span class="qs-sep" aria-hidden="true"></span><button class="btn" type="button" data-view="selection">Foreign selection</button><button class="btn" type="button" data-view="ru_selection">Russian selection</button>';

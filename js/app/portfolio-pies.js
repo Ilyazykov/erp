@@ -477,6 +477,13 @@ function mpDrawTargetDonut(divId, noteId, items, sharedTotalUsd, actionColLabel,
       if (!usdRubRate) return 'n/a';
       return `₽${(usdAmount * usdRubRate).toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
     };
+    // a share's price: kopecks / cents under 100, three figures under 1 (ELFV's ₽0.318 showed as ₽0)
+    const fmtPrice = (usdAmount) => {
+      const v = displayCcy === 'USD' ? usdAmount : (usdRubRate ? usdAmount * usdRubRate : null);
+      if (v === null) return 'n/a';
+      const o = v < 1 ? { maximumSignificantDigits: 3 } : v < 100 ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : { maximumFractionDigits: 0 };
+      return `${displayCcy === 'USD' ? '$' : '₽'}${v.toLocaleString(undefined, o)}`;
+    };
     const moneyColLabel = `(${displayCcy})`;
     const canDisplayMoney = displayCcy === 'USD' || !!usdRubRate;
     // Accept the injection directly in USD (opts.userInjectionUsd, e.g. for
@@ -510,7 +517,7 @@ function mpDrawTargetDonut(divId, noteId, items, sharedTotalUsd, actionColLabel,
     const allocatedNewUsd = rowData.reduce((s, r) => s + (r.newUsd || 0), 0);
     const rowsHtml = rowData.map(({ it, currentUsd, deltaUsd, newUsd }) => {
       const currentStr = (canDisplayMoney && currentUsd !== null) ? fmtMoney(currentUsd) : 'n/a';
-      const priceStr = (canDisplayMoney && it.priceUsd) ? fmtMoney(it.priceUsd) : 'n/a';
+      const priceStr = (canDisplayMoney && it.priceUsd) ? fmtPrice(it.priceUsd) : 'n/a';
       let actionStr = '—';
       // Show as "Buy N × price" whenever a per-share price is known (the
       // actual number of whole shares traded), falling back to a plain
@@ -518,12 +525,12 @@ function mpDrawTargetDonut(divId, noteId, items, sharedTotalUsd, actionColLabel,
       if (deltaUsd > 0.5) {
         const sharesBought = it.priceUsd ? Math.round(deltaUsd / it.priceUsd) : null;
         actionStr = sharesBought
-          ? `Buy ${sharesBought} × ${fmtMoney(it.priceUsd)}`
+          ? `Buy ${sharesBought} × ${fmtPrice(it.priceUsd)}`
           : `Buy ${fmtMoney(deltaUsd)}`;
       } else if (deltaUsd < -0.5) {
         const sharesSold = it.priceUsd ? Math.round(Math.abs(deltaUsd) / it.priceUsd) : null;
         actionStr = sharesSold
-          ? `Sell ${sharesSold} × ${fmtMoney(it.priceUsd)}`
+          ? `Sell ${sharesSold} × ${fmtPrice(it.priceUsd)}`
           : `Sell ${fmtMoney(Math.abs(deltaUsd))}`;
       }
       // Color reflects the Z-score signal (same thresholds as the Yield

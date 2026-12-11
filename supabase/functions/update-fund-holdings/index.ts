@@ -269,9 +269,12 @@ const EXCH_COUNTRY: Record<string, string> = {
   MM: 'MX', TI: 'TR', IT: 'IL', AB: 'SA', UH: 'AE', DH: 'AE', QD: 'QA', KK: 'KW', PW: 'PL', CI: 'CL', CB: 'CO', PE: 'PE',
   GA: 'GR', ID: 'IE', BB: 'BE', AV: 'AT', FH: 'FI', PL: 'PT', LX: 'LU', NZ: 'NZ', EY: 'EG', CP: 'CZ', HB: 'HU', RM: 'RU',
 };
-async function openFigi(isins: string[]): Promise<Map<string, { ticker: string; code: string | null }>> {
+// Up to `until` (Date.now()): the platform stops a function at 150 s, and the 40 batches' waits
+// alone were 104 s -- with the funds' lists before them, the runs of 02.11 and 02.12.2026 were
+// killed (WORKER_RESOURCE_LIMIT) before writing anything.
+async function openFigi(isins: string[], until: number): Promise<Map<string, { ticker: string; code: string | null }>> {
   const out = new Map<string, { ticker: string; code: string | null }>();
-  for (let i = 0; i < isins.length && i < 400; i += 10) {
+  for (let i = 0; i < isins.length && i < 400 && Date.now() < until; i += 10) {
     const batch = isins.slice(i, i + 10);
     if (i) await new Promise(r => setTimeout(r, 2600));
     const res = await fetch('https://api.openfigi.com/v3/mapping', {
@@ -337,6 +340,7 @@ Deno.serve(async (req) => {
   if (!(await fromCron(req))) return notFromCron();
   const json = (body: unknown, status = 200) =>
     new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+  const started = Date.now();
   try {
     const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
     const result: Record<string, unknown> = {};
@@ -374,10 +378,14 @@ Deno.serve(async (req) => {
     }
     for (const s of securities.values()) { const r = reference.get(s.id); if (r) fill(s, r); }
     // Russian ones: MOEX ticker, name and sector; Russia, RUB.
+    // (eight at a time: one by one they took a good part of the run)
     const moexCache = new Map<string, { secid: string; name: string } | null>();
+    const ruIsins = [...new Set([...securities.values()].map(s => s.isin!).filter(i => i.startsWith('RU')))];
+    for (let i = 0; i < ruIsins.length; i += 8) {
+      await Promise.all(ruIsins.slice(i, i + 8).map(async isin => moexCache.set(isin, await moexByIsin(isin).catch(() => null))));
+    }
     for (const s of securities.values()) {
       if (!s.isin!.startsWith('RU')) continue;
-      if (!moexCache.has(s.isin!)) moexCache.set(s.isin!, await moexByIsin(s.isin!).catch(() => null));
       s.country_code = 'RU'; s.currency = 'RUB';
       const m = moexCache.get(s.isin!);
       if (!m) continue;
@@ -405,8 +413,11 @@ Deno.serve(async (req) => {
       if (!s.country_code && (!offshore(s) || st.country_code !== s.id.slice(0, 2))) s.country_code = st.country_code;
       s.currency ??= st.currency;
     }
-    const ask = [...securities.values()].filter(s => !s.ticker || (!s.country_code && offshore(s))).map(s => s.id);
-    const figi = ask.length ? await openFigi(ask).catch(() => new Map<string, { ticker: string; code: string | null }>()) : new Map();
+    // never asked first; those OpenFIGI didn't know before (stored with the ISIN as the ticker) after them
+    const ask = [...securities.values()].filter(s => !s.ticker || (!s.country_code && offshore(s))).map(s => s.id)
+      .sort((a, b) => Number(stored.has(a)) - Number(stored.has(b)));
+    // ...until 90 s into the run, leaving the rest of the 150 s for the writes after it
+    const figi = ask.length ? await openFigi(ask, started + 90_000).catch(() => new Map<string, { ticker: string; code: string | null }>()) : new Map();
     const tickerless: string[] = [];
     for (const s of securities.values()) {
       const f = figi.get(s.id);
@@ -431,11 +442,18 @@ Deno.serve(async (req) => {
       if (!prev || (s.isin!.startsWith('US') && !prev.isin!.startsWith('US'))) byTicker.set(bare(s.ticker), s);
     }
     const unlinked: string[] = [];
+    // MOEX's description of each, eight at a time
+    const bySecid = new Map<string, { isin: string; name: string } | null>();
+    const moexHeld = ((held ?? []) as { ticker: string; source: string }[])
+      .filter(h => /moex/i.test(h.source || '') && !FUNDS.has(h.ticker) && !h.ticker.includes(':')).map(h => h.ticker);
+    for (let i = 0; i < moexHeld.length; i += 8) {
+      await Promise.all(moexHeld.slice(i, i + 8).map(async t => bySecid.set(t, await moexBySecid(t).catch(() => null))));
+    }
     for (const { ticker, source, currency } of (held ?? []) as { ticker: string; source: string; currency: string | null }[]) {
       if (FUNDS.has(ticker) || ticker.includes(':')) continue;
       let s: Security | undefined;
       if (/moex/i.test(source || '')) {
-        const m = await moexBySecid(ticker).catch(() => null);
+        const m = bySecid.get(ticker) ?? null;
         if (m) {
           s = securities.get(m.isin) ?? {
             ...blank(m.isin, m.name), ticker, sector: RU_SECTORS[ticker] ?? null,
