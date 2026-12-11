@@ -12542,6 +12542,7 @@
    "src": "yahoo"
   }
  },
+ "profit_fail_factor": 0.5,
  "ru": [
   {
    "ticker": "SBER",
@@ -13707,135 +13708,6 @@
    "total": 70.5976
   },
   {
-   "ticker": "LSRG",
-   "name": "LSR",
-   "moat": [
-    "Scale",
-    "Housing and building materials in St Petersburg and Moscow"
-   ],
-   "kind": "ROCE",
-   "ebit": 58.9,
-   "cap": 497.5,
-   "cap_nocash": 252.3,
-   "roce": 11.8392,
-   "roce_nocash": 23.3452,
-   "debt": 364.1,
-   "cash": 245.2,
-   "net_debt": 118.9,
-   "ebitda": 68.4,
-   "nd_ebitda": 1.7383,
-   "year": "2025",
-   "debt_note": null,
-   "ccy": "RUB",
-   "ret": 23.3452,
-   "basis": "without cash",
-   "mgmt_cells": [
-    [
-     "B",
-     "Built from scratch"
-    ],
-    [
-     "G",
-     "Manager with a stake"
-    ],
-    [
-     "B",
-     "The founder controls ~50% (Molchanov)"
-    ],
-    [
-     "B",
-     "Chairman of the board"
-    ],
-    [
-     "O",
-     "Delisting (Nov 2026): the shares leave the exchange, a buyout at 710.2 rub offered"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "O",
-     "Scale"
-    ],
-    [
-     "Y",
-     "5–10 years"
-    ],
-    [
-     "O",
-     "Many"
-    ],
-    [
-     "O",
-     "The market sets it"
-    ]
-   ],
-   "politics_cells": [
-    [
-     "Y",
-     "Some gain"
-    ],
-    [
-     "B",
-     "Bank or heavy debt"
-    ],
-    [
-     "O",
-     "Little"
-    ],
-    [
-     "B",
-     "Nobody comes back"
-    ]
-   ],
-   "scores": {
-    "roce": 9.9239,
-    "debt": 6.2794,
-    "mgmt": 7.2,
-    "moat": 2.5,
-    "debt_by_hand": false,
-    "roce_by_hand": false,
-    "politics": 6.4,
-    "profit": 0.0
-   },
-   "signals": [
-    {
-     "kind": "mgmt",
-     "text": "2026-11-24: ЛСР установила цену выкупа акций при делистинге на уровне 710,2 руб. — компания",
-     "url": "https://smart-lab.ru/blog/1379066.php"
-    },
-    {
-     "kind": "mgmt",
-     "text": "2026-11-24: ЛСР объяснила обсуждение делистинга: присутствие акций на бирже «не дает ощутимых преимуществ» — РБК Инвестиции",
-     "url": "https://smart-lab.ru/blog/1379061.php"
-    },
-    {
-     "kind": "mgmt",
-     "text": "2026-11-24: 📉 Акции ЛСР теряют 6,5% после сообщения о том, что СД рассмотрит вопрос о делистинге акций",
-     "url": "https://smart-lab.ru/blog/1378997.php"
-    },
-    {
-     "kind": "mgmt",
-     "text": "2026-11-24: СД ЛСР сегодня рассмотрит вопрос о делистинге",
-     "url": "https://smart-lab.ru/blog/1378994.php"
-    }
-   ],
-   "profit": {
-    "ltm": -44.2,
-    "last": -57.6,
-    "period": "2026Q2",
-    "src": "smart-lab"
-   },
-   "sector": "Real estate",
-   "value": {
-    "metric": "EBIT/EV",
-    "mcap": 93.263,
-    "ev": 212.163,
-    "yield": 27.7617
-   },
-   "total": 68.567
-  },
-  {
    "ticker": "ASTR",
    "name": "Astra Group",
    "moat": [
@@ -14940,222 +14812,6 @@
    "total": 57.6294
   },
   {
-   "ticker": "MGNT",
-   "name": "Magnit",
-   "moat": [
-    "Scale",
-    "Many stores, but chains compete on price"
-   ],
-   "kind": "ROCE",
-   "ebit": 133.3,
-   "cap": 888.1,
-   "cap_nocash": 636.5,
-   "roce": 15.0096,
-   "roce_nocash": 20.9427,
-   "debt": 745.7,
-   "cash": 251.6,
-   "net_debt": 494.1,
-   "ebitda": 169.3,
-   "nd_ebitda": 2.9185,
-   "year": "2025",
-   "debt_note": null,
-   "ccy": "RUB",
-   "ret": 20.9427,
-   "basis": "without cash",
-   "mgmt_cells": [
-    [
-     "B",
-     "Built from scratch"
-    ],
-    [
-     "R",
-     "Hired manager, minimal stake"
-    ],
-    [
-     "Y",
-     "Holds a stake"
-    ],
-    [
-     "O",
-     "Left the shareholders"
-    ],
-    [
-     "Y",
-     "Now and then: a dividend pause, a small new issue"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "O",
-     "Scale"
-    ],
-    [
-     "D",
-     "10–15 years"
-    ],
-    [
-     "Y",
-     "Several strong"
-    ],
-    [
-     "O",
-     "The market sets it"
-    ]
-   ],
-   "politics_cells": [
-    [
-     "G",
-     "Gain"
-    ],
-    [
-     "B",
-     "Bank or heavy debt"
-    ],
-    [
-     "Y",
-     "Some gain"
-    ],
-    [
-     "B",
-     "Nobody comes back"
-    ]
-   ],
-   "scores": {
-    "roce": 9.4629,
-    "debt": 1.3741,
-    "mgmt": 3.2,
-    "moat": 3.9,
-    "debt_by_hand": false,
-    "roce_by_hand": false,
-    "politics": 7.5,
-    "profit": 0.0
-   },
-   "signals": [],
-   "profit": {
-    "ltm": -40.8,
-    "last": -9.32,
-    "period": "2026Q2",
-    "src": "smart-lab"
-   },
-   "sector": "Consumer",
-   "value": {
-    "metric": "EBIT/EV",
-    "mcap": 163.0582,
-    "ev": 657.1582,
-    "yield": 20.2843
-   },
-   "total": 57.5369
-  },
-  {
-   "ticker": "SMLT",
-   "name": "Samolet",
-   "moat": [
-    "Scale",
-    "The largest housing developer, but many competitors"
-   ],
-   "kind": "ROCE",
-   "ebit": 99.6,
-   "cap": 775.8,
-   "cap_nocash": 399.9,
-   "roce": 12.8384,
-   "roce_nocash": 24.9062,
-   "debt": 749.1,
-   "cash": 375.9,
-   "net_debt": 373.2,
-   "ebitda": 125.2,
-   "nd_ebitda": 2.9808,
-   "year": "2025",
-   "debt_note": null,
-   "ccy": "RUB",
-   "ret": 24.9062,
-   "basis": "without cash",
-   "mgmt_cells": [
-    [
-     "B",
-     "Built from scratch"
-    ],
-    [
-     "R",
-     "Hired manager, minimal stake"
-    ],
-    [
-     "B",
-     "The founders control, chair the board (Kenin)"
-    ],
-    [
-     "B",
-     "Chairman of the board"
-    ],
-    [
-     "O",
-     "Again and again: dilution or dividends cut despite the profit"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "O",
-     "Scale"
-    ],
-    [
-     "Y",
-     "5–10 years"
-    ],
-    [
-     "O",
-     "Many"
-    ],
-    [
-     "O",
-     "The market sets it"
-    ]
-   ],
-   "politics_cells": [
-    [
-     "Y",
-     "Some gain"
-    ],
-    [
-     "B",
-     "Bank or heavy debt"
-    ],
-    [
-     "O",
-     "Little"
-    ],
-    [
-     "B",
-     "Nobody comes back"
-    ]
-   ],
-   "scores": {
-    "roce": 9.9792,
-    "debt": 1.2329,
-    "mgmt": 5.4,
-    "moat": 2.5,
-    "debt_by_hand": false,
-    "roce_by_hand": false,
-    "politics": 6.4,
-    "profit": 0.0
-   },
-   "signals": [],
-   "profit": {
-    "ltm": -22.3,
-    "last": -20.1,
-    "period": "2026Q2",
-    "src": "smart-lab"
-   },
-   "sector": "Real estate",
-   "value": {
-    "metric": "EBIT/EV",
-    "mcap": 13.6152,
-    "ev": 386.8152,
-    "yield": 25.7487
-   },
-   "total": 57.5077
-  },
-  {
    "ticker": "OZPH",
    "name": "Ozon Pharmaceuticals",
    "moat": [
@@ -15478,115 +15134,6 @@
     "yield": 23.7643
    },
    "total": 56.1757
-  },
-  {
-   "ticker": "ELFV",
-   "name": "EL5-Energo",
-   "moat": [
-    "Low costs",
-    "Gas power plants on the wholesale market: capacity payments, but many generators"
-   ],
-   "kind": "ROCE",
-   "ebit": 12.633,
-   "cap": 68.1,
-   "cap_nocash": 64.4,
-   "roce": 18.5507,
-   "roce_nocash": 19.6165,
-   "debt": 23.1,
-   "cash": 3.7,
-   "net_debt": 19.4,
-   "ebitda": 17.833,
-   "nd_ebitda": 1.0879,
-   "year": "2025",
-   "debt_note": null,
-   "one_off": "2025: reversal of an impairment of fixed assets, 6.1 bn: EBIT 18.69 vs 12.62 from ordinary activities, net income 10.69 vs 6.14 (IFRS 2025, press release of 24.03.2026; Arsagera 07.04.2026)",
-   "ccy": "RUB",
-   "ret": 19.6165,
-   "basis": "without cash",
-   "mgmt_cells": [
-    [
-     "O",
-     "Enel's Russian arm, sold to Lukoil and a fund (2022)"
-    ],
-    [
-     "R",
-     "Hired manager, minimal stake"
-    ],
-    [
-     "Y",
-     "Lukoil controls, doesn't run it"
-    ],
-    [
-     "O",
-     "Left the shareholders (Enel)"
-    ],
-    [
-     "D",
-     "No history of hurting minorities"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "Y",
-     "Low costs"
-    ],
-    [
-     "Y",
-     "5–10 years"
-    ],
-    [
-     "Y",
-     "Several strong"
-    ],
-    [
-     "Y",
-     "Regulated"
-    ]
-   ],
-   "politics_cells": [
-    [
-     "Y",
-     "Some gain"
-    ],
-    [
-     "Y",
-     "Some debt"
-    ],
-    [
-     "O",
-     "Little"
-    ],
-    [
-     "B",
-     "Nobody comes back"
-    ]
-   ],
-   "scores": {
-    "roce": 8.5367,
-    "debt": 8.6108,
-    "mgmt": 3.2,
-    "moat": 4.0,
-    "debt_by_hand": false,
-    "roce_by_hand": false,
-    "politics": 4.3,
-    "profit": 0.0
-   },
-   "signals": [],
-   "profit": {
-    "ltm": 6.76,
-    "last": -1.78,
-    "period": "2026Q3",
-    "src": "smart-lab"
-   },
-   "sector": "Power",
-   "value": {
-    "metric": "EBIT/EV",
-    "mcap": 19.9209,
-    "ev": 39.3209,
-    "yield": 32.128
-   },
-   "total": 55.4396
   },
   {
    "ticker": "CHMF",
@@ -16354,120 +15901,6 @@
    "total": 46.8059
   },
   {
-   "ticker": "ETLN",
-   "name": "Etalon",
-   "moat": [
-    "Scale",
-    "A housing developer, many competitors"
-   ],
-   "kind": "ROCE",
-   "ebit": 25.4,
-   "cap": 245.6,
-   "cap_nocash": 131.4,
-   "roce": 10.342,
-   "roce_nocash": 19.3303,
-   "debt": 222.5,
-   "cash": 114.2,
-   "net_debt": 108.3,
-   "ebitda": 29.8,
-   "nd_ebitda": 3.6342,
-   "year": "2025",
-   "debt_note": null,
-   "ccy": "RUB",
-   "ret": 19.3303,
-   "basis": "without cash",
-   "mgmt_cells": [
-    [
-     "B",
-     "Built from scratch"
-    ],
-    [
-     "R",
-     "Hired manager, minimal stake"
-    ],
-    [
-     "O",
-     "Holding company (AFK Sistema)"
-    ],
-    [
-     "O",
-     "Left the company"
-    ],
-    [
-     "O",
-     "Again and again: dilution or dividends cut despite the profit"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "O",
-     "Scale"
-    ],
-    [
-     "Y",
-     "5–10 years"
-    ],
-    [
-     "O",
-     "Many"
-    ],
-    [
-     "O",
-     "The market sets it"
-    ]
-   ],
-   "politics_cells": [
-    [
-     "Y",
-     "Some gain"
-    ],
-    [
-     "B",
-     "Bank or heavy debt"
-    ],
-    [
-     "O",
-     "Little"
-    ],
-    [
-     "B",
-     "Nobody comes back"
-    ]
-   ],
-   "scores": {
-    "roce": 8.2131,
-    "debt": 0.3667,
-    "mgmt": 2.2,
-    "moat": 2.5,
-    "debt_by_hand": false,
-    "roce_by_hand": false,
-    "politics": 6.4,
-    "profit": 0.0
-   },
-   "signals": [
-    {
-     "kind": "mgmt",
-     "text": "2026-12-08: Эталон: Евгений Юрченко избран Председателем Совета директоров компании",
-     "url": "https://smart-lab.ru/blog/1384907.php"
-    }
-   ],
-   "profit": {
-    "ltm": -21.4,
-    "last": -13.2,
-    "period": "2026Q2",
-    "src": "smart-lab"
-   },
-   "sector": "Real estate",
-   "value": {
-    "metric": "EBIT/EV",
-    "mcap": 15.1624,
-    "ev": 123.4624,
-    "yield": 20.5731
-   },
-   "total": 46.2762
-  },
-  {
    "ticker": "TRNFP",
    "name": "Transneft",
    "moat": [
@@ -16691,135 +16124,27 @@
    "total": 38.9005
   },
   {
-   "ticker": "IRAO",
-   "name": "Inter RAO",
-   "moat": [
-    "Monopoly",
-    "Electricity export and import, but the state sets the tariffs"
-   ],
-   "kind": "ROCE",
-   "ebit": 106.8,
-   "cap": 1128.56,
-   "cap_nocash": 672.9,
-   "roce": 9.4634,
-   "roce_nocash": 15.8716,
-   "debt": 5.56,
-   "cash": 455.66,
-   "net_debt": -450.1,
-   "ebitda": 181.5,
-   "nd_ebitda": -2.4799,
-   "year": "2025",
-   "debt_note": null,
-   "ccy": "RUB",
-   "ret": 15.8716,
-   "basis": "without cash",
-   "mgmt_cells": [
-    [
-     "R",
-     "Split-off of RAO UES"
-    ],
-    [
-     "R",
-     "Hired manager, minimal stake"
-    ],
-    [
-     "R",
-     "State"
-    ],
-    [
-     "R",
-     "State"
-    ],
-    [
-     "Y",
-     "Now and then: a dividend pause, a small new issue"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "G",
-     "Brand, patents, licence"
-    ],
-    [
-     "D",
-     "10–15 years"
-    ],
-    [
-     "Y",
-     "Several strong"
-    ],
-    [
-     "Y",
-     "Regulated"
-    ]
-   ],
-   "politics_cells": [
-    [
-     "Y",
-     "Some gain"
-    ],
-    [
-     "R",
-     "Loses: earns on its cash"
-    ],
-    [
-     "G",
-     "Gain"
-    ],
-    [
-     "B",
-     "Nobody comes back"
-    ]
-   ],
-   "scores": {
-    "roce": 2.0473,
-    "debt": 9.9987,
-    "mgmt": 0.8,
-    "moat": 5.6,
-    "debt_by_hand": false,
-    "roce_by_hand": false,
-    "politics": 3.5,
-    "profit": 0.0
-   },
-   "signals": [],
-   "profit": {
-    "ltm": 80.6,
-    "last": -5.04,
-    "period": "2026Q3",
-    "src": "smart-lab"
-   },
-   "sector": "Power",
-   "value": {
-    "metric": "EBIT/EV",
-    "mcap": 240.4332,
-    "ev": -209.6668,
-    "yield": null
-   },
-   "total": 38.5426
-  },
-  {
-   "ticker": "AFKS",
-   "name": "AFK Sistema",
+   "ticker": "LSRG",
+   "name": "LSR",
    "moat": [
     "Scale",
-    "A holding of stakes (MTS, Ozon, Segezha, Etalon), its own debt heavy"
+    "Housing and building materials in St Petersburg and Moscow"
    ],
    "kind": "ROCE",
-   "ebit": 134.0,
-   "cap": 1377.2,
-   "cap_nocash": 1261.2,
-   "roce": 9.7299,
-   "roce_nocash": 10.6248,
-   "debt": 1550.0,
-   "cash": 116.0,
-   "net_debt": 1434.0,
-   "ebitda": 306.2,
-   "nd_ebitda": 4.6832,
+   "ebit": 58.9,
+   "cap": 497.5,
+   "cap_nocash": 252.3,
+   "roce": 11.8392,
+   "roce_nocash": 23.3452,
+   "debt": 364.1,
+   "cash": 245.2,
+   "net_debt": 118.9,
+   "ebitda": 68.4,
+   "nd_ebitda": 1.7383,
    "year": "2025",
    "debt_note": null,
    "ccy": "RUB",
-   "ret": 10.6248,
+   "ret": 23.3452,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -16827,12 +16152,12 @@
      "Built from scratch"
     ],
     [
-     "R",
-     "Hired manager, minimal stake"
+     "G",
+     "Manager with a stake"
     ],
     [
      "B",
-     "The founder controls ~60%, chairman (Evtushenkov)"
+     "The founder controls ~50% (Molchanov)"
     ],
     [
      "B",
@@ -16840,7 +16165,7 @@
     ],
     [
      "O",
-     "Again and again: dilution or dividends cut despite the profit"
+     "Delisting (Nov 2026): the shares leave the exchange, a buyout at 710.2 rub offered"
     ]
    ],
    "mgmt_src": "own",
@@ -16864,114 +16189,6 @@
    ],
    "politics_cells": [
     [
-     "G",
-     "Gain"
-    ],
-    [
-     "B",
-     "Bank or heavy debt"
-    ],
-    [
-     "Y",
-     "Some gain"
-    ],
-    [
-     "G",
-     "Some risk"
-    ]
-   ],
-   "scores": {
-    "roce": 0.0324,
-    "debt": 0.0465,
-    "mgmt": 5.4,
-    "moat": 2.5,
-    "debt_by_hand": false,
-    "roce_by_hand": false,
-    "politics": 7.1,
-    "profit": 0.0
-   },
-   "signals": [],
-   "profit": {
-    "ltm": -163.5,
-    "last": -35.4,
-    "period": "2026Q2",
-    "src": "smart-lab"
-   },
-   "sector": "Industrials & transport",
-   "value": {
-    "metric": "EBIT/EV",
-    "mcap": 69.4028,
-    "ev": 1503.4028,
-    "yield": 8.9131
-   },
-   "total": 38.2845
-  },
-  {
-   "ticker": "MTLR",
-   "name": "Mechel",
-   "moat": [
-    "Low costs",
-    "Own coal and steel, but a commodity and a crushing debt"
-   ],
-   "kind": "ROCE",
-   "ebit": -33.2,
-   "cap": 51.3,
-   "cap_nocash": 50.8,
-   "roce": -64.7173,
-   "roce_nocash": -65.3543,
-   "debt": 246.8,
-   "cash": 0.5,
-   "net_debt": 246.3,
-   "ebitda": 7.73,
-   "nd_ebitda": 31.8629,
-   "year": "2025",
-   "debt_note": null,
-   "ccy": "RUB",
-   "ret": -65.3543,
-   "basis": "without cash",
-   "mgmt_cells": [
-    [
-     "R",
-     "Privatisation"
-    ],
-    [
-     "R",
-     "Hired manager, minimal stake"
-    ],
-    [
-     "B",
-     "The largest holder chairs the board (Zyuzin)"
-    ],
-    [
-     "R",
-     "Privatisation"
-    ],
-    [
-     "R",
-     "Years without dividends under a crushing debt, the minorities last in line"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "Y",
-     "Low costs"
-    ],
-    [
-     "Y",
-     "5–10 years"
-    ],
-    [
-     "R",
-     "Commodity market"
-    ],
-    [
-     "R",
-     "Commodity"
-    ]
-   ],
-   "politics_cells": [
-    [
      "Y",
      "Some gain"
     ],
@@ -16980,8 +16197,8 @@
      "Bank or heavy debt"
     ],
     [
-     "D",
-     "Strong gain"
+     "O",
+     "Little"
     ],
     [
      "B",
@@ -16989,30 +16206,51 @@
     ]
    ],
    "scores": {
-    "roce": 0.0,
-    "debt": 0.0,
-    "mgmt": 3.0,
-    "moat": 2.2,
+    "roce": 9.9239,
+    "debt": 6.2794,
+    "mgmt": 7.2,
+    "moat": 2.5,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 7.3,
+    "politics": 6.4,
     "profit": 0.0
    },
-   "signals": [],
+   "signals": [
+    {
+     "kind": "mgmt",
+     "text": "2026-11-24: ЛСР установила цену выкупа акций при делистинге на уровне 710,2 руб. — компания",
+     "url": "https://smart-lab.ru/blog/1379066.php"
+    },
+    {
+     "kind": "mgmt",
+     "text": "2026-11-24: ЛСР объяснила обсуждение делистинга: присутствие акций на бирже «не дает ощутимых преимуществ» — РБК Инвестиции",
+     "url": "https://smart-lab.ru/blog/1379061.php"
+    },
+    {
+     "kind": "mgmt",
+     "text": "2026-11-24: 📉 Акции ЛСР теряют 6,5% после сообщения о том, что СД рассмотрит вопрос о делистинге акций",
+     "url": "https://smart-lab.ru/blog/1378997.php"
+    },
+    {
+     "kind": "mgmt",
+     "text": "2026-11-24: СД ЛСР сегодня рассмотрит вопрос о делистинге",
+     "url": "https://smart-lab.ru/blog/1378994.php"
+    }
+   ],
    "profit": {
-    "ltm": -79.5,
-    "last": -19.2,
+    "ltm": -44.2,
+    "last": -57.6,
     "period": "2026Q2",
     "src": "smart-lab"
    },
-   "sector": "Metals & materials",
+   "sector": "Real estate",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 19.7326,
-    "ev": 266.0326,
-    "yield": -12.4797
+    "mcap": 93.263,
+    "ev": 212.163,
+    "yield": 27.7617
    },
-   "total": 33.75
+   "total": 34.2835
   },
   {
    "ticker": "ROSN",
@@ -17123,135 +16361,27 @@
    "total": 32.3315
   },
   {
-   "ticker": "RUAL",
-   "name": "Rusal",
+   "ticker": "MGNT",
+   "name": "Magnit",
    "moat": [
-    "Low costs",
-    "Cheap hydropower aluminium, but aluminium is a commodity"
+    "Scale",
+    "Many stores, but chains compete on price"
    ],
    "kind": "ROCE",
-   "ebit": 10.5,
-   "cap": 1668.4,
-   "cap_nocash": 1539.6,
-   "roce": 0.6293,
-   "roce_nocash": 0.682,
-   "debt": 751.1,
-   "cash": 128.8,
-   "net_debt": 622.3,
-   "ebitda": 88.1,
-   "nd_ebitda": 7.0636,
+   "ebit": 133.3,
+   "cap": 888.1,
+   "cap_nocash": 636.5,
+   "roce": 15.0096,
+   "roce_nocash": 20.9427,
+   "debt": 745.7,
+   "cash": 251.6,
+   "net_debt": 494.1,
+   "ebitda": 169.3,
+   "nd_ebitda": 2.9185,
    "year": "2025",
    "debt_note": null,
    "ccy": "RUB",
-   "ret": 0.682,
-   "basis": "without cash",
-   "mgmt_cells": [
-    [
-     "R",
-     "Privatisation"
-    ],
-    [
-     "R",
-     "Hired manager, minimal stake"
-    ],
-    [
-     "O",
-     "Holding company (En+)"
-    ],
-    [
-     "R",
-     "Privatisation"
-    ],
-    [
-     "Y",
-     "Now and then: a dividend pause, a small new issue"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "Y",
-     "Low costs"
-    ],
-    [
-     "D",
-     "10–15 years"
-    ],
-    [
-     "R",
-     "Commodity market"
-    ],
-    [
-     "R",
-     "Commodity"
-    ]
-   ],
-   "politics_cells": [
-    [
-     "O",
-     "Loses a little (a stronger rouble)"
-    ],
-    [
-     "B",
-     "Bank or heavy debt"
-    ],
-    [
-     "B",
-     "Under sanctions directly"
-    ],
-    [
-     "B",
-     "Nobody comes back"
-    ]
-   ],
-   "scores": {
-    "roce": 0.0,
-    "debt": 0.0004,
-    "mgmt": 1.4,
-    "moat": 3.2,
-    "debt_by_hand": false,
-    "roce_by_hand": false,
-    "politics": 6.8,
-    "profit": 0.0
-   },
-   "signals": [],
-   "profit": {
-    "ltm": -34.0,
-    "last": 15.0,
-    "period": "2026Q2",
-    "src": "smart-lab"
-   },
-   "sector": "Metals & materials",
-   "value": {
-    "metric": "EBIT/EV",
-    "mcap": 308.2663,
-    "ev": 930.5663,
-    "yield": 1.1283
-   },
-   "total": 29.8006
-  },
-  {
-   "ticker": "VKCO",
-   "name": "VK",
-   "moat": [
-    "Network effect",
-    "VKontakte and Odnoklassniki, but no profit from it"
-   ],
-   "kind": "ROCE",
-   "ebit": -12.4,
-   "cap": 247.4,
-   "cap_nocash": 214.6,
-   "roce": -5.0121,
-   "roce_nocash": -5.7782,
-   "debt": 114.8,
-   "cash": 32.8,
-   "net_debt": 82.0,
-   "ebitda": 22.6,
-   "nd_ebitda": 3.6283,
-   "year": "2025",
-   "debt_note": null,
-   "ccy": "RUB",
-   "ret": -5.7782,
+   "ret": 20.9427,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -17263,31 +16393,139 @@
      "Hired manager, minimal stake"
     ],
     [
-     "R",
-     "State companies"
+     "Y",
+     "Holds a stake"
     ],
     [
      "O",
      "Left the shareholders"
     ],
     [
-     "O",
-     "Share issue after share issue, no dividends"
+     "Y",
+     "Now and then: a dividend pause, a small new issue"
     ]
    ],
    "mgmt_src": "own",
    "moat_cells": [
     [
-     "B",
-     "Network effect / monopoly"
+     "O",
+     "Scale"
     ],
     [
-     "O",
-     "Under 5 years"
+     "D",
+     "10–15 years"
     ],
     [
      "Y",
      "Several strong"
+    ],
+    [
+     "O",
+     "The market sets it"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "G",
+     "Gain"
+    ],
+    [
+     "B",
+     "Bank or heavy debt"
+    ],
+    [
+     "Y",
+     "Some gain"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
+   "scores": {
+    "roce": 9.4629,
+    "debt": 1.3741,
+    "mgmt": 3.2,
+    "moat": 3.9,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": 7.5,
+    "profit": 0.0
+   },
+   "signals": [],
+   "profit": {
+    "ltm": -40.8,
+    "last": -9.32,
+    "period": "2026Q2",
+    "src": "smart-lab"
+   },
+   "sector": "Consumer",
+   "value": {
+    "metric": "EBIT/EV",
+    "mcap": 163.0582,
+    "ev": 657.1582,
+    "yield": 20.2843
+   },
+   "total": 28.7684
+  },
+  {
+   "ticker": "SMLT",
+   "name": "Samolet",
+   "moat": [
+    "Scale",
+    "The largest housing developer, but many competitors"
+   ],
+   "kind": "ROCE",
+   "ebit": 99.6,
+   "cap": 775.8,
+   "cap_nocash": 399.9,
+   "roce": 12.8384,
+   "roce_nocash": 24.9062,
+   "debt": 749.1,
+   "cash": 375.9,
+   "net_debt": 373.2,
+   "ebitda": 125.2,
+   "nd_ebitda": 2.9808,
+   "year": "2025",
+   "debt_note": null,
+   "ccy": "RUB",
+   "ret": 24.9062,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "B",
+     "The founders control, chair the board (Kenin)"
+    ],
+    [
+     "B",
+     "Chairman of the board"
+    ],
+    [
+     "O",
+     "Again and again: dilution or dividends cut despite the profit"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "O",
+     "Scale"
+    ],
+    [
+     "Y",
+     "5–10 years"
+    ],
+    [
+     "O",
+     "Many"
     ],
     [
      "O",
@@ -17304,116 +16542,8 @@
      "Bank or heavy debt"
     ],
     [
-     "Y",
-     "Some gain"
-    ],
-    [
      "O",
-     "Big risk"
-    ]
-   ],
-   "scores": {
-    "roce": 0.0,
-    "debt": 0.3709,
-    "mgmt": 1.6,
-    "moat": 4.8,
-    "debt_by_hand": false,
-    "roce_by_hand": false,
-    "politics": 5.9,
-    "profit": 0.0
-   },
-   "signals": [],
-   "profit": {
-    "ltm": -12.7,
-    "last": -3.6,
-    "period": "2026Q2",
-    "src": "smart-lab"
-   },
-   "sector": "Internet & telecom",
-   "value": {
-    "metric": "EBIT/EV",
-    "mcap": 125.6092,
-    "ev": 207.6092,
-    "yield": -5.9728
-   },
-   "total": 29.2063
-  },
-  {
-   "ticker": "SGZH",
-   "name": "Segezha",
-   "moat": [
-    "Low costs",
-    "Own forests, but timber and paper are commodities"
-   ],
-   "kind": "ROCE",
-   "ebit": -50.6,
-   "cap": 70.336,
-   "cap_nocash": 67.236,
-   "roce": -71.9404,
-   "roce_nocash": -75.2573,
-   "debt": 70.1,
-   "cash": 3.1,
-   "net_debt": 67.0,
-   "ebitda": -36.1,
-   "nd_ebitda": -1.856,
-   "year": "2025",
-   "debt_note": "EBITDA negative: the debt can't be served from the business",
-   "ccy": "RUB",
-   "ret": -75.2573,
-   "basis": "without cash",
-   "mgmt_cells": [
-    [
-     "O",
-     "Built inside AFK Sistema"
-    ],
-    [
-     "R",
-     "Hired manager, minimal stake"
-    ],
-    [
-     "O",
-     "Holding company (AFK Sistema)"
-    ],
-    [
-     "O",
-     "Left the company"
-    ],
-    [
-     "R",
-     "A new issue in 2024 diluted the minorities many times over"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "Y",
-     "Low costs"
-    ],
-    [
-     "D",
-     "10–15 years"
-    ],
-    [
-     "R",
-     "Commodity market"
-    ],
-    [
-     "R",
-     "Commodity"
-    ]
-   ],
-   "politics_cells": [
-    [
-     "O",
-     "Loses a little (a stronger rouble)"
-    ],
-    [
-     "B",
-     "Bank or heavy debt"
-    ],
-    [
-     "B",
-     "Under sanctions directly"
+     "Little"
     ],
     [
      "B",
@@ -17421,30 +16551,30 @@
     ]
    ],
    "scores": {
-    "roce": 0.0,
-    "debt": 0,
-    "mgmt": 1.0,
-    "moat": 3.2,
+    "roce": 9.9792,
+    "debt": 1.2329,
+    "mgmt": 5.4,
+    "moat": 2.5,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 6.8,
+    "politics": 6.4,
     "profit": 0.0
    },
    "signals": [],
    "profit": {
-    "ltm": -81.9,
-    "last": -7.44,
+    "ltm": -22.3,
+    "last": -20.1,
     "period": "2026Q2",
     "src": "smart-lab"
    },
-   "sector": "Metals & materials",
+   "sector": "Real estate",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 51.3063,
-    "ev": 118.3063,
-    "yield": -42.7703
+    "mcap": 13.6152,
+    "ev": 386.8152,
+    "yield": 25.7487
    },
-   "total": 29.0
+   "total": 28.7538
   },
   {
    "ticker": "GAZP",
@@ -17553,6 +16683,877 @@
     "yield": 15.7436
    },
    "total": 28.7114
+  },
+  {
+   "ticker": "ELFV",
+   "name": "EL5-Energo",
+   "moat": [
+    "Low costs",
+    "Gas power plants on the wholesale market: capacity payments, but many generators"
+   ],
+   "kind": "ROCE",
+   "ebit": 12.633,
+   "cap": 68.1,
+   "cap_nocash": 64.4,
+   "roce": 18.5507,
+   "roce_nocash": 19.6165,
+   "debt": 23.1,
+   "cash": 3.7,
+   "net_debt": 19.4,
+   "ebitda": 17.833,
+   "nd_ebitda": 1.0879,
+   "year": "2025",
+   "debt_note": null,
+   "one_off": "2025: reversal of an impairment of fixed assets, 6.1 bn: EBIT 18.69 vs 12.62 from ordinary activities, net income 10.69 vs 6.14 (IFRS 2025, press release of 24.03.2026; Arsagera 07.04.2026)",
+   "ccy": "RUB",
+   "ret": 19.6165,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "O",
+     "Enel's Russian arm, sold to Lukoil and a fund (2022)"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "Y",
+     "Lukoil controls, doesn't run it"
+    ],
+    [
+     "O",
+     "Left the shareholders (Enel)"
+    ],
+    [
+     "D",
+     "No history of hurting minorities"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "Y",
+     "Low costs"
+    ],
+    [
+     "Y",
+     "5–10 years"
+    ],
+    [
+     "Y",
+     "Several strong"
+    ],
+    [
+     "Y",
+     "Regulated"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "Y",
+     "Some gain"
+    ],
+    [
+     "Y",
+     "Some debt"
+    ],
+    [
+     "O",
+     "Little"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
+   "scores": {
+    "roce": 8.5367,
+    "debt": 8.6108,
+    "mgmt": 3.2,
+    "moat": 4.0,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": 4.3,
+    "profit": 0.0
+   },
+   "signals": [],
+   "profit": {
+    "ltm": 6.76,
+    "last": -1.78,
+    "period": "2026Q3",
+    "src": "smart-lab"
+   },
+   "sector": "Power",
+   "value": {
+    "metric": "EBIT/EV",
+    "mcap": 19.9209,
+    "ev": 39.3209,
+    "yield": 32.128
+   },
+   "total": 27.7198
+  },
+  {
+   "ticker": "ETLN",
+   "name": "Etalon",
+   "moat": [
+    "Scale",
+    "A housing developer, many competitors"
+   ],
+   "kind": "ROCE",
+   "ebit": 25.4,
+   "cap": 245.6,
+   "cap_nocash": 131.4,
+   "roce": 10.342,
+   "roce_nocash": 19.3303,
+   "debt": 222.5,
+   "cash": 114.2,
+   "net_debt": 108.3,
+   "ebitda": 29.8,
+   "nd_ebitda": 3.6342,
+   "year": "2025",
+   "debt_note": null,
+   "ccy": "RUB",
+   "ret": 19.3303,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "O",
+     "Holding company (AFK Sistema)"
+    ],
+    [
+     "O",
+     "Left the company"
+    ],
+    [
+     "O",
+     "Again and again: dilution or dividends cut despite the profit"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "O",
+     "Scale"
+    ],
+    [
+     "Y",
+     "5–10 years"
+    ],
+    [
+     "O",
+     "Many"
+    ],
+    [
+     "O",
+     "The market sets it"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "Y",
+     "Some gain"
+    ],
+    [
+     "B",
+     "Bank or heavy debt"
+    ],
+    [
+     "O",
+     "Little"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
+   "scores": {
+    "roce": 8.2131,
+    "debt": 0.3667,
+    "mgmt": 2.2,
+    "moat": 2.5,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": 6.4,
+    "profit": 0.0
+   },
+   "signals": [
+    {
+     "kind": "mgmt",
+     "text": "2026-12-08: Эталон: Евгений Юрченко избран Председателем Совета директоров компании",
+     "url": "https://smart-lab.ru/blog/1384907.php"
+    }
+   ],
+   "profit": {
+    "ltm": -21.4,
+    "last": -13.2,
+    "period": "2026Q2",
+    "src": "smart-lab"
+   },
+   "sector": "Real estate",
+   "value": {
+    "metric": "EBIT/EV",
+    "mcap": 15.1624,
+    "ev": 123.4624,
+    "yield": 20.5731
+   },
+   "total": 23.1381
+  },
+  {
+   "ticker": "IRAO",
+   "name": "Inter RAO",
+   "moat": [
+    "Monopoly",
+    "Electricity export and import, but the state sets the tariffs"
+   ],
+   "kind": "ROCE",
+   "ebit": 106.8,
+   "cap": 1128.56,
+   "cap_nocash": 672.9,
+   "roce": 9.4634,
+   "roce_nocash": 15.8716,
+   "debt": 5.56,
+   "cash": 455.66,
+   "net_debt": -450.1,
+   "ebitda": 181.5,
+   "nd_ebitda": -2.4799,
+   "year": "2025",
+   "debt_note": null,
+   "ccy": "RUB",
+   "ret": 15.8716,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "R",
+     "Split-off of RAO UES"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "R",
+     "State"
+    ],
+    [
+     "R",
+     "State"
+    ],
+    [
+     "Y",
+     "Now and then: a dividend pause, a small new issue"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "Y",
+     "Several strong"
+    ],
+    [
+     "Y",
+     "Regulated"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "Y",
+     "Some gain"
+    ],
+    [
+     "R",
+     "Loses: earns on its cash"
+    ],
+    [
+     "G",
+     "Gain"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
+   "scores": {
+    "roce": 2.0473,
+    "debt": 9.9987,
+    "mgmt": 0.8,
+    "moat": 5.6,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": 3.5,
+    "profit": 0.0
+   },
+   "signals": [],
+   "profit": {
+    "ltm": 80.6,
+    "last": -5.04,
+    "period": "2026Q3",
+    "src": "smart-lab"
+   },
+   "sector": "Power",
+   "value": {
+    "metric": "EBIT/EV",
+    "mcap": 240.4332,
+    "ev": -209.6668,
+    "yield": null
+   },
+   "total": 19.2713
+  },
+  {
+   "ticker": "AFKS",
+   "name": "AFK Sistema",
+   "moat": [
+    "Scale",
+    "A holding of stakes (MTS, Ozon, Segezha, Etalon), its own debt heavy"
+   ],
+   "kind": "ROCE",
+   "ebit": 134.0,
+   "cap": 1377.2,
+   "cap_nocash": 1261.2,
+   "roce": 9.7299,
+   "roce_nocash": 10.6248,
+   "debt": 1550.0,
+   "cash": 116.0,
+   "net_debt": 1434.0,
+   "ebitda": 306.2,
+   "nd_ebitda": 4.6832,
+   "year": "2025",
+   "debt_note": null,
+   "ccy": "RUB",
+   "ret": 10.6248,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "B",
+     "The founder controls ~60%, chairman (Evtushenkov)"
+    ],
+    [
+     "B",
+     "Chairman of the board"
+    ],
+    [
+     "O",
+     "Again and again: dilution or dividends cut despite the profit"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "O",
+     "Scale"
+    ],
+    [
+     "Y",
+     "5–10 years"
+    ],
+    [
+     "O",
+     "Many"
+    ],
+    [
+     "O",
+     "The market sets it"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "G",
+     "Gain"
+    ],
+    [
+     "B",
+     "Bank or heavy debt"
+    ],
+    [
+     "Y",
+     "Some gain"
+    ],
+    [
+     "G",
+     "Some risk"
+    ]
+   ],
+   "scores": {
+    "roce": 0.0324,
+    "debt": 0.0465,
+    "mgmt": 5.4,
+    "moat": 2.5,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": 7.1,
+    "profit": 0.0
+   },
+   "signals": [],
+   "profit": {
+    "ltm": -163.5,
+    "last": -35.4,
+    "period": "2026Q2",
+    "src": "smart-lab"
+   },
+   "sector": "Industrials & transport",
+   "value": {
+    "metric": "EBIT/EV",
+    "mcap": 69.4028,
+    "ev": 1503.4028,
+    "yield": 8.9131
+   },
+   "total": 19.1423
+  },
+  {
+   "ticker": "MTLR",
+   "name": "Mechel",
+   "moat": [
+    "Low costs",
+    "Own coal and steel, but a commodity and a crushing debt"
+   ],
+   "kind": "ROCE",
+   "ebit": -33.2,
+   "cap": 51.3,
+   "cap_nocash": 50.8,
+   "roce": -64.7173,
+   "roce_nocash": -65.3543,
+   "debt": 246.8,
+   "cash": 0.5,
+   "net_debt": 246.3,
+   "ebitda": 7.73,
+   "nd_ebitda": 31.8629,
+   "year": "2025",
+   "debt_note": null,
+   "ccy": "RUB",
+   "ret": -65.3543,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "R",
+     "Privatisation"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "B",
+     "The largest holder chairs the board (Zyuzin)"
+    ],
+    [
+     "R",
+     "Privatisation"
+    ],
+    [
+     "R",
+     "Years without dividends under a crushing debt, the minorities last in line"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "Y",
+     "Low costs"
+    ],
+    [
+     "Y",
+     "5–10 years"
+    ],
+    [
+     "R",
+     "Commodity market"
+    ],
+    [
+     "R",
+     "Commodity"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "Y",
+     "Some gain"
+    ],
+    [
+     "B",
+     "Bank or heavy debt"
+    ],
+    [
+     "D",
+     "Strong gain"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
+   "scores": {
+    "roce": 0.0,
+    "debt": 0.0,
+    "mgmt": 3.0,
+    "moat": 2.2,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": 7.3,
+    "profit": 0.0
+   },
+   "signals": [],
+   "profit": {
+    "ltm": -79.5,
+    "last": -19.2,
+    "period": "2026Q2",
+    "src": "smart-lab"
+   },
+   "sector": "Metals & materials",
+   "value": {
+    "metric": "EBIT/EV",
+    "mcap": 19.7326,
+    "ev": 266.0326,
+    "yield": -12.4797
+   },
+   "total": 16.875
+  },
+  {
+   "ticker": "RUAL",
+   "name": "Rusal",
+   "moat": [
+    "Low costs",
+    "Cheap hydropower aluminium, but aluminium is a commodity"
+   ],
+   "kind": "ROCE",
+   "ebit": 10.5,
+   "cap": 1668.4,
+   "cap_nocash": 1539.6,
+   "roce": 0.6293,
+   "roce_nocash": 0.682,
+   "debt": 751.1,
+   "cash": 128.8,
+   "net_debt": 622.3,
+   "ebitda": 88.1,
+   "nd_ebitda": 7.0636,
+   "year": "2025",
+   "debt_note": null,
+   "ccy": "RUB",
+   "ret": 0.682,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "R",
+     "Privatisation"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "O",
+     "Holding company (En+)"
+    ],
+    [
+     "R",
+     "Privatisation"
+    ],
+    [
+     "Y",
+     "Now and then: a dividend pause, a small new issue"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "Y",
+     "Low costs"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "R",
+     "Commodity market"
+    ],
+    [
+     "R",
+     "Commodity"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "O",
+     "Loses a little (a stronger rouble)"
+    ],
+    [
+     "B",
+     "Bank or heavy debt"
+    ],
+    [
+     "B",
+     "Under sanctions directly"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
+   "scores": {
+    "roce": 0.0,
+    "debt": 0.0004,
+    "mgmt": 1.4,
+    "moat": 3.2,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": 6.8,
+    "profit": 0.0
+   },
+   "signals": [],
+   "profit": {
+    "ltm": -34.0,
+    "last": 15.0,
+    "period": "2026Q2",
+    "src": "smart-lab"
+   },
+   "sector": "Metals & materials",
+   "value": {
+    "metric": "EBIT/EV",
+    "mcap": 308.2663,
+    "ev": 930.5663,
+    "yield": 1.1283
+   },
+   "total": 14.9003
+  },
+  {
+   "ticker": "VKCO",
+   "name": "VK",
+   "moat": [
+    "Network effect",
+    "VKontakte and Odnoklassniki, but no profit from it"
+   ],
+   "kind": "ROCE",
+   "ebit": -12.4,
+   "cap": 247.4,
+   "cap_nocash": 214.6,
+   "roce": -5.0121,
+   "roce_nocash": -5.7782,
+   "debt": 114.8,
+   "cash": 32.8,
+   "net_debt": 82.0,
+   "ebitda": 22.6,
+   "nd_ebitda": 3.6283,
+   "year": "2025",
+   "debt_note": null,
+   "ccy": "RUB",
+   "ret": -5.7782,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "R",
+     "State companies"
+    ],
+    [
+     "O",
+     "Left the shareholders"
+    ],
+    [
+     "O",
+     "Share issue after share issue, no dividends"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "B",
+     "Network effect / monopoly"
+    ],
+    [
+     "O",
+     "Under 5 years"
+    ],
+    [
+     "Y",
+     "Several strong"
+    ],
+    [
+     "O",
+     "The market sets it"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "Y",
+     "Some gain"
+    ],
+    [
+     "B",
+     "Bank or heavy debt"
+    ],
+    [
+     "Y",
+     "Some gain"
+    ],
+    [
+     "O",
+     "Big risk"
+    ]
+   ],
+   "scores": {
+    "roce": 0.0,
+    "debt": 0.3709,
+    "mgmt": 1.6,
+    "moat": 4.8,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": 5.9,
+    "profit": 0.0
+   },
+   "signals": [],
+   "profit": {
+    "ltm": -12.7,
+    "last": -3.6,
+    "period": "2026Q2",
+    "src": "smart-lab"
+   },
+   "sector": "Internet & telecom",
+   "value": {
+    "metric": "EBIT/EV",
+    "mcap": 125.6092,
+    "ev": 207.6092,
+    "yield": -5.9728
+   },
+   "total": 14.6032
+  },
+  {
+   "ticker": "SGZH",
+   "name": "Segezha",
+   "moat": [
+    "Low costs",
+    "Own forests, but timber and paper are commodities"
+   ],
+   "kind": "ROCE",
+   "ebit": -50.6,
+   "cap": 70.336,
+   "cap_nocash": 67.236,
+   "roce": -71.9404,
+   "roce_nocash": -75.2573,
+   "debt": 70.1,
+   "cash": 3.1,
+   "net_debt": 67.0,
+   "ebitda": -36.1,
+   "nd_ebitda": -1.856,
+   "year": "2025",
+   "debt_note": "EBITDA negative: the debt can't be served from the business",
+   "ccy": "RUB",
+   "ret": -75.2573,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "O",
+     "Built inside AFK Sistema"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "O",
+     "Holding company (AFK Sistema)"
+    ],
+    [
+     "O",
+     "Left the company"
+    ],
+    [
+     "R",
+     "A new issue in 2024 diluted the minorities many times over"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "Y",
+     "Low costs"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "R",
+     "Commodity market"
+    ],
+    [
+     "R",
+     "Commodity"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "O",
+     "Loses a little (a stronger rouble)"
+    ],
+    [
+     "B",
+     "Bank or heavy debt"
+    ],
+    [
+     "B",
+     "Under sanctions directly"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
+   "scores": {
+    "roce": 0.0,
+    "debt": 0,
+    "mgmt": 1.0,
+    "moat": 3.2,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": 6.8,
+    "profit": 0.0
+   },
+   "signals": [],
+   "profit": {
+    "ltm": -81.9,
+    "last": -7.44,
+    "period": "2026Q2",
+    "src": "smart-lab"
+   },
+   "sector": "Metals & materials",
+   "value": {
+    "metric": "EBIT/EV",
+    "mcap": 51.3063,
+    "ev": 118.3063,
+    "yield": -42.7703
+   },
+   "total": 14.5
   }
  ],
  "us": [
@@ -22391,98 +22392,6 @@
    "total": 77.3842
   },
   {
-   "ticker": "GILD",
-   "name": "Gilead",
-   "moat": [
-    "Patents",
-    "HIV drugs: the leader for decades"
-   ],
-   "kind": "ROCE",
-   "goodwill": 8.314,
-   "ebit": 10.82,
-   "cap": 38.896,
-   "cap_nocash": 29.283,
-   "roce": 27.8178,
-   "roce_nocash": 36.9498,
-   "debt": 24.936,
-   "cash": 9.613,
-   "net_debt": 15.323,
-   "ebitda": 10.82,
-   "nd_ebitda": 1.4162,
-   "year": "2025-12",
-   "debt_note": null,
-   "ccy": "USD",
-   "ret": 36.9498,
-   "basis": "without cash",
-   "mgmt_cells": [
-    [
-     "B",
-     "Built from scratch"
-    ],
-    [
-     "R",
-     "Hired manager, minimal stake"
-    ],
-    [
-     "D",
-     "None (dispersed)"
-    ],
-    [
-     "O",
-     "Left the company"
-    ],
-    [
-     "D",
-     "No history of hurting minorities"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "G",
-     "Brand, patents, licence"
-    ],
-    [
-     "D",
-     "10–15 years"
-    ],
-    [
-     "Y",
-     "Several strong"
-    ],
-    [
-     "D",
-     "Partly"
-    ]
-   ],
-   "scores": {
-    "roce": 10.0,
-    "debt": 7.6272,
-    "mgmt": 5.2,
-    "moat": 6.6,
-    "debt_by_hand": false,
-    "roce_by_hand": false,
-    "politics": null,
-    "profit": 0.0
-   },
-   "signals": [],
-   "profit": {
-    "ltm": -3.862,
-    "last": 2.429,
-    "period": "2026-09-30",
-    "src": "yahoo"
-   },
-   "sector": "Health Care",
-   "value": {
-    "metric": "EBIT/EV",
-    "mcap": 208.166,
-    "ev": 223.489,
-    "price_date": "2026-12-11",
-    "yield": 4.8414
-   },
-   "total": 77.3408
-  },
-  {
    "ticker": "GEV",
    "name": "GE Vernova",
    "moat": [
@@ -25929,98 +25838,6 @@
    "total": 50.584
   },
   {
-   "ticker": "SPCX",
-   "name": "SpaceX",
-   "moat": [
-    "Technology and low costs",
-    "Reusable rockets and Starlink: nobody launches cheaper"
-   ],
-   "kind": "ROCE",
-   "goodwill": 14.994,
-   "ebit": -2.274,
-   "cap": 55.685,
-   "cap_nocash": 30.938,
-   "roce": -4.0837,
-   "roce_nocash": -7.3502,
-   "debt": 23.318,
-   "cash": 24.747,
-   "net_debt": -1.429,
-   "ebitda": -2.274,
-   "nd_ebitda": null,
-   "year": "2025-12",
-   "debt_note": null,
-   "ccy": "USD",
-   "ret": -7.3502,
-   "basis": "without cash",
-   "mgmt_cells": [
-    [
-     "B",
-     "Built from scratch"
-    ],
-    [
-     "B",
-     "Founder (Musk)"
-    ],
-    [
-     "B",
-     "The founder controls the vote"
-    ],
-    [
-     "B",
-     "Runs the company"
-    ],
-    [
-     "D",
-     "No history of hurting minorities"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "G",
-     "Brand, patents, licence"
-    ],
-    [
-     "D",
-     "10–15 years"
-    ],
-    [
-     "B",
-     "Monopoly"
-    ],
-    [
-     "D",
-     "Partly"
-    ]
-   ],
-   "scores": {
-    "roce": 0.0,
-    "debt": 5,
-    "mgmt": 9.6,
-    "moat": 7.8,
-    "debt_by_hand": true,
-    "roce_by_hand": false,
-    "politics": null,
-    "profit": 0.0
-   },
-   "signals": [],
-   "profit": {
-    "ltm": -2.76,
-    "last": 4.404,
-    "period": "2026-09-30",
-    "src": "yahoo"
-   },
-   "sector": "Communication Services",
-   "value": {
-    "metric": "EBIT/EV",
-    "mcap": 1926.8815,
-    "ev": 1925.4525,
-    "price_date": "2026-12-11",
-    "yield": -0.1181
-   },
-   "total": 49.2
-  },
-  {
    "ticker": "PSA",
    "name": "Public Storage",
    "moat": [
@@ -26575,6 +26392,98 @@
     "yield": null
    },
    "total": 39.9042
+  },
+  {
+   "ticker": "GILD",
+   "name": "Gilead",
+   "moat": [
+    "Patents",
+    "HIV drugs: the leader for decades"
+   ],
+   "kind": "ROCE",
+   "goodwill": 8.314,
+   "ebit": 10.82,
+   "cap": 38.896,
+   "cap_nocash": 29.283,
+   "roce": 27.8178,
+   "roce_nocash": 36.9498,
+   "debt": 24.936,
+   "cash": 9.613,
+   "net_debt": 15.323,
+   "ebitda": 10.82,
+   "nd_ebitda": 1.4162,
+   "year": "2025-12",
+   "debt_note": null,
+   "ccy": "USD",
+   "ret": 36.9498,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "D",
+     "None (dispersed)"
+    ],
+    [
+     "O",
+     "Left the company"
+    ],
+    [
+     "D",
+     "No history of hurting minorities"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "Y",
+     "Several strong"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "scores": {
+    "roce": 10.0,
+    "debt": 7.6272,
+    "mgmt": 5.2,
+    "moat": 6.6,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": null,
+    "profit": 0.0
+   },
+   "signals": [],
+   "profit": {
+    "ltm": -3.862,
+    "last": 2.429,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
+   "sector": "Health Care",
+   "value": {
+    "metric": "EBIT/EV",
+    "mcap": 208.166,
+    "ev": 223.489,
+    "price_date": "2026-12-11",
+    "yield": 4.8414
+   },
+   "total": 38.6704
   },
   {
    "ticker": "C",
@@ -27132,6 +27041,98 @@
    "total": 28.7701
   },
   {
+   "ticker": "SPCX",
+   "name": "SpaceX",
+   "moat": [
+    "Technology and low costs",
+    "Reusable rockets and Starlink: nobody launches cheaper"
+   ],
+   "kind": "ROCE",
+   "goodwill": 14.994,
+   "ebit": -2.274,
+   "cap": 55.685,
+   "cap_nocash": 30.938,
+   "roce": -4.0837,
+   "roce_nocash": -7.3502,
+   "debt": 23.318,
+   "cash": 24.747,
+   "net_debt": -1.429,
+   "ebitda": -2.274,
+   "nd_ebitda": null,
+   "year": "2025-12",
+   "debt_note": null,
+   "ccy": "USD",
+   "ret": -7.3502,
+   "basis": "without cash",
+   "mgmt_cells": [
+    [
+     "B",
+     "Built from scratch"
+    ],
+    [
+     "B",
+     "Founder (Musk)"
+    ],
+    [
+     "B",
+     "The founder controls the vote"
+    ],
+    [
+     "B",
+     "Runs the company"
+    ],
+    [
+     "D",
+     "No history of hurting minorities"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "D",
+     "10–15 years"
+    ],
+    [
+     "B",
+     "Monopoly"
+    ],
+    [
+     "D",
+     "Partly"
+    ]
+   ],
+   "scores": {
+    "roce": 0.0,
+    "debt": 5,
+    "mgmt": 9.6,
+    "moat": 7.8,
+    "debt_by_hand": true,
+    "roce_by_hand": false,
+    "politics": null,
+    "profit": 0.0
+   },
+   "signals": [],
+   "profit": {
+    "ltm": -2.76,
+    "last": 4.404,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
+   "sector": "Communication Services",
+   "value": {
+    "metric": "EBIT/EV",
+    "mcap": 1926.8815,
+    "ev": 1925.4525,
+    "price_date": "2026-12-11",
+    "yield": -0.1181
+   },
+   "total": 24.6
+  },
+  {
    "ticker": "ANT",
    "name": "Anthropic",
    "moat": [
@@ -27222,7 +27223,7 @@
     "price_date": "2026-12-11",
     "yield": -0.4072
    },
-   "total": 24.3
+   "total": 12.15
   },
   {
    "ticker": "NBIS",
@@ -27314,7 +27315,7 @@
     "price_date": "2026-12-11",
     "yield": 0.2867
    },
-   "total": 21.65
+   "total": 10.825
   },
   {
    "ticker": "INTC",
@@ -27406,7 +27407,7 @@
     "price_date": "2026-12-11",
     "yield": 0.8785
    },
-   "total": 12.2139
+   "total": 6.107
   }
  ],
  "eu": [
@@ -27495,10 +27496,10 @@
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 467.8811,
-    "ev": 458.9501,
+    "mcap": 467.7802,
+    "ev": 458.8492,
     "price_date": "2026-12-11",
-    "yield": 2.511
+    "yield": 2.5116
    },
    "total": 92.4419
   },
@@ -27863,10 +27864,10 @@
    "sector": "Industrials",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 142.5707,
-    "ev": 145.0397,
+    "mcap": 142.5953,
+    "ev": 145.0643,
     "price_date": "2026-12-11",
-    "yield": 4.3471
+    "yield": 4.3463
    },
    "total": 83.9719
   },
@@ -28582,10 +28583,10 @@
    "sector": "Health Care",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 287.9049,
-    "ev": 311.7479,
+    "mcap": 287.9546,
+    "ev": 311.7976,
     "price_date": "2026-12-11",
-    "yield": 5.6122
+    "yield": 5.6113
    },
    "total": 78.2226,
    "total_strict": 76.4226
@@ -28975,10 +28976,10 @@
    "sector": "Health Care",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 288.1274,
-    "ev": 311.5574,
+    "mcap": 288.1497,
+    "ev": 311.5797,
     "price_date": "2026-12-11",
-    "yield": 4.4987
+    "yield": 4.4984
    },
    "total": 76.2987,
    "total_strict": 74.4987
@@ -29444,10 +29445,10 @@
    "sector": "Financials",
    "value": {
     "metric": "E/P",
-    "mcap": 268.6011,
-    "ev": 524.7401,
+    "mcap": 268.6219,
+    "ev": 524.7609,
     "price_date": "2026-12-11",
-    "yield": 8.2967
+    "yield": 8.296
    },
    "total": 65.797
   },
@@ -29537,10 +29538,10 @@
    "sector": "Financials",
    "value": {
     "metric": "E/P",
-    "mcap": 130.9536,
-    "ev": 466.9956,
+    "mcap": 130.9762,
+    "ev": 467.0182,
     "price_date": "2026-12-11",
-    "yield": 5.9311
+    "yield": 5.9301
    },
    "total": 57.5133
   },
@@ -29629,10 +29630,10 @@
    "sector": "Energy",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 179.41,
-    "ev": 212.317,
+    "mcap": 179.4433,
+    "ev": 212.3503,
     "price_date": "2026-12-11",
-    "yield": 11.7781
+    "yield": 11.7763
    },
    "total": 38.4242
   },

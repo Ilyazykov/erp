@@ -708,7 +708,7 @@ def main():
                 print(f"smart-lab news {t}: {e}", file=sys.stderr)
             time.sleep(0.5)
     fx = {}
-    out = {"updated": date.today().isoformat(), "weights": cfg["weights"], "weights_without_politics": cfg["weights_without_politics"], "raw": raw, "people": people, "cbr": cbr, "events": events, "prices": prices, "caps_ru": caps_ru, "profit": profit}
+    out = {"updated": date.today().isoformat(), "weights": cfg["weights"], "weights_without_politics": cfg["weights_without_politics"], "raw": raw, "people": people, "cbr": cbr, "events": events, "prices": prices, "caps_ru": caps_ru, "profit": profit, "profit_fail_factor": cfg.get("profit_fail_factor", 1)}
     for market in ("ru", "us"):
         rows = []
         for t, c in cfg[market].items():
@@ -851,6 +851,12 @@ def main():
                 row["total"] -= cr["points"]
             if "mgmt_strict" in row:
                 row["total_strict"] = row["total"] - 10 * w["mgmt"] * (s_mgmt - row["mgmt_strict"])
+            if s_profit == 0:
+                # the S&P 500's earnings rule failed (a loss over the last 4 quarters or in the last one): the total halved
+                f = cfg.get("profit_fail_factor", 1)
+                row["total"] *= f
+                if "total_strict" in row:
+                    row["total_strict"] *= f
             rows.append(row)
         rows.sort(key=lambda x: -x["total"])
         if market == "ru":

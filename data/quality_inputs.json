@@ -7,6 +7,8 @@
     "asia": {"roce": 0.35, "debt": 0.2, "mgmt": 0.2, "moat": 0.25, "profit": 0}
   },
   "_weights_without_politics": "The page's politics switch off: Russia's weights as they were before the politics criterion.",
+  "_profit_fail_factor": "The S&P 500's earnings rule (the last 4 quarters' net income and the last quarter's above zero, as reported): a company failing it has its total multiplied by this.",
+  "profit_fail_factor": 0.5,
   "weights_without_politics": {
     "ru": {"roce": 0.35, "debt": 0.2, "mgmt": 0.2, "moat": 0.25, "profit": 0}
   },

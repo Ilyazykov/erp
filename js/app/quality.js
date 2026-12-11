@@ -22,7 +22,9 @@ const qM = (r, d, m) => {
   const scores = strict ? { ...r.scores, mgmt: r.mgmt_strict } : r.scores;
   const w = d && m ? qW(d, m) : null;
   // a country risk (China) is points off the total, kept when the switches recount it
-  const total = w ? 10 * ['roce', 'debt', 'mgmt', 'moat', 'politics', 'profit'].reduce((t, k) => t + (w[k] || 0) * (scores[k] || 0), 0) - (r.country_risk ? r.country_risk.points : 0) : r.total;
+  // ...and a failed S&P 500 earnings rule halves it (profit_fail_factor)
+  const total = w ? (10 * ['roce', 'debt', 'mgmt', 'moat', 'politics', 'profit'].reduce((t, k) => t + (w[k] || 0) * (scores[k] || 0), 0) - (r.country_risk ? r.country_risk.points : 0))
+    * (scores.profit === 0 ? (d.profit_fail_factor ?? 1) : 1) : r.total;
   return { ...r, total, scores, mgmt_cells: strict ? r.mgmt_cells_strict : r.mgmt_cells };
 };
 // the profit cell's tip: the twelve months' and the last period's net income, bn of the report's currency
@@ -80,7 +82,7 @@ function qTotal(d) {
     const prof = r => r.scores.profit == null ? '<td class="q-c" title="No quarterly figures">—</td>'
       : `<td class="q-c ${qScoreClass(r.scores.profit)}" title="${qProfitTip(r)}">${r.scores.profit ? 'yes' : 'no'}</td>`;
     return `<div class="section-title">${qMarket(m)}</div>` + qTable(
-      ['Company', 'ROCE' + p('roce'), 'Debt' + p('debt'), 'Management' + p('mgmt'), 'Moat' + p('moat'), ...(w.politics ? ['Politics' + p('politics')] : []), '<span title="S&amp;P 500 rule: net income of the last 4 quarters and of the last quarter above zero">Profit</span>' + p('profit'), 'Total'],
+      ['Company', 'ROCE' + p('roce'), 'Debt' + p('debt'), 'Management' + p('mgmt'), 'Moat' + p('moat'), ...(w.politics ? ['Politics' + p('politics')] : []), `<span title="S&amp;P 500 rule: net income of the last 4 quarters and of the last quarter above zero; 'no' multiplies the total by ${d.profit_fail_factor ?? 1}">Profit</span>` + (d.profit_fail_factor != null && d.profit_fail_factor !== 1 ? `<br><span class="q-sub">no: ×${d.profit_fail_factor}</span>` : p('profit')), 'Total'],
       rowsM.map(r => `<tr>${qName(r).replace('</td>', qOpen(r).length ? ' <span class="q-check" title="' + qOpen(r).map(x => x.text.replace(/"/g, '&quot;')).join('; ') + '">check</span></td>' : '</td>')}${qScore(r.scores.roce)}${qScore(r.scores.debt)}${qScore(r.scores.mgmt)}${qScore(r.scores.moat)}${w.politics ? qScore(r.scores.politics) : ''}${prof(r)}<td><b>${Math.round(r.total)}</b></td></tr>`), [24, ...['roce', 'debt', 'mgmt', 'moat', ...(w.politics ? ['politics'] : [])].map(k => 62 * w[k]), 6, 8])
   }).join('');
 }
