@@ -486,6 +486,15 @@ function qDraw() {
   const t = document.getElementById('quality_show_reviewed');
   if (t) t.addEventListener('click', () => { qualityShowReviewed = !qualityShowReviewed; qDraw(); });
   document.querySelectorAll('#quality_body .q-review').forEach(b => b.addEventListener('click', () => qReview(b.dataset.key, !b.dataset.done)));
+  // a Russian company's name opens its price chart (MOEX prices are loaded for all of them; the foreign ones mostly have none)
+  const ru = new Map((d.ru || []).map(r => [r.ticker, r.name]));
+  document.querySelectorAll('#quality_body td.ticker').forEach(td => {
+    const t = td.querySelector('.q-tk')?.textContent;
+    if (!ru.has(t)) return;
+    td.style.cursor = 'pointer';
+    td.title = td.title || 'Price chart';
+    td.addEventListener('click', ev => { if (!ev.target.closest('button, input, a')) mpOpenPriceDialog(t, ru.get(t) || t); });
+  });
 }
 
 async function qReview(key, done) {
