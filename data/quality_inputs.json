@@ -283,6 +283,7 @@
   },
   "_one_off": "A report year's one-off items, bn in the report's currency, taken out of smart-lab's figures for that year: ebit (operating_income; EBITDA too), net_income (after tax). Read by quality_rating.py (ROCE, ND/EBITDA, EBIT/EV) and ru_zscore.py (the earnings yield). From the company's own split of its results: recurring = reported - one-off.",
   "one_off": {
+    "AFLT": {"2025": {"ebit": 68.4, "ebitda": 0, "net_income": 0, "note": "insurance settlement with foreign lessors, 68.4 bn of operating profit (138.6 reported, 70.2 without: + D&A 115 = the adjusted EBITDA 185.0); smart-lab's EBITDA (185.0) and net income (22.6, not 105.5 reported) are the adjusted ones already (IFRS 2025 presentation of 04.03.2026, slide 18)"}},
     "ELFV": {"2025": {"ebit": 6.067, "net_income": 4.55, "note": "reversal of an impairment of fixed assets, 6.1 bn: EBIT 18.69 vs 12.62 from ordinary activities, net income 10.69 vs 6.14 (IFRS 2025, press release of 24.03.2026; Arsagera 07.04.2026)"}}
   },
   "_share_history": "Share count changes, for ru_zscore.py: it multiplies each month's price by today's count, so an issue made the earlier caps too high and the stock cheaper than its history. before: the count (bn) in the months before 'from' (YYYY-MM).",

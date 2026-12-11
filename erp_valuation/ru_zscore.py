@@ -100,6 +100,13 @@ def update_annual() -> dict[tuple[str, str], list[tuple[int, float]]]:
             print(f"  {t} {metric}: {len(got)} years")
         except Exception as e:
             print(f"  {t} {metric}: {e} -- the stored years kept")
+        # the share count at each year's end, mln (an issue or a buyback in the window: see main)
+        try:
+            for year, v in ud.fetch_annual_metric(smartlab_key(t), "number_of_shares"):
+                if v is not None:
+                    old.setdefault((t, "number_of_shares"), {})[year] = float(v)
+        except Exception as e:
+            print(f"  {t} number_of_shares: {e}")
         time.sleep(0.5)
     with path.open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
@@ -150,10 +157,24 @@ def main() -> int:
         cut = QI.get("one_off", {}).get(t, {})
         if metric == "net_income" and cut:
             figs = [(yr, v - cut.get(str(yr), {}).get("net_income", 0)) for yr, v in figs]
-        # the count of each month (quality_inputs.json share_history): today's for all of them made the caps
-        # before an issue too high -- ELFV's 35.4 bn shares until 04.2026 counted as 62.3, Z 0.98 instead of 1.61
+        # the count of each month: today's for all of them made the caps before an issue too high (Segezha's
+        # five-fold issue of 2025: Z 1.74 instead of 0.02). A change dated to the month by hand first
+        # (quality_inputs.json share_history: ELFV's 35.4 bn until 04.2026); else the count at the end of the
+        # month's year from smart-lab -- where its count is this class's (not a preferred share's: smart-lab
+        # counts the ordinary ones); this year's: today's on MOEX
         changes = sorted(QI.get("share_history", {}).get(t, []), key=lambda c: c["from"])
-        count_in = lambda yy, mm: next((c["before"] for c in changes if f"{yy}-{mm:02d}" < c["from"]), n)
+        year_end = dict(annual.get((t, "number_of_shares"), []))
+        # (a preferred share -- MOEX's codes end in P: SNGSP, TRNFP, LSNGP -- isn't the class smart-lab counts;
+        # comparing the counts instead took Etalon's issue of 2026 for a class apart)
+        same_class = bool(year_end) and not (len(t) == 5 and t.endswith("P"))
+
+        def count_in(yy, mm, changes=changes, year_end=year_end, same_class=same_class, n=n):
+            hand = next((c["before"] for c in changes if f"{yy}-{mm:02d}" < c["from"]), None)
+            if hand is not None:
+                return hand
+            if same_class and yy < today.year and yy in year_end:
+                return year_end[yy] / 1000
+            return n
         if not closes or not n or not figs:
             print(f"  {t}: no data ({'prices' if not closes else 'shares' if not n else metric})")
             continue

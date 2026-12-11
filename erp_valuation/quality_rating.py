@@ -375,7 +375,8 @@ def without_one_off(r, items):
     reversal made its EBIT 18.7 bn, 12.6 from ordinary activities): a copy, the stored raw stays as reported."""
     r = copy.deepcopy(r)
     for y, it in items.items():
-        cut = {"operating_income": it.get("ebit", 0), "ebitda": it.get("ebit", 0), "net_income": it.get("net_income", 0)}
+        # EBITDA less the same as EBIT unless given apart (Aeroflot's on smart-lab is its adjusted one already: 0)
+        cut = {"operating_income": it.get("ebit", 0), "ebitda": it.get("ebitda", it.get("ebit", 0)), "net_income": it.get("net_income", 0)}
         if str(r.get("year")) == y:
             for f, v in cut.items():
                 if r.get(f) is not None:
