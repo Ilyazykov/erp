@@ -29,6 +29,9 @@ const qM = (r, d, m) => {
 };
 // the profit cell's tip: the twelve months' and the last period's net income, bn of the report's currency
 const qProfitTip = r => { const p = r.profit || {}; return `Net income, last 12 months: ${qNum(p.ltm, 2)}; last ${p.period ? 'period (' + p.period + ')' : 'quarter: not reported (twice a year)'}: ${qNum(p.last, 2)} bn ${r.ccy || ''} (${p.src || ''})`; };
+// the S&P 500's earnings rule's cell: the last 4 quarters' net income and the last quarter's above zero
+const qProf = r => r.scores.profit == null ? '<td class="q-c" title="No quarterly figures">—</td>'
+  : `<td class="q-c ${qScoreClass(r.scores.profit)}" title="${qProfitTip(r)}">${r.scores.profit ? 'yes' : 'no'}</td>`;
 const qKey = (r, x) => `${r.ticker}|${x.kind}|${x.url || x.text}`;
 const qOpen = r => (r.signals || []).filter(x => !qualityReviewed.has(qKey(r, x)));
 
@@ -79,11 +82,9 @@ function qTotal(d) {
     const rowsM = d[m].map(r => qM(r, d, m)).sort((a, b) => b.total - a.total);
     const w = qW(d, m), p = k => `<br><span class="q-sub">${Math.round((w[k] || 0) * 100)}%</span>`;
     // the S&P 500's earnings rule: the last 4 quarters' net income and the last quarter's above zero (10, else 0)
-    const prof = r => r.scores.profit == null ? '<td class="q-c" title="No quarterly figures">—</td>'
-      : `<td class="q-c ${qScoreClass(r.scores.profit)}" title="${qProfitTip(r)}">${r.scores.profit ? 'yes' : 'no'}</td>`;
     return `<div class="section-title">${qMarket(m)}</div>` + qTable(
       ['Company', 'ROCE' + p('roce'), 'Debt' + p('debt'), 'Management' + p('mgmt'), 'Moat' + p('moat'), ...(w.politics ? ['Politics' + p('politics')] : []), `<span title="S&amp;P 500 rule: net income of the last 4 quarters and of the last quarter above zero; 'no' multiplies the total by ${d.profit_fail_factor ?? 1}">Profit</span>` + (d.profit_fail_factor != null && d.profit_fail_factor !== 1 ? `<br><span class="q-sub">no: ×${d.profit_fail_factor}</span>` : p('profit')), 'Total'],
-      rowsM.map(r => `<tr>${qName(r).replace('</td>', qOpen(r).length ? ' <span class="q-check" title="' + qOpen(r).map(x => x.text.replace(/"/g, '&quot;')).join('; ') + '">check</span></td>' : '</td>')}${qScore(r.scores.roce)}${qScore(r.scores.debt)}${qScore(r.scores.mgmt)}${qScore(r.scores.moat)}${w.politics ? qScore(r.scores.politics) : ''}${prof(r)}<td><b>${Math.round(r.total)}</b></td></tr>`), [24, ...['roce', 'debt', 'mgmt', 'moat', ...(w.politics ? ['politics'] : [])].map(k => 62 * w[k]), 6, 8])
+      rowsM.map(r => `<tr>${qName(r).replace('</td>', qOpen(r).length ? ' <span class="q-check" title="' + qOpen(r).map(x => x.text.replace(/"/g, '&quot;')).join('; ') + '">check</span></td>' : '</td>')}${qScore(r.scores.roce)}${qScore(r.scores.debt)}${qScore(r.scores.mgmt)}${qScore(r.scores.moat)}${w.politics ? qScore(r.scores.politics) : ''}${qProf(r)}<td><b>${Math.round(r.total)}</b></td></tr>`), [24, ...['roce', 'debt', 'mgmt', 'moat', ...(w.politics ? ['politics'] : [])].map(k => 62 * w[k]), 6, 8])
   }).join('');
 }
 
@@ -274,7 +275,7 @@ function qsRing(title, parts, center, was) {
 }
 
 // one set of widths, %, for every sector's table: the columns line up from one sector to the next
-const QS_WIDTHS = [28, 7.5, 7.5, 7.5, 7.5, 6.5, 7.5, 8, 10, 10];
+const QS_WIDTHS = [26, 7.5, 7.5, 7.5, 7.5, 5.5, 6.5, 7.5, 8, 9, 9];
 function qSelection(d) {
   const c = qsCompute(d);
   const was = qsBase;
@@ -306,7 +307,7 @@ function qSelection(d) {
       const em = !was || x.fin == null ? '' : b == null ? ' <em class="up">new</em>' : Math.abs(dd) < 0.05 ? '' : ` <em class="${dd > 0 ? 'up' : 'down'}">was ${b.toFixed(1)}</em>`;
       const tag = x.mine ? ` <span class="q-own">held</span>${x.red.length ? ' <span class="q-check">red</span>' : x.orange.length ? ' <span class="q-check">orange</span>' : x.q < qsState.th ? ' <span class="q-own">below threshold</span>' : ''}` : '';
       const v = x.r.value;
-      return `<tr>${qName(x.r).replace('</td>', tag + '</td>')}${qScore(x.r.scores.roce)}${qScore(x.r.scores.debt)}${qScore(x.r.scores.mgmt)}${qScore(x.r.scores.moat)}<td><b>${Math.round(x.q)}</b></td>`
+      return `<tr>${qName(x.r).replace('</td>', tag + '</td>')}${qScore(x.r.scores.roce)}${qScore(x.r.scores.debt)}${qScore(x.r.scores.mgmt)}${qScore(x.r.scores.moat)}${qProf(x.r)}<td><b>${Math.round(x.q)}</b></td>`
         + `<td title="${v ? v.metric : ''}">${v && v.yield != null ? v.yield.toFixed(1) + '%' : '—'}</td><td class="${x.r.country_risk ? '' : x.rel >= 1.3 ? 'pos' : x.rel <= 0.7 ? 'neg' : ''}">${x.rel ? '×' + x.rel.toFixed(2) : '—'}${x.r.country_risk ? ' *' : ''}</td>`
         + `<td class="qs-w">${x.fin == null ? `<span class="q-sub">out: under ${qsState.mp}%</span>` : x.fin.toFixed(1) + '%' + em}</td><td><b>${wIn[x.t] != null ? (wIn[x.t] < 1 ? wIn[x.t].toFixed(2) : wIn[x.t].toFixed(1)) + '%' : '—'}</b></td></tr>`;
     }).join('');
@@ -315,7 +316,7 @@ function qSelection(d) {
     const parts = inS.map(x => ({ k: x.t, w: x.fin, col: colOf[x.t], tip: `<b>${x.r.name}</b> (${x.t}): ${x.fin.toFixed(1)}% of the sector, ${(wIn[x.t] || 0).toFixed(2)}% of the portfolio` }));
     return `<div class="section-title">${sec} <span class="q-sub">${inS.length} in the portfolio · ${(secSum[sec] || 0).toFixed(1)}% of it (${(c.budget[sec] || 0)}% of the basket)</span></div>`
       + `<div class="qs-sec">${qsRing('', parts, `${(secSum[sec] || 0).toFixed(1)}%`, null)}<div style="min-width:0">`
-      + qTable(['Company', 'ROCE', 'Debt', 'Management', 'Moat', 'Total', 'Yield', 'vs usual', 'In sector', 'Portfolio'], [rowsH], QS_WIDTHS) + bl + '</div></div>';
+      + qTable(['Company', 'ROCE', 'Debt', 'Management', 'Moat', 'Profit', 'Total', 'Yield', 'vs usual', 'In sector', 'Portfolio'], [rowsH], QS_WIDTHS) + bl + '</div></div>';
   }).join('');
   const cut = c.cut.slice().sort((a, b) => b.q - a.q);
   const cutH = `<div class="section-title">Out: a red or orange score <span class="q-sub">${cut.length}</span></div>`
@@ -455,14 +456,14 @@ function qRuSelection(d) {
       const em = b == null ? '' : Math.abs(dd) < 0.05 ? '' : ` <em class="${dd > 0 ? 'up' : 'down'}">${dd > 0 ? '+' : ''}${dd.toFixed(1)}</em>`;
       const tag = (x.held ? ' <span class="q-own">held</span>' : '') + (x.filled ? ' <span class="q-own">to make up the sector</span>' : '');
       return `<tr>${qName(x.r).replace('<td class="ticker">', `<td class="ticker"><i style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;background:${cols[i]}"></i>`).replace('</td>', tag + '</td>')}`
-        + ['roce', 'debt', 'mgmt', 'moat', 'politics'].map(k => qScore(x.r.scores[k])).join('') + `<td><b>${Math.round(x.q)}</b></td>`
+        + ['roce', 'debt', 'mgmt', 'moat', 'politics'].map(k => qScore(x.r.scores[k])).join('') + qProf(x.r) + `<td><b>${Math.round(x.q)}</b></td>`
         + `<td title="${x.m || ''}">${x.y == null ? '—' : x.y.toFixed(1) + '%'}</td><td class="${x.rel >= 1.3 ? 'pos' : (x.rel != null && x.rel <= 0.7) || (x.y != null && x.y <= 0) ? 'neg' : ''}">${x.rel != null ? '×' + x.rel.toFixed(2) : x.y != null && x.y <= 0 ? 'loss' : '—'}</td>`
         + `<td><b>${fw(x.w)}</b></td><td class="qs-w">${b == null ? '—' : fw(b)}${em}</td></tr>`;
     }).join('');
     const bsec = was.sec[sec];
     return `<div class="section-title">${sec} <span class="q-sub">${list.length} · ${fw(sw)}${bsec != null ? ` (was ${fw(bsec)})` : ''}</span></div>`
       + `<div class="qs-sec">${qsRing('', parts, fw(sw), null)}<div style="min-width:0">`
-      + qTable(['Company', 'ROCE', 'Debt', 'Management', 'Moat', 'Politics', 'Total', 'Yield', 'vs usual', 'Share', 'Was'], [rowsH], [25, 7, 7, 8, 7, 7, 6, 8, 7, 7, 11]) + '</div></div>';
+      + qTable(['Company', 'ROCE', 'Debt', 'Management', 'Moat', 'Politics', 'Profit', 'Total', 'Yield', 'vs usual', 'Share', 'Was'], [rowsH], [24, 7, 7, 8, 7, 7, 5, 6, 7, 7, 7, 8]) + '</div></div>';
   }).join('');
   const outH = c.out.length ? `<div class="section-title">Out <span class="q-sub">${c.out.length}</span></div><p class="note">${c.out.sort((a, b) => b.q - a.q).map(x => `${x.r.name} ${Math.round(x.q)} (${x.why.join(', ')})`).join('; ')}</p>` : '';
   return `<div class="qs-bar">${bar}</div>` + head + rings + note + sections + outH;
