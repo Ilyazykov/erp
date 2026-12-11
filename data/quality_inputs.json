@@ -288,7 +288,10 @@
   },
   "_share_history": "Share count changes, for ru_zscore.py: it multiplies each month's price by today's count, so an issue made the earlier caps too high and the stock cheaper than its history. before: the count (bn) in the months before 'from' (YYYY-MM).",
   "share_history": {
-    "ELFV": [{"from": "2026-04", "before": 35.37, "note": "26.96 bn shares issued for VDK-Energo and LUKOIL-Ecoenergo (registered 13.03.2026, merger completed early April 2026); 62.33 bn after"}]
+    "ELFV": [{"from": "2026-04", "before": 35.37, "note": "26.96 bn shares issued for VDK-Energo and LUKOIL-Ecoenergo (registered 13.03.2026, merger completed early April 2026); 62.33 bn after"}],
+    "SGZH": [{"from": "2025-06", "before": 15.69, "note": "62.8 bn shares by closed subscription at 1.8 rub (AFK Sistema and others, 113 bn rub), completion announced 02.06.2025; 78.45 bn after"}],
+    "ETLN": [{"from": "2026-02", "before": 0.383445, "note": "SPO at 46 rub, about 400 mn shares (18.4 bn rub), last tranche placed 19.02.2026; 783.2 mn after"}],
+    "GEMC": [{"from": "2026-08", "before": 0.09, "note": "closed issue to Severgroup for the Scandinavia clinics (report on the issue registered by the Bank of Russia 04.08.2026); 113.9 mn after"}]
   },
   "ru": {
     "MDMG": {"name": "Mother & Child", "hand": [2, 2, 2, 1], "moat": ["Brand", "Well-known chain of clinics, but private medicine is competitive"], "moat_cells": "GYOD", "politics_cells": "YDYB", "mgmt_cells": [["B", "Built from scratch"], ["B", "Founder"], ["B", "Founder is the largest shareholder"], ["B", "Runs the company"], ["D", "No history of hurting minorities"]], "src": "own"},
