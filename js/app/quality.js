@@ -190,6 +190,13 @@ let qsHeld = null;        // the foreign stocks held now (portfolio_value_usd), 
 // the sector minimum's choices, both selections; -1: every sector equal (100% over the number of sectors)
 const QS_SMIN = [[0, 'none'], [1, '1%'], [2, '2%'], [3, '3%'], [4, '4%'], [5, '5%'], [6, '6%'], [7, '7%'], [8, '8%'], [-1, 'equal']];
 const qsSmin = (v, n) => v === -1 ? 100 / Math.max(1, n) : v;
+// "at most in a sector": past the best mx not held of a sector (by quality) out of pass; the held ones stay
+function qsAtMost(rows, pass, mx, isHeld) {
+  if (!mx) return;
+  for (const sec of new Set(rows.map(x => x.sec)))
+    rows.filter(x => x.sec === sec && pass.has(x) && !isHeld(x)).sort((a, b) => b.q - a.q).slice(mx)
+      .forEach(x => { pass.delete(x); x.why = [`beyond ${mx} in a sector`]; x.filled = false; });
+}
 const qsRed = s => s != null && s < 2, qsOrange = s => s != null && s >= 2 && s < 4;
 // the other way (the checkbox "By quality, as the Russian selection", 12.12.2026): no sector budgets; every company's
 // share by the quality curve over all of them, filtered as the Russian one (held ones never dropped, at least N a
@@ -202,12 +209,13 @@ const QF_OPTS = {
   orange: ['Drop orange (< 4)', [[0, 'no'], [1, 'yes']]],
   th: ['Quality at least', [[0, 'any'], [50, '50'], [60, '60'], [70, '70'], [75, '75']]],
   minN: ['At least in a sector', [[0, 'none'], [1, '1'], [2, '2'], [3, '3']]],
+  mx: ['At most in a sector', [[0, 'no limit'], [10, '10'], [8, '8'], [5, '5'], [3, '3']]],
   tilt: ['Price tilt', [[0, 'off'], [1, 'on: × √(vs usual), ×0.5..×2']]],
   mp: ['Minimal position', [[0, 'none'], [0.5, '0.5%'], [1, '1%']]],
   cap: ['Largest position', [[0, 'none'], [5, '5%'], [4, '4%']]],
 };
 // the Russian selection's chosen variant (03.12.2026); no minimal position and no cap, as it had none
-const QF_DEFAULT = { curve: 'E', smin: 2, red: 1, orange: 1, th: 70, minN: 3, tilt: 1, mp: 0, cap: 0 };
+const QF_DEFAULT = { curve: 'E', smin: 2, red: 1, orange: 1, th: 70, minN: 3, mx: 0, tilt: 1, mp: 0, cap: 0 };
 let qsVsBase = false;  // "Compare with today's base" pressed (the checkbox's way): the US Stocks basket's base weights
 let qfState = { ...QF_DEFAULT };
 try { qfState = { ...QF_DEFAULT, ...JSON.parse(localStorage.getItem('qfsel_state') || '{}') }; } catch (e) { /* defaults */ }
@@ -302,6 +310,7 @@ function qsComputeByQ(rows, med) {
     const inS = rows.filter(x => x.sec === sec), have = inS.filter(x => pass.has(x)).length;
     inS.filter(x => !pass.has(x)).sort((a, b) => b.q - a.q).slice(0, Math.max(0, st.minN - have)).forEach(x => { pass.add(x); x.filled = true; });
   }
+  qsAtMost(rows, pass, st.mx, x => x.mine);
   const ok = rows.filter(x => pass.has(x));
   const f = QS_CURVES.find(c => c[0] === st.curve)[2];
   const tilt = x => st.tilt && x.rel ? Math.min(x.r.country_risk ? 1 : 2, Math.max(0.5, Math.sqrt(x.rel))) : 1;
@@ -506,6 +515,7 @@ function qrCompute(d) {
     const inS = rows.filter(x => x.sec === s), have = inS.filter(x => pass.has(x)).length;
     inS.filter(x => !pass.has(x)).sort((a, b) => b.q - a.q).slice(0, Math.max(0, qrState.minN - have)).forEach(x => { pass.add(x); x.filled = true; });
   }
+  qsAtMost(rows, pass, qrState.mx, x => x.held);
   const live = rows.filter(x => pass.has(x));
   const f = QS_CURVES.find(c => c[0] === qrState.curve)[2];
   const tilt = x => !qrState.tilt || x.y == null ? 1 : x.y <= 0 ? 0.5 : Math.min(2, Math.max(0.5, Math.sqrt(x.rel)));
