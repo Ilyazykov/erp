@@ -128,6 +128,8 @@
   .q-table td.q-text { text-align: left; color: #c9d1d9; max-width: 420px; }
   .q-table .q-sub { font-size: 0.7rem; color: #6a7381; font-weight: 400; }
   .q-tk { color: #6a7381; font-size: 0.75rem; font-weight: 400; }
+  .q-x { margin-left: 4px; padding: 0 5px; border: 1px solid #4b5560; border-radius: 3px; background: none; color: #8b949e; font-size: 0.75rem; line-height: 1.2; cursor: pointer; }
+  .q-x:hover { color: #e05252; border-color: #e05252; }
   .q-own { color: #6a7381; font-size: 0.68rem; font-weight: 400; border: 1px dashed #4b5560; border-radius: 3px; padding: 0 3px; }
   .q-B { background: #1d3fe6; color: #fff; }  .q-D { background: #3c9a55; color: #fff; }
   .q-G { background: #5ee33f; color: #16180f; }  .q-Y { background: #f6e21b; color: #16180f; }

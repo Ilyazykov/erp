@@ -222,6 +222,17 @@ try { qfState = { ...QF_DEFAULT, ...JSON.parse(localStorage.getItem('qfsel_state
 let qsByQ = false;
 try { qsByQ = localStorage.getItem('qsel_byq') === '1'; } catch (e) { /* off */ }
 
+// companies taken out of both selections by hand (the × beside a name), held ones too; this browser's
+let qsExcluded = new Set();
+try { qsExcluded = new Set(JSON.parse(localStorage.getItem('qsel_excluded') || '[]')); } catch (e) { /* none */ }
+const qsExSave = () => { try { localStorage.setItem('qsel_excluded', JSON.stringify([...qsExcluded])); } catch (e) { /* no storage */ } };
+const qsXBtn = t => ` <button type="button" class="q-x" data-qx="${t}" title="Take out of the selection">×</button>`;
+// the line under a selection: what was taken out by hand, each with a button to bring it back
+const qsExLine = rows => {
+  const ex = rows.filter(r => qsExcluded.has(r.ticker));
+  return ex.length ? `<p class="note">Taken out by hand: ${ex.map(r => `${r.name} <button type="button" class="btn" data-qx-back="${r.ticker}">bring back</button>`).join(' ')}</p>` : '';
+};
+
 async function qsLoadHeld() {
   if (qsHeld || !mpIsSignedIn) return;
   const { data, error } = await sb.from('portfolio_value_usd').select('ticker, asset_class, value_usd');
@@ -235,7 +246,7 @@ function qsCompute(d) {
   const ys = {};
   all.forEach(r => { const v = r.value; if (v && v.yield > 0) (ys[v.metric] ??= []).push(v.yield); });
   const med = Object.fromEntries(Object.entries(ys).map(([k, v]) => { v.sort((a, b) => a - b); const n = v.length; return [k, n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2]; }));
-  const rows = all.map(r => {
+  const rows = all.filter(r => !qsExcluded.has(r.ticker)).map(r => {
     const s = r.scores, ks = ['roce', 'debt', 'mgmt', 'moat'];
     const v = r.value, rel = v && v.yield > 0 && med[v.metric] ? v.yield / med[v.metric] : null;
     return { r, t: r.ticker, q: r.total, sec: r.sector, mine: held.has(r.ticker), red: ks.filter(k => qsRed(s[k])), orange: ks.filter(k => qsOrange(s[k])), rel };
@@ -354,7 +365,7 @@ function qsRing(title, parts, center, was) {
   for (const x of parts) {
     const a1 = a0 + 2 * Math.PI * x.w / 100, big = a1 - a0 > Math.PI ? 1 : 0;
     const tip = (x.tip || `${x.k}: ${x.w.toFixed(1)}%`).replace(/"/g, '&quot;');
-    s += `<path class="qs-slice" data-tip="${tip}" d="M${p(R, a0)} A${R},${R} 0 ${big} 1 ${p(R, a1)} L${p(r, a1)} A${r},${r} 0 ${big} 0 ${p(r, a0)} Z" fill="${x.col}" stroke="#0d1117" stroke-width="1"></path>`;
+    s += `<path class="qs-slice" data-k="${String(x.k).replace(/"/g, '&quot;')}" data-tip="${tip}" d="M${p(R, a0)} A${R},${R} 0 ${big} 1 ${p(R, a1)} L${p(r, a1)} A${r},${r} 0 ${big} 0 ${p(r, a0)} Z" fill="${x.col}" stroke="#0d1117" stroke-width="1"></path>`;
     a0 = a1;
   }
   const li = parts.map(x => {
@@ -411,7 +422,7 @@ function qSelection(d) {
       const em = !was || x.fin == null ? '' : b == null ? ' <em class="up">new</em>' : Math.abs(dd) < 0.05 ? '' : ` <em class="${dd > 0 ? 'up' : 'down'}">was ${b.toFixed(1)}</em>`;
       const th = qsByQ ? qfState.th : qsState.th;
       const tag = (x.mine ? ` <span class="q-own">held</span>${x.red.length ? ' <span class="q-check">red</span>' : x.orange.length ? ' <span class="q-check">orange</span>' : x.q < th ? ' <span class="q-own">below threshold</span>' : ''}` : '')
-        + (x.filled ? ' <span class="q-own">to make up the sector</span>' : '');
+        + (x.filled ? ' <span class="q-own">to make up the sector</span>' : '') + qsXBtn(x.t);
       const v = x.r.value;
       return `<tr>${qName(x.r).replace('</td>', tag + '</td>')}${qScore(x.r.scores.roce)}${qScore(x.r.scores.debt)}${qScore(x.r.scores.mgmt)}${qScore(x.r.scores.moat)}${qProf(x.r)}<td><b>${Math.round(x.q)}</b></td>`
         + `<td title="${v ? v.metric : ''}">${v && v.yield != null ? v.yield.toFixed(1) + '%' : '—'}</td><td class="${x.r.country_risk ? '' : x.rel >= 1.3 ? 'pos' : x.rel <= 0.7 ? 'neg' : ''}">${x.rel ? '×' + x.rel.toFixed(2) : '—'}${x.r.country_risk ? ' *' : ''}</td>`
@@ -430,7 +441,7 @@ function qSelection(d) {
       `<tr>${qName(x.r)}<td>${x.sec}</td>${qScore(x.r.scores.roce)}${qScore(x.r.scores.debt)}${qScore(x.r.scores.mgmt)}${qScore(x.r.scores.moat)}<td>${Math.round(x.q)}</td><td class="q-text">${[...x.red.map(k => 'red ' + k), ...x.orange.map(k => 'orange ' + k)].join(', ')}</td></tr>`), [28, 14, 7.5, 7.5, 7.5, 7.5, 6.5, 21.5]);
   const note = qsByQ ? `<p class="note">The foreign companies of the rating, as the Russian selection: the share by the quality curve over all of them${qfState.tilt ? ` (and the price tilt: the earnings yield against the usual for its measure — ${Object.entries(c.med).map(([k, v]) => `${k} ${v.toFixed(1)}%`).join(', ')}; * a country risk, no bonus)` : ''}. The filters never drop a held one; "at least in a sector" makes the count up with the best of the filtered-out; each sector up to the minimum, taken from the others pro rata; then the minimal position and the cap, inside the sector. "was": as when Remember was pressed (first: as the tab opened).</p>`
     : `<p class="note">The foreign companies of the rating without a red (&lt; 2) or orange (&lt; 4) score; the held ones stay. Each sector keeps its share of the US Stocks basket; inside it, the threshold (at least the best 3 not held), the limit, the curve (and the price tilt: the earnings yield against the usual for its measure — ${Object.entries(c.med).map(([k, v]) => `${k} ${v.toFixed(1)}%`).join(', ')}; * a country risk, no bonus), then the minimal position and the cap, inside the sector. "was": as when Remember was pressed (first: as the tab opened). An experiment: the basket's base weights are not changed.</p>`;
-  return `<div class="qs-bar">${bar}</div>` + head + rings + note + sections + cutH;
+  return `<div class="qs-bar">${bar}</div>` + head + rings + note + sections + cutH + qsExLine(['us', 'eu', 'asia'].flatMap(m => d[m] || []));
 }
 
 function qsBind() {
@@ -507,7 +518,7 @@ function qrCompute(d) {
   const ys = {};
   d.ru.forEach(r => { const v = r.value; if (v && v.yield > 0) (ys[v.metric] ??= []).push(v.yield); });
   const med = Object.fromEntries(Object.entries(ys).map(([k, v]) => { v.sort((a, b) => a - b); const n = v.length; return [k, n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2]; }));
-  const rows = d.ru.filter(r => r.sector).map(r => {
+  const rows = d.ru.filter(r => r.sector && !qsExcluded.has(r.ticker)).map(r => {
     const v = r.value, y = v ? v.yield : null;
     const why = [...(qrState.red ? K.filter(k => qsRed(r.scores[k])).map(() => 'red') : []), ...(qrState.orange ? K.filter(k => qsOrange(r.scores[k])).map(() => 'orange') : []),
       ...(qrState.th && r.total < qrState.th ? [`quality < ${qrState.th}`] : [])];
@@ -578,7 +589,7 @@ function qRuSelection(d) {
     const rowsH = list.map((x, i) => {
       const b = was.stk[x.t], dd = b == null ? null : x.w - b;
       const em = b == null ? '' : Math.abs(dd) < 0.05 ? '' : ` <em class="${dd > 0 ? 'up' : 'down'}">${dd > 0 ? '+' : ''}${dd.toFixed(1)}</em>`;
-      const tag = (x.held ? ' <span class="q-own">held</span>' : '') + (x.filled ? ' <span class="q-own">to make up the sector</span>' : '');
+      const tag = (x.held ? ' <span class="q-own">held</span>' : '') + (x.filled ? ' <span class="q-own">to make up the sector</span>' : '') + qsXBtn(x.t);
       return `<tr>${qName(x.r).replace('<td class="ticker">', `<td class="ticker"><i style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;background:${cols[i]}"></i>`).replace('</td>', tag + '</td>')}`
         + ['roce', 'debt', 'mgmt', 'moat', 'politics'].map(k => qScore(x.r.scores[k])).join('') + qProf(x.r) + `<td><b>${Math.round(x.q)}</b></td>`
         + `<td title="${x.m || ''}">${x.y == null ? '—' : x.y.toFixed(1) + '%'}</td><td class="${x.rel >= 1.3 ? 'pos' : (x.rel != null && x.rel <= 0.7) || (x.y != null && x.y <= 0) ? 'neg' : ''}">${x.rel != null ? '×' + x.rel.toFixed(2) : x.y != null && x.y <= 0 ? 'loss' : '—'}</td>`
@@ -590,7 +601,7 @@ function qRuSelection(d) {
       + qTable(['Company', 'ROCE', 'Debt', 'Management', 'Moat', 'Politics', 'Profit', 'Total', 'Yield', 'vs usual', 'Share', 'Was'], [rowsH], [24, 7, 7, 8, 7, 7, 5, 6, 7, 7, 7, 8]) + '</div></div>';
   }).join('');
   const outH = c.out.length ? `<div class="section-title">Out <span class="q-sub">${c.out.length}</span></div><p class="note">${c.out.sort((a, b) => b.q - a.q).map(x => `${x.r.name} ${Math.round(x.q)} (${x.why.join(', ')})`).join('; ')}</p>` : '';
-  return `<div class="qs-bar">${bar}</div>` + head + rings + note + sections + outH;
+  return `<div class="qs-bar">${bar}</div>` + head + rings + note + sections + outH + qsExLine(d.ru);
 }
 
 function qrBind() {
@@ -627,6 +638,20 @@ function qDraw() {
     td.style.cursor = 'pointer';
     td.title = td.title || 'Price chart';
     td.addEventListener('click', ev => { if (!ev.target.closest('button, input, a')) mpOpenPriceDialog(t, ru.get(t) || t); });
+  });
+  // the × beside a name: out of the selection; "bring back": in again
+  document.querySelectorAll('#quality_body [data-qx], #quality_body [data-qx-back]').forEach(b => b.addEventListener('click', ev => {
+    ev.stopPropagation();
+    if (b.dataset.qx) qsExcluded.add(b.dataset.qx); else qsExcluded.delete(b.dataset.qxBack);
+    qsExSave();
+    qDraw();
+  }));
+  // so does a stock's slice of the selections' rings (a sector's slice is no ticker: nothing)
+  document.querySelectorAll('#quality_body .qs-slice').forEach(el => {
+    const t = el.dataset.k;
+    if (!ru.has(t)) return;
+    el.style.cursor = 'pointer';
+    el.addEventListener('click', () => { const tip = document.getElementById('qs_tip'); if (tip) tip.style.display = 'none'; mpOpenPriceDialog(t, ru.get(t) || t); });
   });
 }
 
