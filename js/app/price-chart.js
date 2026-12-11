@@ -297,8 +297,9 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
   const ccyKnown = new Promise(r => { ccyReady = r; });
   // a coin is no company: SOL (Solana) isn't the ASX's SOL (Washington H. Soul Pattinson) the funds' lists
   // hold, nor bought through those funds -- what market_prices says the ticker is decides
-  const cryptoKnown = sb.from('market_prices').select('asset_class').eq('ticker', asset).maybeSingle()
-    .then(({ data }) => data?.asset_class === 'crypto', () => false);
+  const mpRow = sb.from('market_prices').select('asset_class, currency').eq('ticker', asset).maybeSingle()
+    .then(({ data }) => data, () => null);
+  const cryptoKnown = mpRow.then(d => d?.asset_class === 'crypto');
   sb.from('securities').select('name, country, country_code, sector, currency').or(`market_ticker.eq.${asset},ticker.eq.${asset}`)
     .then(async ({ data }) => {
       if (await cryptoKnown) return;
@@ -338,7 +339,9 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
     ]);
     // the paper's currency: the one most of its deals are in (SBBY's first buys were in yuan, the rest in roubles)
     { const n = new Map(); for (const d of deals) if (d.currency) { const c = String(d.currency).toUpperCase(); n.set(c, (n.get(c) || 0) + 1); }
-      ccy = [...n].sort((a, b) => b[1] - a[1])[0]?.[0] || 'USD';
+      // none (a paper of the rating never bought: ELFV): its quote's currency, roubles for MOEX's
+      const quoted = String((await mpRow)?.currency || '').toUpperCase();
+      ccy = [...n].sort((a, b) => b[1] - a[1])[0]?.[0] || (/^[A-Z]{3}$/.test(quoted) ? quoted : 'USD');
       ccyReady(n.size ? ccy : null); }
     if (wallet.length) {
       // ...and Snowball's old rows of the coin go (its "sell" of 23.09.2025 was the network fee of a move from Trust to Bybit)

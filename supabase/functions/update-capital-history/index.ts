@@ -400,11 +400,19 @@ Deno.serve(async (req) => {
     }
     // ...or a hole in the middle (a fetch that stopped part way -- a MOEX page that failed -- and
     // update-market-prices' days after it: ELFV had 2023, then 03.12.2026 on): fetched again from
-    // the hole's start. A real pause in trading (an illiquid bond) is asked for again once a day.
+    // the hole's start, run after run until it's filled. One the source has nothing for either -- a real
+    // pause in trading (TEUR, TUSD from 29.08.2024) -- is kept in price_sources.real_gap_from and left be.
     const { data: holes, error: holesErr } = await db.rpc('price_history_holes', { tickers: [...lastDay.keys()] });
     if (holesErr) console.warn('price_history_holes:', holesErr.message);   // the run goes on without
-    for (const h of holes ?? []) {
-      if (lastDay.has(h.ticker) && h.hole_from >= since.get(h.ticker)!) lastDay.set(h.ticker, h.hole_from);
+    const holed = new Map<string, string>();   // ticker -> the day its hole starts after
+    const newest = new Map(lastDay);   // the last day stored, whatever hole lastDay goes back to
+    for (const h of holes ?? []) {   // (by ticker, then day: the first hole not known to be real)
+      const src = sources.get(h.ticker);
+      if (holed.has(h.ticker) || !lastDay.has(h.ticker) || h.hole_from < since.get(h.ticker)!) continue;
+      if (!['moex_shares', 'moex_bonds', 'yahoo', 'bybit'].includes(src?.source)) continue;
+      if ((src?.real_gap_from ?? []).includes(h.hole_from)) continue;
+      lastDay.set(h.ticker, h.hole_from);
+      holed.set(h.ticker, h.hole_from);
     }
     const tried =(t: string) => {
       const a = lastDay.get(t) ?? '', b = String(sources.get(t)?.updated_at ?? '').slice(0, 10);
@@ -461,7 +469,8 @@ Deno.serve(async (req) => {
       if (lastDay.get(ticker) === today()) return;
       // tried already today by an earlier run of the night (the job runs every
       // 10 minutes, migration ...170): one run gets through some 40 tickers
-      if (String(sources.get(ticker)?.updated_at ?? '').slice(0, 10) === today()) return;
+      // (a hole is filled on: a run gets some 270 days of a share, its years take a few)
+      if (String(sources.get(ticker)?.updated_at ?? '').slice(0, 10) === today() && !holed.has(ticker)) return;
       // Found nowhere: try again once a week, not every run.
       const cached = sources.get(ticker);
       if (cached?.source === 'none' && Date.now() - Date.parse(cached.updated_at) < 7 * 86400_000) { failed.push(ticker); return; }
@@ -562,9 +571,16 @@ Deno.serve(async (req) => {
       if (!points.length) {
         failed.push(ticker);
         // a source that gave nothing for a month, for a security not held: delisted -- dead from now on
-        const gone = !held.has(ticker) && (!lastDay.has(ticker) || lastDay.get(ticker)! < addDays(today(), -30));
+        // (by the newest day stored, not a hole's start: a hole's fetch cut short by the run's time
+        // took LSNGP and SGZH, priced daily, for dead -- 11.12.2026)
+        const gone = !held.has(ticker) && (!newest.has(ticker) || newest.get(ticker)! < addDays(today(), -30));
         if (src && src.source !== 'none') await db.from('price_sources').update({ updated_at: new Date().toISOString(), ...(gone ? { source: 'none' } : {}) }).eq('ticker', ticker);
         return;
+      }
+      // a hole refetched and still empty: a real pause, not asked for again
+      const hole = holed.get(ticker);
+      if (hole && !points.some(p => p.day > hole && p.day <= addDays(hole, 46))) {
+        await db.from('price_sources').update({ real_gap_from: [...(src?.real_gap_from ?? sources.get(ticker)?.real_gap_from ?? []), hole] }).eq('ticker', ticker);
       }
       const rows = [];
       for (const p of points) {
