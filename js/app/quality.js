@@ -266,7 +266,7 @@ function qsCompute(d) {
 }
 
 // the minimal position and the cap, both kept inside the sector; the sectors' sums
-function qsFinish(stk, live, rest, mp, cap) {
+function qsFinish(stk, live, rest, mp, cap, smin = 0) {
   // the minimal position: the smallest one below it (not held) out, one at a time, its share to its sector
   for (let i = 0; mp && i < 300; i++) {
     const out = stk.filter(y => !y.x.mine && y.w < mp).sort((a, b) => a.w - b.w)[0];
@@ -279,14 +279,18 @@ function qsFinish(stk, live, rest, mp, cap) {
   }
   // the cap: the excess to the rest of the sector (or of all, if the sector is at the cap everywhere); never below
   // an equal share, or the weights would no longer reach 100% (15 stocks can't all be at 5%)
+  // and a sector's few never below its minimum: one energy company alone holds the energy's 8%, not the cap's 5%
   if (cap) cap = Math.max(cap, 100 / Math.max(1, stk.length));
+  const nIn = {};
+  stk.forEach(y => { nIn[y.sec] = (nIn[y.sec] || 0) + 1; });
+  const capOf = y => Math.max(cap, smin / nIn[y.sec]);
   for (let i = 0; cap && i < 50; i++) {
-    const over = stk.filter(y => y.w > cap + 1e-9);
+    const over = stk.filter(y => y.w > capOf(y) + 1e-9);
     if (!over.length) break;
     for (const o of over) {
-      const ex = o.w - cap; o.w = cap;
-      let to = stk.filter(y => y.sec === o.sec && y.w < cap - 1e-9);
-      if (!to.length) to = stk.filter(y => y.w < cap - 1e-9);
+      const ex = o.w - capOf(o); o.w = capOf(o);
+      let to = stk.filter(y => y.sec === o.sec && y.w < capOf(y) - 1e-9);
+      if (!to.length) to = stk.filter(y => y.w < capOf(y) - 1e-9);
       const sum = to.reduce((a, y) => a + y.w, 0);
       to.forEach(y => { y.w += ex * y.w / sum; });
     }
@@ -339,7 +343,7 @@ function qsComputeByQ(rows, med) {
   // out for a red or an orange score (the quality's below is shown under each sector)
   const cut = rows.filter(x => !pass.has(x) && x.why.some(w => w.startsWith('red') || w.startsWith('orange')));
   cut.forEach(x => { x.red = x.why.filter(w => w.startsWith('red')).map(w => w.slice(4)); x.orange = x.why.filter(w => w.startsWith('orange')).map(w => w.slice(7)); });
-  return qsFinish(stk, live, { bySec, below, cut, med, gone: [], budget: null }, st.mp, st.cap);
+  return qsFinish(stk, live, { bySec, below, cut, med, gone: [], budget: null }, st.mp, st.cap, sm);
 }
 
 // a ring with its list; "was" against the remembered portfolio
@@ -535,7 +539,7 @@ function qrCompute(d) {
   }
   live.forEach(x => { x.w = x.w * T[x.sec] / S[x.sec]; });
   // the minimal position and the cap, as the foreign selection's (qsFinish): inside the sector, a held one kept
-  const done = qsFinish(live.map(x => ({ x: { mine: x.held }, t: x.t, sec: x.sec, w: x.w, ref: x })), secs, {}, qrState.mp, qrState.cap), fin = done.stk;
+  const done = qsFinish(live.map(x => ({ x: { mine: x.held }, t: x.t, sec: x.sec, w: x.w, ref: x })), secs, {}, qrState.mp, qrState.cap, sm), fin = done.stk;
   fin.forEach(y => { y.ref.w = y.w; });
   const kept = new Set(fin.map(y => y.ref));
   const small = live.filter(x => !kept.has(x));
