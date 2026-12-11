@@ -281,6 +281,14 @@
   "debt_fix": {
     "ROSN": {"debt": 3635.0, "net_debt": 3635.0, "note": "smart-lab has no 2025 debt: the 2024 report's"}
   },
+  "_one_off": "A report year's one-off items, bn in the report's currency, taken out of smart-lab's figures for that year: ebit (operating_income; EBITDA too), net_income (after tax). Read by quality_rating.py (ROCE, ND/EBITDA, EBIT/EV) and ru_zscore.py (the earnings yield). From the company's own split of its results: recurring = reported - one-off.",
+  "one_off": {
+    "ELFV": {"2025": {"ebit": 6.067, "net_income": 4.55, "note": "reversal of an impairment of fixed assets, 6.1 bn: EBIT 18.69 vs 12.62 from ordinary activities, net income 10.69 vs 6.14 (IFRS 2025, press release of 24.03.2026; Arsagera 07.04.2026)"}}
+  },
+  "_share_history": "Share count changes, for ru_zscore.py: it multiplies each month's price by today's count, so an issue made the earlier caps too high and the stock cheaper than its history. before: the count (bn) in the months before 'from' (YYYY-MM).",
+  "share_history": {
+    "ELFV": [{"from": "2026-04", "before": 35.37, "note": "26.96 bn shares issued for VDK-Energo and LUKOIL-Ecoenergo (registered 13.03.2026, merger completed early April 2026); 62.33 bn after"}]
+  },
   "ru": {
     "MDMG": {"name": "Mother & Child", "hand": [2, 2, 2, 1], "moat": ["Brand", "Well-known chain of clinics, but private medicine is competitive"], "moat_cells": "GYOD", "politics_cells": "YDYB", "mgmt_cells": [["B", "Built from scratch"], ["B", "Founder"], ["B", "Founder is the largest shareholder"], ["B", "Runs the company"], ["D", "No history of hurting minorities"]], "src": "own"},
     "GEMC": {"name": "EMC (United Medical Group)", "hand": [2, 2, 1, 1], "moat": ["Brand", "Premium private clinics in Moscow; several strong rivals"], "moat_cells": "GDYD", "politics_cells": "YDOB", "mgmt_cells": [["B", "Built from scratch"], ["G", "Management with a stake (not checked)"], ["B", "Founder, the largest shareholder (Shilov)"], ["B", "In the company"], ["D", "No history of hurting minorities"]], "src": "own"},

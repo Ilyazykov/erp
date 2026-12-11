@@ -65,6 +65,7 @@ A ticker whose fetch fails keeps its numbers from the previous run.
 """
 from __future__ import annotations
 
+import copy
 import json
 import math
 import re
@@ -369,6 +370,25 @@ def pct(ebit, cap):
     return 100 * ebit / cap if cap > 0 else (INF if ebit > 0 else None)
 
 
+def without_one_off(r, items):
+    """smart-lab's figures less a year's one-off items (quality_inputs.json one_off: ELFV's 2025 impairment
+    reversal made its EBIT 18.7 bn, 12.6 from ordinary activities): a copy, the stored raw stays as reported."""
+    r = copy.deepcopy(r)
+    for y, it in items.items():
+        cut = {"operating_income": it.get("ebit", 0), "ebitda": it.get("ebit", 0), "net_income": it.get("net_income", 0)}
+        if str(r.get("year")) == y:
+            for f, v in cut.items():
+                if r.get(f) is not None:
+                    r[f] -= v
+        h = (r.get("hist") or {}).get(y)
+        if h:
+            if h.get("ebit") is not None:
+                h["ebit"] -= cut["operating_income"]
+            if h.get("net_income") is not None:
+                h["net_income"] -= cut["net_income"]
+    return r
+
+
 def ru_numbers(t, r, cfg):
     debt, nd, note = r.get("debt"), r.get("net_debt"), None
     # only while smart-lab has no debt for the year: once it does, the report's own
@@ -626,12 +646,17 @@ def main():
         rows = []
         for t, c in cfg[market].items():
             r = raw["us"].get(t) if t in cfg["yahoo_for_ru"] else raw[market].get(t)
+            one_off = cfg.get("one_off", {}).get(t) if market == "ru" and t not in cfg["yahoo_for_ru"] else None
+            if r and one_off:
+                r = without_one_off(r, one_off)
             fin = set(cfg["financials"][market]) | (set(cfg["yahoo_for_ru"]) if market == "ru" else set())
             n = None
             if r:
                 n = us_numbers(t, r, fin, cfg) if (market == "us" or t in cfg["yahoo_for_ru"]) else ru_numbers(t, r, cfg)
             h_roce, h_debt, h_mgmt, h_moat = c["hand"]
             row = {"ticker": t, "name": c["name"], "moat": c["moat"], **(n or {"kind": None})}
+            if one_off and n:
+                row["one_off"] = "; ".join(f"{y}: {v['note']}" for y, v in one_off.items())
             # report_ccy: where Yahoo labels the report wrong (Nebius: "RUB", a leftover of Yandex N.V.; the sums are dollars)
             row["ccy"] = c.get("report_ccy") or (r or {}).get("currency") or ("RUB" if market == "ru" and t not in cfg["yahoo_for_ru"] else "USD")
             if c.get("debt_hand_note"):

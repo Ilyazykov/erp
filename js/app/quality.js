@@ -101,7 +101,7 @@ function qRoce(d) {
     const roe = d[m].filter(r => r.kind !== 'ROCE').sort((a, b) => b.scores.roce - a.scores.roce);
     return `<div class="section-title">${qMarket(m)}</div>` + qTable(
       ['Company', `EBIT, ${ccy}`, `Capital employed<br><span class="q-sub">${cap}</span>`, 'ROCE', 'Capital without cash', 'ROCE without cash', 'Report', 'Score'],
-      roce.map(r => `<tr>${qName(r)}<td>${qNum(r.ebit)}</td><td>${qNum(r.cap)}</td><td class="q-c ${qRoceClass(r.roce)}">${qPct(r.roce)}</td>`
+      roce.map(r => `<tr>${qName(r)}<td${r.one_off ? ` title="${mpEscapeHtml(r.one_off)}"` : ''}>${qNum(r.ebit)}${r.one_off ? '<br><span class="q-sub">less one-off</span>' : ''}</td><td>${qNum(r.cap)}</td><td class="q-c ${qRoceClass(r.roce)}">${qPct(r.roce)}</td>`
         + `<td>${qNum(r.cap_nocash)}</td><td class="q-c ${qRoceClass(r.roce_nocash)}">${qPct(r.roce_nocash)}</td><td>${qYear(r)}</td>`
         + `<td title="${r.basis}"><b>${qNum(r.scores.roce)}</b><br><span class="q-sub"${r.bank_funds ? ` title="${r.bank_funds.what}: ${qNum(r.bank_funds.value)} bn ₽ (${r.bank_funds.date}) out of the debt"` : ''}>${r.roce_sub ? `${r.roce_sub.label}: ${qNum(r.roce_sub.value)}%` : r.roce_exbank != null ? `${r.basis}: ${qPct(r.roce_exbank)}` : r.basis}</span></td></tr>`))
       + (subs.length ? `<p class="note">REITs and utilities: ROCE is low by design for them -- their industry's measure instead, against ~their cost of capital.</p>` + qTable(

@@ -12,7 +12,9 @@ figures from Smart-Lab's charts (years of history), each from the March after it
 The market cap is the month-end close times the share count of that share class now (MOEX ISS, ISSUESIZE); the
 Z-score is against the stock's own 36 months, so a steady ratio (a preferred share's price against the company's
 earnings) doesn't move it. A split shows as the price jumping more than five-fold in a month: the earlier prices
-are scaled by it. A share issue in the window still biases it (the earlier caps too low) -- Segezha 2024, VK.
+are scaled by it. A share issue in the window biases it (the earlier caps at today's count: too high) unless
+quality_inputs.json's share_history gives the count before it (ELFV 2026); Segezha 2024 and VK still lack theirs.
+A year's one-off items (quality_inputs.json one_off) are taken out of its net income.
 
 Outputs:
     data/prices_<TICKER>.csv   (via update_data.update_prices)
@@ -144,6 +146,14 @@ def main() -> int:
     for t, metric in TICKERS.items():
         closes, n = month_closes(t), shares.get(t)
         figs = annual.get((t, metric), [])
+        # a year's one-off items out (quality_inputs.json one_off: ELFV's 2025 impairment reversal, 4.55 bn of its 10.7)
+        cut = QI.get("one_off", {}).get(t, {})
+        if metric == "net_income" and cut:
+            figs = [(yr, v - cut.get(str(yr), {}).get("net_income", 0)) for yr, v in figs]
+        # the count of each month (quality_inputs.json share_history): today's for all of them made the caps
+        # before an issue too high -- ELFV's 35.4 bn shares until 04.2026 counted as 62.3, Z 0.98 instead of 1.61
+        changes = sorted(QI.get("share_history", {}).get(t, []), key=lambda c: c["from"])
+        count_in = lambda yy, mm: next((c["before"] for c in changes if f"{yy}-{mm:02d}" < c["from"]), n)
         if not closes or not n or not figs:
             print(f"  {t}: no data ({'prices' if not closes else 'shares' if not n else metric})")
             continue
@@ -153,7 +163,7 @@ def main() -> int:
             price = closes.get((yy, mm))
             # a year's report from the March after it
             val = next((v for yr, v in reversed(figs) if date(yr + 1, 3, 1) <= as_of), None)
-            series.append(100 * val / (price * n) if price and val is not None else None)
+            series.append(100 * val / (price * count_in(yy, mm)) if price and val is not None else None)
         z = rolling_zscore(series, window=36)
         for (yy, mm), yv, zv in zip(months, series, z):
             out.append({"ticker": t, "date": f"{yy}-{mm:02d}", "metric": LABEL[metric],
