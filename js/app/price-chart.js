@@ -254,6 +254,20 @@ function mpPeriodStart(period, first, last) {
 // One company under another code before: TCS Group's GDR (US87238U2033, in dollars 2020-2022; MOEX's TCSG, its
 // prices) is T-Technologies' T now -- its deals and prices before T's on T's chart (29.11.2026)
 const MP_SAME_PAPER = { T: ['US87238U2033'] };
+// A company's name as the quality rating has it (data/quality_rating.json, the Stock quality tab's)
+let mpRatingNames = null;
+async function mpRatingName(ticker) {
+  if (!mpRatingNames) {
+    mpRatingNames = (async () => {
+      const d = (typeof qualityData !== 'undefined' && qualityData) || await (await fetch('data/quality_rating.json', { cache: 'no-cache' })).json();
+      const m = new Map();
+      for (const k of ['ru', 'us', 'eu', 'asia']) for (const r of d[k] || []) if (r.ticker && r.name) m.set(r.ticker, r.name);
+      return m;
+    })().catch(() => new Map());
+  }
+  return (await mpRatingNames).get(ticker) || null;
+}
+
 async function mpOpenPriceDialog(asset, title, opts = {}) {
   if (asset === 'XAU' && !opts.via?.length) opts = { ...opts, via: MP_GOLD_FUNDS };
   for (const [main, olds] of Object.entries(MP_SAME_PAPER)) if (olds.includes(asset)) { asset = main; title = main; }
@@ -303,6 +317,13 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
   sb.from('securities').select('name, country, country_code, sector, currency').or(`market_ticker.eq.${asset},ticker.eq.${asset}`)
     .then(async ({ data }) => {
       if (await cryptoKnown) return;
+      // the quality rating's name first: MOEX's short one is "MDMG-ao" for Mother & Child
+      const rated = await mpRatingName(asset);
+      if (rated) data = (data || []).map(x => ({ ...x, name: rated }));
+      if (rated && !(data || []).length) {
+        if (rated.toLowerCase() !== String(title).toLowerCase()) dlg.querySelector('#mp_price_meta').textContent = `${title !== asset && !numbered ? `· ${asset} ` : ''}· ${rated}`;
+        return;
+      }
       // one ticker, two companies (T: AT&T in the funds' lists, T-Technologies on MOEX): the one in the
       // currency of one's deals; none of them -- the broker's name from the deals
       const c = await ccyKnown;
