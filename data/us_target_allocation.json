@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-10",
-  "updated": "2026-12-10 10:44:39 UTC",
+  "date": "2026-12-11",
+  "updated": "2026-12-11 07:05:18 UTC",
   "z_threshold": 1.5,
   "key_rate_midpoint": 10.322,
   "key_rate_slope": 2.531,
   "fed_rate": 3.89,
-  "fed_rate_date": "2026-12-08",
+  "fed_rate_date": "2026-12-09",
   "erp_z_date": "2026-12",
   "birth_year": 1991,
   "age": 35.92,
@@ -13,10 +13,10 @@
   "age_stocks": 69.0833,
   "base_stocks": 80.891,
   "base_bonds": 19.109,
-  "z": -1.6878,
-  "signal": "trim",
-  "stocks_adjustment": -0.6273,
-  "bonds_adjustment": 0.627301149777022,
-  "target_stocks": 80.2637,
-  "target_bonds": 19.7363
+  "z": -1.3924,
+  "signal": "neutral",
+  "stocks_adjustment": 0.0,
+  "bonds_adjustment": 0.0,
+  "target_stocks": 80.891,
+  "target_bonds": 19.109
 }
