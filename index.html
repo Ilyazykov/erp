@@ -98,7 +98,7 @@
 </p>
 <div id="plot_vkco_revenue_v2" style="height:480px; margin-top:8px"></div>
 <p class="note"><b>EXPERIMENTAL</b> — VKCO revenue: <b>dotted</b> — held flat between reports, <b>solid</b> — a spline with the next year predicted (<b>pink star</b>).</p>
-<label style="display:block;margin:8px 0 4px" title="The stocks from Stock quality → Russian selection, with its switches as set there; the funds at their base; the same Z-score correction on top (stocks without a Z-score keep their base). Off: the base as it is."><input type="checkbox" id="ru_use_selection"> Use the quality selection as the base (Stock quality → Russian selection)</label>
+<label style="display:block;margin:8px 0 4px" title="On: the base moves a step a month from your holdings toward Stock quality → Russian selection (funds at their base), fixed for 30 days after buying. Off: the fixed base."><input type="checkbox" id="ru_base_step"> Base: a monthly step toward the quality selection</label>
 <div id="plot_layer2r" style="height:480px; margin-top:8px"></div>
 <p class="note">Z-score vs each stock's own 3 years. <b>Above +1.5</b> — buy, <b>below −1.5</b> — trim.</p>
 <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:16px; margin-top:8px">
@@ -122,11 +122,12 @@
   <label><input type="checkbox" id="mp_ru_stocks_respect_lots" checked> Account for share price (whole shares only)</label>
   <label title="Stocks above $20 get one share first"><input type="checkbox" id="mp_ru_stocks_prefer_expensive"> Prefer expensive shares</label>
 </div>
+<div class="form-row" id="ru_base_fix_row" style="display:none; margin-top:8px"></div>
 <div id="mp_pie_ru_stocks_table_wrap"></div>
 </div>
 
 <div id="usstocks" class="chart-wrap">
-<label style="display:block;margin-bottom:6px" title="The base weights from Stock quality → Foreign selection, with its switches as set there; the same Z-score correction on top. Off: the basket as it is."><input type="checkbox" id="us_use_selection"> Use the quality selection as the base (Stock quality → Foreign selection)</label>
+<label style="display:block;margin-bottom:6px" title="On: the base moves a step a month from your holdings toward Stock quality → Foreign selection, fixed for 30 days after buying. Off: the fixed basket."><input type="checkbox" id="us_base_step"> Base: a monthly step toward the quality selection</label>
 <div id="plot_us_zscore" style="height:640px"></div>
 <p class="note"><b>EXPERIMENTAL</b> — Z-score of <span id="us_zscore_count">37 US stocks</span> vs their own history, for information only. <b>Above +1.5</b> — cheap, <b>below −1.5</b> — expensive.</p>
 <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:16px; margin-top:8px">
@@ -153,6 +154,7 @@
   <label><input type="checkbox" id="mp_us_stocks_use_sectors" checked> Account for sector weights</label>
   <label title="Stocks above $500 get one share first"><input type="checkbox" id="mp_us_stocks_prefer_expensive"> Prefer expensive shares</label>
 </div>
+<div class="form-row" id="us_base_fix_row" style="display:none; margin-top:8px"></div>
 <div id="mp_pie_us_stocks_table_wrap"></div>
 </div>
 
@@ -651,7 +653,7 @@
 </div>
 
 <script src="./js/app/common.js?v=20261121b"></script>
-<script src="./js/app/valuation.js?v=20261210a"></script>
+<script src="./js/app/valuation.js?v=20261212a"></script>
 <script src="./js/app/quality.js?v=20261211g"></script>
 <script src="./js/app/portfolio-import.js?v=20261210f"></script>
 <script src="./js/app/exports.js?v=20261124a"></script>
@@ -659,8 +661,8 @@
 <script src="./js/app/charts-pies.js?v=20261127b"></script>
 <script src="./js/app/maturities.js?v=20261203a"></script>
 <script src="./js/app/crypto-strategy.js?v=20261203a"></script>
-<script src="./js/app/salary-plan.js?v=20261127d"></script>
-<script src="./js/app/portfolio-pies.js?v=20261211b"></script>
+<script src="./js/app/salary-plan.js?v=20261212a"></script>
+<script src="./js/app/portfolio-pies.js?v=20261212a"></script>
 <script src="./js/app/automation.js?v=20261121b"></script>
 <script src="./js/app/reminders-auth.js?v=20261210a"></script>
 <script src="./js/app/expenses-data.js?v=20261208f"></script>
@@ -671,7 +673,7 @@
 <script src="./js/app/account-transactions.js?v=20261201a"></script>
 <script src="./js/app/capital.js?v=20261127a"></script>
 <script src="./js/app/credit-interest.js?v=20261211k"></script>
-<script src="./js/app/boot.js?v=20261204y"></script>
+<script src="./js/app/boot.js?v=20261212a"></script>
 <script type="module">
 import { RU_ACCOUNTS, FUND_INDEX_GROUPS, isRuInfra, netCreditIntoLiquid, periodIrr, portfolioCapital } from './js/lookthrough_treemap.js?v=20261209a';
 window.mpFundIndexGroups = FUND_INDEX_GROUPS;

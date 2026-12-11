@@ -5,9 +5,9 @@ loadLastUpdated();
 
 loadData().then(data => {
   DATA = data;
-  // the US basket as the checkbox on the US Stocks tab left it
-  if (usSelectionOn()) usUseSelection(true);
-  if (ruSelectionOn()) ruUseSelection(true);
+  // the baskets: the quality selections, the base a month's step toward them (valuation.js, baseApply)
+  usApplySelection();
+  ruApplySelection();
   renderChart('sigmoid');
   rendered.sigmoid = true;
   // If the user was already signed in before this finished loading,
@@ -30,6 +30,9 @@ function mpOnAuth(session) {
   const id = session?.user?.id ?? null;
   if (id === mpAuthUserId) return;
   mpAuthUserId = id;
+  // the month bases go by the holdings: someone else's (or nobody's) mustn't stay
+  baseLoadP = null;
+  for (const k of ['ru', 'us']) { BASE_STEP[k].held = null; BASE_STEP[k].fix = null; baseApply(k); }
   mpUpdateAuthUi(session);
 }
 sb.auth.getSession().then(({ data: { session } }) => mpOnAuth(session));

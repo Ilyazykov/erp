@@ -10,7 +10,7 @@
 // smaller denominator than the RUB columns.
 let RU_STOCK_TICKERS = ['SBER', 'YDEX', 'T', 'DOMRF', 'TRND', 'OZON', 'AKME', 'AKFN', 'ROSN', 'VTBR', 'GMKN', 'PLZL', 'IRAO', 'VKCO'];
 const RU_STOCK_TICKERS_BASE = RU_STOCK_TICKERS;
-// the RU Stocks tab's checkbox switched the basket (valuation.js, ruUseSelection): its tickers, the funds among them;
+// the basket is the quality selection's (valuation.js, ruApplySelection): its tickers, the funds among them;
 // the held ones stay counted, so what's held and not in the new base shows as something to trim
 function ruBasketRefresh() {
   RU_STOCK_TICKERS = [...new Set([...Object.values(RU_SECTORS).flat(), ...RU_STOCK_TICKERS_BASE])];
@@ -18,7 +18,7 @@ function ruBasketRefresh() {
 // the US basket's tickers (valuation.js's US_TICKERS, without the weights)
 let US_STOCK_TICKERS = US_TICKERS.map(([t]) => t);
 let MP_US_SECTOR_OF = Object.fromEntries(Object.entries(US_SECTORS).flatMap(([s, ts]) => ts.map(t => [t, s])));
-// the US Stocks tab's checkbox switched the basket (valuation.js, usUseSelection)
+// the US basket is the quality selection's (valuation.js, usApplySelection)
 function usBasketRefresh() {
   US_STOCK_TICKERS = US_TICKERS.map(([t]) => t);
   MP_US_SECTOR_OF = Object.fromEntries(Object.entries(US_SECTORS).flatMap(([s, ts]) => ts.map(t => [t, s])));
@@ -751,6 +751,9 @@ async function mpRenderPortfolioPies() {
       if (r.lot_size > 1) lotByTicker[r.ticker] = r.lot_size;
     });
   }
+  // the month bases from these holdings (and the fixed ones), so the targets below go by them
+  await baseLoad();
+  baseHeld(valueByTicker);
 
   // 1. US stocks: sector width = each stock's actual (current) weight (see
   //    mpDrawTargetDonut); radial extent = current/target, where target is

@@ -540,10 +540,12 @@ function twDonut(rows, colors, labelSize) {
 
 // The target weights donut's table: by target, highest first.
 function twTableHtml(rows, colors) {
+  // the selection's base, which the month base steps toward (baseApply)
+  const goal = rows.some(r => r.goal != null);
   return `
     <table class="data-table">
       <thead><tr>
-        <th>Ticker</th><th>Base</th><th>Z-score</th><th>Adjustment</th><th>Target</th><th>&Delta; vs Base</th>
+        <th>Ticker</th>${goal ? '<th title="The quality selection\'s base: the month base moves toward it">Goal base</th>' : ''}<th>Base</th><th>Z-score</th><th>Adjustment</th><th>Target</th><th>&Delta; vs Base</th>
       </tr></thead>
       <tbody>
         ${rows.slice().sort((a, b) => b.target - a.target).map(r => {
@@ -558,6 +560,7 @@ function twTableHtml(rows, colors) {
           const deltaCls = adjCls;
           return `<tr>
             <td class="ticker" data-chart="${r.ticker}" style="color:${colors[r.ticker] || '#8b949e'}">${r.ticker}</td>
+            ${goal ? `<td class="muted">${(r.goal ?? 0).toFixed(2)}%</td>` : ''}
             <td>${r.base.toFixed(2)}%</td>
             <td class="${zCls}">${zStr}</td>
             <td class="${adjCls}">${adjStr}</td>
@@ -725,7 +728,7 @@ const RU_SECTORS_BASE = {
   Funds: ['TRND', 'AKME', 'AKFN'],
 };
 // the basket the US Stocks tab, the My Portfolio pies and the purchase plan go by: today's, or the quality
-// selection when the tab's checkbox says so (usUseSelection, below)
+// selection once it's loaded (usApplySelection, below)
 let US_TICKERS = US_TICKERS_BASE;
 let US_SECTORS = US_SECTORS_BASE;
 const US_COLORS = [
@@ -918,39 +921,39 @@ function ruZRows() {
   (ruRaw.ruZ || []).forEach(r => { if (!have.has(r.ticker) && r.z_score !== '' && r.z_score != null && (!latest[r.ticker] || r.date > latest[r.ticker].date)) latest[r.ticker] = r; });
   return out.concat(Object.values(latest));
 }
-const ruSelectionOn = () => { try { return localStorage.getItem('ru_use_selection') === '1'; } catch (e) { return false; } };
-// the checkbox: the stocks from Stock quality's Russian selection, the funds at their base, or today's base
-async function ruUseSelection(on) {
+// The Russian basket: the stocks of Stock quality's Russian selection (its switches as set there), the funds at
+// their base. That's the goal base; what the target goes by is the month base stepped toward it (baseApply)
+async function ruApplySelection() {
   if (!DATA || !ruRaw) return;
-  let tw = ruRaw.targetWeightsData, sectors = RU_SECTORS_BASE;
-  if (on) {
-    if (!qualityData) qualityData = await (await fetch('data/quality_rating.json', { cache: 'no-cache' })).json();
-    await qrLoadBase();
-    if (!ruRaw.ruZ) ruRaw.ruZ = await fetchCsv(`${DATA_DIR}/ru_zscore.csv`).catch(() => []);
-    const c = qrCompute(qualityData);
-    const funds = ruRaw.targetWeightsData.weights.filter(r => RU_SECTORS_BASE.Funds.includes(r.ticker)).map(r => [r.ticker, r.base]);
-    const fundTotal = funds.reduce((a, [, w]) => a + w, 0);
-    // a held stock never below 0.1% (at 0 it would drop out of the My Portfolio table)
-    const list = [...c.live.slice().sort((a, b) => b.w - a.w).map(x => [x.t, Math.max(x.held ? 0.1 : 0, Math.round(x.w * (100 - fundTotal)) / 100)]).filter(([, w]) => w > 0), ...funds];
-    tw = usTargetFromBase(list, ruZRows());
-    sectors = { Funds: RU_SECTORS_BASE.Funds };
-    c.live.forEach(x => { (sectors[QR_GICS[x.sec] || x.sec] ??= []).push(x.t); });
-    list.forEach(([t], i) => { if (!TICKER_COLORS[t]) TICKER_COLORS[t] = US_COLORS[(i + 14) % US_COLORS.length]; });
+  // the checkbox off: the fixed base of target_weights.json, as before the step
+  if (!baseStepOn('ru')) {
+    RU_SECTORS = RU_SECTORS_BASE;
+    if (typeof ruBasketRefresh === 'function') ruBasketRefresh();
+    BASE_STEP.ru.goal = null;
+    const ruT = ruTargetCharts(ruRaw.targetWeightsData, ruRaw.targetAllocationData, ruRaw.fundSectors);
+    Object.assign(DATA, { targetWeights: ruT.targetWeights, targetWeightsLayout: ruT.targetWeightsLayout,
+      ruSectors: ruT.ruSectors, ruSectorsLayout: ruT.ruSectorsLayout, ruTargetWeightsRaw: ruT.twRows });
+    if (rendered.layer2r) renderChart('layer2r');
+    baseFixUi('ru');
+    if (mpIsSignedIn) mpRenderPortfolioPies();
+    return;
   }
+  if (!qualityData) qualityData = await (await fetch('data/quality_rating.json', { cache: 'no-cache' })).json();
+  await qrLoadBase();
+  if (!ruRaw.ruZ) ruRaw.ruZ = await fetchCsv(`${DATA_DIR}/ru_zscore.csv`).catch(() => []);
+  const c = qrCompute(qualityData);
+  const funds = ruRaw.targetWeightsData.weights.filter(r => RU_SECTORS_BASE.Funds.includes(r.ticker)).map(r => [r.ticker, r.base]);
+  const fundTotal = funds.reduce((a, [, w]) => a + w, 0);
+  // a held stock never below 0.1% (at 0 it would drop out of the My Portfolio table)
+  const list = [...c.live.slice().sort((a, b) => b.w - a.w).map(x => [x.t, Math.max(x.held ? 0.1 : 0, Math.round(x.w * (100 - fundTotal)) / 100)]).filter(([, w]) => w > 0), ...funds];
+  const sectors = { Funds: RU_SECTORS_BASE.Funds };
+  c.live.forEach(x => { (sectors[QR_GICS[x.sec] || x.sec] ??= []).push(x.t); });
+  list.forEach(([t], i) => { if (!TICKER_COLORS[t]) TICKER_COLORS[t] = US_COLORS[(i + 14) % US_COLORS.length]; });
   RU_SECTORS = sectors;
   if (typeof ruBasketRefresh === 'function') ruBasketRefresh();
-  const ruT = ruTargetCharts(tw, ruRaw.targetAllocationData, ruRaw.fundSectors);
-  Object.assign(DATA, { targetWeights: ruT.targetWeights, targetWeightsLayout: ruT.targetWeightsLayout,
-    ruSectors: ruT.ruSectors, ruSectorsLayout: ruT.ruSectorsLayout, ruTargetWeightsRaw: ruT.twRows });
-  if (rendered.layer2r) renderChart('layer2r');
+  BASE_STEP.ru.goal = list;
+  baseApply('ru');
   if (mpIsSignedIn) mpRenderPortfolioPies();
-}
-{
-  const cb = document.getElementById('ru_use_selection');
-  if (cb) {
-    cb.checked = ruSelectionOn();
-    cb.addEventListener('change', () => { try { localStorage.setItem('ru_use_selection', cb.checked ? '1' : '0'); } catch (e) { /* no storage */ } ruUseSelection(cb.checked); });
-  }
 }
 
 // zscore_weights.py's correction, as calc_us_target_weights.py applies it: past |Z| 1.5 a cheap one gains
@@ -967,40 +970,177 @@ function usTargetFromBase(baseList, zRows) {
     signal: r.z == null ? 'n/a' : r.z > 1.5 ? 'buy' : r.z < -1.5 ? 'trim' : 'neutral', adjustment: r.z == null ? null : r.adj - r.base, target: 100 * r.adj / tot })) };
 }
 
-const usSelectionOn = () => { try { return localStorage.getItem('us_use_selection') === '1'; } catch (e) { return false; } };
-// the checkbox: the base from the Stock quality tab's Foreign selection (its switches as last set there), or today's
-async function usUseSelection(on) {
+// The US basket: the base weights of Stock quality's Foreign selection (its switches as last set there): the goal
+// base; the target goes by the month base stepped toward it (baseApply)
+async function usApplySelection() {
   if (!DATA || !usRaw) return;
-  let list = US_TICKERS_BASE, sectors = US_SECTORS_BASE, tw = usRaw.usTargetWeightsData;
-  if (on) {
-    if (!qualityData) qualityData = await (await fetch('data/quality_rating.json', { cache: 'no-cache' })).json();
-    await qsLoadHeld();
-    const c = qsCompute(qualityData);
-    // a held stock never below 0.1%: at 0 it would drop out of the My Portfolio table, though it's held
-    list = c.stk.map(y => [y.t, Math.max(y.x.mine ? 0.1 : 0, Math.round(y.w * 100) / 100)]).filter(([, w]) => w > 0);
-    sectors = {};
-    c.stk.forEach(y => (sectors[y.sec] ??= []).push(y.t));
-    tw = usTargetFromBase(list, usRaw.usZscoreRows);
+  // the checkbox off: the fixed basket of us_target_weights.json, as before the step
+  if (!baseStepOn('us')) {
+    US_TICKERS = US_TICKERS_BASE;
+    US_SECTORS = US_SECTORS_BASE;
+    if (typeof usBasketRefresh === 'function') usBasketRefresh();
+    BASE_STEP.us.goal = null;
+    DATA.usZscore = usZscoreChart(usRaw.usZscoreRows);
+    const usT = usTargetCharts(usRaw.usTargetWeightsData, usRaw.usTargetAllocationData);
+    Object.assign(DATA, { usTargetWeights: usT.usTargetWeights, usTargetWeightsLayout: usT.usTargetWeightsLayout,
+      usSectors: usT.usSectors, usSectorsLayout: usT.usSectorsLayout, usTargetWeightsRaw: usT.usTwRows });
+    const n = document.getElementById('us_zscore_count');
+    if (n) n.textContent = `${US_TICKERS.length} US stocks`;
+    if (rendered.usstocks) renderChart('usstocks');
+    baseFixUi('us');
+    if (mpIsSignedIn) mpRenderPortfolioPies();
+    return;
   }
+  if (!qualityData) qualityData = await (await fetch('data/quality_rating.json', { cache: 'no-cache' })).json();
+  await qsLoadHeld();
+  const c = qsCompute(qualityData);
+  // a held stock never below 0.1%: at 0 it would drop out of the My Portfolio table, though it's held
+  const list = c.stk.map(y => [y.t, Math.max(y.x.mine ? 0.1 : 0, Math.round(y.w * 100) / 100)]).filter(([, w]) => w > 0);
+  const sectors = {};
+  c.stk.forEach(y => (sectors[y.sec] ??= []).push(y.t));
   US_TICKERS = list;
   US_SECTORS = sectors;
   if (typeof usBasketRefresh === 'function') usBasketRefresh();
   DATA.usZscore = usZscoreChart(usRaw.usZscoreRows);
-  const usT = usTargetCharts(tw, usRaw.usTargetAllocationData);
-  Object.assign(DATA, { usTargetWeights: usT.usTargetWeights, usTargetWeightsLayout: usT.usTargetWeightsLayout,
-    usSectors: usT.usSectors, usSectorsLayout: usT.usSectorsLayout, usTargetWeightsRaw: usT.usTwRows });
   const n = document.getElementById('us_zscore_count');
-  if (n) n.textContent = on ? `the ${list.length} stocks of the quality selection` : `${list.length} US stocks`;
-  if (rendered.usstocks) renderChart('usstocks');
+  if (n) n.textContent = `the ${list.length} stocks of the quality selection`;
+  BASE_STEP.us.goal = list;
+  baseApply('us');
   if (mpIsSignedIn) mpRenderPortfolioPies();
 }
-{
-  const cb = document.getElementById('us_use_selection');
+
+// ---- The month base: a step a month from today's holdings toward the selection's base (12.12.2026) ----
+// Start: the holdings taken as the target and run back through usTargetFromBase (the Z correction taken out, all
+// rescaled so the bases sum to 100). Step: each stock moves toward its goal, never past it and never away: a green
+// one (Z > 1.5) up as far as it needs and not down at all, a gray one (and a fund) 1 pp either way, a red one (Z < -1.5)
+// up 1 pp and down as far as it needs. What the falling ones give is what the rising ones take, each side scaled to
+// the smaller sum. After buying, the base is fixed for 30 days (allocation_base_fix). Signed out: the goal itself.
+const BASE_STEP = { ru: { goal: null, held: null, fix: null }, us: { goal: null, held: null, fix: null } };
+const BASE_STEP_PP = 1, BASE_FIX_DAYS = 30;
+// the tabs' checkboxes (ru_base_step / us_base_step): on by default
+const baseStepOn = kind => { try { return localStorage.getItem(`${kind}_base_step`) !== '0'; } catch (e) { return true; } };
+for (const kind of ['ru', 'us']) {
+  const cb = document.getElementById(`${kind}_base_step`);
   if (cb) {
-    cb.checked = usSelectionOn();
-    cb.addEventListener('change', () => { try { localStorage.setItem('us_use_selection', cb.checked ? '1' : '0'); } catch (e) { /* no storage */ } usUseSelection(cb.checked); });
+    cb.checked = baseStepOn(kind);
+    cb.addEventListener('change', () => {
+      try { localStorage.setItem(`${kind}_base_step`, cb.checked ? '1' : '0'); } catch (e) { /* no storage */ }
+      if (kind === 'ru') ruApplySelection(); else usApplySelection();
+    });
   }
 }
+const zSig = x => 1 / (1 + Math.exp(-x));
+const zRedMul = z => 0.2 + 0.8 * 4 * zSig(20 * (z + 1.5)) * (1 - zSig(20 * (z + 1.5)));
+// usTargetFromBase's correction backwards: the base whose corrected weight is y
+const zUnadjust = (y, z) => z == null ? y : z < -1.5 ? y / zRedMul(z) : z <= 1.5 ? y : Math.max(0, y - 3 * Math.sqrt(z - 1.5));
+function zLatest(zRows) {
+  const last = {};
+  zRows.forEach(r => { if (r.z_score !== '' && r.z_score != null && (!last[r.ticker] || r.date > last[r.ticker].date)) last[r.ticker] = r; });
+  return Object.fromEntries(Object.entries(last).map(([t, r]) => [t, Number(r.z_score)]));
+}
+function baseStep(goalList, held, zOf) {
+  const tickers = [...new Set([...goalList.map(([t]) => t), ...Object.keys(held).filter(t => held[t] > 0)])];
+  const tot = tickers.reduce((a, t) => a + (held[t] || 0), 0);
+  if (!(tot > 0)) return goalList;
+  const act = tickers.map(t => (held[t] || 0) / tot * 100), zs = tickers.map(t => zOf[t] ?? null);
+  // the start: S so the bases sum to 100
+  const sumAt = S => act.reduce((s, a, i) => s + zUnadjust(a * S, zs[i]), 0);
+  let lo = 0, hi = 10;
+  while (sumAt(hi) < 100 && hi < 1e6) hi *= 2;
+  for (let k = 0; k < 80; k++) { const m = (lo + hi) / 2; if (sumAt(m) < 100) lo = m; else hi = m; }
+  const start = act.map((a, i) => zUnadjust(a * hi, zs[i]));
+  const gm = Object.fromEntries(goalList), gs = goalList.reduce((a, [, w]) => a + w, 0) || 100;
+  const g = tickers.map(t => (gm[t] || 0) / gs * 100);
+  const zone = z => z == null ? 'n' : z > 1.5 ? 'g' : z < -1.5 ? 'r' : 'n';
+  const dn = start.map((a, i) => a > g[i] ? Math.min(a - g[i], zone(zs[i]) === 'r' ? Infinity : zone(zs[i]) === 'g' ? 0 : BASE_STEP_PP) : 0);
+  const up = start.map((a, i) => a < g[i] ? Math.min(g[i] - a, zone(zs[i]) === 'g' ? Infinity : BASE_STEP_PP) : 0);
+  const D = dn.reduce((x, y) => x + y, 0), U = up.reduce((x, y) => x + y, 0), M = Math.min(D, U);
+  const base = start.map((a, i) => a - (D > 0 ? dn[i] * M / D : 0) + (U > 0 ? up[i] * M / U : 0));
+  // a held one never below 0.1% (as in the goal: it stays in the tables)
+  return tickers.map((t, i) => [t, Math.max(held[t] > 0 ? 0.1 : 0, Math.round(base[i] * 100) / 100)]).filter(([, w]) => w > 0);
+}
+const baseFixLive = f => !!f && (Date.now() - new Date(f.fixed_on + 'T00:00:00').getTime()) / 864e5 < BASE_FIX_DAYS;
+// the month base for kind ('ru' / 'us'): the fixed one while it's live, else a step from the holdings; then the
+// target, the tab's donuts and table, and DATA's rows the pies and the salary plan read
+function baseApply(kind) {
+  const st = BASE_STEP[kind];
+  if (!st.goal || !DATA) return;
+  const zRows = kind === 'ru' ? ruZRows() : usRaw.usZscoreRows;
+  let list = st.goal, how = 'goal';
+  if (baseFixLive(st.fix)) { list = Object.entries(st.fix.base); how = 'fixed'; }
+  else if (st.held) { list = baseStep(st.goal, st.held, zLatest(zRows)); how = 'step'; }
+  st.base = list; st.how = how;
+  const tw = usTargetFromBase(list, zRows);
+  const gm = Object.fromEntries(st.goal), gs = st.goal.reduce((a, [, w]) => a + w, 0) || 100;
+  tw.weights.forEach(r => { r.goal = (gm[r.ticker] || 0) / gs * 100; });
+  if (kind === 'ru') {
+    const ruT = ruTargetCharts(tw, ruRaw.targetAllocationData, ruRaw.fundSectors);
+    Object.assign(DATA, { targetWeights: ruT.targetWeights, targetWeightsLayout: ruT.targetWeightsLayout,
+      ruSectors: ruT.ruSectors, ruSectorsLayout: ruT.ruSectorsLayout, ruTargetWeightsRaw: ruT.twRows });
+    if (rendered.layer2r) renderChart('layer2r');
+  } else {
+    const usT = usTargetCharts(tw, usRaw.usTargetAllocationData);
+    Object.assign(DATA, { usTargetWeights: usT.usTargetWeights, usTargetWeightsLayout: usT.usTargetWeightsLayout,
+      usSectors: usT.usSectors, usSectorsLayout: usT.usSectorsLayout, usTargetWeightsRaw: usT.usTwRows });
+    if (rendered.usstocks) renderChart('usstocks');
+  }
+  baseFixUi(kind);
+}
+// the holdings (USD a ticker) and the fixed bases; once, then from mpRenderPortfolioPies (baseHeld)
+let baseLoadP = null;
+function baseLoad() {
+  if (!mpIsSignedIn) return Promise.resolve();
+  baseLoadP ??= (async () => {
+    const [{ data: rows }, { data: fixes }] = await Promise.all([
+      sb.from('portfolio_value_usd').select('ticker, value_usd'), sb.from('allocation_base_fix').select('kind, fixed_on, base')]);
+    (fixes || []).forEach(f => { if (BASE_STEP[f.kind]) BASE_STEP[f.kind].fix = f; });
+    const v = {};
+    (rows || []).forEach(r => { if (r.value_usd != null) v[r.ticker] = (v[r.ticker] || 0) + r.value_usd; });
+    baseHeld(v);
+  })().catch(e => { baseLoadP = null; console.error(e); });
+  return baseLoadP;
+}
+// the held USD of each basket's tickers -> the month bases
+function baseHeld(valueByTicker) {
+  const pick = ts => Object.fromEntries(ts.filter(t => valueByTicker[t] > 0).map(t => [t, valueByTicker[t]]));
+  BASE_STEP.ru.held = pick(RU_STOCK_TICKERS);
+  BASE_STEP.us.held = pick(US_STOCK_TICKERS);
+  baseApply('ru');
+  baseApply('us');
+}
+// the line under the allocator: how the base is set, and the button to fix it (or to let it step again)
+function baseFixUi(kind) {
+  const el = document.getElementById(`${kind}_base_fix_row`);
+  if (!el) return;
+  const st = BASE_STEP[kind];
+  if (!mpIsSignedIn || !st.held || !st.goal) { el.style.display = 'none'; return; }
+  el.style.display = '';
+  const dm = d => d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
+  if (st.how === 'fixed') {
+    const till = new Date(new Date(st.fix.fixed_on + 'T00:00:00').getTime() + BASE_FIX_DAYS * 864e5);
+    el.innerHTML = `Base fixed on ${dm(new Date(st.fix.fixed_on + 'T00:00:00'))}, until ${dm(till)} <button type="button" class="btn" data-base-unfix="${kind}">Unfix</button>`;
+  } else {
+    el.innerHTML = `Base: this month's step toward the selection <button type="button" class="btn" data-base-fix="${kind}" title="After buying: the base stays as it is for ${BASE_FIX_DAYS} days">Bought: fix the base</button>`;
+  }
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-base-fix], [data-base-unfix]');
+  if (!b) return;
+  const kind = b.dataset.baseFix || b.dataset.baseUnfix, st = BASE_STEP[kind];
+  b.disabled = true;
+  if (b.dataset.baseFix) {
+    const row = { kind, fixed_on: new Date().toISOString().slice(0, 10), base: Object.fromEntries(st.base) };
+    const { error } = await sb.from('allocation_base_fix').upsert(row, { onConflict: 'user_id,kind' });
+    if (error) { b.disabled = false; alert(error.message); return; }
+    st.fix = row;
+  } else {
+    const { error } = await sb.from('allocation_base_fix').delete().eq('kind', kind);
+    if (error) { b.disabled = false; alert(error.message); return; }
+    st.fix = null;
+  }
+  baseApply(kind);
+  mpRenderPortfolioPies();
+});
 
 // The US basket's Z-scores (us_zscore.csv), a line a ticker, the first five shown.
 function usZscoreChart(usZscoreRows) {

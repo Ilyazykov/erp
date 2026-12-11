@@ -471,6 +471,8 @@ async function mpRenderCharts() {
 let mpChartsBase = null;
 async function mpDrawCharts(run = ++mpChartsRun) {
   if (!mpChartsBase) return;
+  // the stock targets go by the month base, which needs the holdings (valuation.js, baseLoad)
+  await baseLoad();
   if (!document.getElementById('charts').classList.contains('active')) { mpChartsPending = true; return; }
   const ctx = await mpBuildCharts(mpChartsBase, [], false, run);
   if (!ctx || run !== mpChartsRun) return;
