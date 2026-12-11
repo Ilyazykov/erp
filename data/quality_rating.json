@@ -14043,7 +14043,7 @@
     "metric": "EBIT/EV",
     "mcap": 121.1442,
     "ev": 78.3442,
-    "yield": 59.6087
+    "yield": 59.6088
    },
    "total": 66.4958
   },
@@ -14589,8 +14589,8 @@
    "sector": "Oil & gas",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 871.7698,
-    "ev": -5095.2302,
+    "mcap": 871.7699,
+    "ev": -5095.2301,
     "yield": null
    },
    "total": 60.15
@@ -14810,222 +14810,6 @@
     "yield": 36.6338
    },
    "total": 57.6294
-  },
-  {
-   "ticker": "MGNT",
-   "name": "Magnit",
-   "moat": [
-    "Scale",
-    "Many stores, but chains compete on price"
-   ],
-   "kind": "ROCE",
-   "ebit": 133.3,
-   "cap": 888.1,
-   "cap_nocash": 636.5,
-   "roce": 15.0096,
-   "roce_nocash": 20.9427,
-   "debt": 745.7,
-   "cash": 251.6,
-   "net_debt": 494.1,
-   "ebitda": 169.3,
-   "nd_ebitda": 2.9185,
-   "year": "2025",
-   "debt_note": null,
-   "ccy": "RUB",
-   "ret": 20.9427,
-   "basis": "without cash",
-   "mgmt_cells": [
-    [
-     "B",
-     "Built from scratch"
-    ],
-    [
-     "R",
-     "Hired manager, minimal stake"
-    ],
-    [
-     "Y",
-     "Holds a stake"
-    ],
-    [
-     "O",
-     "Left the shareholders"
-    ],
-    [
-     "Y",
-     "Now and then: a dividend pause, a small new issue"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "O",
-     "Scale"
-    ],
-    [
-     "D",
-     "10–15 years"
-    ],
-    [
-     "Y",
-     "Several strong"
-    ],
-    [
-     "O",
-     "The market sets it"
-    ]
-   ],
-   "politics_cells": [
-    [
-     "G",
-     "Gain"
-    ],
-    [
-     "B",
-     "Bank or heavy debt"
-    ],
-    [
-     "Y",
-     "Some gain"
-    ],
-    [
-     "B",
-     "Nobody comes back"
-    ]
-   ],
-   "scores": {
-    "roce": 9.4629,
-    "debt": 1.3741,
-    "mgmt": 3.2,
-    "moat": 3.9,
-    "debt_by_hand": false,
-    "roce_by_hand": false,
-    "politics": 7.5,
-    "profit": 0.0
-   },
-   "signals": [],
-   "profit": {
-    "ltm": -40.8,
-    "last": -9.32,
-    "period": "2026Q2",
-    "src": "smart-lab"
-   },
-   "sector": "Consumer",
-   "value": {
-    "metric": "EBIT/EV",
-    "mcap": 163.262,
-    "ev": 657.362,
-    "yield": 20.278
-   },
-   "total": 57.5369
-  },
-  {
-   "ticker": "SMLT",
-   "name": "Samolet",
-   "moat": [
-    "Scale",
-    "The largest housing developer, but many competitors"
-   ],
-   "kind": "ROCE",
-   "ebit": 99.6,
-   "cap": 775.8,
-   "cap_nocash": 399.9,
-   "roce": 12.8384,
-   "roce_nocash": 24.9062,
-   "debt": 749.1,
-   "cash": 375.9,
-   "net_debt": 373.2,
-   "ebitda": 125.2,
-   "nd_ebitda": 2.9808,
-   "year": "2025",
-   "debt_note": null,
-   "ccy": "RUB",
-   "ret": 24.9062,
-   "basis": "without cash",
-   "mgmt_cells": [
-    [
-     "B",
-     "Built from scratch"
-    ],
-    [
-     "R",
-     "Hired manager, minimal stake"
-    ],
-    [
-     "B",
-     "The founders control, chair the board (Kenin)"
-    ],
-    [
-     "B",
-     "Chairman of the board"
-    ],
-    [
-     "O",
-     "Again and again: dilution or dividends cut despite the profit"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "O",
-     "Scale"
-    ],
-    [
-     "Y",
-     "5–10 years"
-    ],
-    [
-     "O",
-     "Many"
-    ],
-    [
-     "O",
-     "The market sets it"
-    ]
-   ],
-   "politics_cells": [
-    [
-     "Y",
-     "Some gain"
-    ],
-    [
-     "B",
-     "Bank or heavy debt"
-    ],
-    [
-     "O",
-     "Little"
-    ],
-    [
-     "B",
-     "Nobody comes back"
-    ]
-   ],
-   "scores": {
-    "roce": 9.9792,
-    "debt": 1.2329,
-    "mgmt": 5.4,
-    "moat": 2.5,
-    "debt_by_hand": false,
-    "roce_by_hand": false,
-    "politics": 6.4,
-    "profit": 0.0
-   },
-   "signals": [],
-   "profit": {
-    "ltm": -22.3,
-    "last": -20.1,
-    "period": "2026Q2",
-    "src": "smart-lab"
-   },
-   "sector": "Real estate",
-   "value": {
-    "metric": "EBIT/EV",
-    "mcap": 13.6152,
-    "ev": 386.8152,
-    "yield": 25.7487
-   },
-   "total": 57.5077
   },
   {
    "ticker": "OZPH",
@@ -15350,115 +15134,6 @@
     "yield": 23.7827
    },
    "total": 56.1757
-  },
-  {
-   "ticker": "ELFV",
-   "name": "EL5-Energo",
-   "moat": [
-    "Low costs",
-    "Gas power plants on the wholesale market: capacity payments, but many generators"
-   ],
-   "kind": "ROCE",
-   "ebit": 12.633,
-   "cap": 68.1,
-   "cap_nocash": 64.4,
-   "roce": 18.5507,
-   "roce_nocash": 19.6165,
-   "debt": 23.1,
-   "cash": 3.7,
-   "net_debt": 19.4,
-   "ebitda": 17.833,
-   "nd_ebitda": 1.0879,
-   "year": "2025",
-   "debt_note": null,
-   "one_off": "2025: reversal of an impairment of fixed assets, 6.1 bn: EBIT 18.69 vs 12.62 from ordinary activities, net income 10.69 vs 6.14 (IFRS 2025, press release of 24.03.2026; Arsagera 07.04.2026)",
-   "ccy": "RUB",
-   "ret": 19.6165,
-   "basis": "without cash",
-   "mgmt_cells": [
-    [
-     "O",
-     "Enel's Russian arm, sold to Lukoil and a fund (2022)"
-    ],
-    [
-     "R",
-     "Hired manager, minimal stake"
-    ],
-    [
-     "Y",
-     "Lukoil controls, doesn't run it"
-    ],
-    [
-     "O",
-     "Left the shareholders (Enel)"
-    ],
-    [
-     "D",
-     "No history of hurting minorities"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "Y",
-     "Low costs"
-    ],
-    [
-     "Y",
-     "5–10 years"
-    ],
-    [
-     "Y",
-     "Several strong"
-    ],
-    [
-     "Y",
-     "Regulated"
-    ]
-   ],
-   "politics_cells": [
-    [
-     "Y",
-     "Some gain"
-    ],
-    [
-     "Y",
-     "Some debt"
-    ],
-    [
-     "O",
-     "Little"
-    ],
-    [
-     "B",
-     "Nobody comes back"
-    ]
-   ],
-   "scores": {
-    "roce": 8.5367,
-    "debt": 8.6108,
-    "mgmt": 3.2,
-    "moat": 4.0,
-    "debt_by_hand": false,
-    "roce_by_hand": false,
-    "politics": 4.3,
-    "profit": 0.0
-   },
-   "signals": [],
-   "profit": {
-    "ltm": 6.76,
-    "last": -1.78,
-    "period": "2026Q3",
-    "src": "smart-lab"
-   },
-   "sector": "Power",
-   "value": {
-    "metric": "EBIT/EV",
-    "mcap": 19.9333,
-    "ev": 39.3333,
-    "yield": 32.1178
-   },
-   "total": 55.4396
   },
   {
    "ticker": "CHMF",
@@ -16226,120 +15901,6 @@
    "total": 46.8059
   },
   {
-   "ticker": "ETLN",
-   "name": "Etalon",
-   "moat": [
-    "Scale",
-    "A housing developer, many competitors"
-   ],
-   "kind": "ROCE",
-   "ebit": 25.4,
-   "cap": 245.6,
-   "cap_nocash": 131.4,
-   "roce": 10.342,
-   "roce_nocash": 19.3303,
-   "debt": 222.5,
-   "cash": 114.2,
-   "net_debt": 108.3,
-   "ebitda": 29.8,
-   "nd_ebitda": 3.6342,
-   "year": "2025",
-   "debt_note": null,
-   "ccy": "RUB",
-   "ret": 19.3303,
-   "basis": "without cash",
-   "mgmt_cells": [
-    [
-     "B",
-     "Built from scratch"
-    ],
-    [
-     "R",
-     "Hired manager, minimal stake"
-    ],
-    [
-     "O",
-     "Holding company (AFK Sistema)"
-    ],
-    [
-     "O",
-     "Left the company"
-    ],
-    [
-     "O",
-     "Again and again: dilution or dividends cut despite the profit"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "O",
-     "Scale"
-    ],
-    [
-     "Y",
-     "5–10 years"
-    ],
-    [
-     "O",
-     "Many"
-    ],
-    [
-     "O",
-     "The market sets it"
-    ]
-   ],
-   "politics_cells": [
-    [
-     "Y",
-     "Some gain"
-    ],
-    [
-     "B",
-     "Bank or heavy debt"
-    ],
-    [
-     "O",
-     "Little"
-    ],
-    [
-     "B",
-     "Nobody comes back"
-    ]
-   ],
-   "scores": {
-    "roce": 8.2131,
-    "debt": 0.3667,
-    "mgmt": 2.2,
-    "moat": 2.5,
-    "debt_by_hand": false,
-    "roce_by_hand": false,
-    "politics": 6.4,
-    "profit": 0.0
-   },
-   "signals": [
-    {
-     "kind": "mgmt",
-     "text": "2026-12-08: Эталон: Евгений Юрченко избран Председателем Совета директоров компании",
-     "url": "https://smart-lab.ru/blog/1384907.php"
-    }
-   ],
-   "profit": {
-    "ltm": -21.4,
-    "last": -13.2,
-    "period": "2026Q2",
-    "src": "smart-lab"
-   },
-   "sector": "Real estate",
-   "value": {
-    "metric": "EBIT/EV",
-    "mcap": 15.178,
-    "ev": 123.478,
-    "yield": 20.5705
-   },
-   "total": 46.2762
-  },
-  {
    "ticker": "TRNFP",
    "name": "Transneft",
    "moat": [
@@ -16441,8 +16002,8 @@
    "sector": "Oil & gas",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 702.4716,
-    "ev": 417.5716,
+    "mcap": 702.4717,
+    "ev": 417.5717,
     "yield": 59.7981
    },
    "total": 39.7217
@@ -16628,114 +16189,6 @@
    ],
    "politics_cells": [
     [
-     "G",
-     "Gain"
-    ],
-    [
-     "B",
-     "Bank or heavy debt"
-    ],
-    [
-     "Y",
-     "Some gain"
-    ],
-    [
-     "G",
-     "Some risk"
-    ]
-   ],
-   "scores": {
-    "roce": 0.0324,
-    "debt": 0.0465,
-    "mgmt": 5.4,
-    "moat": 2.5,
-    "debt_by_hand": false,
-    "roce_by_hand": false,
-    "politics": 7.1,
-    "profit": 0.0
-   },
-   "signals": [],
-   "profit": {
-    "ltm": -163.5,
-    "last": -35.4,
-    "period": "2026Q2",
-    "src": "smart-lab"
-   },
-   "sector": "Industrials & transport",
-   "value": {
-    "metric": "EBIT/EV",
-    "mcap": 69.4221,
-    "ev": 1503.4221,
-    "yield": 8.913
-   },
-   "total": 38.2845
-  },
-  {
-   "ticker": "MTLR",
-   "name": "Mechel",
-   "moat": [
-    "Low costs",
-    "Own coal and steel, but a commodity and a crushing debt"
-   ],
-   "kind": "ROCE",
-   "ebit": -33.2,
-   "cap": 51.3,
-   "cap_nocash": 50.8,
-   "roce": -64.7173,
-   "roce_nocash": -65.3543,
-   "debt": 246.8,
-   "cash": 0.5,
-   "net_debt": 246.3,
-   "ebitda": 7.73,
-   "nd_ebitda": 31.8629,
-   "year": "2025",
-   "debt_note": null,
-   "ccy": "RUB",
-   "ret": -65.3543,
-   "basis": "without cash",
-   "mgmt_cells": [
-    [
-     "R",
-     "Privatisation"
-    ],
-    [
-     "R",
-     "Hired manager, minimal stake"
-    ],
-    [
-     "B",
-     "The largest holder chairs the board (Zyuzin)"
-    ],
-    [
-     "R",
-     "Privatisation"
-    ],
-    [
-     "R",
-     "Years without dividends under a crushing debt, the minorities last in line"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "Y",
-     "Low costs"
-    ],
-    [
-     "Y",
-     "5–10 years"
-    ],
-    [
-     "R",
-     "Commodity market"
-    ],
-    [
-     "R",
-     "Commodity"
-    ]
-   ],
-   "politics_cells": [
-    [
      "Y",
      "Some gain"
     ],
@@ -16793,9 +16246,9 @@
    "sector": "Real estate",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 19.7465,
-    "ev": 266.0465,
-    "yield": -12.479
+    "mcap": 93.263,
+    "ev": 212.163,
+    "yield": 27.7617
    },
    "total": 34.2835
   },
@@ -17009,9 +16462,9 @@
    "sector": "Consumer",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 163.0582,
-    "ev": 657.1582,
-    "yield": 20.2843
+    "mcap": 163.262,
+    "ev": 657.362,
+    "yield": 20.278
    },
    "total": 28.7684
   },
@@ -17090,111 +16543,7 @@
     ],
     [
      "O",
-     "Big risk"
-    ]
-   ],
-   "scores": {
-    "roce": 0.0,
-    "debt": 0.3709,
-    "mgmt": 1.6,
-    "moat": 4.8,
-    "debt_by_hand": false,
-    "roce_by_hand": false,
-    "politics": 5.9,
-    "profit": 0.0
-   },
-   "signals": [],
-   "profit": {
-    "ltm": -12.7,
-    "last": -3.6,
-    "period": "2026Q2",
-    "src": "smart-lab"
-   },
-   "sector": "Internet & telecom",
-   "value": {
-    "metric": "EBIT/EV",
-    "mcap": 125.9816,
-    "ev": 207.9816,
-    "yield": -5.9621
-   },
-   "total": 29.2063
-  },
-  {
-   "ticker": "SGZH",
-   "name": "Segezha",
-   "moat": [
-    "Low costs",
-    "Own forests, but timber and paper are commodities"
-   ],
-   "kind": "ROCE",
-   "ebit": -50.6,
-   "cap": 70.336,
-   "cap_nocash": 67.236,
-   "roce": -71.9404,
-   "roce_nocash": -75.2573,
-   "debt": 70.1,
-   "cash": 3.1,
-   "net_debt": 67.0,
-   "ebitda": -36.1,
-   "nd_ebitda": -1.856,
-   "year": "2025",
-   "debt_note": "EBITDA negative: the debt can't be served from the business",
-   "ccy": "RUB",
-   "ret": -75.2573,
-   "basis": "without cash",
-   "mgmt_cells": [
-    [
-     "O",
-     "Built inside AFK Sistema"
-    ],
-    [
-     "R",
-     "Hired manager, minimal stake"
-    ],
-    [
-     "O",
-     "Holding company (AFK Sistema)"
-    ],
-    [
-     "O",
-     "Left the company"
-    ],
-    [
-     "R",
-     "A new issue in 2024 diluted the minorities many times over"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "Y",
-     "Low costs"
-    ],
-    [
-     "D",
-     "10–15 years"
-    ],
-    [
-     "R",
-     "Commodity market"
-    ],
-    [
-     "R",
-     "Commodity"
-    ]
-   ],
-   "politics_cells": [
-    [
-     "O",
-     "Loses a little (a stronger rouble)"
-    ],
-    [
-     "B",
-     "Bank or heavy debt"
-    ],
-    [
-     "B",
-     "Under sanctions directly"
+     "Little"
     ],
     [
      "B",
@@ -17221,9 +16570,9 @@
    "sector": "Real estate",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 51.3847,
-    "ev": 118.3847,
-    "yield": -42.742
+    "mcap": 13.6152,
+    "ev": 386.8152,
+    "yield": 25.7487
    },
    "total": 28.7538
   },
@@ -17438,9 +16787,9 @@
    "sector": "Power",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 19.9209,
-    "ev": 39.3209,
-    "yield": 32.128
+    "mcap": 19.9333,
+    "ev": 39.3333,
+    "yield": 32.1178
    },
    "total": 27.7198
   },
@@ -17552,9 +16901,9 @@
    "sector": "Real estate",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 15.1624,
-    "ev": 123.4624,
-    "yield": 20.5731
+    "mcap": 15.178,
+    "ev": 123.478,
+    "yield": 20.5705
    },
    "total": 23.1381
   },
@@ -17768,9 +17117,9 @@
    "sector": "Industrials & transport",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 69.4028,
-    "ev": 1503.4028,
-    "yield": 8.9131
+    "mcap": 69.4221,
+    "ev": 1503.4221,
+    "yield": 8.913
    },
    "total": 19.1423
   },
@@ -17876,9 +17225,9 @@
    "sector": "Metals & materials",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 19.7326,
-    "ev": 266.0326,
-    "yield": -12.4797
+    "mcap": 19.7465,
+    "ev": 266.0465,
+    "yield": -12.479
    },
    "total": 16.875
   },
@@ -18092,9 +17441,9 @@
    "sector": "Internet & telecom",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 125.6092,
-    "ev": 207.6092,
-    "yield": -5.9728
+    "mcap": 125.9816,
+    "ev": 207.9816,
+    "yield": -5.9621
    },
    "total": 14.6032
   },
@@ -18200,9 +17549,9 @@
    "sector": "Metals & materials",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 51.3063,
-    "ev": 118.3063,
-    "yield": -42.7703
+    "mcap": 51.3847,
+    "ev": 118.3847,
+    "yield": -42.742
    },
    "total": 14.5
   }
@@ -18420,17 +17769,17 @@
    "ebit": 1.6526,
    "cap": 8.7623,
    "cap_nocash": 4.2725,
-   "roce": 18.8602,
-   "roce_nocash": 38.6798,
+   "roce": 18.8603,
+   "roce_nocash": 38.6799,
    "debt": 0.0884,
    "cash": 4.4898,
    "net_debt": -4.4014,
    "ebitda": 1.6526,
-   "nd_ebitda": -2.6634,
+   "nd_ebitda": -2.6633,
    "year": "2026-07",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 38.6798,
+   "ret": 38.6799,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -18494,7 +17843,7 @@
    "value": {
     "metric": "EBIT/EV",
     "mcap": 28.2657,
-    "ev": 23.8642,
+    "ev": 23.8643,
     "price_date": "2026-12-11",
     "yield": 6.925
    },
@@ -18718,19 +18067,19 @@
    "kind": "ROCE",
    "goodwill": 0.4702,
    "ebit": 0.9164,
-   "cap": 6.8721,
-   "cap_nocash": 0.3113,
-   "roce": 13.3346,
-   "roce_nocash": 294.3855,
+   "cap": 6.872,
+   "cap_nocash": 0.3112,
+   "roce": 13.3353,
+   "roce_nocash": 294.473,
    "debt": 0.0959,
    "cash": 6.5608,
-   "net_debt": -6.465,
+   "net_debt": -6.4649,
    "ebitda": 0.9164,
-   "nd_ebitda": -7.055,
+   "nd_ebitda": -7.0547,
    "year": "2026-01",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 294.3855,
+   "ret": 294.473,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -18794,9 +18143,9 @@
    "value": {
     "metric": "EBIT/EV",
     "mcap": 43.4938,
-    "ev": 37.0288,
+    "ev": 37.0289,
     "price_date": "2026-12-11",
-    "yield": 2.4747
+    "yield": 2.4748
    },
    "total": 91.35
   },
@@ -18812,8 +18161,8 @@
    "ebit": 1.414,
    "cap": 7.7248,
    "cap_nocash": 0.5478,
-   "roce": 18.3048,
-   "roce_nocash": 258.1412,
+   "roce": 18.3047,
+   "roce_nocash": 258.1234,
    "debt": 0.2293,
    "cash": 7.177,
    "net_debt": -6.9477,
@@ -18822,7 +18171,7 @@
    "year": "2025-12",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 258.1412,
+   "ret": 258.1234,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -19088,8 +18437,8 @@
    "ebit": 5.8904,
    "cap": 11.602,
    "cap_nocash": 6.6996,
-   "roce": 50.7702,
-   "roce_nocash": 87.9211,
+   "roce": 50.7706,
+   "roce_nocash": 87.9217,
    "debt": 6.1517,
    "cash": 4.9024,
    "net_debt": 1.2493,
@@ -19098,7 +18447,7 @@
    "year": "2026-06",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 87.9211,
+   "ret": 87.9217,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -19410,19 +18759,19 @@
    "kind": "ROCE",
    "goodwill": 2.7109,
    "ebit": 2.4194,
-   "cap": 5.8303,
-   "cap_nocash": 3.0651,
-   "roce": 41.4965,
-   "roce_nocash": 78.9335,
+   "cap": 5.8302,
+   "cap_nocash": 3.065,
+   "roce": 41.4977,
+   "roce_nocash": 78.9364,
    "debt": 0.0,
    "cash": 2.7652,
    "net_debt": -2.7652,
    "ebitda": 2.4194,
-   "nd_ebitda": -1.143,
+   "nd_ebitda": -1.1429,
    "year": "2025-12",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 78.9335,
+   "ret": 78.9364,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -19488,7 +18837,7 @@
     "mcap": 84.2415,
     "ev": 81.4763,
     "price_date": "2026-12-11",
-    "yield": 2.9694
+    "yield": 2.9695
    },
    "total": 88.7721
   },
@@ -19895,9 +19244,9 @@
    "goodwill": 1.8959,
    "ebit": 8.4194,
    "cap": 15.6966,
-   "cap_nocash": 10.1175,
-   "roce": 53.638,
-   "roce_nocash": 83.2161,
+   "cap_nocash": 10.1174,
+   "roce": 53.6384,
+   "roce_nocash": 83.217,
    "debt": 3.7346,
    "cash": 5.5792,
    "net_debt": -1.8446,
@@ -19906,7 +19255,7 @@
    "year": "2026-06",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 83.2161,
+   "ret": 83.217,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -20846,8 +20195,8 @@
    "ebit": 3.0298,
    "cap": 9.7879,
    "cap_nocash": 6.1356,
-   "roce": 30.9548,
-   "roce_nocash": 49.3812,
+   "roce": 30.9545,
+   "roce_nocash": 49.3807,
    "debt": 8.6646,
    "cash": 3.6523,
    "net_debt": 5.0123,
@@ -20856,7 +20205,7 @@
    "year": "2025-10",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 49.3812,
+   "ret": 49.3807,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -20901,7 +20250,7 @@
    ],
    "scores": {
     "roce": 10.0,
-    "debt": 6.6627,
+    "debt": 6.6626,
     "mgmt": 5.2,
     "moat": 8.5,
     "debt_by_hand": false,
@@ -20920,11 +20269,11 @@
    "value": {
     "metric": "EBIT/EV",
     "mcap": 162.7537,
-    "ev": 167.7659,
+    "ev": 167.766,
     "price_date": "2026-12-11",
     "yield": 1.806
    },
-   "total": 82.5441
+   "total": 82.544
   },
   {
    "ticker": "AVGO",
@@ -21123,16 +20472,16 @@
    "cap": 11.8377,
    "cap_nocash": 2.7753,
    "roce": 114.0348,
-   "roce_nocash": 486.398,
+   "roce_nocash": 486.4015,
    "debt": 14.4628,
    "cash": 9.0624,
-   "net_debt": 5.4005,
+   "net_debt": 5.4004,
    "ebitda": 13.4991,
    "nd_ebitda": 0.4001,
    "year": "2025-12",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 486.398,
+   "ret": 486.4015,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -21196,11 +20545,11 @@
    "value": {
     "metric": "EBIT/EV",
     "mcap": 253.2166,
-    "ev": 258.6171,
+    "ev": 258.617,
     "price_date": "2026-12-11",
     "yield": 5.2197
    },
-   "total": 81.7624
+   "total": 81.7625
   },
   {
    "ticker": "XYZ",
@@ -21214,17 +20563,17 @@
    "ebit": 3.0457,
    "cap": 16.0347,
    "cap_nocash": 4.0708,
-   "roce": 18.9941,
-   "roce_nocash": 74.8169,
+   "roce": 18.9944,
+   "roce_nocash": 74.8182,
    "debt": 8.9664,
    "cash": 11.9639,
-   "net_debt": -2.9976,
+   "net_debt": -2.9975,
    "ebitda": 3.0457,
    "nd_ebitda": -0.9842,
    "year": "2025-12",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 74.8169,
+   "ret": 74.8182,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -21290,7 +20639,7 @@
     "mcap": 45.1638,
     "ev": 42.1663,
     "price_date": "2026-12-11",
-    "yield": 7.223
+    "yield": 7.2231
    },
    "total": 81.5117
   },
@@ -22244,15 +21593,15 @@
    "kind": "ROCE",
    "goodwill": 0.6958,
    "ebit": 0.5349,
-   "cap": -0.0641,
-   "cap_nocash": -0.5611,
+   "cap": -0.064,
+   "cap_nocash": -0.561,
    "roce": "inf",
    "roce_nocash": "inf",
    "debt": 0.1136,
    "cash": 0.497,
    "net_debt": -0.3834,
    "ebitda": 0.5349,
-   "nd_ebitda": -0.7167,
+   "nd_ebitda": -0.7168,
    "year": "2025-12",
    "debt_note": null,
    "ccy": "USD",
@@ -22322,7 +21671,7 @@
     "mcap": 16.7756,
     "ev": 16.3922,
     "price_date": "2026-12-11",
-    "yield": 3.2634
+    "yield": 3.2631
    },
    "total": 79.0348
   },
@@ -22338,8 +21687,8 @@
    "ebit": 1.3616,
    "cap": 4.9863,
    "cap_nocash": 4.8662,
-   "roce": 27.3072,
-   "roce_nocash": 27.9811,
+   "roce": 27.3068,
+   "roce_nocash": 27.9808,
    "debt": 0.04,
    "cash": 0.1201,
    "net_debt": -0.0801,
@@ -22348,7 +21697,7 @@
    "year": "2025-12",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 27.9811,
+   "ret": 27.9808,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -22429,9 +21778,9 @@
    "goodwill": 0.9586,
    "ebit": 1.8761,
    "cap": 8.315,
-   "cap_nocash": 5.5771,
-   "roce": 22.5626,
-   "roce_nocash": 33.6386,
+   "cap_nocash": 5.5772,
+   "roce": 22.5628,
+   "roce_nocash": 33.6387,
    "debt": 0.1648,
    "cash": 2.7378,
    "net_debt": -2.573,
@@ -22440,7 +21789,7 @@
    "year": "2025-12",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 33.6386,
+   "ret": 33.6387,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -22527,9 +21876,9 @@
    "value": {
     "metric": "EBIT/EV",
     "mcap": 53.0375,
-    "ev": 50.4644,
+    "ev": 50.4645,
     "price_date": "2026-12-11",
-    "yield": 3.7176
+    "yield": 3.7177
    },
    "total": 78.5823,
    "total_strict": 76.7823
@@ -22544,10 +21893,10 @@
    "kind": "ROCE",
    "goodwill": 0.0017,
    "ebit": 1.1854,
-   "cap": 1.5698,
-   "cap_nocash": 0.9586,
-   "roce": 75.5143,
-   "roce_nocash": 123.6605,
+   "cap": 1.5699,
+   "cap_nocash": 0.9587,
+   "roce": 75.508,
+   "roce_nocash": 123.6466,
    "debt": 0.08,
    "cash": 0.6112,
    "net_debt": -0.5312,
@@ -22556,7 +21905,7 @@
    "year": "2026-06",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 123.6605,
+   "ret": 123.6466,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -22620,9 +21969,9 @@
    "value": {
     "metric": "EBIT/EV",
     "mcap": 44.8891,
-    "ev": 44.3578,
+    "ev": 44.3579,
     "price_date": "2026-12-11",
-    "yield": 2.6725
+    "yield": 2.6724
    },
    "total": 78.2887
   },
@@ -22752,19 +22101,19 @@
    "kind": "ROCE",
    "goodwill": 0.7919,
    "ebit": 1.3234,
-   "cap": 0.3635,
-   "cap_nocash": 0.1459,
-   "roce": 364.1007,
-   "roce_nocash": 907.2713,
+   "cap": 0.3634,
+   "cap_nocash": 0.1458,
+   "roce": 364.1717,
+   "roce_nocash": 907.6818,
    "debt": 5.2779,
    "cash": 0.2176,
    "net_debt": 5.0603,
    "ebitda": 1.3234,
-   "nd_ebitda": 3.8238,
+   "nd_ebitda": 3.8237,
    "year": "2026-09",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 907.2713,
+   "ret": 907.6818,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -22832,7 +22181,7 @@
    ],
    "scores": {
     "roce": 10.0,
-    "debt": 0.2539,
+    "debt": 0.254,
     "mgmt": 6.4,
     "moat": 9.5,
     "debt_by_hand": false,
@@ -22853,7 +22202,7 @@
     "mcap": 13.3002,
     "ev": 18.3605,
     "price_date": "2026-12-11",
-    "yield": 7.2077
+    "yield": 7.2079
    },
    "total": 78.2309,
    "total_strict": 76.4309
@@ -22870,17 +22219,17 @@
    "ebit": 1.7041,
    "cap": 0.1169,
    "cap_nocash": -0.3948,
-   "roce": 1458.1419,
+   "roce": 1457.7417,
    "roce_nocash": "inf",
    "debt": 6.3098,
    "cash": 0.5117,
-   "net_debt": 5.7982,
+   "net_debt": 5.7981,
    "ebitda": 1.7041,
    "nd_ebitda": 3.4024,
    "year": "2025-12",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 1458.1419,
+   "ret": 1457.7417,
    "basis": "plain: capital without cash <= 0",
    "mgmt_cells": [
     [
@@ -22925,7 +22274,7 @@
    ],
    "scores": {
     "roce": 10.0,
-    "debt": 0.5707,
+    "debt": 0.5706,
     "mgmt": 6.8,
     "moat": 9.0,
     "debt_by_hand": false,
@@ -22946,9 +22295,9 @@
     "mcap": 45.8301,
     "ev": 51.6282,
     "price_date": "2026-12-11",
-    "yield": 3.3008
+    "yield": 3.3007
    },
-   "total": 77.556
+   "total": 77.5559
   },
   {
    "ticker": "LIN",
@@ -23041,98 +22390,6 @@
     "yield": 3.6529
    },
    "total": 77.3842
-  },
-  {
-   "ticker": "GILD",
-   "name": "Gilead",
-   "moat": [
-    "Patents",
-    "HIV drugs: the leader for decades"
-   ],
-   "kind": "ROCE",
-   "goodwill": 8.314,
-   "ebit": 10.82,
-   "cap": 38.896,
-   "cap_nocash": 29.283,
-   "roce": 27.8178,
-   "roce_nocash": 36.9498,
-   "debt": 24.936,
-   "cash": 9.613,
-   "net_debt": 15.323,
-   "ebitda": 10.82,
-   "nd_ebitda": 1.4162,
-   "year": "2025-12",
-   "debt_note": null,
-   "ccy": "USD",
-   "ret": 36.9498,
-   "basis": "without cash",
-   "mgmt_cells": [
-    [
-     "B",
-     "Built from scratch"
-    ],
-    [
-     "R",
-     "Hired manager, minimal stake"
-    ],
-    [
-     "D",
-     "None (dispersed)"
-    ],
-    [
-     "O",
-     "Left the company"
-    ],
-    [
-     "D",
-     "No history of hurting minorities"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "G",
-     "Brand, patents, licence"
-    ],
-    [
-     "D",
-     "10–15 years"
-    ],
-    [
-     "Y",
-     "Several strong"
-    ],
-    [
-     "D",
-     "Partly"
-    ]
-   ],
-   "scores": {
-    "roce": 10.0,
-    "debt": 7.6272,
-    "mgmt": 5.2,
-    "moat": 6.6,
-    "debt_by_hand": false,
-    "roce_by_hand": false,
-    "politics": null,
-    "profit": 0.0
-   },
-   "signals": [],
-   "profit": {
-    "ltm": -3.862,
-    "last": 2.429,
-    "period": "2026-09-30",
-    "src": "yahoo"
-   },
-   "sector": "Health Care",
-   "value": {
-    "metric": "EBIT/EV",
-    "mcap": 207.6823,
-    "ev": 223.0053,
-    "price_date": "2026-12-11",
-    "yield": 4.8519
-   },
-   "total": 77.3408
   },
   {
    "ticker": "GEV",
@@ -26581,98 +25838,6 @@
    "total": 50.584
   },
   {
-   "ticker": "SPCX",
-   "name": "SpaceX",
-   "moat": [
-    "Technology and low costs",
-    "Reusable rockets and Starlink: nobody launches cheaper"
-   ],
-   "kind": "ROCE",
-   "goodwill": 14.994,
-   "ebit": -2.274,
-   "cap": 55.685,
-   "cap_nocash": 30.938,
-   "roce": -4.0837,
-   "roce_nocash": -7.3502,
-   "debt": 23.318,
-   "cash": 24.747,
-   "net_debt": -1.429,
-   "ebitda": -2.274,
-   "nd_ebitda": null,
-   "year": "2025-12",
-   "debt_note": null,
-   "ccy": "USD",
-   "ret": -7.3502,
-   "basis": "without cash",
-   "mgmt_cells": [
-    [
-     "B",
-     "Built from scratch"
-    ],
-    [
-     "B",
-     "Founder (Musk)"
-    ],
-    [
-     "B",
-     "The founder controls the vote"
-    ],
-    [
-     "B",
-     "Runs the company"
-    ],
-    [
-     "D",
-     "No history of hurting minorities"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "G",
-     "Brand, patents, licence"
-    ],
-    [
-     "D",
-     "10–15 years"
-    ],
-    [
-     "B",
-     "Monopoly"
-    ],
-    [
-     "D",
-     "Partly"
-    ]
-   ],
-   "scores": {
-    "roce": 0.0,
-    "debt": 5,
-    "mgmt": 9.6,
-    "moat": 7.8,
-    "debt_by_hand": true,
-    "roce_by_hand": false,
-    "politics": null,
-    "profit": 0.0
-   },
-   "signals": [],
-   "profit": {
-    "ltm": -2.76,
-    "last": 4.404,
-    "period": "2026-09-30",
-    "src": "yahoo"
-   },
-   "sector": "Communication Services",
-   "value": {
-    "metric": "EBIT/EV",
-    "mcap": 1910.614,
-    "ev": 1909.185,
-    "price_date": "2026-12-11",
-    "yield": -0.1191
-   },
-   "total": 49.2
-  },
-  {
    "ticker": "PSA",
    "name": "Public Storage",
    "moat": [
@@ -26777,8 +25942,8 @@
    "ebit": -0.099,
    "cap": 5.4025,
    "cap_nocash": 0.1724,
-   "roce": -1.8319,
-   "roce_nocash": -57.4157,
+   "roce": -1.8325,
+   "roce_nocash": -57.4246,
    "debt": 0.8201,
    "cash": 5.2301,
    "net_debt": -4.41,
@@ -26787,7 +25952,7 @@
    "year": "2026-01",
    "debt_note": null,
    "ccy": "USD",
-   "ret": -57.4157,
+   "ret": -57.4246,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -27050,7 +26215,7 @@
     "Online bank popular with the young, but many competitors"
    ],
    "kind": "ROE",
-   "ret": 4.5886,
+   "ret": 4.5884,
    "debt": 1.9346,
    "cash": 0,
    "net_debt": 1.9346,
@@ -27109,7 +26274,7 @@
     ]
    ],
    "scores": {
-    "roce": 0.6264,
+    "roce": 0.6263,
     "debt": 9.9873,
     "mgmt": 7.0,
     "moat": 3.7,
@@ -27131,9 +26296,9 @@
     "mcap": 16.7032,
     "ev": 18.6378,
     "price_date": "2026-12-11",
-    "yield": 2.8816
+    "yield": 2.8815
    },
-   "total": 40.6232
+   "total": 40.6231
   },
   {
    "ticker": "EQIX",
@@ -27313,10 +26478,10 @@
    "sector": "Health Care",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 208.166,
-    "ev": 223.489,
+    "mcap": 207.6823,
+    "ev": 223.0053,
     "price_date": "2026-12-11",
-    "yield": 4.8414
+    "yield": 4.8519
    },
    "total": 38.6704
   },
@@ -27426,17 +26591,17 @@
    "ebit": 0.244,
    "cap": 3.0476,
    "cap_nocash": 1.8957,
-   "roce": 8.0077,
-   "roce_nocash": 12.8737,
+   "roce": 8.0063,
+   "roce_nocash": 12.8712,
    "debt": 0.1615,
    "cash": 1.1519,
    "net_debt": -0.9904,
    "ebitda": 0.244,
-   "nd_ebitda": -4.0583,
+   "nd_ebitda": -4.059,
    "year": "2025-12",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 12.8737,
+   "ret": 12.8712,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -27480,7 +26645,7 @@
     ]
    ],
    "scores": {
-    "roce": 0.2073,
+    "roce": 0.2069,
     "debt": 9.9999,
     "mgmt": 5.0,
     "moat": 4.2,
@@ -27502,9 +26667,9 @@
     "mcap": 14.5904,
     "ev": 13.6,
     "price_date": "2026-12-11",
-    "yield": 1.7944
+    "yield": 1.7941
    },
-   "total": 37.9255
+   "total": 37.924
   },
   {
    "ticker": "PLD",
@@ -27517,7 +26682,7 @@
    "goodwill": 0.5884,
    "ebit": 4.7416,
    "cap": 95.4548,
-   "cap_nocash": 94.3091,
+   "cap_nocash": 94.3092,
    "roce": 4.9674,
    "roce_nocash": 5.0277,
    "debt": 35.6805,
@@ -27574,7 +26739,7 @@
    ],
    "scores": {
     "roce": 0.0003,
-    "debt": 2.6027,
+    "debt": 2.6028,
     "mgmt": 6.0,
     "moat": 5.9,
     "debt_by_hand": false,
@@ -27597,7 +26762,7 @@
     "price_date": "2026-12-11",
     "yield": null
    },
-   "total": 33.5551
+   "total": 33.5553
   },
   {
    "ticker": "FCX",
@@ -27960,10 +27125,10 @@
    "sector": "Communication Services",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 1926.8815,
-    "ev": 1925.4525,
+    "mcap": 1910.614,
+    "ev": 1909.185,
     "price_date": "2026-12-11",
-    "yield": -0.1181
+    "yield": -0.1191
    },
    "total": 24.6
   },
@@ -28331,10 +27496,10 @@
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 466.1895,
-    "ev": 457.2585,
+    "mcap": 466.2398,
+    "ev": 457.3088,
     "price_date": "2026-12-11",
-    "yield": 2.5203
+    "yield": 2.52
    },
    "total": 92.4419
   },
@@ -28699,10 +27864,10 @@
    "sector": "Industrials",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 142.5952,
-    "ev": 145.0642,
+    "mcap": 142.5707,
+    "ev": 145.0397,
     "price_date": "2026-12-11",
-    "yield": 4.3464
+    "yield": 4.3471
    },
    "total": 83.9719
   },
@@ -29418,10 +28583,10 @@
    "sector": "Health Care",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 287.9547,
-    "ev": 311.7977,
+    "mcap": 287.9049,
+    "ev": 311.7479,
     "price_date": "2026-12-11",
-    "yield": 5.6113
+    "yield": 5.6122
    },
    "total": 78.2226,
    "total_strict": 76.4226
@@ -29811,10 +28976,10 @@
    "sector": "Health Care",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 288.1721,
-    "ev": 311.6021,
+    "mcap": 288.1497,
+    "ev": 311.5797,
     "price_date": "2026-12-11",
-    "yield": 4.498
+    "yield": 4.4984
    },
    "total": 76.2987,
    "total_strict": 74.4987
@@ -30095,10 +29260,10 @@
    "sector": "Consumer Staples",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 131.427,
-    "ev": 154.012,
+    "mcap": 131.438,
+    "ev": 154.023,
     "price_date": "2026-12-11",
-    "yield": 6.3573
+    "yield": 6.3568
    },
    "total": 71.7192
   },
@@ -30280,10 +29445,10 @@
    "sector": "Financials",
    "value": {
     "metric": "E/P",
-    "mcap": 268.6427,
-    "ev": 524.7817,
+    "mcap": 268.6219,
+    "ev": 524.7609,
     "price_date": "2026-12-11",
-    "yield": 8.2954
+    "yield": 8.296
    },
    "total": 65.797
   },
@@ -30373,10 +29538,10 @@
    "sector": "Financials",
    "value": {
     "metric": "E/P",
-    "mcap": 130.9763,
-    "ev": 467.0183,
+    "mcap": 130.9536,
+    "ev": 466.9956,
     "price_date": "2026-12-11",
-    "yield": 5.9301
+    "yield": 5.9311
    },
    "total": 57.5133
   },
@@ -30465,10 +29630,10 @@
    "sector": "Energy",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 179.46,
-    "ev": 212.367,
+    "mcap": 179.4433,
+    "ev": 212.3503,
     "price_date": "2026-12-11",
-    "yield": 11.7754
+    "yield": 11.7763
    },
    "total": 38.4242
   },
@@ -30652,10 +29817,10 @@
    "sector": "Financials",
    "value": {
     "metric": "E/P",
-    "mcap": 7653.782,
-    "ev": 6065.933,
+    "mcap": 7653.7653,
+    "ev": 6065.9163,
     "price_date": "2026-12-11",
-    "yield": 14.0215
+    "yield": 14.0216
    },
    "total": 90.4995
   },
@@ -30767,10 +29932,10 @@
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 56684.4237,
-    "ev": 54620.9383,
+    "mcap": 56682.7092,
+    "ev": 54619.2238,
     "price_date": "2026-12-11",
-    "yield": 3.7605
+    "yield": 3.7606
    },
    "total": 85.301,
    "total_strict": 82.901
@@ -30952,8 +30117,8 @@
    "sector": "Communication Services",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 2665.5685,
-    "ev": 2645.2145,
+    "mcap": 2665.5686,
+    "ev": 2645.2146,
     "price_date": "2026-12-11",
     "yield": 10.9898
    },

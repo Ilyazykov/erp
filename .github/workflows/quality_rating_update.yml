@@ -45,9 +45,18 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/quality_rating.json
           git commit -m "chore: update the stock quality rating" || { echo "No changes to commit"; exit 0; }
-          # the other data workflows may have pushed meanwhile
+          # Someone may have pushed meanwhile. A text merge of the JSON (pull --rebase -X theirs) mixed the
+          # two versions' rows: Magnit, Samolet, Segezha... twice, names over another's scores (11.12.2026).
+          # So: the fetched reports kept, the rest from the newest main, the scores recomputed on it (--offline).
+          cp data/quality_rating.json "$RUNNER_TEMP/fresh.json"
           for i in 1 2 3; do
-            git pull --rebase -X theirs origin main && git push && exit 0
+            git push && exit 0
+            git fetch origin main
+            git checkout -B main origin/main
+            cp "$RUNNER_TEMP/fresh.json" data/quality_rating.json
+            python erp_valuation/quality_rating.py --offline
+            git add data/quality_rating.json
+            git commit -m "chore: update the stock quality rating" || { echo "No changes to commit"; exit 0; }
             sleep 10
           done
           exit 1
