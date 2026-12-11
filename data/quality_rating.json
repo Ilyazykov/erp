@@ -6,25 +6,29 @@
    "debt": 0.15,
    "mgmt": 0.2,
    "moat": 0.1,
-   "politics": 0.35
+   "politics": 0.35,
+   "profit": 0
   },
   "us": {
    "roce": 0.35,
    "debt": 0.15,
    "mgmt": 0.15,
-   "moat": 0.35
+   "moat": 0.35,
+   "profit": 0
   },
   "eu": {
    "roce": 0.35,
    "debt": 0.15,
    "mgmt": 0.15,
-   "moat": 0.35
+   "moat": 0.35,
+   "profit": 0
   },
   "asia": {
    "roce": 0.35,
    "debt": 0.2,
    "mgmt": 0.2,
-   "moat": 0.25
+   "moat": 0.25,
+   "profit": 0
   }
  },
  "weights_without_politics": {
@@ -32,7 +36,8 @@
    "roce": 0.35,
    "debt": 0.2,
    "mgmt": 0.2,
-   "moat": 0.25
+   "moat": 0.25,
+   "profit": 0
   }
  },
  "raw": {
@@ -11473,6 +11478,1070 @@
   "ZILL": 13.7254,
   "ZVEZ": 2.4673
  },
+ "profit": {
+  "MDMG": {
+   "ltm": 11.0,
+   "last": 5.2,
+   "period": "2026Q2",
+   "src": "smart-lab"
+  },
+  "GEMC": {
+   "ltm": 9.78,
+   "last": 4.4,
+   "period": "2026Q2",
+   "src": "smart-lab"
+  },
+  "PRMD": {
+   "ltm": 8.14,
+   "last": 2.5,
+   "period": "2026Q2",
+   "src": "smart-lab"
+  },
+  "OZPH": {
+   "ltm": 7.95,
+   "last": 1.98,
+   "period": "2026Q3",
+   "src": "smart-lab"
+  },
+  "APTK": {
+   "ltm": 0.49,
+   "last": 0.267,
+   "period": "2026Q2",
+   "src": "smart-lab"
+  },
+  "HEAD": {
+   "ltm": 19.4,
+   "last": 5.0,
+   "period": "2026Q3",
+   "src": "smart-lab"
+  },
+  "ASTR": {
+   "ltm": 6.97,
+   "last": 0.501,
+   "period": "2026Q3",
+   "src": "smart-lab"
+  },
+  "CHMF": {
+   "ltm": 1.54,
+   "last": 15.2,
+   "period": "2026Q3",
+   "src": "smart-lab"
+  },
+  "PHOR": {
+   "ltm": 44.9,
+   "last": 12.6,
+   "period": "2026Q3",
+   "src": "smart-lab"
+  },
+  "NLMK": {
+   "ltm": 38.7,
+   "last": 15.6,
+   "period": "2026Q2",
+   "src": "smart-lab"
+  },
+  "PLZL": {
+   "ltm": 202.9,
+   "last": 61.2,
+   "period": "2026Q2",
+   "src": "smart-lab"
+  },
+  "MOEX": {
+   "ltm": 66.4,
+   "last": 18.9,
+   "period": "2026Q3",
+   "src": "smart-lab"
+  },
+  "T": {
+   "ltm": 206.3,
+   "last": 62.1,
+   "period": "2026Q3",
+   "src": "smart-lab"
+  },
+  "SBER": {
+   "ltm": 1930.0,
+   "last": 511.2,
+   "period": "2026Q3",
+   "src": "smart-lab"
+  },
+  "YDEX": {
+   "ltm": 181.7,
+   "last": 45.9,
+   "period": "2026Q3",
+   "src": "smart-lab"
+  },
+  "NVTK": {
+   "ltm": 176.0,
+   "last": 218.7,
+   "period": "2026Q2",
+   "src": "smart-lab"
+  },
+  "POSI": {
+   "ltm": 12.1,
+   "last": 0.4,
+   "period": "2026Q3",
+   "src": "smart-lab"
+  },
+  "GMKN": {
+   "ltm": 224.2,
+   "last": 121.6,
+   "period": "2026Q2",
+   "src": "smart-lab"
+  },
+  "LKOH": {
+   "ltm": 435.9,
+   "last": 430.9,
+   "period": "2026Q2",
+   "src": "smart-lab"
+  },
+  "CNRU": {
+   "ltm": 3.57,
+   "last": 0.895,
+   "period": "2026Q3",
+   "src": "smart-lab"
+  },
+  "DOMRF": {
+   "ltm": 112.7,
+   "last": 29.0,
+   "period": "2026Q3",
+   "src": "smart-lab"
+  },
+  "IRAO": {
+   "ltm": 80.6,
+   "last": -5.04,
+   "period": "2026Q3",
+   "src": "smart-lab"
+  },
+  "NMTP": {
+   "ltm": 36.8,
+   "last": 5.31,
+   "period": "2026Q3",
+   "src": "smart-lab"
+  },
+  "ELFV": {
+   "ltm": 6.76,
+   "last": -1.78,
+   "period": "2026Q3",
+   "src": "smart-lab"
+  },
+  "LSNGP": {
+   "ltm": 39.0,
+   "last": 9.27,
+   "period": "2026Q2",
+   "src": "smart-lab"
+  },
+  "MRKC": {
+   "ltm": 12.8,
+   "last": 2.05,
+   "period": "2026Q3",
+   "src": "smart-lab"
+  },
+  "OZON": {
+   "ltm": 22.0,
+   "last": 3.67,
+   "period": "2026Q3",
+   "src": "smart-lab"
+  },
+  "SNGSP": {
+   "ltm": 1322.0,
+   "last": 480.1,
+   "period": "2023Q4",
+   "src": "smart-lab"
+  },
+  "X5": {
+   "ltm": 82.2,
+   "last": 29.3,
+   "period": "2026Q3",
+   "src": "smart-lab"
+  },
+  "MTSS": {
+   "ltm": 59.6,
+   "last": 11.2,
+   "period": "2026Q3",
+   "src": "smart-lab"
+  },
+  "MGNT": {
+   "ltm": -40.8,
+   "last": -9.32,
+   "period": "2026Q2",
+   "src": "smart-lab"
+  },
+  "VTBR": {
+   "ltm": 505.4,
+   "last": 177.0,
+   "period": "2026Q3",
+   "src": "smart-lab"
+  },
+  "VKCO": {
+   "ltm": -12.7,
+   "last": -3.6,
+   "period": "2026Q2",
+   "src": "smart-lab"
+  },
+  "ROSN": {
+   "ltm": 489.0,
+   "last": 273.0,
+   "period": "2026Q3",
+   "src": "smart-lab"
+  },
+  "GAZP": {
+   "ltm": 1673.0,
+   "last": 437.0,
+   "period": "2026Q3",
+   "src": "smart-lab"
+  },
+  "TRNFP": {
+   "ltm": 245.6,
+   "last": 49.7,
+   "period": "2026Q3",
+   "src": "smart-lab"
+  },
+  "SMLT": {
+   "ltm": -22.3,
+   "last": -20.1,
+   "period": "2026Q2",
+   "src": "smart-lab"
+  },
+  "AFKS": {
+   "ltm": -163.5,
+   "last": -35.4,
+   "period": "2026Q2",
+   "src": "smart-lab"
+  },
+  "RUAL": {
+   "ltm": -34.0,
+   "last": 15.0,
+   "period": "2026Q2",
+   "src": "smart-lab"
+  },
+  "MTLR": {
+   "ltm": -79.5,
+   "last": -19.2,
+   "period": "2026Q2",
+   "src": "smart-lab"
+  },
+  "SGZH": {
+   "ltm": -81.9,
+   "last": -7.44,
+   "period": "2026Q2",
+   "src": "smart-lab"
+  },
+  "ETLN": {
+   "ltm": -21.4,
+   "last": -13.2,
+   "period": "2026Q2",
+   "src": "smart-lab"
+  },
+  "RTKM": {
+   "ltm": 10.5,
+   "last": 3.68,
+   "period": "2026Q3",
+   "src": "smart-lab"
+  },
+  "LSRG": {
+   "ltm": -44.2,
+   "last": -57.6,
+   "period": "2026Q2",
+   "src": "smart-lab"
+  },
+  "AFLT": {
+   "ltm": 24.2,
+   "last": 25.6,
+   "period": "2026Q3",
+   "src": "smart-lab"
+  },
+  "NVDA": {
+   "ltm": 226.257,
+   "last": 59.688,
+   "period": "2026-07-31",
+   "src": "yahoo"
+  },
+  "META": {
+   "ltm": 75.249,
+   "last": 9.86,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "CPRT": {
+   "ltm": 1.4843,
+   "last": 0.3274,
+   "period": "2026-07-31",
+   "src": "yahoo"
+  },
+  "VEEV": {
+   "ltm": 1.0148,
+   "last": 0.2734,
+   "period": "2026-07-31",
+   "src": "yahoo"
+  },
+  "MSFT": {
+   "ltm": 142.631,
+   "last": 36.629,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "GOOGL": {
+   "ltm": 235.694,
+   "last": 26.468,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "ASML": {
+   "ltm": 13.4743,
+   "last": 4.9604,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "TSM": {
+   "ltm": 2527.5715,
+   "last": 763.0644,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "COST": {
+   "ltm": 9.226,
+   "last": 2.998,
+   "period": "2026-08-31",
+   "src": "yahoo"
+  },
+  "VRTX": {
+   "ltm": 3.9759,
+   "last": 0.6536,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "MNST": {
+   "ltm": 2.1716,
+   "last": 0.5684,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "ANET": {
+   "ltm": 4.752,
+   "last": 1.5604,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "MEDP": {
+   "ltm": 0.5178,
+   "last": 0.1375,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "ODFL": {
+   "ltm": 1.1621,
+   "last": 0.3437,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "PAYC": {
+   "ltm": 0.5101,
+   "last": 0.1332,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "AAPL": {
+   "ltm": 132.175,
+   "last": 30.711,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "V": {
+   "ltm": 23.504,
+   "last": 6.002,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "MA": {
+   "ltm": 16.958,
+   "last": 4.628,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "ADBE": {
+   "ltm": 7.284,
+   "last": 1.827,
+   "period": "2026-08-31",
+   "src": "yahoo"
+  },
+  "LLY": {
+   "ltm": 27.58,
+   "last": 6.451,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "KO": {
+   "ltm": 14.629,
+   "last": 4.009,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "MCO": {
+   "ltm": 2.883,
+   "last": 0.734,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "FAST": {
+   "ltm": 1.4182,
+   "last": 0.4016,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "ISRG": {
+   "ltm": 2.9572,
+   "last": 0.5228,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "FTNT": {
+   "ltm": 2.2823,
+   "last": 0.6355,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "IBKR": {
+   "ltm": 1.177,
+   "last": 0.314,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "UI": {
+   "ltm": 1.0729,
+   "last": 0.3205,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "REGN": {
+   "ltm": 4.8174,
+   "last": 1.9487,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "GRMN": {
+   "ltm": 2.0173,
+   "last": 0.5417,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "TSLA": {
+   "ltm": 3.218,
+   "last": 0.787,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "AMZN": {
+   "ltm": 134.779,
+   "last": 20.685,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "SPGI": {
+   "ltm": 4.986,
+   "last": 1.24,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "JPM": {
+   "ltm": 65.979,
+   "last": 15.305,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "WMT": {
+   "ltm": 20.878,
+   "last": 6.366,
+   "period": "2026-07-31",
+   "src": "yahoo"
+  },
+  "BKNG": {
+   "ltm": 7.178,
+   "last": 2.717,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "MSCI": {
+   "ltm": 1.3837,
+   "last": 0.351,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "FICO": {
+   "ltm": 0.835,
+   "last": 0.175,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "HOOD": {
+   "ltm": 1.984,
+   "last": 0.468,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "HD": {
+   "ltm": 14.339,
+   "last": 3.713,
+   "period": "2026-10-31",
+   "src": "yahoo"
+  },
+  "BRK-B": {
+   "ltm": 77.084,
+   "last": 22.112,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "XOM": {
+   "ltm": 40.622,
+   "last": 15.413,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "INTC": {
+   "ltm": -12.032,
+   "last": 3.32,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "NEE": {
+   "ltm": 11.637,
+   "last": 4.775,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "CAT": {
+   "ltm": 11.831,
+   "last": 3.287,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "LIN": {
+   "ltm": 7.007,
+   "last": 1.692,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "NBIS": {
+   "ltm": 0.1245,
+   "last": -0.0375,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "PSA": {
+   "ltm": 1.9002,
+   "last": 0.3669,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "AEP": {
+   "ltm": 3.356,
+   "last": 1.187,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "ADI": {
+   "ltm": 4.135,
+   "last": 1.3401,
+   "period": "2026-07-31",
+   "src": "yahoo"
+  },
+  "ECL": {
+   "ltm": 2.0827,
+   "last": 0.5513,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "AI": {
+   "ltm": 3.5179,
+   "last": null,
+   "period": null,
+   "src": "yahoo"
+  },
+  "GIVN": {
+   "ltm": 0.954,
+   "last": null,
+   "period": null,
+   "src": "yahoo"
+  },
+  "SHINETSU": {
+   "ltm": 503.554,
+   "last": 156.11,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "GE": {
+   "ltm": 9.103,
+   "last": 2.288,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "PLD": {
+   "ltm": 4.2611,
+   "last": 0.8171,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "JNJ": {
+   "ltm": 16.095,
+   "last": 0.21,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "ABBV": {
+   "ltm": 10.342,
+   "last": 4.218,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "PG": {
+   "ltm": 16.027,
+   "last": 4.731,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "SHEL": {
+   "ltm": 32.707,
+   "last": 12.057,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "CVX": {
+   "ltm": 26.976,
+   "last": 9.924,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "SHW": {
+   "ltm": 2.6761,
+   "last": 0.821,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "DUK": {
+   "ltm": 5.391,
+   "last": 1.565,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "SO": {
+   "ltm": 4.993,
+   "last": 2.046,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "AMT": {
+   "ltm": 3.3135,
+   "last": 0.7658,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "SOFI": {
+   "ltm": 0.7379,
+   "last": 0.241,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "XYZ": {
+   "ltm": 0.4611,
+   "last": 0.5656,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "SPCX": {
+   "ltm": -2.76,
+   "last": 4.404,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "FCX": {
+   "ltm": 3.445,
+   "last": 1.174,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "EQIX": {
+   "ltm": 1.648,
+   "last": 0.489,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "ANT": {
+   "ltm": -120.897,
+   "last": -23.291,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "AVGO": {
+   "ltm": 38.265,
+   "last": 13.088,
+   "period": "2026-07-31",
+   "src": "yahoo"
+  },
+  "MU": {
+   "ltm": 84.969,
+   "last": 37.701,
+   "period": "2026-08-31",
+   "src": "yahoo"
+  },
+  "AMD": {
+   "ltm": 7.619,
+   "last": 2.428,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "CSCO": {
+   "ltm": 14.959,
+   "last": 4.552,
+   "period": "2026-10-31",
+   "src": "yahoo"
+  },
+  "PLTR": {
+   "ltm": 3.6691,
+   "last": 1.128,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "BAC": {
+   "ltm": 32.238,
+   "last": 6.933,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "WFC": {
+   "ltm": 22.972,
+   "last": 5.951,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "MS": {
+   "ltm": 20.454,
+   "last": 4.909,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "GS": {
+   "ltm": 22.169,
+   "last": 5.294,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "C": {
+   "ltm": 19.332,
+   "last": 5.245,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "LRCX": {
+   "ltm": 8.4499,
+   "last": 2.7531,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "AMAT": {
+   "ltm": 10.088,
+   "last": 2.538,
+   "period": "2026-07-31",
+   "src": "yahoo"
+  },
+  "KLAC": {
+   "ltm": 5.2583,
+   "last": 1.5486,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "MRK": {
+   "ltm": 2.453,
+   "last": 5.065,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "UNH": {
+   "ltm": 15.884,
+   "last": 4.11,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "NFLX": {
+   "ltm": 14.7667,
+   "last": 3.6639,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "PANW": {
+   "ltm": 0.455,
+   "last": 0.482,
+   "period": "2026-10-31",
+   "src": "yahoo"
+  },
+  "PM": {
+   "ltm": 10.709,
+   "last": 3.313,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "RTX": {
+   "ltm": 8.403,
+   "last": 2.583,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "ORCL": {
+   "ltm": 18.92,
+   "last": 4.76,
+   "period": "2026-08-31",
+   "src": "yahoo"
+  },
+  "GEV": {
+   "ltm": 10.368,
+   "last": 1.291,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "TXN": {
+   "ltm": 7.113,
+   "last": 2.425,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "CRWD": {
+   "ltm": 0.1173,
+   "last": 0.0053,
+   "period": "2026-07-31",
+   "src": "yahoo"
+  },
+  "SNDK": {
+   "ltm": 19.422,
+   "last": 8.101,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "TMO": {
+   "ltm": 7.072,
+   "last": 1.721,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "AMGN": {
+   "ltm": 9.391,
+   "last": 3.864,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "IBM": {
+   "ltm": 11.171,
+   "last": 2.189,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "CRM": {
+   "ltm": 9.662,
+   "last": 3.526,
+   "period": "2026-07-31",
+   "src": "yahoo"
+  },
+  "VZ": {
+   "ltm": 16.42,
+   "last": 5.198,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "APH": {
+   "ltm": 5.932,
+   "last": 2.0343,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "MRVL": {
+   "ltm": 2.6399,
+   "last": 0.308,
+   "period": "2026-07-31",
+   "src": "yahoo"
+  },
+  "STX": {
+   "ltm": 4.396,
+   "last": 1.761,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "DIS": {
+   "ltm": 9.899,
+   "last": 2.612,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "PEP": {
+   "ltm": 10.896,
+   "last": 3.048,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "ABT": {
+   "ltm": 4.701,
+   "last": 0.92,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "MCD": {
+   "ltm": 8.995,
+   "last": 2.486,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "GILD": {
+   "ltm": -3.862,
+   "last": 2.429,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "SAMSUNG": {
+   "ltm": 212870.846,
+   "last": 75208.134,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "HSBA": {
+   "ltm": 27.755,
+   "last": 7.345,
+   "period": "2026-03-31",
+   "src": "yahoo"
+  },
+  "ROG": {
+   "ltm": 12.341,
+   "last": null,
+   "period": null,
+   "src": "yahoo"
+  },
+  "SKHYNIX": {
+   "ltm": 188904.587,
+   "last": 39534.392,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "NOVN": {
+   "ltm": 10.031,
+   "last": 1.202,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "TSEM": {
+   "ltm": 0.3562,
+   "last": 0.1203,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "AZN": {
+   "ltm": 11.03,
+   "last": 3.117,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "NESN": {
+   "ltm": 7.44,
+   "last": null,
+   "period": null,
+   "src": "yahoo"
+  },
+  "SIE": {
+   "ltm": 8.488,
+   "last": 2.161,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "SAP": {
+   "ltm": 8.04,
+   "last": 2.249,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "SAN": {
+   "ltm": 16.241,
+   "last": 3.518,
+   "period": "2026-06-30",
+   "src": "yahoo"
+  },
+  "SU": {
+   "ltm": 4.738,
+   "last": null,
+   "period": null,
+   "src": "yahoo"
+  },
+  "ALV": {
+   "ltm": 11.733,
+   "last": 2.784,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "TTE": {
+   "ltm": 22.417,
+   "last": 8.263,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "RR": {
+   "ltm": 3.038,
+   "last": null,
+   "period": null,
+   "src": "yahoo"
+  },
+  "BBVA": {
+   "ltm": 11.599,
+   "last": 3.015,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "UBSG": {
+   "ltm": 9.73,
+   "last": 2.69,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "TENCENT": {
+   "ltm": 235.508,
+   "last": 56.022,
+   "period": "2026-06-30",
+   "src": "yahoo"
+  },
+  "ABBN": {
+   "ltm": 5.009,
+   "last": 1.181,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "IBE": {
+   "ltm": 6.7941,
+   "last": 1.4798,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "UCG": {
+   "ltm": 11.662,
+   "last": 3.307,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "SAF": {
+   "ltm": 3.882,
+   "last": null,
+   "period": null,
+   "src": "yahoo"
+  },
+  "ULVR": {
+   "ltm": 9.273,
+   "last": null,
+   "period": null,
+   "src": "yahoo"
+  },
+  "NOVO": {
+   "ltm": 113.177,
+   "last": 16.74,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  },
+  "KSPI": {
+   "ltm": 1069.06,
+   "last": 278.557,
+   "period": "2026-09-30",
+   "src": "yahoo"
+  }
+ },
  "ru": [
   {
    "ticker": "SBER",
@@ -11589,9 +12658,16 @@
     "moat": 9.1,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 9.0
+    "politics": 9.0,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 1930.0,
+    "last": 511.2,
+    "period": "2026Q3",
+    "src": "smart-lab"
+   },
    "sector": "Financials",
    "value": {
     "metric": "E/P",
@@ -11691,9 +12767,16 @@
     "moat": 5.2,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 6.0
+    "politics": 6.0,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 11.0,
+    "last": 5.2,
+    "period": "2026Q2",
+    "src": "smart-lab"
+   },
    "sector": "Health care",
    "value": {
     "metric": "EBIT/EV",
@@ -11795,7 +12878,8 @@
     "moat": 7.2,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 8.7
+    "politics": 8.7,
+    "profit": 10.0
    },
    "signals": [
     {
@@ -11804,6 +12888,12 @@
      "url": "https://smart-lab.ru/blog/1384473.php"
     }
    ],
+   "profit": {
+    "ltm": 206.3,
+    "last": 62.1,
+    "period": "2026Q3",
+    "src": "smart-lab"
+   },
    "sector": "Financials",
    "value": {
     "metric": "E/P",
@@ -11902,9 +12992,16 @@
     "moat": 6.6,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 5.7
+    "politics": 5.7,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 9.78,
+    "last": 4.4,
+    "period": "2026Q2",
+    "src": "smart-lab"
+   },
    "sector": "Health care",
    "value": {
     "metric": "EBIT/EV",
@@ -12003,7 +13100,8 @@
     "moat": 6.8,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 6.0
+    "politics": 6.0,
+    "profit": 10.0
    },
    "signals": [
     {
@@ -12017,6 +13115,12 @@
      "url": "https://smart-lab.ru/blog/1378920.php"
     }
    ],
+   "profit": {
+    "ltm": 3.57,
+    "last": 0.895,
+    "period": "2026Q3",
+    "src": "smart-lab"
+   },
    "sector": "Internet & telecom",
    "value": {
     "metric": "EBIT/EV",
@@ -12123,9 +13227,16 @@
     "moat": 8.6,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 5.4
+    "politics": 5.4,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 181.7,
+    "last": 45.9,
+    "period": "2026Q3",
+    "src": "smart-lab"
+   },
    "sector": "Internet & telecom",
    "value": {
     "metric": "EBIT/EV",
@@ -12247,9 +13358,16 @@
     "moat": 3.9,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 6.8
+    "politics": 6.8,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 82.2,
+    "last": 29.3,
+    "period": "2026Q3",
+    "src": "smart-lab"
+   },
    "sector": "Consumer",
    "value": {
     "metric": "EBIT/EV",
@@ -12349,9 +13467,16 @@
     "moat": 8.1,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 5.0
+    "politics": 5.0,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 19.4,
+    "last": 5.0,
+    "period": "2026Q3",
+    "src": "smart-lab"
+   },
    "sector": "Internet & telecom",
    "value": {
     "metric": "EBIT/EV",
@@ -12445,7 +13570,8 @@
     "moat": 9.5,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 6.4
+    "politics": 6.4,
+    "profit": 10.0
    },
    "signals": [
     {
@@ -12454,6 +13580,12 @@
      "url": "https://smart-lab.ru/blog/1384366.php"
     }
    ],
+   "profit": {
+    "ltm": 66.4,
+    "last": 18.9,
+    "period": "2026Q3",
+    "src": "smart-lab"
+   },
    "sector": "Financials",
    "value": {
     "metric": "E/P",
@@ -12555,9 +13687,16 @@
     "moat": 7.3,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 8.3
+    "politics": 8.3,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 112.7,
+    "last": 29.0,
+    "period": "2026Q3",
+    "src": "smart-lab"
+   },
    "sector": "Financials",
    "value": {
     "metric": "E/P",
@@ -12656,7 +13795,8 @@
     "moat": 2.5,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 6.4
+    "politics": 6.4,
+    "profit": 0.0
    },
    "signals": [
     {
@@ -12680,6 +13820,12 @@
      "url": "https://smart-lab.ru/blog/1378994.php"
     }
    ],
+   "profit": {
+    "ltm": -44.2,
+    "last": -57.6,
+    "period": "2026Q2",
+    "src": "smart-lab"
+   },
    "sector": "Real estate",
    "value": {
     "metric": "EBIT/EV",
@@ -12778,7 +13924,8 @@
     "moat": 5.6,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 3.2
+    "politics": 3.2,
+    "profit": 10.0
    },
    "signals": [
     {
@@ -12786,6 +13933,12 @@
      "text": "operating margin falling 3 years running: 52% → 43% → 32% → 31%"
     }
    ],
+   "profit": {
+    "ltm": 6.97,
+    "last": 0.501,
+    "period": "2026Q3",
+    "src": "smart-lab"
+   },
    "sector": "IT",
    "value": {
     "metric": "EBIT/EV",
@@ -12895,9 +14048,16 @@
     "moat": 6.2,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 7.0
+    "politics": 7.0,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 59.6,
+    "last": 11.2,
+    "period": "2026Q3",
+    "src": "smart-lab"
+   },
    "sector": "Internet & telecom",
    "value": {
     "metric": "EBIT/EV",
@@ -12996,15 +14156,22 @@
     "moat": 9.1,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 5.5
+    "politics": 5.5,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 36.8,
+    "last": 5.31,
+    "period": "2026Q3",
+    "src": "smart-lab"
+   },
    "sector": "Industrials & transport",
    "value": {
     "metric": "EBIT/EV",
     "mcap": 121.3368,
     "ev": 78.5368,
-    "yield": 59.4625
+    "yield": 59.4626
    },
    "total": 66.4958
   },
@@ -13097,9 +14264,16 @@
     "moat": 5.6,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 3.9
+    "politics": 3.9,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 8.14,
+    "last": 2.5,
+    "period": "2026Q2",
+    "src": "smart-lab"
+   },
    "sector": "Health care",
    "value": {
     "metric": "EBIT/EV",
@@ -13198,9 +14372,16 @@
     "moat": 5.3,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 4.4
+    "politics": 4.4,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 224.2,
+    "last": 121.6,
+    "period": "2026Q2",
+    "src": "smart-lab"
+   },
    "sector": "Metals & materials",
    "value": {
     "metric": "EBIT/EV",
@@ -13307,9 +14488,16 @@
     "moat": 8.6,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 6.2
+    "politics": 6.2,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 22.0,
+    "last": 3.67,
+    "period": "2026Q3",
+    "src": "smart-lab"
+   },
    "sector": "Consumer",
    "value": {
     "metric": "EBIT/EV",
@@ -13408,9 +14596,16 @@
     "moat": 5.6,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 3.9
+    "politics": 3.9,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 12.1,
+    "last": 0.4,
+    "period": "2026Q3",
+    "src": "smart-lab"
+   },
    "sector": "IT",
    "value": {
     "metric": "EBIT/EV",
@@ -13509,14 +14704,21 @@
     "moat": 2.0,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 3.3
+    "politics": 3.3,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 1322.0,
+    "last": 480.1,
+    "period": "2023Q4",
+    "src": "smart-lab"
+   },
    "sector": "Oil & gas",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 871.2094,
-    "ev": -5095.7906,
+    "mcap": 871.2093,
+    "ev": -5095.7907,
     "yield": null
    },
    "total": 60.15
@@ -13610,9 +14812,16 @@
     "moat": 6.9,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 6.7
+    "politics": 6.7,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 10.5,
+    "last": 3.68,
+    "period": "2026Q3",
+    "src": "smart-lab"
+   },
    "sector": "Internet & telecom",
    "value": {
     "metric": "EBIT/EV",
@@ -13711,14 +14920,21 @@
     "moat": 8.5,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 3.6
+    "politics": 3.6,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 39.0,
+    "last": 9.27,
+    "period": "2026Q2",
+    "src": "smart-lab"
+   },
    "sector": "Power",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 133.8808,
-    "ev": 113.1808,
+    "mcap": 133.8807,
+    "ev": 113.1807,
     "yield": 36.5787
    },
    "total": 57.6294
@@ -13812,9 +15028,16 @@
     "moat": 3.9,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 7.5
+    "politics": 7.5,
+    "profit": 0.0
    },
    "signals": [],
+   "profit": {
+    "ltm": -40.8,
+    "last": -9.32,
+    "period": "2026Q2",
+    "src": "smart-lab"
+   },
    "sector": "Consumer",
    "value": {
     "metric": "EBIT/EV",
@@ -13913,9 +15136,16 @@
     "moat": 2.5,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 6.4
+    "politics": 6.4,
+    "profit": 0.0
    },
    "signals": [],
+   "profit": {
+    "ltm": -22.3,
+    "last": -20.1,
+    "period": "2026Q2",
+    "src": "smart-lab"
+   },
    "sector": "Real estate",
    "value": {
     "metric": "EBIT/EV",
@@ -14014,9 +15244,16 @@
     "moat": 3.1,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 3.9
+    "politics": 3.9,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 7.95,
+    "last": 1.98,
+    "period": "2026Q3",
+    "src": "smart-lab"
+   },
    "sector": "Health care",
    "value": {
     "metric": "EBIT/EV",
@@ -14115,9 +15352,16 @@
     "moat": 8.5,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 4.3
+    "politics": 4.3,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 12.8,
+    "last": 2.05,
+    "period": "2026Q3",
+    "src": "smart-lab"
+   },
    "sector": "Power",
    "value": {
     "metric": "EBIT/EV",
@@ -14216,9 +15460,16 @@
     "moat": 3.2,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 4.0
+    "politics": 4.0,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 202.9,
+    "last": 61.2,
+    "period": "2026Q2",
+    "src": "smart-lab"
+   },
    "sector": "Metals & materials",
    "value": {
     "metric": "EBIT/EV",
@@ -14318,9 +15569,16 @@
     "moat": 4.0,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 4.3
+    "politics": 4.3,
+    "profit": 0.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 6.76,
+    "last": -1.78,
+    "period": "2026Q3",
+    "src": "smart-lab"
+   },
    "sector": "Power",
    "value": {
     "metric": "EBIT/EV",
@@ -14419,9 +15677,16 @@
     "moat": 3.6,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 6.9
+    "politics": 6.9,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 1.54,
+    "last": 15.2,
+    "period": "2026Q3",
+    "src": "smart-lab"
+   },
    "sector": "Metals & materials",
    "value": {
     "metric": "EBIT/EV",
@@ -14520,9 +15785,16 @@
     "moat": 4.0,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 3.8
+    "politics": 3.8,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 44.9,
+    "last": 12.6,
+    "period": "2026Q3",
+    "src": "smart-lab"
+   },
    "sector": "Metals & materials",
    "value": {
     "metric": "EBIT/EV",
@@ -14621,9 +15893,16 @@
     "moat": 3.4,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 6.4
+    "politics": 6.4,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 0.49,
+    "last": 0.267,
+    "period": "2026Q2",
+    "src": "smart-lab"
+   },
    "sector": "Consumer",
    "value": {
     "metric": "EBIT/EV",
@@ -14725,7 +16004,8 @@
     "moat": 5.2,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 9.0
+    "politics": 9.0,
+    "profit": 10.0
    },
    "signals": [
     {
@@ -14734,6 +16014,12 @@
      "url": "https://smart-lab.ru/blog/1383380.php"
     }
    ],
+   "profit": {
+    "ltm": 505.4,
+    "last": 177.0,
+    "period": "2026Q3",
+    "src": "smart-lab"
+   },
    "sector": "Financials",
    "value": {
     "metric": "E/P",
@@ -14832,9 +16118,16 @@
     "moat": 3.2,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 4.0
+    "politics": 4.0,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 176.0,
+    "last": 218.7,
+    "period": "2026Q2",
+    "src": "smart-lab"
+   },
    "sector": "Oil & gas",
    "value": {
     "metric": "EBIT/EV",
@@ -14933,9 +16226,16 @@
     "moat": 3.6,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 6.9
+    "politics": 6.9,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 38.7,
+    "last": 15.6,
+    "period": "2026Q2",
+    "src": "smart-lab"
+   },
    "sector": "Metals & materials",
    "value": {
     "metric": "EBIT/EV",
@@ -15034,9 +16334,16 @@
     "moat": 3.2,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 4.0
+    "politics": 4.0,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 435.9,
+    "last": 430.9,
+    "period": "2026Q2",
+    "src": "smart-lab"
+   },
    "sector": "Oil & gas",
    "value": {
     "metric": "EBIT/EV",
@@ -15135,7 +16442,8 @@
     "moat": 2.5,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 6.4
+    "politics": 6.4,
+    "profit": 0.0
    },
    "signals": [
     {
@@ -15144,6 +16452,12 @@
      "url": "https://smart-lab.ru/blog/1384907.php"
     }
    ],
+   "profit": {
+    "ltm": -21.4,
+    "last": -13.2,
+    "period": "2026Q2",
+    "src": "smart-lab"
+   },
    "sector": "Real estate",
    "value": {
     "metric": "EBIT/EV",
@@ -15242,14 +16556,21 @@
     "moat": 8.5,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 4.2
+    "politics": 4.2,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 245.6,
+    "last": 49.7,
+    "period": "2026Q3",
+    "src": "smart-lab"
+   },
    "sector": "Oil & gas",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 702.9066,
-    "ev": 418.0066,
+    "mcap": 702.9067,
+    "ev": 418.0067,
     "yield": 59.7359
    },
    "total": 39.7217
@@ -15344,7 +16665,8 @@
     "moat": 3.7,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 9.4
+    "politics": 9.4,
+    "profit": 10.0
    },
    "signals": [
     {
@@ -15353,6 +16675,12 @@
      "url": "https://smart-lab.ru/blog/1382093.php"
     }
    ],
+   "profit": {
+    "ltm": 24.2,
+    "last": 25.6,
+    "period": "2026Q3",
+    "src": "smart-lab"
+   },
    "sector": "Industrials & transport",
    "value": {
     "metric": "EBIT/EV",
@@ -15451,9 +16779,16 @@
     "moat": 5.6,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 3.5
+    "politics": 3.5,
+    "profit": 0.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 80.6,
+    "last": -5.04,
+    "period": "2026Q3",
+    "src": "smart-lab"
+   },
    "sector": "Power",
    "value": {
     "metric": "EBIT/EV",
@@ -15552,9 +16887,16 @@
     "moat": 2.5,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 7.1
+    "politics": 7.1,
+    "profit": 0.0
    },
    "signals": [],
+   "profit": {
+    "ltm": -163.5,
+    "last": -35.4,
+    "period": "2026Q2",
+    "src": "smart-lab"
+   },
    "sector": "Industrials & transport",
    "value": {
     "metric": "EBIT/EV",
@@ -15653,9 +16995,16 @@
     "moat": 2.2,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 7.3
+    "politics": 7.3,
+    "profit": 0.0
    },
    "signals": [],
+   "profit": {
+    "ltm": -79.5,
+    "last": -19.2,
+    "period": "2026Q2",
+    "src": "smart-lab"
+   },
    "sector": "Metals & materials",
    "value": {
     "metric": "EBIT/EV",
@@ -15754,9 +17103,16 @@
     "moat": 3.2,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 4.7
+    "politics": 4.7,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 489.0,
+    "last": 273.0,
+    "period": "2026Q3",
+    "src": "smart-lab"
+   },
    "sector": "Oil & gas",
    "value": {
     "metric": "EBIT/EV",
@@ -15855,9 +17211,16 @@
     "moat": 3.2,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 6.8
+    "politics": 6.8,
+    "profit": 0.0
    },
    "signals": [],
+   "profit": {
+    "ltm": -34.0,
+    "last": 15.0,
+    "period": "2026Q2",
+    "src": "smart-lab"
+   },
    "sector": "Metals & materials",
    "value": {
     "metric": "EBIT/EV",
@@ -15956,9 +17319,16 @@
     "moat": 4.8,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 5.9
+    "politics": 5.9,
+    "profit": 0.0
    },
    "signals": [],
+   "profit": {
+    "ltm": -12.7,
+    "last": -3.6,
+    "period": "2026Q2",
+    "src": "smart-lab"
+   },
    "sector": "Internet & telecom",
    "value": {
     "metric": "EBIT/EV",
@@ -16057,9 +17427,16 @@
     "moat": 3.2,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 6.8
+    "politics": 6.8,
+    "profit": 0.0
    },
    "signals": [],
+   "profit": {
+    "ltm": -81.9,
+    "last": -7.44,
+    "period": "2026Q2",
+    "src": "smart-lab"
+   },
    "sector": "Metals & materials",
    "value": {
     "metric": "EBIT/EV",
@@ -16158,9 +17535,16 @@
     "moat": 3.7,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": 5.2
+    "politics": 5.2,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 1673.0,
+    "last": 437.0,
+    "period": "2026Q3",
+    "src": "smart-lab"
+   },
    "sector": "Oil & gas",
    "value": {
     "metric": "EBIT/EV",
@@ -16244,9 +17628,16 @@
     "moat": 9.1,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 75.249,
+    "last": 9.86,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Communication Services",
    "value": {
     "metric": "EBIT/EV",
@@ -16329,7 +17720,8 @@
     "moat": 8.5,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [
     {
@@ -16348,6 +17740,12 @@
      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000082/nvda-20261111.htm"
     }
    ],
+   "profit": {
+    "ltm": 226.257,
+    "last": 59.688,
+    "period": "2026-07-31",
+    "src": "yahoo"
+   },
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
@@ -16370,17 +17768,17 @@
    "ebit": 1.6526,
    "cap": 8.7623,
    "cap_nocash": 4.2725,
-   "roce": 18.8602,
-   "roce_nocash": 38.6798,
+   "roce": 18.8603,
+   "roce_nocash": 38.6799,
    "debt": 0.0884,
    "cash": 4.4898,
    "net_debt": -4.4014,
    "ebitda": 1.6526,
-   "nd_ebitda": -2.6634,
+   "nd_ebitda": -2.6633,
    "year": "2026-07",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 38.6798,
+   "ret": 38.6799,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -16430,9 +17828,16 @@
     "moat": 9.6,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 1.4843,
+    "last": 0.3274,
+    "period": "2026-07-31",
+    "src": "yahoo"
+   },
    "sector": "Industrials",
    "value": {
     "metric": "EBIT/EV",
@@ -16515,9 +17920,16 @@
     "moat": 8.5,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 9.662,
+    "last": 3.526,
+    "period": "2026-07-31",
+    "src": "yahoo"
+   },
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
@@ -16623,9 +18035,16 @@
     "moat": 9.0,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 142.631,
+    "last": 36.629,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
@@ -16647,19 +18066,19 @@
    "kind": "ROCE",
    "goodwill": 0.4702,
    "ebit": 0.9164,
-   "cap": 6.8721,
-   "cap_nocash": 0.3113,
-   "roce": 13.3346,
-   "roce_nocash": 294.3855,
+   "cap": 6.872,
+   "cap_nocash": 0.3112,
+   "roce": 13.3353,
+   "roce_nocash": 294.473,
    "debt": 0.0959,
    "cash": 6.5608,
-   "net_debt": -6.465,
+   "net_debt": -6.4649,
    "ebitda": 0.9164,
-   "nd_ebitda": -7.055,
+   "nd_ebitda": -7.0547,
    "year": "2026-01",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 294.3855,
+   "ret": 294.473,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -16709,16 +18128,23 @@
     "moat": 7.7,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 1.0148,
+    "last": 0.2734,
+    "period": "2026-07-31",
+    "src": "yahoo"
+   },
    "sector": "Health Care",
    "value": {
     "metric": "EBIT/EV",
     "mcap": 43.5544,
-    "ev": 37.0894,
+    "ev": 37.0895,
     "price_date": "2026-12-11",
-    "yield": 2.4707
+    "yield": 2.4708
    },
    "total": 91.35
   },
@@ -16734,8 +18160,8 @@
    "ebit": 1.414,
    "cap": 7.7248,
    "cap_nocash": 0.5478,
-   "roce": 18.3048,
-   "roce_nocash": 258.1412,
+   "roce": 18.3047,
+   "roce_nocash": 258.1234,
    "debt": 0.2293,
    "cash": 7.177,
    "net_debt": -6.9477,
@@ -16744,7 +18170,7 @@
    "year": "2025-12",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 258.1412,
+   "ret": 258.1234,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -16794,9 +18220,16 @@
     "moat": 7.7,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 3.6691,
+    "last": 1.128,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
@@ -16879,9 +18312,16 @@
     "moat": 9.6,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 23.504,
+    "last": 6.002,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Financials",
    "value": {
     "metric": "EBIT/EV",
@@ -16964,9 +18404,16 @@
     "moat": 9.6,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 16.958,
+    "last": 4.628,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Financials",
    "value": {
     "metric": "EBIT/EV",
@@ -16989,8 +18436,8 @@
    "ebit": 5.8904,
    "cap": 11.602,
    "cap_nocash": 6.6996,
-   "roce": 50.7702,
-   "roce_nocash": 87.9211,
+   "roce": 50.7706,
+   "roce_nocash": 87.9217,
    "debt": 6.1517,
    "cash": 4.9024,
    "net_debt": 1.2493,
@@ -16999,7 +18446,7 @@
    "year": "2026-06",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 87.9211,
+   "ret": 87.9217,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -17072,9 +18519,16 @@
     "moat": 8.8,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 5.2583,
+    "last": 1.5486,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
@@ -17181,9 +18635,16 @@
     "moat": 9.1,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 235.694,
+    "last": 26.468,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Communication Services",
    "value": {
     "metric": "EBIT/EV",
@@ -17267,9 +18728,16 @@
     "moat": 9.0,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 132.175,
+    "last": 30.711,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
@@ -17290,19 +18758,19 @@
    "kind": "ROCE",
    "goodwill": 2.7109,
    "ebit": 2.4194,
-   "cap": 5.8303,
-   "cap_nocash": 3.0651,
-   "roce": 41.4965,
-   "roce_nocash": 78.9335,
+   "cap": 5.8302,
+   "cap_nocash": 3.065,
+   "roce": 41.4977,
+   "roce_nocash": 78.9364,
    "debt": 0.0,
    "cash": 2.7652,
    "net_debt": -2.7652,
    "ebitda": 2.4194,
-   "nd_ebitda": -1.143,
+   "nd_ebitda": -1.1429,
    "year": "2025-12",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 78.9335,
+   "ret": 78.9364,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -17352,16 +18820,23 @@
     "moat": 7.4,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 2.1716,
+    "last": 0.5684,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Consumer Staples",
    "value": {
     "metric": "EBIT/EV",
     "mcap": 84.222,
     "ev": 81.4568,
     "price_date": "2026-12-11",
-    "yield": 2.9701
+    "yield": 2.9702
    },
    "total": 88.7721
   },
@@ -17437,9 +18912,16 @@
     "moat": 8.5,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 134.779,
+    "last": 20.685,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Consumer Discretionary",
    "value": {
     "metric": "EBIT/EV",
@@ -17545,9 +19027,16 @@
     "moat": 8.1,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 7.178,
+    "last": 2.717,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Consumer Discretionary",
    "value": {
     "metric": "EBIT/EV",
@@ -17631,9 +19120,16 @@
     "moat": 8.3,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 3.9759,
+    "last": 0.6536,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Health Care",
    "value": {
     "metric": "EBIT/EV",
@@ -17716,9 +19212,16 @@
     "moat": 7.4,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 7.619,
+    "last": 2.428,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
@@ -17740,9 +19243,9 @@
    "goodwill": 1.8959,
    "ebit": 8.4194,
    "cap": 15.6966,
-   "cap_nocash": 10.1175,
-   "roce": 53.638,
-   "roce_nocash": 83.2161,
+   "cap_nocash": 10.1174,
+   "roce": 53.6384,
+   "roce_nocash": 83.217,
    "debt": 3.7346,
    "cash": 5.5792,
    "net_debt": -1.8446,
@@ -17751,7 +19254,7 @@
    "year": "2026-06",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 83.2161,
+   "ret": 83.217,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -17824,9 +19327,16 @@
     "moat": 7.4,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 8.4499,
+    "last": 2.7531,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
@@ -17933,9 +19443,16 @@
     "moat": 7.4,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 10.088,
+    "last": 2.538,
+    "period": "2026-07-31",
+    "src": "yahoo"
+   },
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
@@ -18042,9 +19559,16 @@
     "moat": 7.3,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 5.932,
+    "last": 2.0343,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
@@ -18128,9 +19652,16 @@
     "moat": 7.9,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 11.831,
+    "last": 3.287,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Industrials",
    "value": {
     "metric": "EBIT/EV",
@@ -18236,9 +19767,16 @@
     "moat": 7.2,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 14.959,
+    "last": 4.552,
+    "period": "2026-10-31",
+    "src": "yahoo"
+   },
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
@@ -18324,9 +19862,16 @@
     "moat": 8.5,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 20.454,
+    "last": 4.909,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Financials",
    "value": {
     "metric": "E/P",
@@ -18409,9 +19954,16 @@
     "moat": 8.4,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 2.883,
+    "last": 0.734,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Financials",
    "value": {
     "metric": "EBIT/EV",
@@ -18517,9 +20069,16 @@
     "moat": 7.4,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 27.58,
+    "last": 6.451,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Health Care",
    "value": {
     "metric": "EBIT/EV",
@@ -18603,9 +20162,16 @@
     "moat": 7.9,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 16.027,
+    "last": 4.731,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Consumer Staples",
    "value": {
     "metric": "EBIT/EV",
@@ -18628,8 +20194,8 @@
    "ebit": 3.0298,
    "cap": 9.7879,
    "cap_nocash": 6.1356,
-   "roce": 30.9548,
-   "roce_nocash": 49.3812,
+   "roce": 30.9545,
+   "roce_nocash": 49.3807,
    "debt": 8.6646,
    "cash": 3.6523,
    "net_debt": 5.0123,
@@ -18638,7 +20204,7 @@
    "year": "2025-10",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 49.3812,
+   "ret": 49.3807,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -18683,23 +20249,30 @@
    ],
    "scores": {
     "roce": 10.0,
-    "debt": 6.6627,
+    "debt": 6.6626,
     "mgmt": 5.2,
     "moat": 8.5,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 4.135,
+    "last": 1.3401,
+    "period": "2026-07-31",
+    "src": "yahoo"
+   },
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
     "mcap": 163.0915,
     "ev": 168.1038,
     "price_date": "2026-12-11",
-    "yield": 1.8024
+    "yield": 1.8023
    },
-   "total": 82.5441
+   "total": 82.544
   },
   {
    "ticker": "AVGO",
@@ -18773,9 +20346,16 @@
     "moat": 8.5,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 38.265,
+    "last": 13.088,
+    "period": "2026-07-31",
+    "src": "yahoo"
+   },
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
@@ -18858,9 +20438,16 @@
     "moat": 5.6,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 4.752,
+    "last": 1.5604,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
@@ -18884,16 +20471,16 @@
    "cap": 11.8377,
    "cap_nocash": 2.7753,
    "roce": 114.0348,
-   "roce_nocash": 486.398,
+   "roce_nocash": 486.4015,
    "debt": 14.4628,
    "cash": 9.0624,
-   "net_debt": 5.4005,
+   "net_debt": 5.4004,
    "ebitda": 13.4991,
    "nd_ebitda": 0.4001,
    "year": "2025-12",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 486.398,
+   "ret": 486.4015,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -18943,18 +20530,25 @@
     "moat": 5.9,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 14.7667,
+    "last": 3.6639,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Communication Services",
    "value": {
     "metric": "EBIT/EV",
     "mcap": 253.7504,
-    "ev": 259.1509,
+    "ev": 259.1508,
     "price_date": "2026-12-11",
     "yield": 5.209
    },
-   "total": 81.7624
+   "total": 81.7625
   },
   {
    "ticker": "XYZ",
@@ -18968,17 +20562,17 @@
    "ebit": 3.0457,
    "cap": 16.0347,
    "cap_nocash": 4.0708,
-   "roce": 18.9941,
-   "roce_nocash": 74.8169,
+   "roce": 18.9944,
+   "roce_nocash": 74.8182,
    "debt": 8.9664,
    "cash": 11.9639,
-   "net_debt": -2.9976,
+   "net_debt": -2.9975,
    "ebitda": 3.0457,
    "nd_ebitda": -0.9842,
    "year": "2025-12",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 74.8169,
+   "ret": 74.8182,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -19028,16 +20622,23 @@
     "moat": 4.9,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 0.4611,
+    "last": 0.5656,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Financials",
    "value": {
     "metric": "EBIT/EV",
     "mcap": 45.2001,
     "ev": 42.2026,
     "price_date": "2026-12-11",
-    "yield": 7.2167
+    "yield": 7.2169
    },
    "total": 81.5117
   },
@@ -19113,9 +20714,16 @@
     "moat": 8.4,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 4.986,
+    "last": 1.24,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Financials",
    "value": {
     "metric": "EBIT/EV",
@@ -19198,9 +20806,16 @@
     "moat": 4.8,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 0.5101,
+    "last": 0.1332,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Industrials",
    "value": {
     "metric": "EBIT/EV",
@@ -19306,9 +20921,16 @@
     "moat": 6.2,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 4.396,
+    "last": 1.761,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
@@ -19392,9 +21014,16 @@
     "moat": 6.5,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 9.226,
+    "last": 2.998,
+    "period": "2026-08-31",
+    "src": "yahoo"
+   },
    "sector": "Consumer Staples",
    "value": {
     "metric": "EBIT/EV",
@@ -19477,9 +21106,16 @@
     "moat": 7.9,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 14.629,
+    "last": 4.009,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Consumer Staples",
    "value": {
     "metric": "EBIT/EV",
@@ -19562,9 +21198,16 @@
     "moat": 6.6,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 4.701,
+    "last": 0.92,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Health Care",
    "value": {
     "metric": "EBIT/EV",
@@ -19647,9 +21290,16 @@
     "moat": 6.6,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 16.095,
+    "last": 0.21,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Health Care",
    "value": {
     "metric": "EBIT/EV",
@@ -19726,9 +21376,16 @@
     "moat": 5.0,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 1.177,
+    "last": 0.314,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Financials",
    "value": {
     "metric": "E/P",
@@ -19813,9 +21470,16 @@
     "moat": 6.5,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 65.979,
+    "last": 15.305,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Financials",
    "value": {
     "metric": "E/P",
@@ -19898,9 +21562,16 @@
     "moat": 4.2,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 2.2823,
+    "last": 0.6355,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
@@ -19921,15 +21592,15 @@
    "kind": "ROCE",
    "goodwill": 0.6958,
    "ebit": 0.5349,
-   "cap": -0.0641,
-   "cap_nocash": -0.5611,
+   "cap": -0.064,
+   "cap_nocash": -0.561,
    "roce": "inf",
    "roce_nocash": "inf",
    "debt": 0.1136,
    "cash": 0.497,
    "net_debt": -0.3834,
    "ebitda": 0.5349,
-   "nd_ebitda": -0.7167,
+   "nd_ebitda": -0.7168,
    "year": "2025-12",
    "debt_note": null,
    "ccy": "USD",
@@ -19983,16 +21654,23 @@
     "moat": 4.2,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 0.5178,
+    "last": 0.1375,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Health Care",
    "value": {
     "metric": "EBIT/EV",
     "mcap": 16.8121,
     "ev": 16.4287,
     "price_date": "2026-12-11",
-    "yield": 3.2561
+    "yield": 3.2559
    },
    "total": 79.0348
   },
@@ -20008,8 +21686,8 @@
    "ebit": 1.3616,
    "cap": 4.9863,
    "cap_nocash": 4.8662,
-   "roce": 27.3072,
-   "roce_nocash": 27.9811,
+   "roce": 27.3068,
+   "roce_nocash": 27.9808,
    "debt": 0.04,
    "cash": 0.1201,
    "net_debt": -0.0801,
@@ -20018,7 +21696,7 @@
    "year": "2025-12",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 27.9811,
+   "ret": 27.9808,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -20068,9 +21746,16 @@
     "moat": 6.5,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 1.1621,
+    "last": 0.3437,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Industrials",
    "value": {
     "metric": "EBIT/EV",
@@ -20092,9 +21777,9 @@
    "goodwill": 0.9586,
    "ebit": 1.8761,
    "cap": 8.315,
-   "cap_nocash": 5.5771,
-   "roce": 22.5626,
-   "roce_nocash": 33.6386,
+   "cap_nocash": 5.5772,
+   "roce": 22.5628,
+   "roce_nocash": 33.6387,
    "debt": 0.1648,
    "cash": 2.7378,
    "net_debt": -2.573,
@@ -20103,7 +21788,7 @@
    "year": "2025-12",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 33.6386,
+   "ret": 33.6387,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -20176,14 +21861,21 @@
     "moat": 5.6,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 2.0173,
+    "last": 0.5417,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Consumer Discretionary",
    "value": {
     "metric": "EBIT/EV",
     "mcap": 53.2668,
-    "ev": 50.6937,
+    "ev": 50.6938,
     "price_date": "2026-12-11",
     "yield": 3.7008
    },
@@ -20200,10 +21892,10 @@
    "kind": "ROCE",
    "goodwill": 0.0017,
    "ebit": 1.1854,
-   "cap": 1.5698,
-   "cap_nocash": 0.9586,
-   "roce": 75.5143,
-   "roce_nocash": 123.6605,
+   "cap": 1.5699,
+   "cap_nocash": 0.9587,
+   "roce": 75.508,
+   "roce_nocash": 123.6466,
    "debt": 0.08,
    "cash": 0.6112,
    "net_debt": -0.5312,
@@ -20212,7 +21904,7 @@
    "year": "2026-06",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 123.6605,
+   "ret": 123.6466,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -20262,16 +21954,23 @@
     "moat": 4.0,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 1.0729,
+    "last": 0.3205,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
     "mcap": 45.1836,
     "ev": 44.6524,
     "price_date": "2026-12-11",
-    "yield": 2.6548
+    "yield": 2.6547
    },
    "total": 78.2887
   },
@@ -20370,9 +22069,16 @@
     "moat": 5.6,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 2.6399,
+    "last": 0.308,
+    "period": "2026-07-31",
+    "src": "yahoo"
+   },
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
@@ -20394,19 +22100,19 @@
    "kind": "ROCE",
    "goodwill": 0.7919,
    "ebit": 1.3234,
-   "cap": 0.3635,
-   "cap_nocash": 0.1459,
-   "roce": 364.1007,
-   "roce_nocash": 907.2713,
+   "cap": 0.3634,
+   "cap_nocash": 0.1458,
+   "roce": 364.1717,
+   "roce_nocash": 907.6818,
    "debt": 5.2779,
    "cash": 0.2176,
    "net_debt": 5.0603,
    "ebitda": 1.3234,
-   "nd_ebitda": 3.8238,
+   "nd_ebitda": 3.8237,
    "year": "2026-09",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 907.2713,
+   "ret": 907.6818,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -20474,21 +22180,28 @@
    ],
    "scores": {
     "roce": 10.0,
-    "debt": 0.2539,
+    "debt": 0.254,
     "mgmt": 6.4,
     "moat": 9.5,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 0.835,
+    "last": 0.175,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
     "mcap": 13.3505,
     "ev": 18.4108,
     "price_date": "2026-12-11",
-    "yield": 7.188
+    "yield": 7.1882
    },
    "total": 78.2309,
    "total_strict": 76.4309
@@ -20505,17 +22218,17 @@
    "ebit": 1.7041,
    "cap": 0.1169,
    "cap_nocash": -0.3948,
-   "roce": 1458.1419,
+   "roce": 1457.7417,
    "roce_nocash": "inf",
    "debt": 6.3098,
    "cash": 0.5117,
-   "net_debt": 5.7982,
+   "net_debt": 5.7981,
    "ebitda": 1.7041,
    "nd_ebitda": 3.4024,
    "year": "2025-12",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 1458.1419,
+   "ret": 1457.7417,
    "basis": "plain: capital without cash <= 0",
    "mgmt_cells": [
     [
@@ -20560,14 +22273,21 @@
    ],
    "scores": {
     "roce": 10.0,
-    "debt": 0.5707,
+    "debt": 0.5706,
     "mgmt": 6.8,
     "moat": 9.0,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 1.3837,
+    "last": 0.351,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Financials",
    "value": {
     "metric": "EBIT/EV",
@@ -20576,7 +22296,7 @@
     "price_date": "2026-12-11",
     "yield": 3.2969
    },
-   "total": 77.556
+   "total": 77.5559
   },
   {
    "ticker": "LIN",
@@ -20650,9 +22370,16 @@
     "moat": 9.0,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 7.007,
+    "last": 1.692,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Materials",
    "value": {
     "metric": "EBIT/EV",
@@ -20735,9 +22462,16 @@
     "moat": 6.6,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 0.0
    },
    "signals": [],
+   "profit": {
+    "ltm": -3.862,
+    "last": 2.429,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Health Care",
    "value": {
     "metric": "EBIT/EV",
@@ -20820,7 +22554,8 @@
     "moat": 8.5,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [
     {
@@ -20828,6 +22563,12 @@
      "text": "moat graded 8.5, but ROCE under 15% in 3 of 4 years"
     }
    ],
+   "profit": {
+    "ltm": 10.368,
+    "last": 1.291,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Industrials",
    "value": {
     "metric": "EBIT/EV",
@@ -20910,7 +22651,8 @@
     "moat": 5.2,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [
     {
@@ -20918,6 +22660,12 @@
      "text": "new CEO: Dr. Anil S. Chakravarthy (graded with Mr. Shantanu Narayen)"
     }
    ],
+   "profit": {
+    "ltm": 7.284,
+    "last": 1.827,
+    "period": "2026-08-31",
+    "src": "yahoo"
+   },
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
@@ -21002,9 +22750,16 @@
     "moat": 7.9,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 22.169,
+    "last": 5.294,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Financials",
    "value": {
     "metric": "E/P",
@@ -21087,9 +22842,16 @@
     "moat": 6.1,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 7.113,
+    "last": 2.425,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
@@ -21166,9 +22928,16 @@
     "moat": 3.2,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 1.984,
+    "last": 0.468,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Financials",
    "value": {
     "metric": "E/P",
@@ -21251,9 +23020,16 @@
     "moat": 5.1,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 4.8174,
+    "last": 1.9487,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Health Care",
    "value": {
     "metric": "EBIT/EV",
@@ -21336,9 +23112,16 @@
     "moat": 4.6,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 1.4182,
+    "last": 0.4016,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Industrials",
    "value": {
     "metric": "EBIT/EV",
@@ -21421,9 +23204,16 @@
     "moat": 8.4,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 2.6761,
+    "last": 0.821,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Materials",
    "value": {
     "metric": "EBIT/EV",
@@ -21506,9 +23296,16 @@
     "moat": 8.5,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 8.403,
+    "last": 2.583,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Industrials",
    "value": {
     "metric": "EBIT/EV",
@@ -21614,9 +23411,16 @@
     "moat": 7.9,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 10.896,
+    "last": 3.048,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Consumer Staples",
    "value": {
     "metric": "EBIT/EV",
@@ -21700,9 +23504,16 @@
     "moat": 7.9,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 10.709,
+    "last": 3.313,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Consumer Staples",
    "value": {
     "metric": "EBIT/EV",
@@ -21808,9 +23619,16 @@
     "moat": 3.7,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 84.969,
+    "last": 37.701,
+    "period": "2026-08-31",
+    "src": "yahoo"
+   },
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
@@ -21894,9 +23712,16 @@
     "moat": 9.0,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 18.92,
+    "last": 4.76,
+    "period": "2026-08-31",
+    "src": "yahoo"
+   },
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
@@ -21979,9 +23804,16 @@
     "moat": 7.7,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 11.171,
+    "last": 2.189,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
@@ -22064,9 +23896,16 @@
     "moat": 7.6,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 2.0827,
+    "last": 0.5513,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Materials",
    "value": {
     "metric": "EBIT/EV",
@@ -22149,9 +23988,16 @@
     "moat": 5.1,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 2.453,
+    "last": 5.065,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Health Care",
    "value": {
     "metric": "EBIT/EV",
@@ -22257,9 +24103,16 @@
     "moat": 7.7,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 7.072,
+    "last": 1.721,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Health Care",
    "value": {
     "metric": "EBIT/EV",
@@ -22343,9 +24196,16 @@
     "moat": 5.0,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 20.878,
+    "last": 6.366,
+    "period": "2026-07-31",
+    "src": "yahoo"
+   },
    "sector": "Consumer Staples",
    "value": {
     "metric": "EBIT/EV",
@@ -22428,9 +24288,16 @@
     "moat": 3.7,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 19.422,
+    "last": 8.101,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
@@ -22500,9 +24367,16 @@
     "moat": 8.5,
     "debt_by_hand": true,
     "roce_by_hand": true,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 2.9572,
+    "last": 0.5228,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Health Care",
    "total": 70.05
   },
@@ -22601,9 +24475,16 @@
     "moat": 6.6,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 9.391,
+    "last": 3.864,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Health Care",
    "value": {
     "metric": "EBIT/EV",
@@ -22687,9 +24568,16 @@
     "moat": 7.1,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 9.899,
+    "last": 2.612,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Communication Services",
    "value": {
     "metric": "EBIT/EV",
@@ -22772,9 +24660,16 @@
     "moat": 7.1,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 8.995,
+    "last": 2.486,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Consumer Discretionary",
    "value": {
     "metric": "EBIT/EV",
@@ -22857,9 +24752,16 @@
     "moat": 6.2,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 14.339,
+    "last": 3.713,
+    "period": "2026-10-31",
+    "src": "yahoo"
+   },
    "sector": "Consumer Discretionary",
    "value": {
     "metric": "EBIT/EV",
@@ -22948,9 +24850,16 @@
     "moat": 7.3,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 11.637,
+    "last": 4.775,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Utilities",
    "value": {
     "metric": "EBITDA/EV",
@@ -23039,9 +24948,16 @@
     "moat": 7.3,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 4.993,
+    "last": 2.046,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Utilities",
    "value": {
     "metric": "EBITDA/EV",
@@ -23118,9 +25034,16 @@
     "moat": 6.5,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 77.084,
+    "last": 22.112,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Financials",
    "value": {
     "metric": "E/P",
@@ -23203,7 +25126,8 @@
     "moat": 9.0,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [
     {
@@ -23211,6 +25135,12 @@
      "text": "moat graded 9.0, but ROCE under 15% in 3 of 4 years"
     }
    ],
+   "profit": {
+    "ltm": 9.103,
+    "last": 2.288,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Industrials",
    "value": {
     "metric": "EBIT/EV",
@@ -23299,9 +25229,16 @@
     "moat": 7.3,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 3.356,
+    "last": 1.187,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Utilities",
    "value": {
     "metric": "EBITDA/EV",
@@ -23407,9 +25344,16 @@
     "moat": 4.2,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 15.884,
+    "last": 4.11,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Health Care",
    "value": {
     "metric": "EBIT/EV",
@@ -23495,9 +25439,16 @@
     "moat": 5.0,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 22.972,
+    "last": 5.951,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Financials",
    "value": {
     "metric": "E/P",
@@ -23581,9 +25532,16 @@
     "moat": 4.7,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 16.42,
+    "last": 5.198,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Communication Services",
    "value": {
     "metric": "EBIT/EV",
@@ -23668,9 +25626,16 @@
     "moat": 6.5,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 32.238,
+    "last": 6.933,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Financials",
    "value": {
     "metric": "E/P",
@@ -23753,9 +25718,16 @@
     "moat": 5.1,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 10.342,
+    "last": 4.218,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Health Care",
    "value": {
     "metric": "EBIT/EV",
@@ -23838,9 +25810,16 @@
     "moat": 7.2,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 0.455,
+    "last": 0.482,
+    "period": "2026-10-31",
+    "src": "yahoo"
+   },
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
@@ -23929,9 +25908,16 @@
     "moat": 7.3,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 5.391,
+    "last": 1.565,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Utilities",
    "value": {
     "metric": "EBITDA/EV",
@@ -24014,9 +26000,16 @@
     "moat": 7.8,
     "debt_by_hand": true,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 0.0
    },
    "signals": [],
+   "profit": {
+    "ltm": -2.76,
+    "last": 4.404,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Communication Services",
    "value": {
     "metric": "EBIT/EV",
@@ -24100,9 +26093,16 @@
     "moat": 7.1,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 1.9002,
+    "last": 0.3669,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Real Estate",
    "value": {
     "metric": "EBITDA/EV",
@@ -24125,8 +26125,8 @@
    "ebit": -0.099,
    "cap": 5.4025,
    "cap_nocash": 0.1724,
-   "roce": -1.8319,
-   "roce_nocash": -57.4157,
+   "roce": -1.8325,
+   "roce_nocash": -57.4246,
    "debt": 0.8201,
    "cash": 5.2301,
    "net_debt": -4.41,
@@ -24135,7 +26135,7 @@
    "year": "2026-01",
    "debt_note": null,
    "ccy": "USD",
-   "ret": -57.4157,
+   "ret": -57.4246,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -24185,14 +26185,21 @@
     "moat": 7.2,
     "debt_by_hand": true,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 0.1173,
+    "last": 0.0053,
+    "period": "2026-07-31",
+    "src": "yahoo"
+   },
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
     "mcap": 239.4076,
-    "ev": 234.9975,
+    "ev": 234.9976,
     "price_date": "2026-12-11",
     "yield": -0.0421
    },
@@ -24271,9 +26278,16 @@
     "moat": 8.5,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 3.3135,
+    "last": 0.7658,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Real Estate",
    "value": {
     "metric": "EBITDA/EV",
@@ -24356,9 +26370,16 @@
     "moat": 3.2,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 3.218,
+    "last": 0.787,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Consumer Discretionary",
    "value": {
     "metric": "EBIT/EV",
@@ -24377,7 +26398,7 @@
     "Online bank popular with the young, but many competitors"
    ],
    "kind": "ROE",
-   "ret": 4.5886,
+   "ret": 4.5884,
    "debt": 1.9346,
    "cash": 0,
    "net_debt": 1.9346,
@@ -24436,24 +26457,31 @@
     ]
    ],
    "scores": {
-    "roce": 0.6264,
+    "roce": 0.6263,
     "debt": 9.9873,
     "mgmt": 7.0,
     "moat": 3.7,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 0.7379,
+    "last": 0.241,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Financials",
    "value": {
     "metric": "E/P",
     "mcap": 16.768,
     "ev": 18.7026,
     "price_date": "2026-12-11",
-    "yield": 2.8705
+    "yield": 2.8703
    },
-   "total": 40.6232
+   "total": 40.6231
   },
   {
    "ticker": "EQIX",
@@ -24528,9 +26556,16 @@
     "moat": 9.1,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 1.648,
+    "last": 0.489,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Real Estate",
    "value": {
     "metric": "EBITDA/EV",
@@ -24615,9 +26650,16 @@
     "moat": 4.4,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 19.332,
+    "last": 5.245,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Financials",
    "value": {
     "metric": "E/P",
@@ -24640,17 +26682,17 @@
    "ebit": 0.244,
    "cap": 3.0476,
    "cap_nocash": 1.8957,
-   "roce": 8.0077,
-   "roce_nocash": 12.8737,
+   "roce": 8.0063,
+   "roce_nocash": 12.8712,
    "debt": 0.1615,
    "cash": 1.1519,
    "net_debt": -0.9904,
    "ebitda": 0.244,
-   "nd_ebitda": -4.0583,
+   "nd_ebitda": -4.059,
    "year": "2025-12",
    "debt_note": null,
    "ccy": "USD",
-   "ret": 12.8737,
+   "ret": 12.8712,
    "basis": "without cash",
    "mgmt_cells": [
     [
@@ -24694,24 +26736,31 @@
     ]
    ],
    "scores": {
-    "roce": 0.2073,
+    "roce": 0.2069,
     "debt": 9.9999,
     "mgmt": 5.0,
     "moat": 4.2,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 0.3562,
+    "last": 0.1203,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
     "mcap": 14.5723,
     "ev": 13.5819,
     "price_date": "2026-12-11",
-    "yield": 1.7968
+    "yield": 1.7965
    },
-   "total": 37.9255
+   "total": 37.924
   },
   {
    "ticker": "PLD",
@@ -24724,7 +26773,7 @@
    "goodwill": 0.5884,
    "ebit": 4.7416,
    "cap": 95.4548,
-   "cap_nocash": 94.3091,
+   "cap_nocash": 94.3092,
    "roce": 4.9674,
    "roce_nocash": 5.0277,
    "debt": 35.6805,
@@ -24781,14 +26830,21 @@
    ],
    "scores": {
     "roce": 0.0003,
-    "debt": 2.6027,
+    "debt": 2.6028,
     "mgmt": 6.0,
     "moat": 5.9,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 4.2611,
+    "last": 0.8171,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Real Estate",
    "value": {
     "metric": "EBITDA/EV",
@@ -24797,7 +26853,7 @@
     "price_date": "2026-12-11",
     "yield": null
    },
-   "total": 33.5551
+   "total": 33.5553
   },
   {
    "ticker": "FCX",
@@ -24871,9 +26927,16 @@
     "moat": 3.2,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 3.445,
+    "last": 1.174,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Materials",
    "value": {
     "metric": "EBIT/EV",
@@ -24956,9 +27019,16 @@
     "moat": 3.2,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 40.622,
+    "last": 15.413,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Energy",
    "value": {
     "metric": "EBIT/EV",
@@ -25041,9 +27111,16 @@
     "moat": 3.2,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 26.976,
+    "last": 9.924,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Energy",
    "value": {
     "metric": "EBIT/EV",
@@ -25127,9 +27204,16 @@
     "moat": 3.6,
     "debt_by_hand": true,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 0.0
    },
    "signals": [],
+   "profit": {
+    "ltm": -120.897,
+    "last": -23.291,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
@@ -25212,9 +27296,16 @@
     "moat": 2.5,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 0.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 0.1245,
+    "last": -0.0375,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
@@ -25297,9 +27388,16 @@
     "moat": 1.9,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 0.0
    },
    "signals": [],
+   "profit": {
+    "ltm": -12.032,
+    "last": 3.32,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
@@ -25384,16 +27482,23 @@
     "moat": 10.0,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 13.4743,
+    "last": 4.9604,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 467.7298,
-    "ev": 458.7988,
+    "mcap": 467.8811,
+    "ev": 458.9501,
     "price_date": "2026-12-11",
-    "yield": 2.5119
+    "yield": 2.511
    },
    "total": 92.4419
   },
@@ -25469,9 +27574,16 @@
     "moat": 9.0,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 3.038,
+    "last": null,
+    "period": null,
+    "src": "yahoo"
+   },
    "sector": "Industrials",
    "value": {
     "metric": "EBIT/EV",
@@ -25554,9 +27666,16 @@
     "moat": 9.0,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 8.04,
+    "last": 2.249,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
@@ -25639,9 +27758,16 @@
     "moat": 9.0,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 3.882,
+    "last": null,
+    "period": null,
+    "src": "yahoo"
+   },
    "sector": "Industrials",
    "value": {
     "metric": "EBIT/EV",
@@ -25724,16 +27850,23 @@
     "moat": 8.5,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 5.009,
+    "last": 1.181,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Industrials",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 142.6444,
-    "ev": 145.1134,
+    "mcap": 142.5707,
+    "ev": 145.0397,
     "price_date": "2026-12-11",
-    "yield": 4.3449
+    "yield": 4.3471
    },
    "total": 83.9719
   },
@@ -25809,9 +27942,16 @@
     "moat": 7.1,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 12.341,
+    "last": null,
+    "period": null,
+    "src": "yahoo"
+   },
    "sector": "Health Care",
    "value": {
     "metric": "EBIT/EV",
@@ -25920,9 +28060,16 @@
     "moat": 6.5,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 11.733,
+    "last": 2.784,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Financials",
    "value": {
     "metric": "E/P",
@@ -26006,9 +28153,16 @@
     "moat": 8.5,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 8.488,
+    "last": 2.161,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Industrials",
    "value": {
     "metric": "EBIT/EV",
@@ -26091,9 +28245,16 @@
     "moat": 8.5,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 4.738,
+    "last": null,
+    "period": null,
+    "src": "yahoo"
+   },
    "sector": "Industrials",
    "value": {
     "metric": "EBIT/EV",
@@ -26176,9 +28337,16 @@
     "moat": 9.0,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 3.5179,
+    "last": null,
+    "period": null,
+    "src": "yahoo"
+   },
    "sector": "Materials",
    "value": {
     "metric": "EBIT/EV",
@@ -26285,9 +28453,16 @@
     "moat": 6.5,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 11.599,
+    "last": 3.015,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Financials",
    "value": {
     "metric": "E/P",
@@ -26394,16 +28569,23 @@
     "moat": 6.6,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 10.031,
+    "last": 1.202,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Health Care",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 288.0541,
-    "ev": 311.8971,
+    "mcap": 287.9049,
+    "ev": 311.7479,
     "price_date": "2026-12-11",
-    "yield": 5.6095
+    "yield": 5.6122
    },
    "total": 78.2226,
    "total_strict": 76.4226
@@ -26480,9 +28662,16 @@
     "moat": 9.0,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 0.954,
+    "last": null,
+    "period": null,
+    "src": "yahoo"
+   },
    "sector": "Materials",
    "value": {
     "metric": "EBIT/EV",
@@ -26566,9 +28755,16 @@
     "moat": 6.5,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 16.241,
+    "last": 3.518,
+    "period": "2026-06-30",
+    "src": "yahoo"
+   },
    "sector": "Financials",
    "value": {
     "metric": "E/P",
@@ -26651,9 +28847,16 @@
     "moat": 6.4,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 113.177,
+    "last": 16.74,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Health Care",
    "value": {
     "metric": "EBIT/EV",
@@ -26759,16 +28962,23 @@
     "moat": 6.6,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 11.03,
+    "last": 3.117,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Health Care",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 288.1944,
-    "ev": 311.6244,
+    "mcap": 288.1274,
+    "ev": 311.5574,
     "price_date": "2026-12-11",
-    "yield": 4.4977
+    "yield": 4.4987
    },
    "total": 76.2987,
    "total_strict": 74.4987
@@ -26846,9 +29056,16 @@
     "moat": 6.0,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 11.662,
+    "last": 3.307,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Financials",
    "value": {
     "metric": "E/P",
@@ -26937,9 +29154,16 @@
     "moat": 7.3,
     "debt_by_hand": true,
     "roce_by_hand": true,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 6.7941,
+    "last": 1.4798,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Utilities",
    "value": {
     "metric": "EBITDA/EV",
@@ -27022,16 +29246,23 @@
     "moat": 7.1,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 9.273,
+    "last": null,
+    "period": null,
+    "src": "yahoo"
+   },
    "sector": "Consumer Staples",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 131.438,
-    "ev": 154.023,
+    "mcap": 131.4271,
+    "ev": 154.0121,
     "price_date": "2026-12-11",
-    "yield": 6.3568
+    "yield": 6.3573
    },
    "total": 71.7192
   },
@@ -27107,9 +29338,16 @@
     "moat": 7.1,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 7.44,
+    "last": null,
+    "period": null,
+    "src": "yahoo"
+   },
    "sector": "Consumer Staples",
    "value": {
     "metric": "EBIT/EV",
@@ -27193,16 +29431,23 @@
     "moat": 6.5,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 27.755,
+    "last": 7.345,
+    "period": "2026-03-31",
+    "src": "yahoo"
+   },
    "sector": "Financials",
    "value": {
     "metric": "E/P",
-    "mcap": 268.6635,
-    "ev": 524.8025,
+    "mcap": 268.6011,
+    "ev": 524.7401,
     "price_date": "2026-12-11",
-    "yield": 8.2948
+    "yield": 8.2967
    },
    "total": 65.797
   },
@@ -27279,16 +29524,23 @@
     "moat": 7.1,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 9.73,
+    "last": 2.69,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Financials",
    "value": {
     "metric": "E/P",
-    "mcap": 131.0215,
-    "ev": 467.0635,
+    "mcap": 130.9536,
+    "ev": 466.9956,
     "price_date": "2026-12-11",
-    "yield": 5.928
+    "yield": 5.9311
    },
    "total": 57.5133
   },
@@ -27364,16 +29616,23 @@
     "moat": 3.2,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 22.417,
+    "last": 8.263,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Energy",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 179.46,
-    "ev": 212.367,
+    "mcap": 179.41,
+    "ev": 212.317,
     "price_date": "2026-12-11",
-    "yield": 11.7754
+    "yield": 11.7781
    },
    "total": 38.4242
   },
@@ -27449,9 +29708,16 @@
     "moat": 3.2,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 32.707,
+    "last": 12.057,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Energy",
    "value": {
     "metric": "EBIT/EV",
@@ -27537,14 +29803,21 @@
     "moat": 9.0,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 1069.06,
+    "last": 278.557,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Financials",
    "value": {
     "metric": "E/P",
-    "mcap": 7671.8597,
-    "ev": 6084.0107,
+    "mcap": 7671.8398,
+    "ev": 6083.9908,
     "price_date": "2026-12-11",
     "yield": 13.9885
    },
@@ -27645,16 +29918,23 @@
     "moat": 8.3,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 2527.5715,
+    "last": 763.0644,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 56837.1123,
-    "ev": 54773.6269,
+    "mcap": 56838.8312,
+    "ev": 54775.3458,
     "price_date": "2026-12-11",
-    "yield": 3.75
+    "yield": 3.7499
    },
    "total": 85.301,
    "total_strict": 82.901
@@ -27731,9 +30011,16 @@
     "moat": 6.8,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 503.554,
+    "last": 156.11,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Materials",
    "value": {
     "metric": "EBIT/EV",
@@ -27816,16 +30103,23 @@
     "moat": 9.1,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 235.508,
+    "last": 56.022,
+    "period": "2026-06-30",
+    "src": "yahoo"
+   },
    "sector": "Communication Services",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 2665.8812,
-    "ev": 2645.5272,
+    "mcap": 2665.5686,
+    "ev": 2645.2146,
     "price_date": "2026-12-11",
-    "yield": 10.9885
+    "yield": 10.9898
    },
    "total": 76.8357,
    "country_risk": {
@@ -27906,9 +30200,16 @@
     "moat": 6.4,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 188904.587,
+    "last": 39534.392,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
@@ -27991,9 +30292,16 @@
     "moat": 4.7,
     "debt_by_hand": false,
     "roce_by_hand": false,
-    "politics": null
+    "politics": null,
+    "profit": 10.0
    },
    "signals": [],
+   "profit": {
+    "ltm": 212870.846,
+    "last": 75208.134,
+    "period": "2026-09-30",
+    "src": "yahoo"
+   },
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",

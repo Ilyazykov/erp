@@ -167,6 +167,54 @@ def yahoo(ticker: str) -> dict | None:
     return {"end": dates[-1], **by[dates[-1]], "hist": hist, "currency": ccy}
 
 
+def profit_smartlab(ticker: str) -> dict | None:
+    """The S&P 500's earnings rule's numbers from smart-lab's quarterly IFRS table: the last twelve months' net
+    income (its LTM column) and the last period's (a quarter, or a half year where the company reports twice a
+    year: Mother & Child, EMC), bn RUB. As reported: the one-off items stay in, as in the S&P's GAAP rule."""
+    html = fetch(f"https://smart-lab.ru/q/{ticker}/f/q/MSFO/")
+    head = re.search(r'<tr class="header_row">(.*?)</tr>', html, re.S)
+    m = re.search(r'<tr[^>]*field="net_income"[^>]*>(.*?)</tr>', html, re.S)
+    if not head or not m:
+        return None
+    cols = [re.sub(r"<[^>]+>", "", c).strip() for c in re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", head.group(1), re.S)]
+    cells = re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", m.group(1), re.S)
+    ltm, last, period = None, None, None
+    for c, v in zip(cols[::-1], cells[::-1]):   # lined up from the right, as the annual table
+        if c.startswith("LTM"):
+            ltm = num(v)
+        elif re.fullmatch(r"\d{4}Q\d", c) and last is None and num(v) is not None:
+            last, period = num(v), c
+    if ltm is None and last is None:
+        return None
+    return {"ltm": ltm, "last": last, "period": period, "src": "smart-lab"}
+
+
+def profit_yahoo(ticker: str) -> dict | None:
+    """The same from Yahoo: the trailing twelve months' net income and the last quarter's. A company reporting
+    twice a year (Nestle, Rolls-Royce) has no quarters there: the twelve months alone."""
+    p2 = int(time.time())
+    p1 = p2 - 2 * 365 * 86400
+    data = json.loads(fetch(f"https://query2.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/{ticker}"
+                            f"?symbol={ticker}&type=trailingNetIncome,quarterlyNetIncome&period1={p1}&period2={p2}"))
+    got = {}
+    for s_ in data.get("timeseries", {}).get("result", []):
+        t = s_["meta"]["type"][0]
+        items = [it for it in (s_.get(t) or []) if it and it.get("reportedValue")]
+        if items:
+            got[t] = max(items, key=lambda it: it["asOfDate"])
+    if not got:
+        return None
+    tr, q = got.get("trailingNetIncome"), got.get("quarterlyNetIncome")
+    return {"ltm": tr["reportedValue"]["raw"] / 1e9 if tr else None, "last": q["reportedValue"]["raw"] / 1e9 if q else None,
+            "period": q["asOfDate"] if q else None, "src": "yahoo"}
+
+
+def profit_score(p):   # 10 or 0: the S&P 500's rule -- the last four quarters' sum and the last quarter both above zero
+    if not p or p.get("ltm") is None:
+        return None
+    return 10.0 if p["ltm"] > 0 and (p.get("last") is None or p["last"] > 0) else 0.0
+
+
 _crumb = None
 _opener = None
 
@@ -620,6 +668,24 @@ def main():
         except Exception as e:
             print(f"moex caps: {e} -- the previous run's kept", file=sys.stderr)
             caps_ru = old.get("caps_ru", {})
+    # the S&P 500's earnings rule (a score, weight 0 for now)
+    profit = old.get("profit", {}) if offline else {}
+    if not offline:
+        for t in cfg["ru"]:
+            try:
+                profit[t] = (profit_yahoo(cfg["us"].get(t, {}).get("yahoo", t)) if t in cfg["yahoo_for_ru"]
+                             else profit_smartlab(cfg["ru"][t].get("smartlab", t))) or old.get("profit", {}).get(t)
+            except Exception as e:
+                print(f"profit {t}: {e} -- the previous run's kept", file=sys.stderr)
+                profit[t] = old.get("profit", {}).get(t)
+            time.sleep(0.5)
+        for t in cfg["us"]:
+            try:
+                profit[t] = profit_yahoo(cfg["us"][t].get("yahoo", t)) or old.get("profit", {}).get(t)
+            except Exception as e:
+                print(f"profit {t}: {e} -- the previous run's kept", file=sys.stderr)
+                profit[t] = old.get("profit", {}).get(t)
+            time.sleep(0.3)
     events = old.get("events", {}) if offline else {}
     if not offline:
         since = date.today().fromordinal(date.today().toordinal() - EVENT_DAYS)
@@ -642,7 +708,7 @@ def main():
                 print(f"smart-lab news {t}: {e}", file=sys.stderr)
             time.sleep(0.5)
     fx = {}
-    out = {"updated": date.today().isoformat(), "weights": cfg["weights"], "weights_without_politics": cfg["weights_without_politics"], "raw": raw, "people": people, "cbr": cbr, "events": events, "prices": prices, "caps_ru": caps_ru}
+    out = {"updated": date.today().isoformat(), "weights": cfg["weights"], "weights_without_politics": cfg["weights_without_politics"], "raw": raw, "people": people, "cbr": cbr, "events": events, "prices": prices, "caps_ru": caps_ru, "profit": profit}
     for market in ("ru", "us"):
         rows = []
         for t, c in cfg[market].items():
@@ -753,6 +819,10 @@ def main():
                 # a hand-set capital ratio over half a year old: time to take the bank's latest report
                 row["signals"].append({"kind": "data", "text": f"capital adequacy as of {row['capital']['date']}: over 6 months old, update quality_inputs.json"})
             row["scores"]["politics"] = s_pol
+            s_profit = profit_score(profit.get(t))
+            row["scores"]["profit"] = s_profit
+            if profit.get(t):
+                row["profit"] = profit[t]
             if market == "us":   # the GICS sector (the Foreign selection view splits the basket's sector shares)
                 row["sector"] = next((k for k, v in cfg["gics_sector"].items() if t in v), None)
             else:                # the Russian selection view's sectors
@@ -773,7 +843,7 @@ def main():
                 row["value"] = {"metric": metric, "mcap": cap, "ev": cap + nd,
                                 "yield": 100 * earn / base_ if earn is not None and base_ and base_ > 0 else None}
             row["total"] = 10 * (w["roce"] * s_roce + w["debt"] * s_debt + w["mgmt"] * s_mgmt + w["moat"] * s_moat
-                                 + w.get("politics", 0) * (s_pol or 0))
+                                 + w.get("politics", 0) * (s_pol or 0) + w.get("profit", 0) * (s_profit or 0))
             cr = next((dict(v, country=k) for k, v in cfg["country_risk"].items() if not k.startswith("_") and t in v["tickers"]), None)
             if cr:
                 # a country where the owner's rights themselves are at risk (China): points off the total, not a score

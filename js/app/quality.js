@@ -22,9 +22,11 @@ const qM = (r, d, m) => {
   const scores = strict ? { ...r.scores, mgmt: r.mgmt_strict } : r.scores;
   const w = d && m ? qW(d, m) : null;
   // a country risk (China) is points off the total, kept when the switches recount it
-  const total = w ? 10 * ['roce', 'debt', 'mgmt', 'moat', 'politics'].reduce((t, k) => t + (w[k] || 0) * (scores[k] || 0), 0) - (r.country_risk ? r.country_risk.points : 0) : r.total;
+  const total = w ? 10 * ['roce', 'debt', 'mgmt', 'moat', 'politics', 'profit'].reduce((t, k) => t + (w[k] || 0) * (scores[k] || 0), 0) - (r.country_risk ? r.country_risk.points : 0) : r.total;
   return { ...r, total, scores, mgmt_cells: strict ? r.mgmt_cells_strict : r.mgmt_cells };
 };
+// the profit cell's tip: the twelve months' and the last period's net income, bn of the report's currency
+const qProfitTip = r => { const p = r.profit || {}; return `Net income, last 12 months: ${qNum(p.ltm, 2)}; last ${p.period ? 'period (' + p.period + ')' : 'quarter: not reported (twice a year)'}: ${qNum(p.last, 2)} bn ${r.ccy || ''} (${p.src || ''})`; };
 const qKey = (r, x) => `${r.ticker}|${x.kind}|${x.url || x.text}`;
 const qOpen = r => (r.signals || []).filter(x => !qualityReviewed.has(qKey(r, x)));
 
@@ -73,10 +75,13 @@ function qSignals(d, kinds) {
 function qTotal(d) {
   return Q_MARKETS.filter(m => d[m]).map(m => {
     const rowsM = d[m].map(r => qM(r, d, m)).sort((a, b) => b.total - a.total);
-    const w = qW(d, m), p = k => `<br><span class="q-sub">${Math.round(w[k] * 100)}%</span>`;
+    const w = qW(d, m), p = k => `<br><span class="q-sub">${Math.round((w[k] || 0) * 100)}%</span>`;
+    // the S&P 500's earnings rule: the last 4 quarters' net income and the last quarter's above zero (10, else 0)
+    const prof = r => r.scores.profit == null ? '<td class="q-c" title="No quarterly figures">—</td>'
+      : `<td class="q-c ${qScoreClass(r.scores.profit)}" title="${qProfitTip(r)}">${r.scores.profit ? 'yes' : 'no'}</td>`;
     return `<div class="section-title">${qMarket(m)}</div>` + qTable(
-      ['Company', 'ROCE' + p('roce'), 'Debt' + p('debt'), 'Management' + p('mgmt'), 'Moat' + p('moat'), ...(w.politics ? ['Politics' + p('politics')] : []), 'Total'],
-      rowsM.map(r => `<tr>${qName(r).replace('</td>', qOpen(r).length ? ' <span class="q-check" title="' + qOpen(r).map(x => x.text.replace(/"/g, '&quot;')).join('; ') + '">check</span></td>' : '</td>')}${qScore(r.scores.roce)}${qScore(r.scores.debt)}${qScore(r.scores.mgmt)}${qScore(r.scores.moat)}${w.politics ? qScore(r.scores.politics) : ''}<td><b>${Math.round(r.total)}</b></td></tr>`), [24, ...['roce', 'debt', 'mgmt', 'moat', ...(w.politics ? ['politics'] : [])].map(k => 68 * w[k]), 8])
+      ['Company', 'ROCE' + p('roce'), 'Debt' + p('debt'), 'Management' + p('mgmt'), 'Moat' + p('moat'), ...(w.politics ? ['Politics' + p('politics')] : []), '<span title="S&amp;P 500 rule: net income of the last 4 quarters and of the last quarter above zero">Profit</span>' + p('profit'), 'Total'],
+      rowsM.map(r => `<tr>${qName(r).replace('</td>', qOpen(r).length ? ' <span class="q-check" title="' + qOpen(r).map(x => x.text.replace(/"/g, '&quot;')).join('; ') + '">check</span></td>' : '</td>')}${qScore(r.scores.roce)}${qScore(r.scores.debt)}${qScore(r.scores.mgmt)}${qScore(r.scores.moat)}${w.politics ? qScore(r.scores.politics) : ''}${prof(r)}<td><b>${Math.round(r.total)}</b></td></tr>`), [24, ...['roce', 'debt', 'mgmt', 'moat', ...(w.politics ? ['politics'] : [])].map(k => 62 * w[k]), 6, 8])
   }).join('');
 }
 
