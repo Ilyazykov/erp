@@ -56,7 +56,8 @@ document.getElementById('btn_login').addEventListener('click', async () => {
 //   - Sber broker report (HTML, one per month): "Отчет брокера" with a
 //     "Портфель Ценных Бумаг" table
 //   - Revolut brokerage (Invest) statement starts with "Date,Ticker,Type,
-//     Quantity,Price per share,Total Amount,Currency,FX Rate"
+//     Quantity,Price per share,Total Amount,Currency,FX Rate" (its PDF is
+//     read into that CSV, mpRevolutInvestPdfParse)
 //   - Revolut crypto account statement starts with "Symbol,Type,Quantity,
 //     Price,Value,Fees,Date"
 //   - Binance "Export Transaction Records" starts with "User ID,Time,Account,
@@ -1221,6 +1222,85 @@ function mpRevolutPdfParse({ rows }) {
   return { from, to, daysOwned, accounts, metals, problems, funds: funds.filter(f => fundIsin[f.currency]).map(f => ({ ...f, isin: fundIsin[f.currency] })),
     fundClosing: Object.entries(fundClosing).filter(([c, v]) => fundIsin[c] && v !== null).map(([currency, closing]) => ({ currency, isin: fundIsin[currency], closing })) };
 }
+// Revolut's brokerage (Invest) "Account Statement" as a PDF (13.12.2026): per currency, the cash and the positions at
+// the start and the end, and the moves between. Read here into the same statement's CSV (import-revolut-invest) with
+// the cash after each move; loaded only if the moves lead from the starting cash to the ending one. Times are GMT, to
+// the second. A kind of move not known here isn't guessed at: the file isn't loaded.
+function mpIsRevolutInvestPdf(rows) {
+  const lines = rows.map(r => r.cells.map(c => c.s).join(' | '));
+  return lines[0] === 'Account Statement' && lines.some(t => /Revolut Securities/.test(t))
+    && lines.some(t => /^[A-Z]{3} Account summary$/.test(t)) && lines.some(t => /^[A-Z]{3} Transactions$/.test(t));
+}
+function mpRevolutInvestPdfParse({ rows }) {
+  const MON = { Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06', Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12' };
+  const day = s => { const m = /^(\d{1,2}) ([A-Z][a-z]{2}) (\d{4})$/.exec(s || ''); return m && MON[m[2]] ? `${m[3]}-${MON[m[2]]}-${m[1].padStart(2, '0')}` : null; };
+  // "€1,000", "US$0", "-€3.50", "€-3.50"
+  const money = s => { const m = /^(-?)(?:[A-Z]{2,3} ?)?[€$£]?(-?)([\d,]+(?:\.\d+)?)$/.exec(String(s || '').trim()); return m ? (m[1] || m[2] ? -1 : 1) * Number(m[3].replace(/,/g, '')) : null; };
+  const cents = n => Math.round(n * 100) / 100;
+  let from = null, to = null, made = null, ccy = '', part = '';
+  const accounts = new Map(), problems = [];
+  for (const r of rows) {
+    const c = r.cells.map(x => x.s), t = c.join(' | ');
+    const gen = /^Generated on the (.+)$/.exec(t);
+    if (gen) { made = day(gen[1]); continue; }
+    if (t === 'Account Statement') continue;   // a page's top: the moves may go on under it
+    const per = c[c.indexOf('Period') + 1];
+    if (c.includes('Period') && / - /.test(per || '')) { [from, to] = per.split(' - ').map(day); continue; }
+    const head = /^([A-Z]{3}) (Account summary|Portfolio breakdown|Transactions)$/.exec(t);
+    if (head) {
+      ccy = head[1]; part = head[2];
+      if (!accounts.has(ccy)) accounts.set(ccy, { currency: ccy, start: null, end: null, positions: {}, moves: [] });
+      continue;
+    }
+    if (t === 'Glossary') { part = ''; continue; }
+    const acc = accounts.get(ccy);
+    if (part === 'Account summary' && /^Cash value/.test(c[0]) && c.length === 3) { acc.start = money(c[1]); acc.end = money(c[2]); }
+    if (part === 'Portfolio breakdown' && c.length >= 6) {
+      const i = c.findIndex(x => /^[A-Z]{2}[A-Z0-9]{9}\d$/.test(x));
+      if (i > 0) acc.positions[c[0]] = Number(c[i + 1].replace(/,/g, ''));
+    }
+    if (part !== 'Transactions' || c[0] === 'Date') continue;
+    const at = /^(\d{1,2} [A-Z][a-z]{2} \d{4}) (\d{2}:\d{2}:\d{2}) GMT$/.exec(c[0]);
+    const bad = why => problems.push(`${why}: ${t.slice(0, 90)}`);
+    if (!at || !day(at[1])) { bad('a line not read'); continue; }
+    const time = `${day(at[1])}T${at[2]}Z`;
+    const [value, fees, commission] = c.slice(-3).map(money);
+    if (c.length < 5 || [value, fees, commission].some(x => x === null)) { bad('no amounts'); continue; }
+    const deal = /^Trade - (.+)$/.exec(c[2] || '');
+    if (deal) {
+      const qty = Number((c[3] || '').replace(/,/g, '')), price = money(c[4]), side = c[5];
+      if (c.length !== 9 || !(qty > 0) || !(price > 0) || !/^(Buy|Sell)$/.test(side)) { bad('a deal not read'); continue; }
+      // the price is rounded to the cent, the value is what was paid
+      if (Math.abs(qty * price - Math.abs(value)) > qty * 0.005 + Math.abs(fees) + Math.abs(commission) + 0.015) bad("quantity by price isn't the value");
+      acc.moves.push({ time, ticker: c[1], type: `${side} - ${deal[1]}`.toUpperCase(), qty, price, total: Math.abs(value), cash: side === 'Buy' ? -Math.abs(value) : Math.abs(value) });
+      continue;
+    }
+    const type = c[c.length - 4].toUpperCase(), ticker = c.length === 6 ? c[1] : '';
+    if (c.length > 6) { bad('a line not read'); continue; }
+    const cash = type === 'CASH TOP-UP' ? Math.abs(value) : type === 'CASH WITHDRAWAL' ? -Math.abs(value) : type === 'DIVIDEND' && ticker ? value : null;
+    if (cash === null) { bad('a kind of move not known'); continue; }
+    acc.moves.push({ time, ticker, type, qty: null, price: null, total: cash, cash });
+  }
+  if (!from || !to) return { error: 'no period in it' };
+  // a period may run past the day the statement was made
+  if (made && made < to) to = made;
+  for (const a of accounts.values()) {
+    if (a.start === null || a.end === null) { problems.push(`${a.currency}: no cash at the start or the end`); continue; }
+    a.moves.sort((p, q) => (p.time < q.time ? -1 : p.time > q.time ? 1 : 0));
+    let bal = a.start;
+    for (const m of a.moves) { bal = cents(bal + m.cash); m.after = bal; }
+    if (Math.abs(bal - a.end) > 0.005) problems.push(`${a.currency}: the moves lead to ${bal.toFixed(2)} of cash, the statement ends with ${a.end.toFixed(2)}`);
+  }
+  return { from, to, accounts: [...accounts.values()], problems };
+}
+// ...as the statement's CSV, plus "Cash after"
+function mpRevolutInvestCsv(p) {
+  const out = ['Date,Ticker,Type,Quantity,Price per share,Total Amount,Currency,FX Rate,Cash after'];
+  for (const a of p.accounts) for (const m of a.moves) {
+    out.push([m.time, m.ticker, m.type, m.qty ?? '', m.price === null ? '' : `${a.currency} ${m.price}`, `${a.currency} ${m.total}`, a.currency, '', m.after].join(','));
+  }
+  return out.join('\n') + '\n';
+}
 // ...as the report's CSV, as much of it as _shared/revolut_report.ts reads
 function mpRevolutReportCsv(p) {
   const q = v => `"${String(v).replace(/"/g, '""')}"`;
@@ -1818,6 +1898,26 @@ async function mpImportFiles(files) {
         rl.textContent = `${d.name}: Revolut report (PDF), ${p.from} – ${p.to}: ${p.accounts.map(a => `${a.rows.length} ${a.currency}`).join(', ')} transaction(s)`
           + ` (every balance checked), ${p.metals.length} metal purchase(s) -- sent as the report's CSV.`;
         files.push(new File([mpRevolutReportCsv(p)], `revolut_report_${p.from}_${p.to}.csv`, { type: 'text/csv' }));
+      }
+      // Revolut's brokerage (Invest) statement: its CSV, checked against its own cash
+      const revolutInvest = docs.filter(d => mpIsRevolutInvestPdf(d.rows));
+      docs = docs.filter(d => !revolutInvest.includes(d));
+      for (const d of revolutInvest) {
+        const rl = document.createElement('div');
+        listEl.appendChild(rl);
+        const p = mpRevolutInvestPdfParse(d);
+        if (p.error || p.problems.length) { rl.textContent = `${d.name}: Revolut Invest statement (PDF), ${p.error || p.problems.slice(0, 5).join('; ')} -- not loaded.`; continue; }
+        const n = p.accounts.reduce((s, a) => s + a.moves.length, 0);
+        rl.textContent = `${d.name}: Revolut Invest statement (PDF), ${p.from} – ${p.to}: ${n} move(s), the cash checked.`;
+        if (!n) {
+          await sb.from('statement_uploads').insert({ account: 'Revolut', kind: 'revolut_invest', file_name: d.name, period_from: p.from, period_to: p.to });
+          mpImportedSinceRefresh = true;
+          continue;
+        }
+        const f = new File([mpRevolutInvestCsv(p)], `revolut_invest_${p.from}_${p.to}.csv`, { type: 'text/csv' });
+        f.mpQuery = `?from=${p.from}&to=${p.to}`;
+        f.mpPositions = Object.assign({}, ...p.accounts.map(a => a.positions));
+        files.push(f);
       }
       // Cyprus Tax Department's payment receipts: a receipt CSV, one line each
       const cyTax = docs.filter(d => mpIsCyTaxPdf(d.rows));
@@ -3396,6 +3496,10 @@ async function mpImportOneFile(file, statusEl, session) {
         + `${result.cash_rows} cash movements`
         + `${result.removed_snowball_duplicates ? ` (replacing ${result.removed_snowball_duplicates} Snowball rows)` : ''}. `
         + `Revolut Invest now: ${h}; cash ${cash}.`;
+      // the PDF names what's held at its end: the deals loaded so far must add up to it
+      const off = file.mpPositions ? [...new Set([...Object.keys(file.mpPositions), ...Object.keys(result.holdings || {})])]
+        .filter(k => Math.abs((file.mpPositions[k] || 0) - (result.holdings?.[k] || 0)) > 1e-6) : [];
+      if (off.length) statusEl.textContent += ` Not as in the statement: ${off.map(k => `${k} ${file.mpPositions[k] || 0} there`).join(', ')} -- earlier deals are missing.`;
       mpRenderPortfolioPies();
       mpRenderBrokerCurrency();
       mpRenderBrokerAssetClass();

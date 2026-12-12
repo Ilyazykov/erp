@@ -393,9 +393,10 @@ async function mpOpenProductView(productId) {
   const dlg = document.createElement('dialog');
   dlg.style.cssText = 'background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:8px;padding:16px 18px;min-width:320px;max-width:min(92vw,720px)';
   const currencies = [...new Set(rows.map(r => r.currency).filter(Boolean))];
-  // every price in one currency, picked: dollars (first) and the product's own currencies
+  // every price in one currency, picked: dollars or one of the product's own currencies. Opens in
+  // the currency it was paid in; dollars only when it was bought in several (13.12.2026)
   const ccyChoices = ['USD', ...currencies.filter(c => c !== 'USD')];
-  const ccyDefault = 'USD';
+  const ccyDefault = currencies.length === 1 ? currencies[0] : 'USD';
   const usdToggle = `<div style="display:flex;gap:16px;align-items:center"><label>Prices in <select id="mp_prod_ccy" style="${MP_FIELD};width:auto">${ccyChoices.map(c => `<option${c === ccyDefault ? ' selected' : ''}>${c}</option>`).join('')}</select></label>
     <label><input type="checkbox" id="mp_prod_byplace"> by place</label></div>`;
   // USD per unit of each currency on the purchases' days (the last rate on or before a day)
