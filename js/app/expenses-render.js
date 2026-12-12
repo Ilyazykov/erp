@@ -10,13 +10,14 @@ async function mpExpEnsureRows(status) {
     const range = { from: document.getElementById('exp_from').value, to: document.getElementById('exp_to').value };
     // the monthly sums alongside: the chart over time, the whole history at once
     try {
-      // (no table yet -- the migration not in: the chart empty, the rest of the tab as it is)
-      const [cache, totals] = await Promise.all([mpExpLoad(range), mpExpLoadTotals().catch(() => [])]);
+      // (they failed: null, the rest of the tab as it is, the chart asks again -- mpExpRetryTotals)
+      const [cache, totals] = await Promise.all([mpExpLoad(range), mpExpLoadTotals().catch(() => null)]);
       mpExpCache = cache;
       mpExpCache.totals = totals;
     } catch (error) { status.textContent = error.message; return false; }
     mpExpFull = false;
     mpExpLoadRest();
+    if (!mpExpCache.totals) mpExpRetryTotals(mpExpCache);
     // the comparison chart at once, from its own day sums: it waited for the whole history before (26.11.2026)
     mpRenderCumulative().catch(() => { /* the chart shows its own note */ });
   }
@@ -28,6 +29,23 @@ async function mpExpEnsureRows(status) {
     try { mpMergeExpCache(await mpExpLoadFresh(want)); } catch (error) { status.textContent = error.message; return false; }
   }
   return true;
+}
+
+// The monthly sums asked for again after a failure, until they come: while the capital is
+// recomputed the database is slow for minutes and the query times out (12.12.2026: a 500
+// after 42 s, taken for "no sums" -- the chart was empty until the page was reloaded)
+const MP_EXP_TOTALS_RETRY_S = [5, 15, 30, 60, 60, 60, 60, 60, 60, 60, 60, 60];
+async function mpExpRetryTotals(cache) {
+  for (const s of MP_EXP_TOTALS_RETRY_S) {
+    await new Promise(done => setTimeout(done, s * 1000));
+    // the tab re-loaded meanwhile, or the sums came with an upload's re-read
+    if (mpExpCache !== cache || cache.totals) return;
+    const totals = await mpExpLoadTotals().catch(() => null);
+    if (mpExpCache !== cache || cache.totals) return;
+    if (totals) { cache.totals = totals; mpPendingRerender(); return; }
+  }
+  cache.totalsFailed = true;
+  mpPendingRerender();
 }
 
 // The spending in the period: the ring by category and the list, each
@@ -259,7 +277,12 @@ async function mpExpDrawBars(c) {
   const span = document.getElementById('exp_span').value;
   const step = document.getElementById('exp_step').value;
   const bars = document.getElementById('plot_exp_months');
-  const totalsRows = mpExpCache.totals || [];
+  // the sums not here (the query failed): a line instead of an empty chart
+  const totalsRows = mpExpCache.totals;
+  const note = document.getElementById('exp_months_note');
+  note.textContent = totalsRows ? '' : mpExpCache.totalsFailed ? 'Could not load. Reload the page.' : 'The database is busy, retrying…';
+  bars.style.display = totalsRows ? '' : 'none';
+  if (!totalsRows) { bars.mpExpKey = null; return; }
   const barsKey = [today, span, step, ccy, spent.length, totalsRows.length, mpExpCache.incomeDays.length,
     (mpExpCache.loaded || []).length, mpExpFull, periods.length, spreadOn, withExtrapolated,
     document.getElementById('exp_income').value, document.getElementById('exp_grouped').checked].join('|');
