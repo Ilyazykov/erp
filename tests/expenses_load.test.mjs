@@ -1,0 +1,88 @@
+// Checks the Expenses tab's loads (mpExpLoad, mpExpLoadRefs, mpExpLoadFresh):
+// the lookups shared by the history's spans are read once, read anew after a
+// failure, and an edit by hand made while a span is coming isn't undone by it.
+// Run: node tests/expenses_load.test.mjs
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+
+let failed = 0;
+const check = async (name, f) => {
+  try { await f(); console.log('ok  ', name); } catch (e) { failed++; console.log('FAIL', name, '\n', e.message); }
+};
+const pick = (file, names) => {
+  const src = readFileSync(new URL(`../js/app/${file}`, import.meta.url), 'utf8');
+  return names.map(n => {
+    const m = src.match(new RegExp(`^(?:async )?function ${n}\\((?:.*}\\n|[^]*?\\n}\\n)|^const ${n} = .*\\n`, 'm'));
+    if (!m) throw new Error(`${n} not in ${file}`);
+    return m[0];
+  }).join('\n');
+};
+
+const exp = (id, day) => ({ id, day, paid_day: day, paid_at: null, account: 'TBC', description: 'x' + id, amount: 10, currency: 'USD', usd: 10,
+  category: 'Food', counted: true, extrapolated: false, note: null, external_source: 'tbc', external_id: 'e' + id, receipt_split: false });
+const DATA = {
+  expenses: [exp(1, '2026-12-01'), exp(2, '2025-05-05')],
+  fx_history: [{ day: '2020-01-01', usd_per_unit: 1.1 }],
+  places: [{ id: 7, name: 'Spar', url: 'u' }, { id: 8, name: 'Sol', url: 'v' }],
+  bank_transactions: [1, 2].map(i => ({ external_source: 'tbc', external_id: 'e' + i, expense_note: 'note ' + i, place_id: 7, authorized_at: '2026-12-01T10:30:00+00:00', account: 'TBC' })),
+  receipts_active: [{ id: 5, tx_source: 'tbc', tx_external_id: 'e2' }],
+  receipt_lines: [{ receipt_id: 5, line_no: 1 }],
+};
+function setup() {
+  const asked = {}, broken = new Set();
+  const sb = { from: table => {
+    const preds = []; let rng = [0, 999];
+    const q = { select: () => q, order: () => q, not: () => q, or: () => q, eq: () => q,
+      gte: (c, v) => { preds.push(r => r[c] >= v); return q; }, lte: (c, v) => { preds.push(r => r[c] <= v); return q; },
+      range: (a, b) => { rng = [a, b]; return q; },
+      then: (ok, bad) => new Promise(res => setTimeout(() => {
+        asked[table] = (asked[table] || 0) + 1;
+        res(broken.has(table) ? { data: null, error: { message: 'timeout' } }
+          : { data: (DATA[table] || []).filter(r => preds.every(p => p(r))).slice(rng[0], rng[1] + 1).map(r => ({ ...r })), error: null });
+      }, 1)).then(ok, bad) };
+    return q;
+  } };
+  const ctx = vm.createContext({ sb, setTimeout, mpPlaceLabel: p => p.name, mpExpIncomeDays: () => [], MP_RECEIPT_LINE_COLS: '', MP_RECEIPT_LINE_COLS_BASE: '' });
+  vm.runInContext('let mpExpCache = null; const mpExpReloaded = [];\n' + pick('expenses-data.js', ['mpExpPages', 'mpExpLoadRefs', 'mpExpEdited', 'mpExpLoad'])
+    + pick('expenses-edit.js', ['mpExpLoadFresh', 'mpMergeExpCache']) + '\nconst setCache = c => { mpExpCache = c; }; const getCache = () => mpExpCache;'
+    + '\nObject.assign(globalThis, { mpExpLoad, mpExpLoadFresh, mpMergeExpCache, mpExpEdited, setCache, getCache });', ctx);
+  return { ctx, asked, broken };
+}
+const MONTH = { from: '2026-12-01', to: '2026-12-31' }, OLD = { from: '1900-01-01', to: '2026-11-30' };
+const LOOKUPS = ['fx_history', 'life_periods', 'bank_transactions', 'places', 'receipts_active', 'receipt_lines', 'expense_chains', 'income_expectations'];
+
+await check('a later span reads no lookups again, and its rows have them', async () => {
+  const { ctx, asked } = setup();
+  ctx.setCache(await ctx.mpExpLoad(MONTH));
+  const before = LOOKUPS.map(t => asked[t]);
+  assert.ok(before.every(n => n > 0));
+  ctx.mpMergeExpCache(await ctx.mpExpLoadFresh(OLD));
+  assert.deepEqual(LOOKUPS.map(t => asked[t]), before);
+  const r = ctx.getCache().spent.find(x => x.id === 2);
+  assert.equal(r.note, 'note 2'); assert.equal(r.place.name, 'Spar'); assert.equal(r.at, '10:30');
+  assert.equal(ctx.getCache().receiptOf.get('tbc|e2').lines.length, 1);
+});
+await check('edits made while a span is coming stay', async () => {
+  const { ctx } = setup();
+  ctx.setCache(await ctx.mpExpLoad(MONTH));
+  const coming = ctx.mpExpLoadFresh({ from: '1900-01-01', to: '9999-12-31' });
+  ctx.mpExpEdited('noteOf', 'tbc|e1', null);
+  ctx.mpExpEdited('placeOf', 'tbc|e1', { place_id: 8, delivery_place_id: null });
+  ctx.mpExpEdited('timeOf', 'tbc|e1', null);
+  ctx.mpMergeExpCache(await coming);
+  const r = ctx.getCache().spent.find(x => x.id === 1);
+  assert.equal(r.note, null); assert.equal(r.place.name, 'Sol'); assert.equal(r.at, '');
+});
+await check('lookups that failed are asked for again with the next span', async () => {
+  const { ctx, broken } = setup();
+  broken.add('receipts_active');
+  ctx.setCache(await ctx.mpExpLoad(MONTH));
+  assert.equal(ctx.getCache().receiptOf.size, 0);
+  broken.clear();
+  ctx.mpMergeExpCache(await ctx.mpExpLoadFresh(OLD));
+  assert.equal(ctx.getCache().receiptOf.size, 1);
+  assert.equal(ctx.getCache().refs.failed, false);
+});
+console.log(failed ? `${failed} failed` : 'all ok');
+process.exit(failed ? 1 : 0);

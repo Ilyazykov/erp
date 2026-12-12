@@ -102,32 +102,60 @@ const MP_RECEIPT_LINE_COLS_BASE = 'receipt_id, line_no, name_printed, name_en, p
 const MP_RECEIPT_LINE_COLS = `${MP_RECEIPT_LINE_COLS_BASE}, my_qty`;
 const mpExpFolded = new Set();  // groups folded in the list of the expenses tab
 const mpExpOpen = new Set();    // categories open onto their rows -- kept across re-renders
-// range {from, to} (YYYY-MM-DD): only the rows of that period; null: the whole history
-async function mpExpLoad(range) {
-  const within = (b, col) => (range ? b.gte(col, range.from).lte(col, range.to) : b);
-  // four pages at a time: a long history (17 000 expense rows) was read one page after another
-  const page = async (q) => {
-    const out = [];
-    for (let from = 0; ; from += 4000) {
-      const parts = await Promise.all([0, 1, 2, 3].map(i => q().range(from + i * 1000, from + i * 1000 + 999)));
-      let last = false;
-      for (const { data, error } of parts) {
-        if (error) throw new Error(error.message);
-        out.push(...data);
-        if (data.length < 1000) { last = true; break; }
-      }
-      if (last) return out;
+// Every row of a query, four pages at a time: a long history (17 000 expense rows) was read one page after another
+async function mpExpPages(q) {
+  const out = [];
+  for (let from = 0; ; from += 4000) {
+    const parts = await Promise.all([0, 1, 2, 3].map(i => q().range(from + i * 1000, from + i * 1000 + 999)));
+    for (const { data, error } of parts) {
+      if (error) throw new Error(error.message);
+      out.push(...data);
+      if (data.length < 1000) return out;
     }
-  };
-  const [rows, eur, rub] = await Promise.all([
-    page(() => within(sb.from('expenses')
-      .select('id, day, paid_day, paid_at, account, description, amount, currency, usd, category, counted, extrapolated, note, external_source, external_id, receipt_split'), 'day')
-      .order('day').order('id')),
+  }
+}
+// What the rows of any period are read with, the same for all of them: the rates, the notes, the
+// places, the times set by hand, the receipts, the chains. Loaded once with the tab and shared by
+// the history's spans (mpExpCache.refs) -- each span read them anew, most of a load's requests
+// (12.12.2026). An edit by hand goes into them too (mpExpEdited), else a span that comes after it
+// would bring the old value back. failed: a query of them didn't answer -- the next span asks again.
+async function mpExpLoadRefs() {
+  const page = mpExpPages;
+  let failed = false;
+  const none = v => () => { failed = true; return v; };
+  const bank = cols => sb.from('bank_transactions').select(cols);
+  const [eur, rub, { data: periods }, notes, placed, timed, ownAcc, placeList, receiptsList, receiptLineRows, chains, incomeExpect] = await Promise.all([
     // for showing in euros or roubles
     ...['EUR', 'RUB'].map(c => page(() => sb.from('fx_history').select('day, usd_per_unit').eq('currency', c).order('day'))),
+    // where one was, with whom (migration 128); none yet or no table: no bands
+    sb.from('life_periods').select('start_day, end_day, place, company, note').order('start_day'),
+    // the notes, out and in, from the rows themselves (bank_transactions.expense_note):
+    // expenses.note is refresh_expenses' copy, behind a note just written until the next run
+    page(() => bank('external_source, external_id, expense_note').not('expense_note', 'is', null).order('id')).catch(none([])),
+    // where a payment was made (migration 163): no column yet -- no places
+    // and, a delivery, where it was brought to (migration 165): no column yet -- the place alone
+    page(() => bank('external_source, external_id, place_id, delivery_place_id, from:places!place_id(name, url), to:places!delivery_place_id(name, url)').or('place_id.not.is.null,delivery_place_id.not.is.null').order('id'))
+      .catch(() => page(() => bank('external_source, external_id, from:places!place_id(name, url)').not('place_id', 'is', null).order('id')).catch(none([]))),
+    // a time set by hand -- the statement has the day only (migrations 166, 167)
+    page(() => bank('external_source, external_id, authorized_at, authorized_approx').not('authorized_at', 'is', null).order('id')).catch(none([])),
+    // a receipt's own row: its account
+    page(() => bank('external_id, account').eq('external_source', 'receipt_csv').order('id')).catch(none([])),
+    // the places one's rows can be set to (the Place column's picker)
+    page(() => sb.from('places').select('id, name, lat, lng, url, google_id, city, street, house, country').order('name'))
+      .catch(() => page(() => sb.from('places').select('id, name, lat, lng, url, google_id').order('name')).catch(none([]))),
+    // the receipt in force for a row out, with its lines (migration ...179,
+    // design: docs/items-design.md, not tracked in git): none yet or no table
+    // -- the items cell just offers "add items"
+    // bill_total: a shared bill's printed total (migration ...264); read without it while that's not in
+    page(() => sb.from('receipts_active').select('id, tx_source, tx_external_id, source, chain, store_printed, currency, note, receipt_key, purchased_on, bill_total'))
+      .catch(() => page(() => sb.from('receipts_active').select('id, tx_source, tx_external_id, source, chain, store_printed, currency, note, receipt_key, purchased_on')).catch(none([]))),
+    page(() => sb.from('receipt_lines').select(MP_RECEIPT_LINE_COLS).order('line_no'))
+      .catch(() => page(() => sb.from('receipt_lines').select(MP_RECEIPT_LINE_COLS_BASE).order('line_no')).catch(none([]))),
+    // rows that are one move in several steps (migration 160): none yet or no table -- no chains
+    page(() => sb.from('expense_chains').select('external_source, external_id, chain')).catch(none([])),
+    // the income one expects (migration 161): none yet or no table -- the income bars unframed
+    page(() => sb.from('income_expectations').select('category, amount, currency, from_day, to_day')).catch(none([])),
   ]);
-  // where one was, with whom (migration 128); none yet or no table: no bands
-  const { data: periods } = await sb.from('life_periods').select('start_day, end_day, place, company, note').order('start_day');
   const rates = { EUR: eur.map(r => [r.day, Number(r.usd_per_unit)]), RUB: rub.map(r => [r.day, Number(r.usd_per_unit)]) };
   const usdPer = (c, day) => {
     if (c === 'USD') return 1;
@@ -137,6 +165,46 @@ async function mpExpLoad(range) {
     while (lo <= hi) { const mid = (lo + hi) >> 1; if (rs[mid][0] <= day) { rate = rs[mid][1]; lo = mid + 1; } else hi = mid - 1; }
     return rate;
   };
+  const linesByReceipt = new Map();
+  for (const l of receiptLineRows || []) {
+    if (!linesByReceipt.has(l.receipt_id)) linesByReceipt.set(l.receipt_id, []);
+    linesByReceipt.get(l.receipt_id).push(l);
+  }
+  const receiptOf = new Map((receiptsList || []).map(r => [`${r.tx_source}|${r.tx_external_id}`,
+    { id: r.id, source: r.source, chain: r.chain, store: r.store_printed, currency: r.currency, note: r.note, key: r.receipt_key, day: r.purchased_on, billTotal: r.bill_total ?? null, lines: linesByReceipt.get(r.id) || [] }]));
+  const keyed = (rows, v) => new Map(rows.map(r => [`${r.external_source}|${r.external_id}`, v(r)]));
+  return { failed, usdPer, placeList, receiptOf, periods: periods || [], incomeExpect,
+    noteOf: keyed(notes, n => n.expense_note), placeOf: keyed(placed, p => p), timeOf: keyed(timed, t => t),
+    ownAccOf: new Map(ownAcc.map(t => [t.external_id, t.account])), chainOf: keyed(chains, c => c.chain) };
+}
+// A row's note, place, time or account (which: noteOf, placeOf, timeOf, ownAccOf) set by hand,
+// for the spans of the history still to come
+function mpExpEdited(which, key, value) { mpExpCache?.refs?.[which].set(key, value); }
+// range {from, to} (YYYY-MM-DD): only the rows of that period; null: the whole history.
+// shared: gives the lookups the tab has (mpExpLoadRefs); without it they're read anew
+async function mpExpLoad(range, shared) {
+  const page = mpExpPages;
+  const within = (b, col) => (range ? b.gte(col, range.from).lte(col, range.to) : b);
+  const [rows, inc, pairs, unpairedIn, own] = await Promise.all([
+    page(() => within(sb.from('expenses')
+      .select('id, day, paid_day, paid_at, account, description, amount, currency, usd, category, counted, extrapolated, note, external_source, external_id, receipt_split'), 'day')
+      .order('day').order('id')),
+    // income (migration 141): none yet or no table -- no line
+    // page by page: the interest a day (savings, money market funds) runs past 1000 rows
+    // (the timed view of migration ...188; the plain table until it's applied)
+    page(() => within(sb.from('income_timed').select('day, account, usd, category, description, amount, currency, external_source, external_id, clock'), 'day').order('day').order('id'))
+      .catch(() => page(() => sb.from('income').select('day, account, usd, category, description, amount, currency, external_source, external_id').order('day').order('id')).catch(() => [])),
+    // the pairs that net out, and the money in that's no income, no refund, no
+    // pair's leg (kept by refresh_expenses, migration 156): none yet -- the rows out alone
+    page(() => within(sb.from('transfer_pair_timed').select('*'), 'out_day').order('pair_id'))
+      .catch(() => page(() => within(sb.from('transfer_pair_rows').select('*'), 'out_day').order('pair_id')).catch(() => [])),
+    page(() => within(sb.from('unpaired_in_timed').select('*'), 'day').order('external_source').order('external_id'))
+      .catch(() => page(() => sb.from('unpaired_in_rows').select('*').order('external_source').order('external_id')).catch(() => [])),
+    shared ? null : mpExpLoadRefs(),
+  ]);
+  // taken only now, nothing awaited after it: an edit made while the rows were coming is in them
+  const refs = own || shared();
+  const { usdPer, placeList, receiptOf, periods, incomeExpect, noteOf, placeOf, timeOf, ownAccOf, chainOf } = refs;
   const spent = [], skipped = [];
   for (const r of rows) {
     // the time as the statement gives it (stored as UTC, shown as is); none for
@@ -149,33 +217,16 @@ async function mpExpLoad(range) {
       split: !!r.receipt_split };
     (r.counted ? spent : skipped).push(row);
   }
-  // income (migration 141): none yet or no table -- no line
-  // page by page: the interest a day (savings, money market funds) runs past 1000 rows
-  // (the timed view of migration ...188; the plain table until it's applied)
-  const inc = await page(() => within(sb.from('income_timed').select('day, account, usd, category, description, amount, currency, external_source, external_id, clock'), 'day').order('day').order('id'))
-    .catch(() => page(() => sb.from('income').select('day, account, usd, category, description, amount, currency, external_source, external_id').order('day').order('id')).catch(() => []));
-  // the notes, out and in, from the rows themselves (bank_transactions.expense_note):
-  // expenses.note is refresh_expenses' copy, behind a note just written until the next run
-  const notes = await page(() => sb.from('bank_transactions').select('external_source, external_id, expense_note').not('expense_note', 'is', null).order('id')).catch(() => null);
-  const noteOf = new Map((notes || []).map(n => [`${n.external_source}|${n.external_id}`, n.expense_note]));
-  for (const r of [...spent, ...skipped]) r.note = noteOf.get(`${r.src}|${r.xid}`) ?? r.note;
-  for (const r of inc || []) { r.src = r.external_source; r.xid = r.external_id; r.note = noteOf.get(`${r.src}|${r.xid}`) || null; }
-  // where a payment was made (migration 163): no column yet -- no places
-  // and, a delivery, where it was brought to (migration 165): no column yet -- the place alone
-  const placed = await page(() => sb.from('bank_transactions').select('external_source, external_id, place_id, delivery_place_id, from:places!place_id(name, url), to:places!delivery_place_id(name, url)').or('place_id.not.is.null,delivery_place_id.not.is.null').order('id'))
-    .catch(() => page(() => sb.from('bank_transactions').select('external_source, external_id, from:places!place_id(name, url)').not('place_id', 'is', null).order('id')).catch(() => []));
-  const placeOf = new Map((placed || []).map(p => [`${p.external_source}|${p.external_id}`, p]));
-  for (const r of [...spent, ...skipped, ...(inc || [])]) {
+  for (const r of [...spent, ...skipped]) { const k = `${r.src}|${r.xid}`; if (noteOf.has(k)) r.note = noteOf.get(k); }
+  for (const r of inc) { r.src = r.external_source; r.xid = r.external_id; r.note = noteOf.get(`${r.src}|${r.xid}`) || null; }
+  for (const r of [...spent, ...skipped, ...inc]) {
     const p = placeOf.get(`${r.src}|${r.xid}`);
     r.place = p?.from || null;
     r.deliveredTo = p?.to || null;
     r.placeId = p?.place_id ?? null;
     r.deliveredToId = p?.delivery_place_id ?? null;
   }
-  // a time set by hand -- the statement has the day only (migrations 166, 167):
-  // it's the row's time, "~" before it when a guess; none yet -- the statement's
-  const timed = await page(() => sb.from('bank_transactions').select('external_source, external_id, authorized_at, authorized_approx').not('authorized_at', 'is', null).order('id')).catch(() => []);
-  const timeOf = new Map((timed || []).map(t => [`${t.external_source}|${t.external_id}`, t]));
+  // a time set by hand: it's the row's time, "~" before it when a guess; none yet -- the statement's
   for (const r of [...spent, ...skipped]) {
     const t = timeOf.get(`${r.src}|${r.xid}`);
     if (!t) continue;
@@ -186,69 +237,34 @@ async function mpExpLoad(range) {
   }
   // a receipt's own row: its account is its own (unknown or set by hand) -- or the bank's, when a
   // pending hold stands under it (migration ...266); that one isn't changed by hand
-  const ownAcc = await page(() => sb.from('bank_transactions').select('external_id, account').eq('external_source', 'receipt_csv').order('id')).catch(() => []);
-  const ownAccOf = new Map((ownAcc || []).map(t => [t.external_id, t.account]));
   for (const r of [...spent, ...skipped]) {
     if (r.src === 'receipt_csv') r.accountOwn = r.account === (ownAccOf.get(r.xid) ?? '<unknown>');
   }
-  // the places one's rows can be set to (the Place column's picker)
-  const placeList = await page(() => sb.from('places').select('id, name, lat, lng, url, google_id, city, street, house, country').order('name'))
-    .catch(() => page(() => sb.from('places').select('id, name, lat, lng, url, google_id').order('name')).catch(() => []));
-  // the receipt in force for a row out, with its lines (migration ...179,
-  // design: docs/items-design.md, not tracked in git): none yet or no table
-  // -- the items cell just offers "add items"
-  const [receiptsList, receiptLineRows] = await Promise.all([
-    // bill_total: a shared bill's printed total (migration ...264); read without it while that's not in
-    page(() => sb.from('receipts_active').select('id, tx_source, tx_external_id, source, chain, store_printed, currency, note, receipt_key, purchased_on, bill_total'))
-      .catch(() => page(() => sb.from('receipts_active').select('id, tx_source, tx_external_id, source, chain, store_printed, currency, note, receipt_key, purchased_on')).catch(() => [])),
-    page(() => sb.from('receipt_lines').select(MP_RECEIPT_LINE_COLS).order('line_no'))
-      .catch(() => page(() => sb.from('receipt_lines').select(MP_RECEIPT_LINE_COLS_BASE).order('line_no')).catch(() => [])),
-  ]);
-  const linesByReceipt = new Map();
-  for (const l of receiptLineRows || []) {
-    if (!linesByReceipt.has(l.receipt_id)) linesByReceipt.set(l.receipt_id, []);
-    linesByReceipt.get(l.receipt_id).push(l);
-  }
-  const receiptOf = new Map((receiptsList || []).map(r => [`${r.tx_source}|${r.tx_external_id}`,
-    { id: r.id, source: r.source, chain: r.chain, store: r.store_printed, currency: r.currency, note: r.note, key: r.receipt_key, day: r.purchased_on, billTotal: r.bill_total ?? null, lines: linesByReceipt.get(r.id) || [] }]));
   // a place shown by its name, with as much of its address as tells it from another of that name
-  for (const r of [...spent, ...skipped, ...(inc || [])]) {
+  for (const r of [...spent, ...skipped, ...inc]) {
     const from = placeList.find(p => p.id === r.placeId), to = placeList.find(p => p.id === r.deliveredToId);
     if (from) r.place = { name: mpPlaceLabel(from, placeList), url: from.url };
     if (to) r.deliveredTo = { name: mpPlaceLabel(to, placeList), url: to.url };
   }
-  // the pairs that net out, and the money in that's no income, no refund, no
-  // pair's leg (kept by refresh_expenses, migration 156): none yet -- the rows out alone
-  const [pairs, unpairedIn, chains, incomeExpect] = await Promise.all([
-    page(() => within(sb.from('transfer_pair_timed').select('*'), 'out_day').order('pair_id'))
-      .catch(() => page(() => within(sb.from('transfer_pair_rows').select('*'), 'out_day').order('pair_id')).catch(() => [])),
-    page(() => within(sb.from('unpaired_in_timed').select('*'), 'day').order('external_source').order('external_id'))
-      .catch(() => page(() => sb.from('unpaired_in_rows').select('*').order('external_source').order('external_id')).catch(() => [])),
-    // rows that are one move in several steps (migration 160): none yet or no table -- no chains
-    page(() => sb.from('expense_chains').select('external_source, external_id, chain')).catch(() => []),
-    // the income one expects (migration 161): none yet or no table -- the income bars unframed
-    page(() => sb.from('income_expectations').select('category, amount, currency, from_day, to_day')).catch(() => []),
-  ]);
   // the statement's time of the income rows and of the transfer legs (their
   // tables have none): from the bank row, by its day; 00:00 is no time
   // the time of each bank row, from the timed views (migration ...188): none for 00:00
   const clockOf = new Map();
   const putClock = (src, id, clock) => { if (src && id && clock && clock !== '00:00') clockOf.set(`${src}|${id}`, clock); };
-  for (const r of inc || []) putClock(r.external_source, r.external_id, r.clock);
-  for (const p of pairs || []) { putClock(p.out_source, p.out_id, p.out_clock); putClock(p.in_source, p.in_id, p.in_clock); }
-  for (const r of unpairedIn || []) putClock(r.external_source, r.external_id, r.clock);
-  for (const r of inc || []) {
+  for (const r of inc) putClock(r.external_source, r.external_id, r.clock);
+  for (const p of pairs) { putClock(p.out_source, p.out_id, p.out_clock); putClock(p.in_source, p.in_id, p.in_clock); }
+  for (const r of unpairedIn) putClock(r.external_source, r.external_id, r.clock);
+  for (const r of inc) {
     const at = clockOf.get(`${r.src}|${r.xid}`);
     if (at) { r.at = at; r.ts = `${r.day} ${at}`; }
   }
-  for (const r of unpairedIn || []) {
+  for (const r of unpairedIn) {
     r.src = r.external_source; r.xid = r.external_id;
     const at = clockOf.get(`${r.src}|${r.xid}`);
     if (at) { r.at = at; r.ts = `${r.day} ${at}`; }
   }
-  return { spent, skipped, usdPer, placeList, receiptOf, periods: periods || [], incomeDays: mpExpIncomeDays(inc || []), incomeRows: inc || [],
-    pairs, unpairedIn, incomeExpect: incomeExpect || [], clockOf, chainOf: new Map((chains || []).map(c => [`${c.external_source}|${c.external_id}`, c.chain])),
-    range };
+  return { spent, skipped, refs, usdPer, placeList, receiptOf, periods, incomeDays: mpExpIncomeDays(inc), incomeRows: inc,
+    pairs, unpairedIn, incomeExpect, clockOf, chainOf, range };
 }
 // Income over the days it was earned in: each payment over the days since the
 // one before it from the same source (account and kind) -- a salary paid on
@@ -626,6 +642,7 @@ function mpEditTime(src, xid) {
     const { error } = await mpWriteRetry(() => sb.from('bank_transactions').update({ authorized_at: t ? `${r.day}T${t}:00Z` : null, authorized_approx: !!t && approx })
       .eq('external_source', src).eq('external_id', xid), form.querySelector('[data-act=save]'));
     if (error) { alert(error.message); return; }
+    mpExpEdited('timeOf', `${src}|${xid}`, t ? { authorized_at: `${r.day}T${t}:00Z`, authorized_approx: approx } : null);
     rows.forEach(x => { x.at = t || ''; x.handTime = !!t; x.approx = !!t && approx; x.ts = t ? `${x.day}T${t}:00Z` : x.day; });
     form.closest('dialog').close();
     // re-sorted by the new time; the open categories stay open (mpExpOpen)
@@ -825,6 +842,7 @@ function mpEditPlace(src, xid) {
       }
     }
     const byId = id => { const p = list.find(x => x.id === id); return p ? { name: mpPlaceLabel(p, list), url: p.url } : null; };
+    mpExpEdited('placeOf', `${src}|${xid}`, { place_id: from, delivery_place_id: to, from: byId(from), to: byId(to) });
     rows.forEach(x => { x.placeId = from; x.deliveredToId = to; x.place = byId(from); x.deliveredTo = byId(to); });
     form.closest('dialog').close();
     document.querySelectorAll('#expenses .exp-place').forEach(c => {

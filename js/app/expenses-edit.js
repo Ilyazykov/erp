@@ -565,6 +565,7 @@ function mpEditAccount(src, xid) {
     // on it times out -- the refresh takes the account from the bank row anyway (27.11.2026)
     const { error: eErr } = await mpWriteRetry(() => sb.from('expenses').update({ account }).eq('external_source', src).eq('external_id', xid), btn);
     if (eErr && eErr.code !== '57014') { alert(eErr.message); return; }
+    if (src === 'receipt_csv') mpExpEdited('ownAccOf', xid, account);
     rows.forEach(x => { x.account = account; });
     form.closest('dialog').close();
     await mpRenderExpenses();
@@ -725,6 +726,8 @@ document.getElementById('expenses').addEventListener('click', async e => {
   }
   const { error } = await mpWriteRetry(() => sb.from('bank_transactions').update(patch).eq('external_source', src).eq('external_id', xid));
   if (error) { alert(error.message); return; }
+  mpExpEdited('noteOf', `${src}|${xid}`, note);
+  if (found) mpExpEdited('placeOf', `${src}|${xid}`, { ...mpExpCache?.refs?.placeOf.get(`${src}|${xid}`), place_id: patch.place_id, from: { name: found.name, url: found.url } });
   all.forEach(r => { r.note = note; if (found) r.place = { name: found.name, url: found.url }; });
   document.querySelectorAll('#expenses .exp-note, #expenses .exp-place').forEach(c => {
     if (c.dataset.src === src && c.dataset.xid === xid) c.innerHTML = c.classList.contains('exp-place') ? mpPlaceHtml(all[0]?.place, all[0]?.deliveredTo) : mpNoteHtml(note);
@@ -805,7 +808,9 @@ async function mpExpLoadTotals() {
 const mpExpReloaded = [];
 function mpExpLoadFresh(range) {
   const seen = mpExpReloaded.length;
-  return mpExpLoad(range).then(part => {
+  // the lookups the tab has, unless some of them failed to load (then read anew with this span)
+  const cache = mpExpCache;
+  return mpExpLoad(range, !cache || cache.refs.failed ? null : () => cache.refs).then(part => {
     const since = mpExpReloaded.slice(seen);
     if (!since.length) return part;
     const fresh = r => since.some(p => r.day >= p.from && r.day <= p.to);
@@ -831,6 +836,7 @@ function mpMergeExpCache(part) {
   cur.pairs = union(cur.pairs, part.pairs, p => `${p.pair_id}`);
   cur.unpairedIn = union(cur.unpairedIn || [], part.unpairedIn || [], r => `${r.external_source}|${r.external_id}`);
   cur.clockOf = new Map([...(cur.clockOf || []), ...(part.clockOf || [])]);
+  cur.refs = part.refs;
   cur.usdPer = part.usdPer;
   cur.periods = part.periods;
   cur.placeList = part.placeList;
