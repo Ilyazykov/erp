@@ -13,7 +13,7 @@ runners; Supabase's servers it often doesn't). A security's Yahoo symbol from
 its ticker and currency / country (securities): 2330 + TWD -> 2330.TW, RR/ +
 GBP -> RR.L, NOVOB + DKK -> NOVO-B.CO, 700 + HKD -> 0700.HK; the candidates
 are tried in turn. Pence, cents and agorot (London, Johannesburg, Tel Aviv)
-to the unit; each day's close to USD at that day's Yahoo rate.
+to the unit; each day's close to USD at that day's closing rate (closing_rates).
 
 Written: price_history (ticker = the constituent's market ticker, as the map
 names it; source 'yahoo_constituent'), only days that have no price yet.
@@ -131,6 +131,22 @@ def download(symbols: list[str], start: str) -> dict[str, pd.Series]:
     return got
 
 
+def closing_rates(daily: pd.Series, latest: float | None) -> pd.Series:
+    """Yahoo's daily "close" of a currency pair is the rate at that day's start: a day's
+    closing rate is the next day's bar, the last day's the latest hourly one
+    (supabase/functions/_shared/fx_days.js)."""
+    end = daily.shift(-1)
+    if len(end):
+        end.iloc[-1] = latest if latest else daily.iloc[-1]
+    return end
+
+
+def latest_rate(symbol: str) -> float | None:
+    df = yf.Ticker(symbol).history(period="5d", interval="1h")
+    close = df["Close"].dropna() if "Close" in df else []
+    return float(close.iloc[-1]) if len(close) else None
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--from", dest="start", default=None)
@@ -217,6 +233,7 @@ def load(db, todo, start: str, dry_run: bool, refresh: bool = False) -> int:
         # the rates: the currency's USD price per day ("JPYUSD=X")
         ccys = sorted({c for t, c, *_ in todo if t in found and c and c.upper() != "USD"})
         fx = {c: s for c, s in ((c, download([f"{c.upper()}USD=X"], start).get(f"{c.upper()}USD=X")) for c in ccys) if s is not None}
+        fx = {c: closing_rates(s, latest_rate(f"{c.upper()}USD=X")) for c, s in fx.items()}
         print(f"rates: {', '.join(sorted(fx))}; missing: {', '.join(c for c in ccys if c not in fx) or 'none'}")
 
         out = []

@@ -4,7 +4,7 @@
 // up to date and rebuilds every user's capital_daily:
 //   1. fx_history: USD per unit of every currency seen in trades / bank
 //      statements, daily -- RUB from the Bank of Russia (CBR XML_dynamic),
-//      the rest from Yahoo's <CCY>USD=X;
+//      the rest from Yahoo's <CCY>USD=X, at the day's end (_shared/fx_days.js);
 //   2. price_history: the daily close in USD of every ticker ever held --
 //      (not deposits / savings / money-market funds: 1 unit of their currency)
 //      MOEX ISS history (shares / funds; bonds as face x price% + accrued),
@@ -28,6 +28,7 @@
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { fromCron, notFromCron } from '../_shared/cron_auth.ts';
 import { ruFetch } from '../_shared/russian_root_ca.ts';
+import { fxClosingDays } from '../_shared/fx_days.js';
 
 // Price fetching stops here (the function has ~150 s in all).
 const TIME_BUDGET_MS = 100_000;
@@ -98,6 +99,23 @@ async function yahooHistory(symbol: string, from: string): Promise<{ closes: [st
     if (close[i] !== null && close[i] !== undefined) closes.push([iso(new Date(t * 1000)), close[i] * scale]);
   });
   return { closes, currency: currency.toUpperCase() };
+}
+
+// ---- A currency's closing rates from Yahoo: the daily bars, and the latest hourly rate for the last day ----
+async function yahooFxHistory(ccy: string, from: string): Promise<[string, number][]> {
+  const url = `${YAHOO}/${encodeURIComponent(`${ccy}USD=X`)}`;
+  const p1 = Math.floor(Date.parse(`${from}T00:00:00Z`) / 1000);
+  const points = (j: any): [number, number][] => {
+    const r = j?.chart?.result?.[0];
+    const close = r?.indicators?.quote?.[0]?.close ?? [];
+    return (r?.timestamp ?? []).map((t: number, i: number) => [t, close[i]]).filter((x: [number, number]) => x[1] > 0);
+  };
+  const [daily, hourly] = await Promise.all([
+    getJson(`${url}?period1=${p1}&period2=${Math.floor(Date.now() / 1000) + 86400}&interval=1d`),
+    getJson(`${url}?range=5d&interval=1h`),
+  ]);
+  const bars = points(daily);
+  return bars.length ? fxClosingDays(bars, points(hourly).pop() ?? null) as [string, number][] : [];
 }
 
 // ---- Bybit spot daily closes (USDT ~ USD), oldest first ----
@@ -319,10 +337,7 @@ Deno.serve(async (req) => {
         rows = await nbgGelHistory(first?.[0] && addDays(String(first[0].tx_date).slice(0, 10), -7) > from
           ? addDays(String(first[0].tx_date).slice(0, 10), -7) : from);
       }
-      else {
-        const h = await yahooHistory(`${ccy}USD=X`, from);
-        rows = h ? h.closes : [];
-      }
+      else rows = await yahooFxHistory(ccy, from);
       for (let i = 0; i < rows.length; i += 1000) {
         const { error } = await db.from('fx_history').upsert(rows.slice(i, i + 1000).map(([day, v]) => ({ currency: ccy, day, usd_per_unit: v })));
         if (error) throw new Error(error.message);
@@ -429,6 +444,8 @@ Deno.serve(async (req) => {
       lastDay.set(h.ticker, h.hole_from);
       holed.set(h.ticker, h.hole_from);
     }
+    // prices made at rates since corrected (migration ...321): taken again from that day, once
+    const refetch = new Map<string, string>((srcRows ?? []).filter(r => r.refetch_from).map(r => [r.ticker, r.refetch_from]));
     const tried =(t: string) => {
       const a = lastDay.get(t) ?? '', b = String(sources.get(t)?.updated_at ?? '').slice(0, 10);
       return a > b ? a : b;
@@ -475,17 +492,19 @@ Deno.serve(async (req) => {
     report.derived_prices = derived;
 
     const queue = [...since.keys()].filter(t => !dead(t))
-      .sort((a, b) => Number(!held.has(a)) - Number(!held.has(b)) || (backfill.has(a) ? since.get(a)! : lastDay.get(a) ?? '').localeCompare(backfill.has(b) ? since.get(b)! : lastDay.get(b) ?? '') || tried(a).localeCompare(tried(b)));
+      .sort((a, b) => Number(!refetch.has(a)) - Number(!refetch.has(b)) || Number(!held.has(a)) - Number(!held.has(b)) || (backfill.has(a) ? since.get(a)! : lastDay.get(a) ?? '').localeCompare(backfill.has(b) ? since.get(b)! : lastDay.get(b) ?? '') || tried(a).localeCompare(tried(b)));
     // Six tickers at a time (05.11.2026): one by one, a run got through some
     // 40 of ~250 in its budget. More would have Yahoo throttle.
     let next = 0;
     const one = async (ticker: string) => {
       let from = lastDay.has(ticker) && !backfill.has(ticker) ? addDays(lastDay.get(ticker)!, -OVERLAP_DAYS) : addDays(since.get(ticker)!, -7);
-      if (lastDay.get(ticker) === today() && !backfill.has(ticker)) return;
+      const again = refetch.get(ticker);
+      if (again) from = again;
+      if (lastDay.get(ticker) === today() && !backfill.has(ticker) && !again) return;
       // tried already today by an earlier run of the night (the job runs every
       // 10 minutes, migration ...170): one run gets through some 40 tickers
       // (a hole is filled on: a run gets some 270 days of a share, its years take a few)
-      if (String(sources.get(ticker)?.updated_at ?? '').slice(0, 10) === today() && !holed.has(ticker)) return;
+      if (String(sources.get(ticker)?.updated_at ?? '').slice(0, 10) === today() && !holed.has(ticker) && !again) return;
       // a foreign listing under another symbol than the one it has: its closes (another company's, or none)
       // go, and it's fetched from the start on the right one
       const own = mp.get(ticker)?.asset_class === 'us_stock' ? FOREIGN_STOCK_YAHOO[ticker.toUpperCase()] : undefined;
@@ -622,6 +641,8 @@ Deno.serve(async (req) => {
         if (error) throw new Error(error.message);
       }
       done.push(`${ticker}:${rows.length}`);
+      // all of it, not a fetch the run's time cut short
+      if (again && timeLeft() > 5000) await db.from('price_sources').update({ refetch_from: null }).eq('ticker', ticker);
       await db.from('price_sources').update({ updated_at: new Date().toISOString() }).eq('ticker', ticker);
     };
     await Promise.all(Array.from({ length: PARALLEL }, async () => {
