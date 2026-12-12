@@ -762,9 +762,12 @@ async function mpExpLoadRest() {
     for (let k = 1; k <= MP_EXP_MONTH_SPANS; k++) spans.push([iso(monthStart(k)), iso(new Date(monthStart(k - 1) - 86400000))]);
     // the older history, up to the day before the last month span, by spans of three years, the newer first
     let end = new Date(monthStart(MP_EXP_MONTH_SPANS) - 86400000);
+    // everything up to 2019 in one last span: by threes down to 1900 it was 39 empty spans,
+    // 4 000 requests a load, and the database ran slow for minutes (12.12.2026)
     while (end.getUTCFullYear() >= 1900) {
       const y = end.getUTCFullYear();
-      spans.push([`${Math.max(1900, y - 2)}-01-01`, iso(end)]);
+      if (y <= 2019) { spans.push(['1900-01-01', iso(end)]); break; }
+      spans.push([`${y - 2}-01-01`, iso(end)]);
       end = new Date(Date.UTC(y - 3, 11, 31));
     }
     for (const [from, to] of spans) {
