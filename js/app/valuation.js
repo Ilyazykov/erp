@@ -470,8 +470,8 @@ function baseCircleTrace(rBase) {
 // ticker's sector as wide as its BASE weight (so sectors tile the full circle
 // like a normal portfolio donut, and even 1%-base tickers show up as thin
 // slices), all sharing ONE common outer radius (R_BASE) for "at base weight",
-// each drawn R_BASE * (target/base) long: a sector whose target equals its
-// base ends exactly on the common circle, one with target > base protrudes
+// each drawn R_BASE + 4 * (target - base) pp long: a sector whose target equals
+// its base ends exactly on the common circle, one with target > base protrudes
 // past it, target < base falls short. colors: ticker -> colour; labelSize:
 // the tickers' font size. { traces, layout }.
 function twDonut(rows, colors, labelSize) {
@@ -486,7 +486,9 @@ function twDonut(rows, colors, labelSize) {
     cursor += w;
   });
   const R_BASE = 100; // common reference radius shared by every sector
-  const radial = rows.map(r => R_BASE * (r.target / r.base));
+  // the radius by the gap in percentage points, not by target / base: a 0.1% base (a held stock the
+  // month base steps out of) with a green Z would be 50x long and squash every other slice to a dot
+  const radial = rows.map(r => Math.max(5, R_BASE + (r.target - r.base) * 4));
   const maxR = Math.max(R_BASE, ...radial);
   const traces = [
     {
@@ -513,9 +515,10 @@ function twDonut(rows, colors, labelSize) {
     {
       type: 'scatterpolar',
       mode: 'text',
-      r: rows.map(() => maxR * 1.14),
+      // thin slices' names would pile up: under 1% only on hover, under 3% staggered
+      r: rows.map((r, i) => maxR * (r.base < 3 ? 1.12 + (i % 3) * 0.09 : 1.14)),
       theta,
-      text: rows.map(r => r.ticker),
+      text: rows.map(r => (r.base >= 1 ? r.ticker : '')),
       textfont: { color: rows.map(r => colors[r.ticker] || '#8b949e'), size: labelSize },
       showlegend: false,
       hoverinfo: 'skip',
@@ -528,7 +531,7 @@ function twDonut(rows, colors, labelSize) {
     polar: {
       domain: { x: [0.1, 0.9], y: [0.06, 0.94] },
       bgcolor: '#0d1117',
-      radialaxis: { gridcolor: '#1e2830', linecolor: '#1e2830', range: [0, maxR * 1.25], showticklabels: false, ticksuffix: '' },
+      radialaxis: { gridcolor: '#1e2830', linecolor: '#1e2830', range: [0, maxR * 1.35], showticklabels: false, ticksuffix: '' },
       angularaxis: { gridcolor: '#1e2830', linecolor: '#1e2830', showticklabels: false, rotation: 90, direction: 'clockwise' },
     },
     showlegend: true,
