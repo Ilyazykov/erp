@@ -1211,8 +1211,11 @@ function wireTreemap() {
         return { ...all[method], all, method };
       };
       // the colour scale is this period's largest change on the map (so a one-day map is not all pale); a share
-      // given for nothing is 100% by definition and would set the scale alone, so it is left out of the scale
-      const changes = tiles.filter(t => !t.isGroup).map(colour).filter(e => e.state === 'known' && e.change != null && !e.gift).map(e => Math.abs(e.change));
+      // given for nothing is 100% by definition and would set the scale alone, so it is left out of the scale;
+      // so is one on under a dollar of capital (CRO: 1 cent at the start, then cashback in CRO = +14 908%)
+      const changes = tiles.filter(t => !t.isGroup).map(colour)
+        .filter(e => e.state === 'known' && e.change != null && !e.gift && !(e.base != null && Math.abs(e.base) < 1))
+        .map(e => Math.abs(e.change));
       const scale = Math.max(...changes, 0.001);
       // human names: Revolut's funds, and the bonds by MOEX's name (cached in the browser) instead of the ISIN
       let bondNames = {};
