@@ -210,7 +210,7 @@ const DEPOSIT_PRODUCTS = new Set(['savings_account', 'term_deposit']);
 // the day it was made is in the description ("POS - SPAR, 29.78 GEL, Oct 30
 // 2026 12:00AM, ...") -- kept as authorized_on, which the capital and the
 // expenses count it from (as sync-openbanking does for Bank of Cyprus).
-const TBC_MADE_RE = /, (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{1,2}) (\d{4}) \d{1,2}:\d{2}[AP]M,/;
+const TBC_MADE_RE = /, (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{1,2}) (\d{4})\s+\d{1,2}:\d{2}[AP]M,/;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 function madeOn(bank: string, description: string, date: string): string | null {
   if (bank !== 'TBC Bank') return null;

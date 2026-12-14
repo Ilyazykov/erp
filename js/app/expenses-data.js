@@ -291,7 +291,7 @@ function mpExpKeepForecast(x) {
     .then(({ error }) => { if (error) console.warn('expense forecast not kept:', error.message); });
 }
 function mpShortDesc(d) {
-  const m = String(d || '').match(/^POS(?: wallet)? - (.+?), [\d.]+ [A-Z]{3}, [A-Z][a-z]{2}\s+\d{1,2} \d{4} \d{1,2}:\d{2}[AP]M,/);
+  const m = String(d || '').match(/^POS(?: wallet)? - (.+?), [\d.]+ [A-Z]{3}, [A-Z][a-z]{2}\s+\d{1,2} \d{4}\s+\d{1,2}:\d{2}[AP]M,/);
   return m ? m[1] : d;
 }
 function mpExpIncomeDays(rows) {

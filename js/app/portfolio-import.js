@@ -933,9 +933,16 @@ async function mpSberPdfCsvs(docs) {
 // and in; then the rows -- the day, the description and the additional information (each may run
 // on to a second line), the amount in the Paid Out or the Paid In column, the balance after it.
 // The PDF writes the CSV's Georgian in Latin letters ("restorani, kape, bari") and a day of the
-// month with one space ("Nov 1 2026", the CSV: "Nov  1 2026").
+// month with one space ("Nov 1 2026", the CSV: "Nov  1 2026"). Downloaded with the bank's site in
+// Georgian (14.12.2026), its head and column names are Georgian, and so are the descriptions.
+const MP_TBC_PDF_WORDS = [
+  { head: 'Account Statement:', opening: 'Opening Balance', closing: 'Closing Balance', paidOut: 'Total Paid out', paidIn: 'Total Paid in',
+    date: 'Date', balance: 'Balance', info: 'Additional Information' },
+  { head: 'ამონაწერი ანგარიშიდან:', opening: 'საწყისი ნაშთი', closing: 'საბოლოო ნაშთი', paidOut: 'სულ გასული თანხა', paidIn: 'სულ შემოსული თანხა',
+    date: 'თარიღი', balance: 'ბალანსი', info: 'დამატებითი ინფორმაცია' },
+];
 function mpIsTbcPdf(rows) {
-  return rows.slice(0, 15).some(r => r.cells[0]?.s === 'Account Statement:' && r.cells.some(c => /^GE\d{2}TB\d{16}$/.test(c.s)));
+  return rows.slice(0, 15).some(r => MP_TBC_PDF_WORDS.some(w => w.head === r.cells[0]?.s) && r.cells.some(c => /^GE\d{2}TB\d{16}$/.test(c.s)));
 }
 // The CSV's card-payment categories, as the PDF writes them
 const MP_TBC_CATEGORIES = {
@@ -944,16 +951,22 @@ const MP_TBC_CATEGORIES = {
   'skhvadaskhva kharjebi': 'სხვადასხვა ხარჯები',
   'ghamis klubi': 'ღამის კლუბი',
 };
-// the PDF's description as the CSV has it (a category not listed above stays in Latin letters)
+// the PDF's description as the CSV has it: a one-digit day or hour after two spaces, a cash-in's leading
+// date dropped (as tbcToBankCsv does); a category not listed above stays in Latin letters
 function mpTbcDescription(s) {
-  return s.replace(/\b([A-Z][a-z]{2}) (\d) (\d{4} \d{1,2}:\d{2}[AP]M)/, '$1  $2 $3')
+  return s.replace(/^,\d{2}\/\d{2}\/\d{4},/, '').trim()
+    .replace(/\b([A-Z][a-z]{2} {1,2}\d{1,2} \d{4}) (\d:\d{2}[AP]M)/, '$1  $2')
+    .replace(/\b([A-Z][a-z]{2}) (\d) (\d{4} +\d{1,2}:\d{2}[AP]M)/, '$1  $2 $3')
     .replace(/(\d{1,2}:\d{2}[AP]M), (.+?), MCC:/, (m, t, cat) => `${t},  ${MP_TBC_CATEGORIES[cat] ?? cat}, MCC:`);
 }
 // -> { iban, currency, from, to, opening, closing, paidOut, paidIn, txs: [{ date, description, info, amount, balance }] } or { error }
 function mpTbcPdfParse({ rows }) {
   const num = s => Number(s.replace(/,/g, ''));
   const dmy = s => { const [d, m, y] = s.split('/'); return `${y}-${m}-${d}`; };
-  const head = rows.find(r => r.cells[0]?.s === 'Account Statement:');
+  // a description's lines as one: a number cut at its hyphen goes on without a space ("#000097054-" / "008480464")
+  const joined = a => a.reduce((t, x) => (t ? t + (/\d-$/.test(t) && /^\d/.test(x) ? '' : ' ') + x : x), '');
+  const w = MP_TBC_PDF_WORDS.find(x => rows.some(r => r.cells[0]?.s === x.head));
+  const head = rows.find(r => r.cells[0]?.s === w.head);
   const iban = head.cells.find(c => /^GE\d{2}TB\d{16}$/.test(c.s)).s;
   const period = head.cells.map(c => c.s).filter(s => /^\d{2}\/\d{2}\/\d{4}$/.test(s));
   const figure = label => {
@@ -961,15 +974,17 @@ function mpTbcPdfParse({ rows }) {
     const c = r?.cells.find(x => /^-?[\d,]+\.\d{2}$/.test(x.s));
     return c ? { value: num(c.s), currency: r.cells[r.cells.indexOf(c) + 1]?.s } : null;
   };
-  const opening = figure('Opening Balance'), closing = figure('Closing Balance'), paidOut = figure('Total Paid out'), paidIn = figure('Total Paid in');
+  const opening = figure(w.opening), closing = figure(w.closing), paidOut = figure(w.paidOut), paidIn = figure(w.paidIn);
   if (!opening || !closing || !paidOut || !paidIn || period.length < 2) return { error: "the statement's head (period, balances, totals) not read" };
   const txs = [];
   let cols = null, cur = null;
   for (const { cells } of rows) {
-    if (cells[0]?.s === 'Date' && cells.some(c => c.s === 'Balance')) {
+    if (cells[0]?.s === w.date && cells.some(c => c.s === w.balance)) {
       // the header: Paid Out / Paid In ("Paid" twice, "Out" and "In" on the line below), Balance
-      const paid = cells.filter(c => /^Paid/.test(c.s));
-      cols = { out: paid[0].x, in: paid[1].x, info: cells.find(c => c.s === 'Additional Information').x };
+      const paid = cells.filter(c => /^(Paid|გასული|შემოსული)/.test(c.s));
+      const info = cells.find(c => c.s === w.info);
+      if (paid.length !== 2 || !info) return { error: "the table's column names not read" };
+      cols = { out: paid[0].x, in: paid[1].x, info: info.x };
       cur = null;
       continue;
     }
@@ -977,7 +992,7 @@ function mpTbcPdfParse({ rows }) {
     if (/^\d+ - \d+$/.test(cells[0]?.s || '')) { cur = null; continue; }   // the page's number
     const date = /^\d{2}\/\d{2}\/\d{4}$/.test(cells[0]?.s || '') ? cells[0].s : null;
     if (date) {
-      const money = cells.filter(c => /^[\d,]+\.\d{2}$/.test(c.s) && c.x > cols.info);
+      const money = cells.filter(c => /^-?[\d,]+\.\d{2}$/.test(c.s) && c.x > cols.info);
       if (money.length !== 2) return { error: `a row of ${date} has no amount and balance` };
       const [amt, bal] = money;
       const out = Math.abs(amt.x - cols.out) < Math.abs(amt.x - cols.in);
@@ -1004,7 +1019,7 @@ function mpTbcPdfParse({ rows }) {
     return { error: `the rows don't add up to the statement's totals (paid out ${sum(t => t.amount < 0)} / ${paidOut.value}, paid in ${sum(t => t.amount > 0)} / ${paidIn.value}, closing ${r2(bal)} / ${closing.value})` };
   return {
     iban, currency: opening.currency, from: dmy(period[0]), to: dmy(period[1]), opening: opening.value, closing: closing.value,
-    txs: txs.map(t => ({ date: t.date, description: mpTbcDescription(t.desc.join(' ')), info: t.info.join(' '), amount: t.amount, balance: t.balance })),
+    txs: txs.map(t => ({ date: t.date, description: mpTbcDescription(joined(t.desc)), info: t.info.join(' '), amount: t.amount, balance: t.balance })),
   };
 }
 // docs: [{ name, rows }] of TBC's statements (mpIsTbcPdf) -> [{ text, file?, checked? }]: a bank CSV
@@ -1021,8 +1036,8 @@ async function mpTbcPdfCsvs(docs) {
     if (seen.has(key)) { out.push({ text: `${d.name}: the same statement as ${seen.get(key)} -- left out.` }); continue; }
     seen.set(key, d.name);
     const what = `${d.name}: TBC statement, ${p.iban} ${p.currency}, ${p.from} – ${p.to}`;
-    // the account: by its IBAN (TBC_ACCOUNTS), else the stored account its rows are, else by its kind
-    let acc = Object.keys(TBC_ACCOUNTS).find(n => TBC_ACCOUNTS[n].iban === p.iban);
+    // the account: by its IBAN and currency (TBC_ACCOUNTS), else the stored account its rows are, else by its kind
+    let acc = Object.keys(TBC_ACCOUNTS).find(n => TBC_ACCOUNTS[n].iban === p.iban && TBC_ACCOUNTS[n].currency === p.currency);
     let product = acc && TBC_ACCOUNTS[acc].product;
     if (!acc && p.txs.length) {
       const pick = await tbcMatchAccount(p.txs);
@@ -2072,7 +2087,7 @@ const MP_ACCOUNT_SOURCE = {
   Alfa: 'Alfa-Online → statements of the current, salary and Alfa-Account (PDF), uploaded as is; broker account: Alfa-Investments → broker report (XML), uploaded as is.',
   'Yandex Bank': 'Yandex Bank app → statement for each contract (current account, «Сейв») (PDF) → to Claude.',
   'Ozon Bank': 'Ozon Bank app → Ещё → Получить справку → О движении средств → language → основной / накопительный / кредитная карта (PDF, one each), uploaded as is.',
-  'TBC Bank': 'tbconline.ge → Transactions / the account → statement (CSV or PDF), one for each account and currency (GEL, EUR, My Safe); keep the file name of a CSV. Upload as is.',
+  'TBC Bank': 'tbconline.ge → Transactions / the account → statement (CSV or PDF, English or Georgian), one for each account and currency (GEL, EUR, My Safe); keep the file name of a CSV. Upload as is.',
   'Credo Bank': 'mycredo.ge → Transactions (screenshots or the statement) → to Claude, who builds the Credo Bank CSV (import-bank-csv).',
   Wise: 'Wise → balance statement, CSV, one per currency. Upload as is.',
   'Crypto.com': 'Crypto.com App → Accounts → History → Export → Crypto Wallet. Upload as is.',
@@ -2968,11 +2983,12 @@ async function mpLogUpload(kind, fileName, csvText, result) {
 // same days again is the same rows, not new ones. A kind not there yet is a
 // new account: it goes in here with the number its first export had.
 const TBC_ACCOUNTS = {
-  // iban: the account's own number, which the PDF statement names (mpTbcPdfCsvs)
+  // iban: the account's own number, which the PDF statement names (mpTbcPdfCsvs); the current
+  // accounts of all currencies have one, so it tells the account only together with the currency
   19475881: { currency: 'GEL', product: 'current_account', iban: 'GE40TB7046445064400014' },
-  19475897: { currency: 'EUR', product: 'current_account' },
+  19475897: { currency: 'EUR', product: 'current_account', iban: 'GE40TB7046445064400014' },
   19475906: { currency: 'GEL', product: 'savings_account', iban: 'GE82TB7046436515100073' },   // My Safe
-  19526746: { currency: 'USD', product: 'current_account' },
+  19526746: { currency: 'USD', product: 'current_account', iban: 'GE40TB7046445064400014' },
 };
 // The account's kind from its rows: the savings account takes deposits in
 // ("დეპოზიტზე თანხის ჩარიცხვა") and pays interest ("დარიცხული პროცენტის
