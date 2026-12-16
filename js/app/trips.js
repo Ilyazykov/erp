@@ -939,11 +939,9 @@ function mpTripRoutes(trips, cities, flights, periods, tickets = []) {
 }
 // a way on the ground: the great circle's points, half a degree apart
 // a train between these two runs through the third (Nizhny - Saint Petersburg through Moscow, the
-// through train too; Nizhny - Yaroslavl through Ivanovo; Minsk - Saint Petersburg through Vitebsk, not
-// Lithuania): its line drawn so
+// through train too; Minsk - Saint Petersburg through Vitebsk, not Lithuania): its line drawn so
 const MP_TRIP_RAIL_VIA = [
   [{ lat: 56.2965, lng: 43.9361 }, { lat: 59.9343, lng: 30.3351 }, { lat: 55.7558, lng: 37.6173 }],
-  [{ lat: 56.2965, lng: 43.9361 }, { lat: 57.6261, lng: 39.8845 }, { lat: 56.9972, lng: 40.9714 }],
   [{ lat: 53.9045, lng: 27.5615 }, { lat: 59.9343, lng: 30.3351 }, { lat: 55.1904, lng: 30.2049 }],
 ];
 // ... and a bus or a car between these two through these, the router's own way the wrong one: Novi
