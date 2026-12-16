@@ -814,8 +814,12 @@ function mpTripRoutes(trips, cities, flights, periods, tickets = []) {
   // ... and so is one on its last day starting a trip of its own that goes on (Essen, then Munich:
   // Amsterdam - Essen - Munich, not a day out from Amsterdam)
   const goesOn = (c, o) => o.trip_id !== c.trip_id && stops.some(x => x.trip_id === c.trip_id && n(x.start_day) > n(c.end_day));
+  // ... and so is the trip's last one, on the longer one's last day, nearer home than it: on the way
+  // home (Banja Luka, then Brcko, then Novi Sad)
+  const homeward = (c, o) => !stops.some(x => (x.trip_id === c.trip_id || x.trip_id === o.trip_id) && n(x.end_day) > n(c.end_day))
+    && [mpTripHomeCity(periods, c.end_day)].some(h => h && mpTripKm(c, h) < mpTripKm(o, h));
   const holder = c => (c.start_day !== c.end_day ? null : stops.filter(o => o !== c && o.start_day !== o.end_day
-    && n(o.start_day) < n(c.start_day) && n(o.end_day) >= n(c.end_day) && !(o.end_day === c.end_day && (twoWays(c) || goesOn(c, o)))
+    && n(o.start_day) < n(c.start_day) && n(o.end_day) >= n(c.end_day) && !(o.end_day === c.end_day && (twoWays(c) || goesOn(c, o) || homeward(c, o)))
     && !(c.country && c.country !== o.country && c.country === mpTripHomeOn(periods, c.start_day)))
     .sort((a, b) => len(a) - len(b))[0] || null);
   const side = [], main = [];
@@ -870,7 +874,19 @@ function mpTripRoutes(trips, cities, flights, periods, tickets = []) {
     const m = arrive(b);
     if (m) for (const [x, y, w] of chain(h, b, m)) put(x, y, w, b.start_day, b.t);
   };
-  const go = (a, b) => { if (!flew(a, b, n(a.end_day), n(b.start_day))) put(a, b, arrive(b) || (!own(b) && leave(a)), b.start_day, b.t); };
+  // flown from or to an airport off the city (Abu Dhabi's for Dubai, 120 km): the city's own way
+  // between them, when put in (the bus from the airport, the taxi back)
+  const airports = (a, b, d0, d1) => {
+    const fs = fl.filter(f => n(f.day) >= d0 && n(f.day) <= d1);
+    const off = fs.find(f => mpTripKm(f.from, a) < MP_TRIP_ROUTE_NEAR && mpTripKm(f.from, a) < mpTripKm(f.to, a));
+    const on = fs.find(f => mpTripKm(f.to, b) < MP_TRIP_ROUTE_NEAR && mpTripKm(f.to, b) < mpTripKm(f.from, b));
+    if (off && own(a) && mpTripKm(off.from, a) >= 60) put(a, off.from, leave(a), off.day, a.t);
+    if (on && own(b) && mpTripKm(on.to, b) >= 60) put(on.to, b, arrive(b), on.day, b.t);
+  };
+  const go = (a, b) => {
+    if (!flew(a, b, n(a.end_day), n(b.start_day))) put(a, b, arrive(b) || (!own(b) && leave(a)), b.start_day, b.t);
+    else airports(a, b, n(a.end_day), n(b.start_day));
+  };
   const ret = (a, t) => { if (!flew(a, t, n(a.end_day), n(a.end_day) + 1)) put(a, t, leave(a), a.end_day, a.t); };
   // the cities in order, a longer one held open while those inside its days go by (Rome 28 Sep -
   // 5 Oct; Florence, Venice): from one inside to the next straight, back to it after the last one
