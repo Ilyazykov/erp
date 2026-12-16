@@ -424,7 +424,7 @@ async function mpLoadTrips() {
 function mpDrawTrips() {
   // the globe stays across draws (dragged round, it keeps its turn); the list under it is drawn anew
   if (!document.getElementById('mp_trips_list')) {
-    document.getElementById('mp_trips_panel').innerHTML = '<div id="mp_trips_map" style="height:460px"></div><div id="mp_trips_list"></div>';
+    document.getElementById('mp_trips_panel').innerHTML = '<div id="mp_trips_map" style="position:sticky;top:0;z-index:5;background:#0d1117;height:min(460px,45vh)"></div><div id="mp_trips_list"></div>';
   }
   const el = document.getElementById('mp_trips_list');
   const { trips, spend, firstDay } = mpTripsData;
@@ -570,7 +570,7 @@ async function mpDrawTripsMap(shown) {
   if (mpTripsGlobe?.div !== div) {
     div.innerHTML = '';
     const g = Globe({ animateIn: false })(div)
-      .width(div.clientWidth).height(460)
+      .width(div.clientWidth).height(div.clientHeight || 460)
       .backgroundColor('rgba(0,0,0,0)')
       .atmosphereColor('#3b4fd8').atmosphereAltitude(0.12)
       .polygonsData(features)
@@ -579,7 +579,9 @@ async function mpDrawTripsMap(shown) {
       .polygonsTransitionDuration(250);
     g.globeMaterial().color.set('#0a1260');
     g.pointOfView({ lat: 40, lng: 40, altitude: 1.7 });
-    new ResizeObserver(() => g.width(div.clientWidth)).observe(div);
+    new ResizeObserver(() => { if (div.clientWidth) g.width(div.clientWidth).height(div.clientHeight); }).observe(div);
+    // the wheel scrolls the page, not the globe: it stays on top as the list goes by under it
+    g.controls().enableZoom = false;
     mpTripsGlobe = { g, div };
   }
   const g = mpTripsGlobe.g;
