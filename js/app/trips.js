@@ -1693,7 +1693,7 @@ async function mpDrawTripsMap(shown, byCity = false) {
     g.ringsData([]).pointsData(pts)
       .pointColor(d => dotColour(d)).onPointHover(point)
       .pointAltitude(d => (d.home ? 0.014 : d.transit || (MP_TRIP_SMALL_PLACES.has(d.name) && d !== openDot) ? 0.006 : 0.01))
-      .pointRadius(d => (d.home ? 0.24 : d === openDot ? 0.25 : d.transit ? 0.07 : MP_TRIP_SMALL_PLACES.has(d.name) ? 0.09 : 0.18))
+      .pointRadius(d => (d.home ? (MP_TRIP_SMALL_PLACES.has(d.name) ? 0.12 : 0.24) : d === openDot ? 0.25 : d.transit ? 0.07 : MP_TRIP_SMALL_PLACES.has(d.name) ? 0.09 : 0.18))
       .pointLabel(d => `<div style="background:#161b22;padding:4px 8px;border-radius:4px;font-size:13px">${mpEscapeHtml(d.name)}${d.home ? ' · lived here' : ''}${d.transit ? ' · a change of planes' : ''}${d.n ? ` · ${times(d)}` : ''}${(d.near || []).map(x => ` · ${mpEscapeHtml(x.name)} ${times(x)}`).join('')}</div>`)
       .onPointClick(d => {
         if (!d.last || mpTripsPublic) return;
@@ -1799,7 +1799,7 @@ function mpTripsDrawRoutes(g, open) {
 }
 
 // the towns, villages and sights (no city of their own size: Trakai, Balakhna, Akademgorodok) a
-// smaller dot on the globe, the cities' over them
+// smaller dot on the globe, the cities' over them; one lived in (Balakhna) green still, smaller
 const MP_TRIP_SMALL_PLACES = new Set(['Akademgorodok', 'Ayia Napa', 'Balakhna', 'Bar', 'Bethlehem', 'Bodrum', 'Borjomi', 'Brcko',
   'Budva', 'Cappadocia', 'Ephesus', 'Fethiye', 'Fussen', 'Herceg Novi', 'Innopolis', 'Jurmala', 'Kotor', 'La Rochelle', 'Listvyanka',
   'Marmaris', 'Masada', 'Mir', 'Mont-Saint-Michel', 'Niksic', 'Obninsk', 'Omaha Beach', 'Paphos', 'Petra', 'Platres', 'Rostov Veliky',
