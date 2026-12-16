@@ -764,9 +764,13 @@ function mpTripRoutes(trips, cities, flights, periods, tickets = []) {
   const tripAt = (id, day) => id ?? trips.find(t => !t.hidden && t.start_day <= day && t.end_day >= day)?.id ?? null;
   const out = { flights: fl, ground: (tickets || []).map(x => ({ mode: x.mode, from: x.from, to: x.to, day: x.day, trip: tripAt(x.trip_id, x.day), ticket: true })) };
   const rode = (a, b, d0, d1) => (tickets || []).some(x => n(x.day) >= d0 - 1 && n(x.day) <= d1 + 1 && mpTripKm(x.from, a) < 60 && mpTripKm(x.to, b) < 60);
-  // a flight between them on those days: one off near the first or in near the second
-  const flew = (a, b, d0, d1) => fl.some(f => n(f.day) >= d0 && n(f.day) <= d1
-    && ((a && mpTripKm(f.from, a) < MP_TRIP_ROUTE_NEAR) || (b && mpTripKm(f.to, b) < MP_TRIP_ROUTE_NEAR)));
+  // flown between them on those days: a flight off near the first and one in near the second (the
+  // same, or a change between: Antalya - Grozny - Moscow); one from Hong Kong to Shanghai isn't a way
+  // to Shenzhen
+  const flew = (a, b, d0, d1) => {
+    const fs = fl.filter(f => n(f.day) >= d0 && n(f.day) <= d1);
+    return fs.some(f => mpTripKm(f.from, a) < MP_TRIP_ROUTE_NEAR) && fs.some(f => mpTripKm(f.to, b) < MP_TRIP_ROUTE_NEAR);
+  };
   // on foot isn't drawn: too short to see (the Vatican from Rome, North Nicosia)
   const way = (ms, last) => { const g = (ms || []).filter(m => m !== 'plane' && m !== 'walk'); return last ? g.at(-1) : g[0]; };
   const put = (a, b, mode, day, t) => {
@@ -781,16 +785,21 @@ function mpTripRoutes(trips, cities, flights, periods, tickets = []) {
   for (const c of stops) { const h = holder(c); if (h) side.push([c, h]); else main.push(c); }
   main.sort((a, b) => (a.start_day !== b.start_day ? (a.start_day < b.start_day ? -1 : 1) : a.end_day !== b.end_day ? (a.end_day < b.end_day ? -1 : 1) : a.id - b.id));
   const homeOf = c => c.country && c.country === mpTripHomeOn(periods, c.start_day);
+  // a city's ways in and out: its own when put in (only the plane: none on the ground -- Shanghai, flown
+  // in and out), else its trip's
+  const own = c => (c.transport || []).length > 0;
+  const arrive = c => (own(c) ? way(c.transport) : way(c.t.transport));
+  const leave = c => (own(c) ? way(c.transport, true) : way(c.t.transport, true));
   const back = a => {
     const h = mpTripHomeCity(periods, a.end_day);
-    if (h && !flew(a, h, n(a.end_day), n(a.end_day) + 1)) put(a, h, way(a.transport, true) || way(a.t.transport, true), a.end_day, a.t);
+    if (h && !flew(a, h, n(a.end_day), n(a.end_day) + 1)) put(a, h, leave(a), a.end_day, a.t);
   };
   const off = b => {
     const h = mpTripHomeCity(periods, b.start_day);
-    if (h && !flew(h, b, n(b.start_day) - 1, n(b.start_day))) put(h, b, way(b.transport) || way(b.t.transport), b.start_day, b.t);
+    if (h && !flew(h, b, n(b.start_day) - 1, n(b.start_day))) put(h, b, arrive(b), b.start_day, b.t);
   };
-  const go = (a, b) => { if (!flew(a, b, n(a.end_day), n(b.start_day))) put(a, b, way(b.transport) || way(a.transport, true) || way(b.t.transport), b.start_day, b.t); };
-  const ret = (a, t) => { if (!flew(a, t, n(a.end_day), n(a.end_day) + 1)) put(a, t, way(a.transport, true) || way(t.transport) || way(a.t.transport, true), a.end_day, a.t); };
+  const go = (a, b) => { if (!flew(a, b, n(a.end_day), n(b.start_day))) put(a, b, arrive(b) || (!own(b) && leave(a)), b.start_day, b.t); };
+  const ret = (a, t) => { if (!flew(a, t, n(a.end_day), n(a.end_day) + 1)) put(a, t, leave(a), a.end_day, a.t); };
   // the cities in order, a longer one held open while those inside its days go by (Rome 28 Sep -
   // 5 Oct; Florence, Venice): from one inside to the next straight, back to it after the last one
   // (Rome - Florence - Venice - Rome; Moscow - Brest - Saint Petersburg - Moscow)
@@ -814,22 +823,24 @@ function mpTripRoutes(trips, cities, flights, periods, tickets = []) {
   }
   if (at) back(at);
   // the days out from one city on one day, one after another and back, in the order put in (Paris -
-  // Omaha Beach - Mont-Saint-Michel - Paris, a bus tour)
-  const outs = new Map();
+  // Omaha Beach - Mont-Saint-Michel - Paris, a bus tour); and on the next day, when left by the way the
+  // next is reached by (Stockholm, the night ferry, Turku; then the bus back to Helsinki)
+  side.sort(([a, ha], [b, hb]) => ha.id - hb.id || (a.start_day < b.start_day ? -1 : a.start_day > b.start_day ? 1 : a.id - b.id));
+  const outs = [];
   for (const [c, h] of side) {
-    const k = `${h.id}|${c.start_day}`;
-    if (!outs.has(k)) outs.set(k, { h, cs: [] });
-    outs.get(k).cs.push(c);
+    const g = outs.at(-1), p = g?.cs.at(-1);
+    const on = g && g.h === h && (p.start_day === c.start_day
+      || (n(c.start_day) === n(p.end_day) + 1 && way(p.transport, true) && way(p.transport, true) === way(c.transport)));
+    if (on) g.cs.push(c); else outs.push({ h, cs: [c] });
   }
-  for (const { h, cs } of outs.values()) {
-    cs.sort((a, b) => a.id - b.id);
+  for (const { h, cs } of outs) {
     let from = h;
     for (const c of cs) {
-      if (!flew(from, c, n(c.start_day), n(c.end_day))) put(from, c, way(c.transport) || way(c.t.transport), c.start_day, c.t);
+      if (!flew(from, c, n(c.start_day), n(c.end_day))) put(from, c, arrive(c), c.start_day, c.t);
       from = c;
     }
     const last = cs.at(-1);
-    if (!flew(last, h, n(last.start_day), n(last.end_day))) put(last, h, way(last.transport, true) || way(last.t.transport), last.end_day, last.t);
+    if (!flew(last, h, n(last.start_day), n(last.end_day))) put(last, h, leave(last), last.end_day, last.t);
   }
   return out;
 }
