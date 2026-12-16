@@ -714,7 +714,8 @@ function mpDrawTrips() {
       }).join('');
       const legend = x.f.byCat.map(c => `<div data-pie-cat="${mpEscapeHtml(c.category)}" style="cursor:pointer;display:flex;gap:8px;align-items:center;padding:2px 6px;border-radius:4px;${c.category === picked ? 'background:#21262d;' : ''}opacity:${picked && c.category !== picked ? 0.55 : 1}">
         <span style="width:10px;height:10px;border-radius:2px;background:${mpExpMeta(c.category).color}"></span>${mpExpMeta(c.category).icon} ${mpEscapeHtml(mpTripCatName(c.category))}
-        <span style="margin-left:auto;padding-left:16px"><b>${mpTripUsd(c.usd)}</b> <span class="muted">${Math.round((c.usd / total) * 100)}%</span></span></div>`).join('');
+        <b style="margin-left:auto;padding-left:16px;text-align:right;font-variant-numeric:tabular-nums">${mpTripUsd(c.usd)}</b>
+        <span class="muted" style="width:48px;text-align:right;font-variant-numeric:tabular-nums">${Math.round((c.usd / total) * 100)}%</span></div>`).join('');
       const rs = x.rows.filter(r => !picked || r.category === picked).sort(byDay);
       // all of them hidden, when so; a slice picked shows its own anyway
       const shut = listHidden && !picked;
