@@ -855,13 +855,13 @@ function mpDrawTrips() {
   // a journey: trips (or cities) one running into the next, a day apart at most (London, then New
   // York; Minsk, then Moscow on the way home); one of two or more marked by a faint bar on its left
   const journeyBar = (() => {
-    // over all the years at once (New Year in Nizhny, 31 Dec - 7 Jan, is one journey in both), each
-    // trip against the whole journey so far, not the last one only (Moscow 8-11 Jan after Balakhna on
-    // the 2nd, Nizhny to the 7th)
+    // over all the years at once (New Year in Nizhny, 31 Dec - 7 Jan, is one journey in both); from
+    // the earliest on, each against the latest day of the journey so far: a long one (Nizhny,
+    // 31 Dec - 7 Jan) holds together all within it, whatever their order
     const all = [...new Set([...years.values()].flat())]
-      .sort((p, q) => (p.t.start_day === q.t.start_day ? (p.t.end_day < q.t.end_day ? 1 : -1) : p.t.start_day < q.t.start_day ? 1 : -1));
+      .sort((p, q) => (p.t.start_day === q.t.start_day ? (p.t.end_day < q.t.end_day ? -1 : 1) : p.t.start_day < q.t.start_day ? -1 : 1));
     const of = new Map(), colour = new Map();
-    let run = [], lo = 0, n = 0;
+    let run = [], hi = 0, n = 0;
     // two such journeys one after the other told apart by the shade
     const close = () => {
       if (run.length > 1) { const c = n++ % 2 ? '#5b4a7d' : '#3a4a6b'; for (const x of run) colour.set(x, c); }
@@ -869,10 +869,10 @@ function mpDrawTrips() {
     };
     // the cities of one trip are one all the same, days on the train between them (Perm, then Omsk)
     for (const x of all) {
-      if (run.length && mpTripNum(x.t.end_day) + 1 < lo && !(x.t.parent != null && run.some(r => r.t.parent === x.t.parent))) close();
-      lo = run.length ? Math.min(lo, mpTripNum(x.t.start_day)) : mpTripNum(x.t.start_day);
+      if (run.length && mpTripNum(x.t.start_day) > hi + 1 && !(x.t.parent != null && run.some(r => r.t.parent === x.t.parent))) close();
+      hi = run.length ? Math.max(hi, mpTripNum(x.t.end_day)) : mpTripNum(x.t.end_day);
       run.push(x);
-      of.set(x, n + '|' + run[0].t.id);
+      of.set(x, run[0]);
     }
     close();
     // a gap before and after a journey in a year's list (Limassol - Platres, then the UK a day later)
