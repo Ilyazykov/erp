@@ -357,7 +357,7 @@ const mpTripTransport = t => MP_TRIP_TRANSPORT.filter(([k]) => (t.transport || [
 const MP_TRIP_EXPENSE_COLS = 'id, day, description, category, amount, currency, usd, account, note, external_source, external_id';
 let mpTripsOpen = null;     // the trip opened onto its expenses
 let mpTripsLoading = null;  // the load running: a second call waits for it
-let mpTripsData = null;     // {trips, spend, firstDay, hasTransport}: what's drawn, for the dialogs
+let mpTripsData = null;     // {trips, spend, firstDay, hasTransport, periods}: what's drawn, for the dialogs
 
 function mpRenderTrips() {
   if (!mpTripsLoading) mpTripsLoading = mpLoadTrips().finally(() => { mpTripsLoading = null; });
@@ -414,7 +414,7 @@ async function mpLoadTrips() {
       .eq('counted', true).eq('extrapolated', false).eq('category', 'Visas').order('day').order('id'));
     for (const r of visas) byId.set(r.id, r);
     for (const r of byId.values()) r.placeCountry = placeOf.get(`${r.external_source}|${r.external_id}`) || null;
-    mpTripsData = { trips, spend: mpTripsSpend(trips, [...byId.values()]), firstDay: first.data?.[0]?.day || '', hasTransport };
+    mpTripsData = { trips, spend: mpTripsSpend(trips, [...byId.values()]), firstDay: first.data?.[0]?.day || '', hasTransport, periods };
     mpDrawTrips();
   } catch (error) {
     el.innerHTML = `<p class="note">${mpEscapeHtml(error.message)}</p>`;
@@ -501,6 +501,10 @@ function mpDrawTrips() {
 const MP_TRIP_GLOBE_JS = 'https://cdn.jsdelivr.net/npm/globe.gl@2.46.2/dist/globe.gl.min.js';
 const MP_TRIP_GLOBE_GEO = 'https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@v5.1.2/geojson/ne_50m_admin_0_countries.geojson';
 let mpTripsGlobe = null;       // {g: the globe, div}
+// Northern Cyprus has no code of its own (its trips are CY, by the title): on the globe it's this
+const MP_TRIP_NORTH_CYPRUS = 'CY-N';
+const mpTripGlobeCodes = t => mpTripCountries(t).map(c => (c === 'CY' && /northern cyprus/i.test(t.title) ? MP_TRIP_NORTH_CYPRUS : c));
+const MP_TRIP_LIVED_DAYS = 60;  // a country lived in this long in all (life_periods) is green, as in the travel app
 let mpTripsGlobeLoad = null;   // the script and the borders: [features]
 function mpTripsGlobeData() {
   const script = () => new Promise((ok, no) => {
@@ -514,7 +518,8 @@ function mpTripsGlobeData() {
   mpTripsGlobeLoad ||= Promise.all([script(), fetch(MP_TRIP_GLOBE_GEO).then(r => {
     if (!r.ok) throw new Error(`The countries' borders did not load: ${r.status}`);
     return r.json();
-  })]).then(([, geo]) => geo.features.map(f => ({ type: f.type, geometry: f.geometry, code: f.properties.ISO_A2_EH })))
+  })]).then(([, geo]) => geo.features.map(f => ({ type: f.type, geometry: f.geometry,
+    code: f.properties.NAME === 'N. Cyprus' ? MP_TRIP_NORTH_CYPRUS : f.properties.ISO_A2_EH })))
     .catch(e => { mpTripsGlobeLoad = null; throw e; });
   return mpTripsGlobeLoad;
 }
@@ -543,7 +548,7 @@ async function mpDrawTripsMap(shown) {
   if (!div.isConnected) return;
   const by = new Map();
   for (const x of shown) {
-    const cs = mpTripCountries(x.t);
+    const cs = mpTripGlobeCodes(x.t);
     for (const c of cs) {
       const k = by.get(c) || { usd: 0, n: 0, last: null };
       k.usd += x.f.usd / cs.length;
@@ -553,7 +558,15 @@ async function mpDrawTripsMap(shown) {
     }
   }
   const open = shown.find(x => x.t.id === mpTripsOpen)?.t;
-  const lit = new Set(open ? mpTripCountries(open) : by.keys());
+  const livedDays = new Map();
+  const today = new Date().toISOString().slice(0, 10);
+  for (const p of mpTripsData?.periods || []) {
+    const c = mpTripPlaceCountry(p.place);
+    if (c) livedDays.set(c, (livedDays.get(c) || 0) + mpTripNum(p.end_day || today) - mpTripNum(p.start_day) + 1);
+  }
+  const lived = new Set([...livedDays].filter(([, n]) => n >= MP_TRIP_LIVED_DAYS).map(([c]) => c));
+  const lit = new Set(open ? mpTripGlobeCodes(open) : [...by.keys(), ...lived]);
+  const colour = c => (open ? '#ffffff' : lived.has(c) ? '#9ad7a4' : '#c9d3ff');
   if (mpTripsGlobe?.div !== div) {
     div.innerHTML = '';
     const g = Globe({ animateIn: false })(div)
@@ -571,9 +584,11 @@ async function mpDrawTripsMap(shown) {
   }
   const g = mpTripsGlobe.g;
   const label = c => {
-    const k = lit.has(c) && by.get(c);
-    return k ? `<div style="background:#161b22;padding:4px 8px;border-radius:4px;font-size:13px">
-      ${mpEscapeHtml(mpTripCountryName(c))} · ${k.n} trip${k.n === 1 ? '' : 's'} · ${mpTripUsd(k.usd)}</div>` : '';
+    if (!lit.has(c)) return '';
+    const k = by.get(c);
+    const name = c === MP_TRIP_NORTH_CYPRUS ? 'Northern Cyprus' : mpTripCountryName(c);
+    const bits = [lived.has(c) ? 'lived here' : '', k ? `${k.n} trip${k.n === 1 ? '' : 's'} · ${mpTripUsd(k.usd)}` : ''].filter(Boolean);
+    return `<div style="background:#161b22;padding:4px 8px;border-radius:4px;font-size:13px">${mpEscapeHtml(name)} · ${bits.join(' · ')}</div>`;
   };
   const openLast = c => {
     const last = by.get(c)?.last;
@@ -584,9 +599,9 @@ async function mpDrawTripsMap(shown) {
   };
   const middles = features.filter(f => lit.has(f.code)).map(mpTripCountryMiddle);
   g.pointsData(middles.filter(m => m.span < MP_TRIP_GLOBE_TINY))
-    .pointColor(() => (open ? '#ffffff' : '#c9d3ff')).pointAltitude(0.015).pointRadius(0.35)
+    .pointColor(m => colour(m.code)).pointAltitude(0.015).pointRadius(0.35)
     .pointLabel(m => label(m.code)).onPointClick(m => openLast(m.code));
-  g.polygonCapColor(f => (lit.has(f.code) ? (open ? '#ffffff' : '#c9d3ff') : '#05071a'))
+  g.polygonCapColor(f => (lit.has(f.code) ? colour(f.code) : '#05071a'))
     .polygonAltitude(f => (lit.has(f.code) ? 0.012 : 0.005))
     .polygonLabel(f => label(f.code))
     .onPolygonClick(f => openLast(f.code));
