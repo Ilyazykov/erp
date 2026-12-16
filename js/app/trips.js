@@ -1295,6 +1295,21 @@ async function mpDrawTripsMap(shown, byCity = false) {
     });
   }
   const g = mpTripsGlobe.g;
+  // the globe on the whole screen and back (Esc too): the button kept over it; it takes the screen's size
+  // by the ResizeObserver
+  if (!div.querySelector('.mp-globe-full')) {
+    const b = document.createElement('button');
+    b.className = 'btn mp-globe-full';
+    b.title = 'The whole screen';
+    b.textContent = '⛶';
+    b.style.cssText = 'position:absolute;top:8px;right:8px;z-index:5;padding:2px 8px;font-size:18px;line-height:1';
+    b.onclick = () => {
+      const full = document.fullscreenElement || document.webkitFullscreenElement;
+      if (full) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else (div.requestFullscreen || div.webkitRequestFullscreen).call(div);
+    };
+    div.append(b);
+  }
   mpTripsDrawRoutes(g, open);
   const label = c => {
     if (!lit.has(c)) return '';
