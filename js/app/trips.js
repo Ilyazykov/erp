@@ -225,6 +225,7 @@ const MP_TRIP_VISA_ZONES = [[/UK Visas|Великобритан/i, 'GB'], [/US V
   [/France|Франци|Hungar|Венгри|German|Германи|Schengen|Шенген/i, 'Schengen']];
 const MP_TRIP_VISA_CENTRES = /VF SERVI[CS]ES|VFS Global|TLS ?[CK]ONTA[CK]T/i;
 const MP_TRIP_VISA_NEAR = 14;
+const MP_TRIP_DAY_OUT_CATS = ['Travel public transport', 'Flights'];
 // a visa paid for a trip that didn't happen, by its expense note: in no trip
 const MP_TRIP_VISA_UNUSED = /поездки не было|no trip/i;
 const mpTripZone = c => (MP_TRIP_SCHENGEN.includes(c) ? 'Schengen' : c || null);
@@ -237,15 +238,22 @@ function mpTripsSpend(trips, rows) {
   const out = new Map(shown.map(t => [t.id, []]));
   const byStart = [...shown].sort((a, b) => (a.start_day < b.start_day ? -1 : a.start_day > b.start_day ? 1 : 0));
   const tripOf = r => {
-    // paid in a country: that country's trip of the day's, of the next day's, or -- tickets, hotels --
-    // of the ones up to MP_TRIP_AHEAD_DAYS on (the New York hotel paid on the day in London)
-    const c = mpTripDescCountry(r.description);
+    // paid in a country (its place's, else the code in its description): that country's trip of
+    // the day's, of the next day's, or -- tickets, hotels -- of the ones up to MP_TRIP_AHEAD_DAYS on
+    // (the New York hotel paid on the day in London)
+    const c = r.placeCountry || mpTripDescCountry(r.description);
     if (c) {
       const ahead = MP_TRIP_AHEAD_CATS.includes(r.category) ? MP_TRIP_AHEAD_DAYS : 1;
       const there = byStart.filter(x => x.country === c && x.end_day >= r.day && mpTripNum(x.start_day) - mpTripNum(r.day) <= ahead);
       if (there.length) return there.filter(x => x.start_day <= r.day).at(-1) || there[0];
     }
-    let t = byStart.filter(x => x.start_day <= r.day && x.end_day >= r.day).at(-1);
+    const on = byStart.filter(x => x.start_day <= r.day && x.end_day >= r.day);
+    let t = on.at(-1);
+    // a day out of a longer trip (Luxembourg from Paris): what wasn't paid there is the longer one's
+    const from = t && t.start_day === t.end_day && on.find(o => o.start_day < t.start_day && o.end_day > t.end_day);
+    // ... but its tickets, the way there and back (the train Paris - Luxembourg), are both's, by half
+    if (from && MP_TRIP_DAY_OUT_CATS.includes(r.category)) return [t, from];
+    if (from) t = from;
     if (!t && MP_TRIP_AHEAD_CATS.includes(r.category)) {
       t = byStart.find(x => x.start_day > r.day && mpTripNum(x.start_day) - mpTripNum(r.day) <= MP_TRIP_AHEAD_DAYS);
     }
@@ -288,7 +296,9 @@ function mpTripsSpend(trips, rows) {
   for (const r of rows) {
     if (MP_TRIP_HOME_CATS.includes(r.category) || zone.has(r) || out.visasLeft.includes(r)) continue;
     const t = tripOf(r);
-    if (t) out.get(t.id).push(r);
+    if (Array.isArray(t)) {
+      for (const x of t) out.get(x.id).push({ ...r, amount: Number(r.amount) / 2, usd: (Number(r.usd) || 0) / 2, share: 2, shareOf: 'the way there and back' });
+    } else if (t) out.get(t.id).push(r);
   }
   return out;
 }
@@ -321,9 +331,10 @@ function mpTripFigures(t, rows, within = []) {
 const MP_TRIP_MONTH_ONLY = 'Month only';
 const mpTripMonthOnly = t => t.note === MP_TRIP_MONTH_ONLY;
 
-// The shown trips made out of t: begun later, ended no later (Belarus in the middle of Russia)
+// The shown trips made out of t: begun later, ended no later (Belarus in the middle of Russia); a
+// day out of it (Luxembourg from Paris) isn't one: that day is still t's
 const mpTripsWithin = (t, trips) => mpTripMonthOnly(t) ? [] : trips.filter(w => w !== t && !w.hidden && !mpTripMonthOnly(w)
-  && w.start_day > t.start_day && w.end_day <= t.end_day);
+  && w.start_day > t.start_day && w.end_day <= t.end_day && !(w.start_day === w.end_day && w.end_day < t.end_day));
 
 // "5 – 16 Oct", "28 Dec – 11 Jan"; a trip known by its months: "Aug", "Sep – Oct"
 function mpTripDates(t) {
@@ -343,7 +354,7 @@ const mpTripUsd = n => `$${Math.round(n).toLocaleString('en-US')}`;
 const MP_TRIP_TRANSPORT = [['plane', '✈️', 'Plane'], ['train', '🚆', 'Train'], ['bus', '🚌', 'Bus'], ['ship', '⛴️', 'Ferry'], ['boat', '⛵', 'Boat'], ['walk', '🚶', 'On foot']];
 const mpTripTransport = t => MP_TRIP_TRANSPORT.filter(([k]) => (t.transport || []).includes(k))
   .map(([, icon, name]) => `<span title="${name}">${icon}</span>`).join('');
-const MP_TRIP_EXPENSE_COLS = 'id, day, description, category, amount, currency, usd, account, note';
+const MP_TRIP_EXPENSE_COLS = 'id, day, description, category, amount, currency, usd, account, note, external_source, external_id';
 let mpTripsOpen = null;     // the trip opened onto its expenses
 let mpTripsLoading = null;  // the load running: a second call waits for it
 let mpTripsData = null;     // {trips, spend, firstDay, hasTransport}: what's drawn, for the dialogs
@@ -394,10 +405,15 @@ async function mpLoadTrips() {
         .eq('counted', true).eq('extrapolated', false).or(ranges.slice(i, i + 20).join(',')).order('day').order('id'));
       for (const r of part) byId.set(r.id, r);
     }
+    // the countries of the expenses' places: one paid in Luxembourg on a day out of France is Luxembourg's
+    const placed = await mpFetchAll(() => sb.from('bank_transactions').select('external_source, external_id, place:places!place_id(country)')
+      .not('place_id', 'is', null).order('id')).catch(() => []);
+    const placeOf = new Map(placed.filter(b => b.place?.country).map(b => [`${b.external_source}|${b.external_id}`, b.place.country]));
     // every visa: one is shared by the trips up to the next one there, months after it's paid
     const visas = await mpFetchAll(() => sb.from('expenses').select(MP_TRIP_EXPENSE_COLS)
       .eq('counted', true).eq('extrapolated', false).eq('category', 'Visas').order('day').order('id'));
     for (const r of visas) byId.set(r.id, r);
+    for (const r of byId.values()) r.placeCountry = placeOf.get(`${r.external_source}|${r.external_id}`) || null;
     mpTripsData = { trips, spend: mpTripsSpend(trips, [...byId.values()]), firstDay: first.data?.[0]?.day || '', hasTransport };
     mpDrawTrips();
   } catch (error) {
@@ -434,7 +450,7 @@ function mpDrawTrips() {
         <td>${mpTripUsd(c.usd)}</td><td class="muted">${share}%</td></tr>`;
     }).join('');
     const rows = [...x.rows].sort((a, b) => (a.day < b.day ? -1 : 1)).map(r => `<tr><td>${r.day}</td>
-      <td style="text-align:left">${mpEscapeHtml(mpShortDesc(r.description || ''))}${r.share ? ` <span class="muted">· 1/${r.share} of the visa</span>` : ''}</td><td style="text-align:left">${mpEscapeHtml(r.category || '')}</td>
+      <td style="text-align:left">${mpEscapeHtml(mpShortDesc(r.description || ''))}${r.share ? ` <span class="muted">· 1/${r.share} of ${r.shareOf || 'the visa'}</span>` : ''}</td><td style="text-align:left">${mpEscapeHtml(r.category || '')}</td>
       <td>${mpExpAmount(Number(r.amount), r.currency)}</td><td>${mpTripUsd(Number(r.usd) || 0)}</td></tr>`).join('');
     return `<tr class="trip-detail"><td colspan="6" style="text-align:left;background:#0d1117">
       <div style="display:flex;gap:24px;align-items:baseline;flex-wrap:wrap;margin:6px 0 10px">

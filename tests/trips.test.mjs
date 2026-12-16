@@ -121,6 +121,16 @@ check("paid in a country: that country's trip -- the New York hotel paid on the 
   assert.deepEqual(plain(spend.get(1)).map(r => r.usd), [35, 4]);
   assert.deepEqual(plain(spend.get(2)).map(r => r.usd), [-105, 57, 3]);
 });
+check("a day out of a longer trip: what's paid there and half the tickets are its, the day stays the longer one's", () => {
+  const fr = { id: 1, country: 'FR', start_day: '2026-10-05', end_day: '2026-10-15' }, lu = { id: 2, country: 'LU', start_day: '2026-10-13', end_day: '2026-10-13' };
+  const R = (description, category, usd, placeCountry = null) => ({ day: '2026-10-13', description, category, usd, amount: usd, currency: 'EUR', placeCountry });
+  const spend = mpTripsSpend([fr, lu], [R('Viator', 'Travel entertainment', 257), R('SNCF', 'Travel public transport', 115),
+    R('Nandre', 'Travel restaurants', 17, 'FR'), R('Monoprix', 'Travel groceries', 15, 'LU'), R('Bolt', 'Travel taxi', 20)]);
+  assert.deepEqual(plain(spend.get(2)).map(r => [r.description, r.usd]), [['SNCF', 57.5], ['Monoprix', 15]]);
+  assert.deepEqual(plain(spend.get(1)).map(r => [r.description, r.usd]), [['Viator', 257], ['SNCF', 57.5], ['Nandre', 17], ['Bolt', 20]]);
+  assert.deepEqual(plain(mpTripsWithin(fr, [fr, lu])), []);
+  assert.equal(plain(mpTripFigures(fr, spend.get(1), mpTripsWithin(fr, [fr, lu]))).days, 11);
+});
 check('a visa is shared by the trips there up to the next one; its photos go with it', () => {
   const trip = (id, country, start_day, end_day) => ({ id, country, start_day, end_day });
   const trips = [trip(1, 'GB', '2025-10-18', '2025-10-25'), trip(2, 'GB', '2025-12-23', '2025-12-28'),
