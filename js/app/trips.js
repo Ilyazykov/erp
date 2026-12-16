@@ -442,7 +442,8 @@ const MP_TRIP_SIGNALS_BEFORE = 180;
 const MP_TRIP_EXPENSE_COLS = 'id, day, paid_at, description, category, amount, currency, usd, account, note, external_source, external_id';
 let mpTripsOpen = null;     // the trip opened onto its expenses
 let mpTripsOpenYear = null; // ... under which year, for one over New Year (null: the last; opened from the globe)
-const mpTripsOpenCats = new Set();  // the categories opened onto their expenses, in any trip opened
+const mpTripsOpenCats = new Set();
+const mpTripsOpenTickets = new Set();  // the tickets opened onto their legs ('source|id' of the payment)  // the categories opened onto their expenses, in any trip opened
 // a trip opened shows its expenses by category (the box ticked, the default) or all in one list by date
 const mpTripsByCat = () => { try { return localStorage.getItem('mp_trips_by_cat') !== '0'; } catch { return true; } };
 let mpTripsLoading = null;  // the load running: a second call waits for it
@@ -483,12 +484,11 @@ async function mpLoadTrips() {
       mpFetchAll(() => sb.from('trip_expense_moves').select('external_source, external_id, trip_id').order('created_at')).catch(() => []),
       // the tickets' legs (migration ...332) and the airports' countries; none while that's not in
       // (shared_trip_id: migration ...334; without it while that's not in)
-      mpFetchAll(() => sb.from('travel_leg_payments').select('tx_source, tx_external_id, kind, leg:travel_legs(day, trip_id, shared_trip_id, from_iata, to_iata)')
+      // the whole leg: a ticket opens onto it
+      mpFetchAll(() => sb.from('travel_leg_payments').select('tx_source, tx_external_id, kind, leg:travel_legs(*)')
         .eq('kind', 'payment').order('id'))
-        .catch(() => mpFetchAll(() => sb.from('travel_leg_payments').select('tx_source, tx_external_id, kind, leg:travel_legs(day, trip_id, from_iata, to_iata)')
-          .eq('kind', 'payment').order('id')))
         .catch(() => []),
-      mpFetchAll(() => sb.from('airports').select('iata, country').order('iata')).catch(() => []),
+      mpFetchAll(() => sb.from('airports').select('iata, city, country').order('iata')).catch(() => []),
     ]);
     if (first.error) throw new Error(first.error.message);
     // the spending is searched for trips only after the last one put in by hand (mpTripsMerge): its
@@ -531,20 +531,59 @@ async function mpLoadTrips() {
       for (const r of await mpFetchAll(() => fromCols(MP_TRIP_EXPENSE_COLS).in('external_id', away.slice(i, i + 50)).order('id'))) byId.set(r.id, r);
     }
     const countryOf = new Map(airports.map(a => [a.iata, a.country]));
-    const legsOf = new Map();
+    const legsOf = new Map(), ticketsOf = new Map();
+    const cityOf = new Map(airports.map(a => [a.iata, a.city]));
     for (const p of legPays.filter(p => p.leg)) {
       const k = `${p.tx_source}|${p.tx_external_id}`;
       if (!legsOf.has(k)) legsOf.set(k, []);
       legsOf.get(k).push({ day: p.leg.day, trip_id: p.leg.trip_id, shared_trip_id: p.leg.shared_trip_id || null, from: countryOf.get(p.leg.from_iata) || null, to: countryOf.get(p.leg.to_iata) || null });
+      if (!ticketsOf.has(k)) ticketsOf.set(k, []);
+      ticketsOf.get(k).push({ ...p.leg, from_city: cityOf.get(p.leg.from_iata) || null, to_city: cityOf.get(p.leg.to_iata) || null });
     }
+    for (const ls of ticketsOf.values()) ls.sort((a, b) => ((a.departs_at || a.day) < (b.departs_at || b.day) ? -1 : 1));
     for (const r of byId.values()) r.placeCountry = placeOf.get(`${r.external_source}|${r.external_id}`) || null;
     mpTripsData = { trips, spend: mpTripsSpend(trips, [...byId.values()], periods,
-      new Map(movesRows.map(m => [`${m.external_source}|${m.external_id}`, m.trip_id])), legsOf), firstDay: first.data?.[0]?.day || '',
+      new Map(movesRows.map(m => [`${m.external_source}|${m.external_id}`, m.trip_id])), legsOf), firstDay: first.data?.[0]?.day || '', ticketsOf,
       hasTransport: extras[has].includes('transport'), hasPartial: extras[has].includes('spend_partial'), periods };
     mpDrawTrips();
   } catch (error) {
     el.innerHTML = `<p class="note">${mpEscapeHtml(error.message)}</p>`;
   }
+}
+
+// A ticket's leg as its ticket shows it. The times are kept in UTC: shown in the place's own time
+// (a Russian Railways ticket's in Moscow's; Paris, London, Helsinki by their names), else not shown
+const MP_TRIP_PLACE_TZ = [[/Париж|Paris/i, 'Europe/Paris'], [/Лондон|London/i, 'Europe/London'],
+  [/Хельсинки|Helsinki|Турку|Turku/i, 'Europe/Helsinki']];
+function mpTripLegTz(l, place) {
+  const z = MP_TRIP_PLACE_TZ.find(([re]) => re.test(place || ''));
+  return z ? z[1] : /^rzd/.test(l.source || '') ? 'Europe/Moscow' : null;
+}
+function mpTripLegTime(ts, tz) {
+  if (!ts || !tz) return '';
+  const d = new Date(ts);
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: tz, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    .formatToParts(d).map(x => [x.type, x.value]));
+  return { day: `${p.day}.${p.month}`, time: `${p.hour}:${p.minute}` };
+}
+function mpTripTicketHtml(l) {
+  const e = v => mpEscapeHtml(String(v));
+  const icon = { plane: '✈️', train: '🚆', bus: '🚌', ferry: '⛴️' }[l.mode] || '🎫';
+  const end = (iata, city, place) => (iata ? `${city ? `${e(city)} ` : ''}<b>${e(iata)}</b>` : e(place || '?'));
+  const dep = mpTripLegTime(l.departs_at, mpTripLegTz(l, l.from_place)), arr = mpTripLegTime(l.arrives_at, mpTripLegTz(l, l.to_place));
+  const times = dep ? ` · ${dep.time} → ${arr ? `${arr.time}${arr.day !== dep.day ? ` (${arr.day})` : ''}` : '?'}` : '';
+  const day = dep ? dep.day : `${l.day.slice(8)}.${l.day.slice(5, 7)}`;
+  const what = [[l.airline, l.number].filter(Boolean).join(' '), l.train_name ? `«${l.train_name}»` : '', l.aircraft].filter(Boolean).join(' · ');
+  const place = [l.car ? `car ${e(l.car)}` : '', l.seat ? `seat ${e(l.seat)}` : '', l.berth ? e(l.berth) : '',
+    l.class ? e(l.class) : l.car_class ? e(l.car_class) : '', l.car_type ? e(l.car_type) : ''].filter(Boolean).join(', ');
+  const more = [l.ticket_number ? `ticket ${e(l.ticket_number)}` : '', l.price != null ? mpExpAmount(Number(l.price), l.currency) : '',
+    l.booked_at ? `bought ${l.booked_at.slice(8, 10)}.${l.booked_at.slice(5, 7)}.${l.booked_at.slice(0, 4)}` : '',
+    l.refunded_at ? `<span style="color:#d29922">refunded${l.refund_amount != null ? ` ${mpExpAmount(Number(l.refund_amount), l.currency)}` : ''}</span>` : ''].filter(Boolean).join(' · ');
+  return `<div style="margin:4px 0 8px;padding:8px 12px;border:1px solid #30363d;border-radius:6px;background:#161b22">
+    <div>${icon} <b>${day}.${l.day.slice(0, 4)}</b> ${end(l.from_iata, l.from_city, l.from_place)} → ${end(l.to_iata, l.to_city, l.to_place)}${times}</div>
+    ${what || place ? `<div class="muted">${[e(what), place].filter(Boolean).join(' · ')}</div>` : ''}
+    ${more ? `<div class="muted">${more}</div>` : ''}
+    ${l.note ? `<div class="muted">${e(l.note)}</div>` : ''}</div>`;
 }
 
 function mpDrawTrips() {
@@ -606,22 +645,30 @@ function mpDrawTrips() {
     const at = r => { const t = (r.paid_at || '').slice(11, 16); return t && t !== '00:00' ? t : ''; };
     const when = r => `${r.day} ${at(r) || '99'}`;
     const byDay = (a, b) => (when(a) < when(b) ? -1 : when(a) > when(b) ? 1 : 0);
+    // a ticket (its legs in travel_legs) opens onto them
+    const tkey = r => `${r.external_source}|${r.external_id}`;
+    const tickets = r => mpTripsData.ticketsOf?.get(tkey(r));
+    const tattr = r => (tickets(r) ? ` data-ticket="${mpEscapeHtml(tkey(r))}" style="cursor:pointer"` : '');
+    const tmark = r => (tickets(r) ? ` <span title="The ticket">${mpTripsOpenTickets.has(tkey(r)) ? '▾' : '▸'}🎫</span>` : '');
+    const trow = (r, cols, hide) => (tickets(r) && mpTripsOpenTickets.has(tkey(r))
+      ? `<tr${hide}><td colspan="${cols}" style="text-align:left;padding-left:28px">${tickets(r).map(mpTripTicketHtml).join('')}</td></tr>` : '');
     const what = r => `${mpEscapeHtml(mpShortDesc(r.description || ''))}${r.share ? ` <span class="muted">· 1/${r.share} of ${r.shareOf || 'the visa'}</span>` : ''}${r.note ? ` <span class="muted">· ${mpEscapeHtml(r.note)}</span>` : ''}`;
     // a category opens onto its expenses, day by day
     const cats = x.f.byCat.map((c, i) => {
       const m = mpExpMeta(c.category);
       const share = Math.round((c.usd / total) * 100);
       const open = mpTripsOpenCats.has(c.category);
-      const items = x.rows.filter(r => r.category === c.category).sort(byDay).map(r => `<tr data-cat-of="${i}" style="${open ? '' : 'display:none'};color:#8b949e">
-        <td style="text-align:left;padding-left:28px">${r.day.slice(8)}.${r.day.slice(5, 7)}${at(r) ? ` <span class="muted">${at(r)}</span>` : ''} ${what(r)}</td><td></td>
-        <td>${mpTripUsd(Number(r.usd) || 0)}</td><td class="muted">${mpExpAmount(Number(r.amount), r.currency)}</td></tr>`).join('');
+      const hide = ` data-cat-of="${i}" style="${open ? '' : 'display:none'}"`;
+      const items = x.rows.filter(r => r.category === c.category).sort(byDay).map(r => `<tr data-cat-of="${i}" style="${open ? '' : 'display:none'};color:#8b949e"${tickets(r) ? ` data-ticket="${mpEscapeHtml(tkey(r))}"` : ''}>
+        <td style="text-align:left;padding-left:28px${tickets(r) ? ';cursor:pointer' : ''}">${r.day.slice(8)}.${r.day.slice(5, 7)}${at(r) ? ` <span class="muted">${at(r)}</span>` : ''} ${what(r)}${tmark(r)}</td><td></td>
+        <td>${mpTripUsd(Number(r.usd) || 0)}</td><td class="muted">${mpExpAmount(Number(r.amount), r.currency)}</td></tr>${trow(r, 4, hide)}`).join('');
       return `<tr data-cat="${i}" data-cat-name="${mpEscapeHtml(c.category)}" style="cursor:pointer"><td>${open ? '▾' : '▸'} ${m.icon} ${mpEscapeHtml(c.category)} <span style="color:#8b949e">· ${c.n}</span></td>
         <td style="width:40%"><div style="height:6px;border-radius:3px;background:${m.color};width:${Math.max(0, share)}%"></div></td>
         <td>${mpTripUsd(c.usd)}</td><td class="muted">${share}%</td></tr>${items}`;
     }).join('');
-    const rows = [...x.rows].sort(byDay).map(r => `<tr><td style="white-space:nowrap">${r.day}${at(r) ? ` <span class="muted">${at(r)}</span>` : ''}</td>
-      <td style="text-align:left">${what(r)}</td><td style="text-align:center;font-size:1.2rem" title="${mpEscapeHtml(r.category || '')}">${r.category ? mpExpMeta(r.category).icon : ''}</td>
-      <td>${mpExpAmount(Number(r.amount), r.currency)}</td><td>${mpTripUsd(Number(r.usd) || 0)}</td></tr>`).join('');
+    const rows = [...x.rows].sort(byDay).map(r => `<tr${tattr(r)}><td style="white-space:nowrap">${r.day}${at(r) ? ` <span class="muted">${at(r)}</span>` : ''}</td>
+      <td style="text-align:left">${what(r)}${tmark(r)}</td><td style="text-align:center;font-size:1.2rem" title="${mpEscapeHtml(r.category || '')}">${r.category ? mpExpMeta(r.category).icon : ''}</td>
+      <td>${mpExpAmount(Number(r.amount), r.currency)}</td><td>${mpTripUsd(Number(r.usd) || 0)}</td></tr>${trow(r, 5, '')}`).join('');
     const list = `<table class="data-table"><thead><tr><th>Date</th><th style="text-align:left">Description</th><th></th><th>Amount</th><th>USD</th></tr></thead>
         <tbody>${rows}</tbody></table>`;
     return `<tr class="trip-detail"><td colspan="6" style="text-align:left;background:#0d1117">
@@ -675,6 +722,14 @@ function mpDrawTrips() {
       if (open) mpTripsOpenCats.add(name); else mpTripsOpenCats.delete(name);
       tr.querySelector('td').innerHTML = tr.querySelector('td').innerHTML.replace(/^[▸▾]/, open ? '▾' : '▸');
       tr.parentElement.querySelectorAll(`tr[data-cat-of="${tr.dataset.cat}"]`).forEach(r => { r.style.display = open ? '' : 'none'; });
+    };
+  });
+  el.querySelectorAll('tr[data-ticket]').forEach(tr => {
+    tr.onclick = e => {
+      e.stopPropagation();
+      const k = tr.dataset.ticket;
+      if (mpTripsOpenTickets.has(k)) mpTripsOpenTickets.delete(k); else mpTripsOpenTickets.add(k);
+      mpDrawTrips();
     };
   });
   el.querySelectorAll('[data-trips-by-cat]').forEach(b => {
