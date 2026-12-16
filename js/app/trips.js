@@ -454,8 +454,11 @@ let mpTripsOpenYear = null; // ... under which year, for one over New Year (null
 const mpTripsOpenTickets = new Set();  // the tickets opened onto their legs ('source|id' of the payment)
 // a trip opened shows its expenses as a pie: a slice picked shows its expenses; none, all of them
 // -- or none, the list hidden (kept between visits)
-const MP_TRIP_AS_TRAVEL = { 'Restaurants & cafés': 'Travel restaurants', 'Groceries': 'Travel groceries', 'Food delivery': 'Travel food delivery',
-  'Taxi': 'Travel taxi', 'Public transport': 'Travel public transport', 'Entertainment': 'Travel entertainment' };
+// on a trip a travel category is the home one (all of it is travel there): one, without "Travel"
+const MP_TRIP_AS_HOME = { 'Travel restaurants': 'Restaurants & cafés', 'Travel groceries': 'Groceries', 'Travel food delivery': 'Food delivery',
+  'Travel taxi': 'Taxi', 'Travel public transport': 'Public transport', 'Travel entertainment': 'Entertainment' };
+// ... and one with no home pair named without it (Travel souvenirs: Souvenirs; Other travel: Other)
+const mpTripCatName = c => (/^Travel /.test(c) ? c.slice(7, 8).toUpperCase() + c.slice(8) : c === 'Other travel' ? 'Other' : c);
 const mpTripsNoVisas = () => { try { return localStorage.getItem('mp_trips_no_visas') === '1'; } catch { return false; } };
 let mpTripsPieCat = null;  // the slice picked: a category's name
 const mpTripsListHidden = () => { try { return localStorage.getItem('mp_trips_list_hidden') === '1'; } catch { return false; } };
@@ -627,8 +630,7 @@ function mpDrawTrips() {
   const plus = x => (x.partial ? '<span title="Not all the cash spending is recorded: it was more">+</span>' : '');
   // the visas left out, when so: every sum, the pie and the list without them
   const noVisas = mpTripsNoVisas();
-  // on a trip a café is a café: the home category and the travel one shown as the travel one
-  const asTravel = r => (MP_TRIP_AS_TRAVEL[r.category] ? { ...r, category: MP_TRIP_AS_TRAVEL[r.category] } : r);
+  const asTravel = r => (MP_TRIP_AS_HOME[r.category] ? { ...r, category: MP_TRIP_AS_HOME[r.category] } : r);
   const shown = trips.filter(t => !t.hidden).map(t => ({ t, rows: (spend.get(t.id) || []).filter(r => !noVisas || r.category !== 'Visas').map(asTravel) }))
     .map(x => ({ ...x, f: mpTripFigures(x.t, x.rows, mpTripsWithin(x.t, trips)) }))
     .map(x => {
@@ -684,7 +686,7 @@ function mpDrawTrips() {
     // an expense's row
     const row = r => `<tr${tickets(r) ? ` data-ticket="${mpEscapeHtml(tkey(r))}" style="cursor:pointer"` : ''}>
       <td style="white-space:nowrap">${r.day}${at(r) ? ` <span class="muted">${at(r)}</span>` : ''}</td>
-      <td style="text-align:left">${what(r)}${tmark(r)}</td><td style="text-align:center;font-size:1.2rem" title="${mpEscapeHtml(r.category || '')}">${r.category ? mpExpMeta(r.category).icon : ''}</td>
+      <td style="text-align:left">${what(r)}${tmark(r)}</td><td style="text-align:center;font-size:1.2rem" title="${mpEscapeHtml(mpTripCatName(r.category || ''))}">${r.category ? mpExpMeta(r.category).icon : ''}</td>
       <td>${mpExpAmount(Number(r.amount), r.currency)}</td><td>${mpTripUsd(Number(r.usd) || 0)}</td></tr>${trow(r, 5, '')}`;
     const head = '<thead><tr><th>Date</th><th style="text-align:left">Description</th><th></th><th>Amount</th><th>USD</th></tr></thead>';
     // the pie: a slice a category, picked (again: none) -- its expenses under it, else all
@@ -696,12 +698,12 @@ function mpDrawTrips() {
         const f = c.usd / total, m = mpExpMeta(c.category), on = c.category === picked;
         const arc = `<circle cx="100" cy="100" r="${R}" fill="none" stroke="${m.color}" stroke-width="${on ? 46 : 34}"
           stroke-dasharray="${Math.max(0, f * C - (x.f.byCat.length > 1 ? 1 : 0))} ${C}" stroke-dashoffset="${-from * C}" transform="rotate(-90 100 100)"
-          style="cursor:pointer;opacity:${picked && !on ? 0.45 : 1}" data-pie-cat="${mpEscapeHtml(c.category)}"><title>${mpEscapeHtml(c.category)} · ${mpTripUsd(c.usd)} · ${Math.round(f * 100)}%</title></circle>`;
+          style="cursor:pointer;opacity:${picked && !on ? 0.45 : 1}" data-pie-cat="${mpEscapeHtml(c.category)}"><title>${mpEscapeHtml(mpTripCatName(c.category))} · ${mpTripUsd(c.usd)} · ${Math.round(f * 100)}%</title></circle>`;
         from += f;
         return arc;
       }).join('');
       const legend = x.f.byCat.map(c => `<div data-pie-cat="${mpEscapeHtml(c.category)}" style="cursor:pointer;display:flex;gap:8px;align-items:center;padding:2px 6px;border-radius:4px;${c.category === picked ? 'background:#21262d;' : ''}opacity:${picked && c.category !== picked ? 0.55 : 1}">
-        <span style="width:10px;height:10px;border-radius:2px;background:${mpExpMeta(c.category).color}"></span>${mpExpMeta(c.category).icon} ${mpEscapeHtml(c.category)}
+        <span style="width:10px;height:10px;border-radius:2px;background:${mpExpMeta(c.category).color}"></span>${mpExpMeta(c.category).icon} ${mpEscapeHtml(mpTripCatName(c.category))}
         <span style="margin-left:auto;padding-left:16px"><b>${mpTripUsd(c.usd)}</b> <span class="muted">${Math.round((c.usd / total) * 100)}%</span></span></div>`).join('');
       const rs = x.rows.filter(r => !picked || r.category === picked).sort(byDay);
       // all of them hidden, when so; a slice picked shows its own anyway
@@ -709,7 +711,7 @@ function mpDrawTrips() {
       return `<div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
         <svg viewBox="0 0 200 200" width="220" height="220">${slices}
           <text x="100" y="96" text-anchor="middle" fill="#e6edf3" font-size="18" font-weight="600">${mpTripUsd(picked ? x.f.byCat.find(c => c.category === picked).usd : x.f.usd)}</text>
-          <text x="100" y="116" text-anchor="middle" fill="#8b949e" font-size="11">${mpEscapeHtml(picked || 'all')}</text></svg>
+          <text x="100" y="116" text-anchor="middle" fill="#8b949e" font-size="11">${mpEscapeHtml(picked ? mpTripCatName(picked) : 'all')}</text></svg>
         <div style="flex:1;min-width:260px">${legend}</div></div>
         ${picked ? '' : `<div data-trips-list style="cursor:pointer;color:#8b949e;margin:4px 0 6px">${shut ? '▸' : '▾'} ${rs.length} expense${rs.length === 1 ? '' : 's'}</div>`}
         ${shut ? '' : `<table class="data-table">${head}<tbody>${rs.map(r => row(r)).join('')}</tbody></table>`}`;
