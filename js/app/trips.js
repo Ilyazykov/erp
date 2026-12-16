@@ -971,9 +971,23 @@ const mpTripCrosses = (a, b, fs) => mpTripGroundPoints(a, b).some(([lat, lng]) =
 // Air, 2024) round Iran -- eastern Turkey, Iraq, Kuwait, the Gulf; Larnaca - Abu Dhabi (2025, there
 // and back) over Egypt -- the Suez Canal, the Red Sea, Saudi Arabia (the points a guess); listed from
 // the first code
+// Every flight taken checked for a straight line through shut sky (the others fly straight):
+// Seoul's round North Korea, over the sea; Russia's own round Ukraine since 2015 (Sochi, Rostov -
+// Moscow along the border; Bratislava - Moscow over Poland and Belarus); Syria shut -- Ankara - Abu
+// Dhabi, Abu Dhabi - Sarajevo over Iraq and Turkey's south-east, Yerevan - Larnaca down Turkey to
+// the sea; Tel Aviv - Baku (AZAL) over Turkey and Georgia
 const MP_TRIP_SKY_FLIGHTS = {
   'AUH|KUT': [{ lat: 26.3, lng: 51.6 }, { lat: 29.3, lng: 47.9 }, { lat: 33.3, lng: 44.4 }, { lat: 38.5, lng: 43.4 }],
   'AUH|LCA': [{ lat: 24.5, lng: 45.0 }, { lat: 27.0, lng: 35.0 }, { lat: 30.6, lng: 32.3 }],
+  'AUH|ESB': [{ lat: 29.3, lng: 47.9 }, { lat: 33.3, lng: 44.4 }, { lat: 37.5, lng: 43.6 }, { lat: 38.3, lng: 40.5 }],
+  'AUH|SJJ': [{ lat: 29.3, lng: 47.9 }, { lat: 33.3, lng: 44.4 }, { lat: 37.5, lng: 43.6 }, { lat: 38.6, lng: 38.0 }],
+  'EVN|LCA': [{ lat: 37.2, lng: 36.0 }],
+  'GYD|TLV': [{ lat: 41.9, lng: 45.0 }, { lat: 41.3, lng: 42.3 }, { lat: 36.6, lng: 34.0 }],
+  'ICN|VVO': [{ lat: 37.8, lng: 129.2 }, { lat: 40.8, lng: 131.2 }],
+  'GMP|PEK': [{ lat: 37.3, lng: 124.0 }, { lat: 38.6, lng: 121.2 }],
+  'AER|DME': [{ lat: 47.5, lng: 40.8 }, { lat: 51.6, lng: 39.4 }],
+  'ROV|SVO': [{ lat: 49.5, lng: 40.9 }, { lat: 51.6, lng: 39.4 }],
+  'BTS|VKO': [{ lat: 51.9, lng: 23.6 }],
 };
 function mpTripFlightVia(f, sky) {
   const pair = [f.from.code, f.to.code], own = MP_TRIP_SKY_FLIGHTS[[...pair].sort().join('|')];
