@@ -440,7 +440,7 @@ check('a train Nizhny - Saint Petersburg drawn through Moscow, either way; a bus
   const ns = { lat: 45.25, lng: 19.84 }, bl = { lat: 44.77, lng: 17.19 };
   assert.deepEqual(plain(mpTripVia({ mode: 'bus', from: ns, to: bl })).map(p => p.lng), [19.2144, 17.909]);
   assert.deepEqual(plain(mpTripVia({ mode: 'car', from: bl, to: ns })).map(p => p.lng), [17.909, 19.2144]);
-  assert.deepEqual(plain(mpTripVia({ mode: 'bus', from: { lat: 50.45, lng: 30.52 }, to: { lat: 55.76, lng: 37.62 } })).map(p => p.lng), [33.913, 34.4946]);
+  assert.deepEqual(plain(mpTripVia({ mode: 'bus', from: { lat: 50.45, lng: 30.52 }, to: { lat: 55.76, lng: 37.62 } })).map(p => p.lng), [31.2893, 31.7814, 31.9201, 32.1899]);
   assert.deepEqual(plain(mpTripVia({ mode: 'car', from: { lat: 36.62, lng: 29.12 }, to: { lat: 36.90, lng: 30.71 } })).map(p => p.lng), [29.6377, 30.146, 30.5596]);
   assert.deepEqual(plain(mpTripVia({ mode: 'bus', from: { lat: 54.69, lng: 25.28 }, to: { lat: 54.35, lng: 18.65 } })).map(p => p.lng), [22.9302, 20.4942]);
 });

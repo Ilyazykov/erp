@@ -1072,15 +1072,15 @@ const MP_TRIP_RAIL_VIA = [
 ];
 // ... and a bus or a car between these two through these, the router's own way the wrong one: Novi
 // Sad - Banja Luka through Bijeljina and Derventa, not Croatia's motorway (2024; the towns a guess);
-// Kyiv - Moscow on the M3 through Hlukhiv and Sevsk, the border today's map has shut (2016; the
-// stretch across it the straight line); Fethiye - Antalya along the sea through Kas, Finike and Kemer,
+// Kyiv - Moscow through Chernihiv, Senkivka by the Three Sisters, Novye Yurkovichi and Klimovo, then
+// Bryansk, the border today's map has shut (2016; the stretch across it the straight line); Fethiye - Antalya along the sea through Kas, Finike and Kemer,
 // not over the mountains (2022); Vilnius - Gdansk through Suwalki and Olsztyn, not Kaliningrad's
 // region (2017, in the Schengen area); Jerusalem - Masada down to the Dead Sea and along it past Ein
 // Gedi to Masada's east gate, as the Egged buses go (486/487), not through Arad (2022; the ends within
 // 15 km, not Bethlehem)
 const MP_TRIP_ROAD_VIA = [
   [{ lat: 45.2671, lng: 19.8335 }, { lat: 44.7722, lng: 17.1910 }, [{ lat: 44.7569, lng: 19.2144 }, { lat: 44.9770, lng: 17.9090 }]],
-  [{ lat: 50.4501, lng: 30.5234 }, { lat: 55.7558, lng: 37.6173 }, [{ lat: 51.6780, lng: 33.9130 }, { lat: 52.1486, lng: 34.4946 }]],
+  [{ lat: 50.4501, lng: 30.5234 }, { lat: 55.7558, lng: 37.6173 }, [{ lat: 51.4982, lng: 31.2893 }, { lat: 52.1063, lng: 31.7814 }, { lat: 52.1803, lng: 31.9201 }, { lat: 52.3769, lng: 32.1899 }]],
   [{ lat: 36.6216, lng: 29.1164 }, { lat: 36.8969, lng: 30.7133 }, [{ lat: 36.2018, lng: 29.6377 }, { lat: 36.2953, lng: 30.1460 }, { lat: 36.6027, lng: 30.5596 }]],
   [{ lat: 54.6872, lng: 25.2797 }, { lat: 54.3520, lng: 18.6466 }, [{ lat: 54.1115, lng: 22.9302 }, { lat: 53.7784, lng: 20.4942 }]],
   [{ lat: 31.7683, lng: 35.2137 }, { lat: 31.3156, lng: 35.3536 }, [{ lat: 31.7905, lng: 35.4580 }, { lat: 31.4616, lng: 35.3878 }, { lat: 31.3150, lng: 35.3880 }], 15],
@@ -1809,7 +1809,14 @@ async function mpDrawTripsMap(shown, byCity = false) {
     if (mpTripsRoutesOn()) {
       for (const f of mpTripsData?.flights || []) {
         for (const e of [f.from, f.to]) {
-          if (!pts.some(p => mpTripKm(p, e) < MP_TRIP_AIRPORT_OFF)) pts.push({ name: e.name, lat: e.lat, lng: e.lng, n: 0, transit: true, stays: [] });
+          if (!pts.some(p => mpTripKm(p, e) < MP_TRIP_AIRPORT_OFF)) pts.push({ name: e.name, lat: e.lat, lng: e.lng, n: 0, transit: 'plane', stays: [] });
+        }
+      }
+      // ... and so a station a ticket of mine starts or ends at, no city by it (Rtishchevo: from Saratov
+      // there, then the train home)
+      for (const x of (mpTripsData?.tickets || []).filter(x => !x.passenger)) {
+        for (const e of [x.from, x.to]) {
+          if (!pts.some(p => mpTripKm(p, e) < MP_TRIP_AIRPORT_OFF)) pts.push({ name: e.name, lat: e.lat, lng: e.lng, n: 0, transit: x.mode, stays: [] });
         }
       }
     }
@@ -1879,7 +1886,7 @@ async function mpDrawTripsMap(shown, byCity = false) {
       .pointColor(d => dotColour(d)).onPointHover(point)
       .pointAltitude(dotAlt)
       .pointRadius(dotRadius)
-      .pointLabel(d => `<div style="background:#161b22;padding:4px 8px;border-radius:4px;font-size:13px">${mpEscapeHtml(d.name)}${d.home ? ' · lived here' : ''}${d.transit ? ' · a change of planes' : ''}${d.n ? ` · ${times(d)}` : ''}${(d.near || []).map(x => ` · ${mpEscapeHtml(x.name)} ${times(x)}`).join('')}</div>`)
+      .pointLabel(d => `<div style="background:#161b22;padding:4px 8px;border-radius:4px;font-size:13px">${mpEscapeHtml(d.name)}${d.home ? ' · lived here' : ''}${d.transit ? ` · a change of ${d.transit === 'plane' ? 'planes' : d.transit === 'bus' ? 'buses' : 'trains'}` : ''}${d.n ? ` · ${times(d)}` : ''}${(d.near || []).map(x => ` · ${mpEscapeHtml(x.name)} ${times(x)}`).join('')}</div>`)
       .onPointClick(d => {
         if (!d.last || mpTripsPublic) return;
         mpTripsOpen = d.last.id;
