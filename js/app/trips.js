@@ -1272,8 +1272,9 @@ async function mpDrawTripsMap(shown, byCity = false) {
   const lived = mpTripsLived(mpTripsData?.periods);
   // by city: the cities' dots, the countries dark (but the one lived in); a city opened, its dot
   const dots = byCity ? [...shown.filter(x => x.t.lat != null).reduce((m, x) => {
-    const k = `${x.t.country}|${x.t.title}`, d = m.get(k) || { lat: x.t.lat, lng: x.t.lng, name: x.t.title, usd: 0, n: 0, last: null, data: false };
+    const k = `${x.t.country}|${x.t.title}`, d = m.get(k) || { lat: x.t.lat, lng: x.t.lng, name: x.t.title, usd: 0, n: 0, last: null, data: false, stays: [] };
     d.usd += x.f.usd; d.n++;
+    d.stays.push(x.t);
     if (!x.noData) d.data = true;
     if (!d.last || x.t.start_day > d.last.start_day) d.last = x.t;
     return m.set(k, d);
@@ -1321,7 +1322,7 @@ async function mpDrawTripsMap(shown, byCity = false) {
     };
     div.append(b);
   }
-  mpTripsDrawRoutes(g, open);
+  const routes = mpTripsDrawRoutes(g, open);
   const label = c => {
     if (!lit.has(c)) return '';
     const k = by.get(c);
@@ -1351,8 +1352,15 @@ async function mpDrawTripsMap(shown, byCity = false) {
     const pts = [...dots.filter(d => !home.some(h => h.near.includes(d))), ...home];
     for (const h of home) h.last = h.near.map(d => d.last).sort((a, b) => (a.start_day < b.start_day ? 1 : -1))[0] || null;
     const times = d => `${d.n} time${d.n === 1 ? '' : 's'} · ${d.data ? mpTripUsd(d.usd) : 'no data'}`;
+    // the routes of a year or a trip: a city they don't touch (no stay then, no way from or to it) faint
+    const ends = routes?.touches ? [...routes.flights, ...routes.ground].flatMap(x => [x.from, x.to]) : [];
+    const touched = d => !routes?.touches || [d, ...(d.near || [])].some(e => (e.stays || []).some(routes.touches))
+      || ends.some(e => mpTripKm(e, d) < 30);
     g.ringsData([]).pointsData(pts)
-      .pointColor(d => (d.home ? '#22c55e' : open ? (d === openDot ? '#ffffff' : '#5b6bd8') : '#c9d3ff'))
+      .pointColor(d => {
+        const c = d.home ? '#22c55e' : open ? (d === openDot ? '#ffffff' : '#5b6bd8') : '#c9d3ff';
+        return touched(d) ? c : `rgba(${[1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)).join(',')},0.18)`;
+      })
       .pointAltitude(d => (d.home ? 0.014 : 0.01)).pointRadius(d => (d.home ? 0.24 : d === openDot ? 0.25 : 0.18))
       .pointLabel(d => `<div style="background:#161b22;padding:4px 8px;border-radius:4px;font-size:13px">${mpEscapeHtml(d.name)}${d.home ? ' · lived here' : ''}${d.n ? ` · ${times(d)}` : ''}${(d.near || []).map(x => ` · ${mpEscapeHtml(x.name)} ${times(x)}`).join('')}</div>`)
       .onPointClick(d => {
@@ -1411,6 +1419,8 @@ function mpTripsDrawRoutes(g, open) {
     const year = years.includes(mpTripsRoutesYear()) ? mpTripsRoutesYear() : years[0];
     const keep = x => (mode === 'year' ? x.day.slice(0, 4) === year : mode === 'trip' ? id != null && x.trip === id : true);
     r = { flights: all.flights.filter(keep), ground: all.ground.filter(keep) };
+    // a year or a trip picked: what it touches, for the rest of the dots to go faint
+    if (mode === 'year' || (mode === 'trip' && id != null)) r.touches = (x) => (mode === 'year' ? [x.start_day.slice(0, 4), x.end_day.slice(0, 4)].includes(year) : id != null && (x.parent ?? x.id) === id);
   }
   const fmt = d => mpTripDates({ start_day: d, end_day: d });
   const tip = (what, x) => `<div style="background:#161b22;padding:4px 8px;border-radius:4px;font-size:13px">${what} ${mpEscapeHtml(x.from.name)} - ${mpEscapeHtml(x.to.name)} · ${fmt(x.day)} ${x.day.slice(0, 4)}</div>`;
@@ -1426,6 +1436,7 @@ function mpTripsDrawRoutes(g, open) {
     .pathColor(x => look(x)[0]).pathStroke(1.6)
     .pathDashLength(x => Math.min(1, look(x)[1] / x.km)).pathDashGap(x => (look(x)[1] >= x.km ? 0 : look(x)[2] / x.km)).pathDashAnimateTime(0)
     .pathLabel(x => tip(`${icon(x.mode)}`, x)).pathTransitionDuration(0);
+  return r;
 }
 
 // A trip's name, country, dates and note, or a new trip (t null); a kept trip can be hidden
