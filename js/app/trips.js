@@ -617,7 +617,7 @@ async function mpLoadTrips() {
       .map(f => ({ day: f.day, mode: f.mode, trip_id: f.trip_id, passenger: f.passenger || null, from: mpTripStation(f.from_place), to: mpTripStation(f.to_place) }))
       .filter(f => mpTripKm(f.from, f.to) >= 1);
     // the ways along the roads and the rails found so far (none yet: the table not there, none asked)
-    const groundRows = await mpFetchAll(() => sb.from('ground_routes').select('key, path, km')).catch(() => null);
+    const groundRows = await mpFetchAll(() => sb.from('ground_routes').select('key, path, km, source')).catch(() => null);
     const groundRoutes = { rows: new Map((groundRows || []).map(w => [w.key, w])), off: !groundRows };
     mpTripsData = { trips, spend: mpTripsSpend(trips, [...byId.values()], periods,
       new Map(movesRows.map(m => [`${m.external_source}|${m.external_id}`, m.trip_id])), legsOf), firstDay: first.data?.[0]?.day || '', ticketsOf, cities,
@@ -1670,7 +1670,8 @@ async function mpDrawTripsMap(shown, byCity = false) {
     };
     g.ringsData([]).pointsData(pts)
       .pointColor(d => dotColour(d)).onPointHover(point)
-      .pointAltitude(d => (d.home ? 0.014 : 0.01)).pointRadius(d => (d.home ? 0.24 : d === openDot ? 0.25 : 0.18))
+      .pointAltitude(d => (d.home ? 0.014 : MP_TRIP_SMALL_PLACES.has(d.name) && d !== openDot ? 0.006 : 0.01))
+      .pointRadius(d => (d.home ? 0.24 : d === openDot ? 0.25 : MP_TRIP_SMALL_PLACES.has(d.name) ? 0.09 : 0.18))
       .pointLabel(d => `<div style="background:#161b22;padding:4px 8px;border-radius:4px;font-size:13px">${mpEscapeHtml(d.name)}${d.home ? ' · lived here' : ''}${d.n ? ` · ${times(d)}` : ''}${(d.near || []).map(x => ` · ${mpEscapeHtml(x.name)} ${times(x)}`).join('')}</div>`)
       .onPointClick(d => {
         if (!d.last) return;
@@ -1774,6 +1775,13 @@ function mpTripsDrawRoutes(g, open) {
     () => g.pathsData(g.pathsData().map(x => ({ ...x, ...mpTripGroundLine(x, mpTripsData.groundRoutes.rows) }))));
   return r;
 }
+
+// the towns, villages and sights (no city of their own size: Trakai, Balakhna, Akademgorodok) a
+// smaller dot on the globe, the cities' over them
+const MP_TRIP_SMALL_PLACES = new Set(['Akademgorodok', 'Ayia Napa', 'Balakhna', 'Bar', 'Bethlehem', 'Bodrum', 'Borjomi', 'Brcko',
+  'Budva', 'Cappadocia', 'Ephesus', 'Fethiye', 'Fussen', 'Herceg Novi', 'Innopolis', 'Jurmala', 'Kotor', 'La Rochelle', 'Listvyanka',
+  'Marmaris', 'Masada', 'Mir', 'Mont-Saint-Michel', 'Niksic', 'Obninsk', 'Omaha Beach', 'Paphos', 'Petra', 'Platres', 'Rostov Veliky',
+  'Salda Lake', 'Sergiev Posad', 'Trakai', 'Troy', 'Turgutreis', 'Vatican City', 'Zaandam', 'Zelenogradsk']);
 
 // A trip's name, country, dates and note, or a new trip (t null); a kept trip can be hidden
 function mpEditTrip(t) {
