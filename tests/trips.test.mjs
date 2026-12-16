@@ -65,6 +65,10 @@ check('nothing is found before the last trip put in by hand: the list up to it i
     { start_day: '2026-12-01', end_day: '2026-12-05', country: 'TR', place: null }];
   assert.deepEqual(plain(mpTripsMerge(found, kept)).insert.map(t => t.country), ['TR']);
 });
+check('a trip whose dates are a guess: its dates with a mark', () => {
+  assert.equal(mpTripDates({ start_day: '2000-07-01', end_day: '2000-07-01', note: 'Dates approximate. Diveevo' }), '≈ 1 Jul');
+  assert.equal(mpTripDates({ start_day: '2000-07-01', end_day: '2000-07-01', note: 'Diveevo' }), '1 Jul');
+});
 check('a trip known by its months: the months, no days, no a-day figure', () => {
   const t = { start_day: '2016-09-01', end_day: '2016-10-31', note: 'Month only' };
   assert.equal(mpTripDates(t), 'Sep – Oct');

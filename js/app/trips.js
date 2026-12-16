@@ -462,6 +462,10 @@ function mpTripFigures(t, rows, within = []) {
 // from the 1st of the first month to the last of the last
 const MP_TRIP_MONTH_ONLY = 'Month only';
 const mpTripMonthOnly = t => t.note === MP_TRIP_MONTH_ONLY;
+// ... and one whose days are a guess (a childhood trip, the year not known): its note begins so, its
+// dates shown with a "≈"
+const MP_TRIP_DATES_GUESSED = 'Dates approximate';
+const mpTripDatesGuessed = t => (t.note || '').startsWith(MP_TRIP_DATES_GUESSED);
 
 // The shown trips made out of t: begun later, ended no later (Belarus in the middle of Russia); a
 // day out of it (Luxembourg from Paris) isn't one: that day is still t's
@@ -470,6 +474,10 @@ const mpTripsWithin = (t, trips) => mpTripMonthOnly(t) ? [] : trips.filter(w => 
 
 // "5 – 16 Oct", "28 Dec – 11 Jan"; a trip known by its months: "Aug", "Sep – Oct"
 function mpTripDates(t) {
+  if (mpTripDatesGuessed(t)) return `≈ ${mpTripDatesExact({ ...t, note: null })}`;
+  return mpTripDatesExact(t);
+}
+function mpTripDatesExact(t) {
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const m = d => MON[+d.slice(5, 7) - 1];
   if (mpTripMonthOnly(t)) {
@@ -1966,10 +1974,10 @@ function mpTripsDrawRoutes(g, open, sky) {
 
 // the towns, villages and sights (no city of their own size: Trakai, Balakhna, Akademgorodok) a
 // smaller dot on the globe, the cities' over them; one lived in (Balakhna) green still, smaller
-const MP_TRIP_SMALL_PLACES = new Set(['Akademgorodok', 'Ayia Napa', 'Balakhna', 'Bar', 'Bethlehem', 'Bodrum', 'Borjomi', 'Brcko', 'Cambridge', 'Chkalovsk',
-  'Budva', 'Cappadocia', 'Diveevo', 'DMZ', 'Ephesus', 'Fethiye', 'Fussen', 'Gorodets', 'Herceg Novi', 'Innopolis', 'Jurmala', 'Kotor', 'Kronshtadt', 'La Rochelle', 'Listvyanka',
+const MP_TRIP_SMALL_PLACES = new Set(['Akademgorodok', 'Ananye', 'Ayia Napa', 'Balakhna', 'Bar', 'Bethlehem', 'Bodrum', 'Borjomi', 'Brcko', 'Cambridge', 'Chkalovsk',
+  'Budva', 'Cappadocia', 'Diveevo', 'DMZ', 'Ephesus', 'Fethiye', 'Fussen', 'Gorodets', 'Herceg Novi', 'Innopolis', 'Jurmala', 'Knyaginino', 'Kotor', 'Kronshtadt', 'Kstovo', 'La Rochelle', 'Listvyanka', 'Lyskovo',
   'Marmaris', 'Masada', 'Mendeleevo', 'Mir', 'Mont-Saint-Michel', 'Niksic', 'Obninsk', 'Omaha Beach', 'Oxford', 'Paphos', 'Petra', 'Platres', 'Pushkin', 'Rostov Veliky',
-  'Salda Lake', 'Semyonov', 'Sergiev Posad', 'Stonehenge', 'Trakai', 'Troy', 'Turgutreis', 'Vatican City', 'Vyborg', 'Windsor', 'Yug camp', 'Zaandam', 'Zavidovo', 'Zelenogradsk']);
+  'Salda Lake', 'Semyonov', 'Sergiev Posad', 'Stonehenge', 'Trakai', 'Troy', 'Vagharshapat', 'Turgutreis', 'Vatican City', 'Vyborg', 'Windsor', 'Yug camp', 'Zaandam', 'Zavidovo', 'Zelenogradsk']);
 
 // The globe's link for anyone (globe_shares, share.html): made once, shown to copy; a new one makes
 // the old one dead, as does taking it back
