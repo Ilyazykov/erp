@@ -1603,11 +1603,25 @@ async function mpDrawTripsMap(shown, byCity = false) {
     const livedThen = d => d.home && (!routes?.span || mpTripLivedIn(mpTripsData.periods, d.name, ...routes.span));
     const touched = d => !routes?.touches || livedThen(d) || [d, ...(d.near || [])].some(e => (e.stays || []).some(routes.touches))
       || ends.some(e => mpTripKm(e, d) < 30);
+    // a city pointed at: it and the cities its ways go to as they are, the rest faint, and its ways
+    let hov = null, linked = null;
+    const dotColour = d => {
+      const c = livedThen(d) ? '#22c55e' : open ? (d === openDot ? '#ffffff' : '#5b6bd8') : '#c9d3ff';
+      const a = linked ? (linked.has(d) ? 1 : 0.1) : touched(d) ? 1 : 0.18;
+      return a === 1 ? c : `rgba(${[1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)).join(',')},${a})`;
+    };
+    const point = d => {
+      if (d === hov) return;
+      hov = d;
+      // an airport up to 50 km off its city (Abu Dhabi)
+      const at = e => [d, ...(d.near || [])].some(c => mpTripKm(e, c) < 50), hl = x => at(x.from) || at(x.to);
+      const ways = d ? [...(routes?.flights || []), ...(routes?.ground || [])].filter(hl) : [];
+      linked = d ? new Set(pts.filter(p => p === d || ways.some(x => [x.from, x.to].some(e => mpTripKm(e, p) < 50)))) : null;
+      g.pointColor(p => dotColour(p));
+      routes?.hover?.(d ? hl : null);
+    };
     g.ringsData([]).pointsData(pts)
-      .pointColor(d => {
-        const c = livedThen(d) ? '#22c55e' : open ? (d === openDot ? '#ffffff' : '#5b6bd8') : '#c9d3ff';
-        return touched(d) ? c : `rgba(${[1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)).join(',')},0.18)`;
-      })
+      .pointColor(d => dotColour(d)).onPointHover(point)
       .pointAltitude(d => (d.home ? 0.014 : 0.01)).pointRadius(d => (d.home ? 0.24 : d === openDot ? 0.25 : 0.18))
       .pointLabel(d => `<div style="background:#161b22;padding:4px 8px;border-radius:4px;font-size:13px">${mpEscapeHtml(d.name)}${d.home ? ' · lived here' : ''}${d.n ? ` · ${times(d)}` : ''}${(d.near || []).map(x => ` · ${mpEscapeHtml(x.name)} ${times(x)}`).join('')}</div>`)
       .onPointClick(d => {
@@ -1635,7 +1649,7 @@ async function mpDrawTripsMap(shown, byCity = false) {
   g.ringsData(open ? middles.filter(m => m.span < 0.1) : [])
     .ringColor(() => t => `rgba(255,255,255,${1 - t})`).ringMaxRadius(0.6).ringPropagationSpeed(0.6).ringRepeatPeriod(1200).ringAltitude(0.0007)
     .pointColor(m => colour(m.code)).pointAltitude(0.015).pointRadius(0.35)
-    .pointLabel(m => label(m.code)).onPointClick(m => openLast(m.code));
+    .pointLabel(m => label(m.code)).onPointClick(m => openLast(m.code)).onPointHover(() => {});
   g.polygonCapColor(f => (lit.has(f.code) ? colour(f.code) : '#05071a'))
     .polygonAltitude(mpTripsGlobe.alt = f => {
       const cam = g.pointOfView().altitude;
@@ -1701,6 +1715,12 @@ function mpTripsDrawRoutes(g, open) {
     .pathColor(x => look(x)[0]).pathStroke(1.6)
     .pathDashLength(x => Math.min(1, look(x)[1] / x.km)).pathDashGap(x => (look(x)[1] >= x.km ? 0 : look(x)[2] / x.km)).pathDashAnimateTime(0)
     .pathLabel(x => tip(`${icon(x.mode)}`, x)).pathTransitionDuration(0);
+  // a city pointed at: its ways as they are, the rest faint (hl null: all as they are)
+  const faint = (c, a) => `rgba(${[1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)).join(',')},${a})`;
+  r.hover = hl => {
+    g.arcColor(f => { const c = !hl || hl(f) ? 'rgba(255,255,255,0.8)' : 'rgba(255,255,255,0.06)'; return [c, c]; });
+    g.pathColor(x => (!hl || hl(x) ? look(x)[0] : faint(look(x)[0], 0.1)));
+  };
   // the ways not yet along the roads and the rails asked for, the lines drawn again as they come
   if (all) mpTripsGroundAsk(all.ground,
     () => g.pathsData(g.pathsData().map(x => ({ ...x, ...mpTripGroundLine(x, mpTripsData.groundRoutes.rows) }))));
