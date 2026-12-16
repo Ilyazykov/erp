@@ -921,10 +921,15 @@ async function mpDrawTripsMap(shown) {
   const middles = features.filter(f => lit.has(f.code)).map(mpTripCountryMiddle);
   // a dot for a tiny country only on the whole globe; a trip opened comes close enough to see its shape
   g.pointsData(open ? [] : middles.filter(m => m.span < MP_TRIP_GLOBE_TINY))
+  // ... but one too small to see even close (the Vatican): rings on the ground round it
+  g.ringsData(open ? middles.filter(m => m.span < 0.1) : [])
+    .ringColor(() => t => `rgba(255,255,255,${1 - t})`).ringMaxRadius(0.6).ringPropagationSpeed(0.6).ringRepeatPeriod(1200).ringAltitude(0.0007)
     .pointColor(m => colour(m.code)).pointAltitude(0.015).pointRadius(0.35)
     .pointLabel(m => label(m.code)).onPointClick(m => openLast(m.code));
   g.polygonCapColor(f => (lit.has(f.code) ? colour(f.code) : '#05071a'))
-    .polygonAltitude(f => (lit.has(f.code) ? 0.012 : 0.005))
+    // raised on the whole globe; a trip opened, the camera close: flat, or the raised country floats
+    // off the map (0.012 is 76 km up, the Vatican a pillar in the sky)
+    .polygonAltitude(f => (open ? (lit.has(f.code) ? 0.0006 : 0.0003) : lit.has(f.code) ? 0.012 : 0.005))
     .polygonLabel(f => label(f.code))
     .onPolygonClick(f => openLast(f.code));
   // a trip opened: its countries' middle, closer the smaller they are
