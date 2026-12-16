@@ -1914,10 +1914,10 @@ function mpTripsDrawRoutes(g, open, sky) {
 
 // the towns, villages and sights (no city of their own size: Trakai, Balakhna, Akademgorodok) a
 // smaller dot on the globe, the cities' over them; one lived in (Balakhna) green still, smaller
-const MP_TRIP_SMALL_PLACES = new Set(['Akademgorodok', 'Ayia Napa', 'Balakhna', 'Bar', 'Bethlehem', 'Bodrum', 'Borjomi', 'Brcko',
+const MP_TRIP_SMALL_PLACES = new Set(['Akademgorodok', 'Ayia Napa', 'Balakhna', 'Bar', 'Bethlehem', 'Bodrum', 'Borjomi', 'Brcko', 'Cambridge',
   'Budva', 'Cappadocia', 'Ephesus', 'Fethiye', 'Fussen', 'Herceg Novi', 'Innopolis', 'Jurmala', 'Kotor', 'La Rochelle', 'Listvyanka',
-  'Marmaris', 'Masada', 'Mir', 'Mont-Saint-Michel', 'Niksic', 'Obninsk', 'Omaha Beach', 'Paphos', 'Petra', 'Platres', 'Rostov Veliky',
-  'Salda Lake', 'Sergiev Posad', 'Trakai', 'Troy', 'Turgutreis', 'Vatican City', 'Zaandam', 'Zelenogradsk']);
+  'Marmaris', 'Masada', 'Mir', 'Mont-Saint-Michel', 'Niksic', 'Obninsk', 'Omaha Beach', 'Oxford', 'Paphos', 'Petra', 'Platres', 'Rostov Veliky',
+  'Salda Lake', 'Sergiev Posad', 'Stonehenge', 'Trakai', 'Troy', 'Turgutreis', 'Vatican City', 'Vyborg', 'Windsor', 'Zaandam', 'Zelenogradsk']);
 
 // The globe's link for anyone (globe_shares, share.html): made once, shown to copy; a new one makes
 // the old one dead, as does taking it back
