@@ -740,6 +740,14 @@ function mpTripHomeCity(periods, day) {
   const c = MP_TRIP_LIVED_CITY[p.place];
   return { name: c[0], lat: c[1], lng: c[2] };
 }
+// a city lived in any day from..to: a life period of it going then, or a city lived in before them
+// all (Balakhna, Nizhny) on a day before the first (Moscow not lived in yet in 2016)
+function mpTripLivedIn(periods, name, from, to) {
+  const all = periods || [];
+  const first = all.map(p => p.start_day).sort()[0];
+  if (MP_TRIP_LIVED_BEFORE.some(c => c[0] === name) && (!first || from < first)) return true;
+  return all.some(p => MP_TRIP_LIVED_CITY[p.place]?.[0] === name && p.start_day <= to && (!p.end_day || p.end_day >= from));
+}
 // a ticket's station: its city's place, by the city's name at its start ("Москва Ярославская",
 // "Нижний Новгород (Стригино)", "Париж Северный (Gare du Nord)"); null: not known
 const MP_TRIP_STATIONS = [['Москва', 'Moscow', 55.7558, 37.6173], ['Нижний Новгород', 'Nizhny Novgorod', 56.2965, 43.9361],
@@ -1368,8 +1376,9 @@ async function mpDrawTripsMap(shown, byCity = false) {
     const times = d => `${d.n} time${d.n === 1 ? '' : 's'} · ${d.data ? mpTripUsd(d.usd) : 'no data'}`;
     // the routes of a year or a trip: a city they don't touch (no stay then, no way from or to it) faint
     const ends = routes?.touches ? [...routes.flights, ...routes.ground].flatMap(x => [x.from, x.to]) : [];
-    const touched = d => !routes?.touches || [d, ...(d.near || [])].some(e => (e.stays || []).some(routes.touches))
-      || ends.some(e => mpTripKm(e, d) < 30);
+    // a city lived in: green as touched only if lived in then (Moscow in 2016: not yet)
+    const touched = d => !routes?.touches || (d.home && routes.span ? mpTripLivedIn(mpTripsData.periods, d.name, ...routes.span) : [d, ...(d.near || [])].some(e => (e.stays || []).some(routes.touches))
+      || ends.some(e => mpTripKm(e, d) < 30));
     g.ringsData([]).pointsData(pts)
       .pointColor(d => {
         const c = d.home ? '#22c55e' : open ? (d === openDot ? '#ffffff' : '#5b6bd8') : '#c9d3ff';
@@ -1435,6 +1444,12 @@ function mpTripsDrawRoutes(g, open) {
     r = { flights: all.flights.filter(keep), ground: all.ground.filter(keep) };
     // a year or a trip picked: what it touches, for the rest of the dots to go faint
     if (mode === 'year' || (mode === 'trip' && id != null)) r.touches = (x) => (mode === 'year' ? [x.start_day.slice(0, 4), x.end_day.slice(0, 4)].includes(year) : id != null && (x.parent ?? x.id) === id);
+    // ... and its days, for a city lived in to be green only if lived in then
+    if (mode === 'year') r.span = [`${year}-01-01`, `${year}-12-31`];
+    else if (r.touches) {
+      const t = mpTripsData.trips.find(x => x.id === id);
+      if (t) r.span = [t.start_day, t.end_day];
+    }
   }
   const fmt = d => mpTripDates({ start_day: d, end_day: d });
   const tip = (what, x) => `<div style="background:#161b22;padding:4px 8px;border-radius:4px;font-size:13px">${what} ${mpEscapeHtml(x.from.name)} - ${mpEscapeHtml(x.to.name)} · ${fmt(x.day)} ${x.day.slice(0, 4)}</div>`;
