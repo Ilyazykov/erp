@@ -475,7 +475,8 @@ const MP_TRIP_AS_HOME = { 'Travel restaurants': 'Restaurants & cafés', 'Travel 
 // ... and one with no home pair named without it (Travel souvenirs: Souvenirs; Other travel: Other)
 const mpTripCatName = c => (/^Travel /.test(c) ? c.slice(7, 8).toUpperCase() + c.slice(8) : c === 'Other travel' ? 'Other' : c);
 const mpTripsInLocal = () => { try { return localStorage.getItem('mp_trips_in_local') === '1'; } catch { return false; } };
-const mpTripsNoVisas = () => { try { return localStorage.getItem('mp_trips_no_visas') === '1'; } catch { return false; } };
+// the trips shown without their visas (ticked in each): Set of ids
+const mpTripsNoVisas = () => { try { return new Set(JSON.parse(localStorage.getItem('mp_trips_no_visas_ids') || '[]')); } catch { return new Set(); } };
 let mpTripsPieCat = null;  // the slice picked: a category's name
 const mpTripsListHidden = () => { try { return localStorage.getItem('mp_trips_list_hidden') === '1'; } catch { return false; } };
 let mpTripsLoading = null;  // the load running: a second call waits for it
@@ -644,7 +645,7 @@ function mpDrawTrips() {
   // ... and dim: not an exact sum
   const dim = x => (x.partial ? ';color:#8b949e' : '');
   const plus = x => (x.partial ? '<span title="Not all the spending is recorded: it was more">+</span>' : '');
-  // the visas left out, when so: every sum, the pie and the list without them
+  // a trip's visas left out, when ticked in it: its sums, its year's, its pie and list without them
   const noVisas = mpTripsNoVisas();
   // a trip's sums in its own money, when so (whole: no cents), at its rate; in dollars without one
   const inLocal = mpTripsInLocal();
@@ -654,7 +655,7 @@ function mpDrawTrips() {
     return mpExpAmount(Math.round(usd * l.amount / x.f.usd), l.ccy).replace(/\.00(?=\D*$)/, '');
   };
   const asTravel = r => (MP_TRIP_AS_HOME[r.category] ? { ...r, category: MP_TRIP_AS_HOME[r.category] } : r);
-  const shown = trips.filter(t => !t.hidden).map(t => ({ t, rows: (spend.get(t.id) || []).filter(r => !noVisas || r.category !== 'Visas').map(asTravel) }))
+  const shown = trips.filter(t => !t.hidden).map(t => ({ t, rows: (spend.get(t.id) || []).filter(r => !noVisas.has(t.id) || r.category !== 'Visas').map(asTravel) }))
     .map(x => ({ ...x, f: mpTripFigures(x.t, x.rows, mpTripsWithin(x.t, trips)) }))
     .map(x => {
       // paid there: all paid on the trip's days, tickets too (SNCF to Luxembourg bought that morning);
@@ -746,6 +747,7 @@ function mpDrawTrips() {
           : x.few ? `<span style="color:#d29922">Under ${mpTripUsd(MP_TRIP_FEW_A_DAY)} a day paid there: the rest was cash, not recorded</span>` : ''}
         <span style="color:#8b949e">${x.t.note ? mpEscapeHtml(x.t.note) : ''}</span>
         <span style="margin-left:auto;display:flex;gap:16px;align-items:center">
+          ${(spend.get(x.t.id) || []).some(r => r.category === 'Visas') ? `<label style="cursor:pointer"><input type="checkbox" data-trip-no-visas="${x.t.id}"${noVisas.has(x.t.id) ? ' checked' : ''}> Without visas</label>` : ''}
           <button class="btn" data-trip-edit="${x.t.id}">Edit</button></span>
       </div>
       ${!x.rows.length ? `<table class="data-table"><tr><td>${x.t.end_day < firstDay ? `No expense data: the records start ${firstDay}` : 'No expense data for these days'}</td></tr></table>`
@@ -770,7 +772,6 @@ function mpDrawTrips() {
       <span>this year <b style="font-size:1.4rem">${mpTripUsd(thisYear.reduce((s, x) => s + partIn(x, thisYearNow), 0))}</b></span>
       <span style="margin-left:auto;display:flex;gap:16px;align-items:center">
         <label style="cursor:pointer"><input type="checkbox" id="mp_trips_in_local"${inLocal ? ' checked' : ''}> In local money</label>
-        <label style="cursor:pointer"><input type="checkbox" id="mp_trips_no_visas"${noVisas ? ' checked' : ''}> Without visas</label>
         <button class="btn" id="mp_trip_add">+ Add trip</button></span>
     </div>
     <p class="note">Found by the spending: rent, bills and subscriptions aren't counted, tickets bought up to ${MP_TRIP_AHEAD_DAYS} days ahead are; a visa is shared by the trips it was for.${leftNote}${hidden ? ` ${hidden} hidden.` : ''}</p>
@@ -813,10 +814,15 @@ function mpDrawTrips() {
     try { localStorage.setItem('mp_trips_in_local', e.target.checked ? '1' : '0'); } catch { /* private mode: stays as it is */ }
     mpDrawTrips();
   };
-  document.getElementById('mp_trips_no_visas').onchange = e => {
-    try { localStorage.setItem('mp_trips_no_visas', e.target.checked ? '1' : '0'); } catch { /* private mode: stays as it is */ }
-    mpDrawTrips();
-  };
+  el.querySelectorAll('[data-trip-no-visas]').forEach(b => {
+    b.onclick = e => e.stopPropagation();
+    b.onchange = () => {
+      const ids = mpTripsNoVisas(), id = Number(b.dataset.tripNoVisas);
+      if (b.checked) ids.add(id); else ids.delete(id);
+      try { localStorage.setItem('mp_trips_no_visas_ids', JSON.stringify([...ids])); } catch { /* private mode: stays as it is */ }
+      mpDrawTrips();
+    };
+  });
   for (const x of shown) x.noData = noData(x.t);
   mpDrawTripsMap(shown);
 }
