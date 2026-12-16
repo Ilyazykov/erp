@@ -740,6 +740,9 @@ function mpTripsLivedCities(periods) {
 // then), as between two at home a day apart (North Nicosia, then Limassol)
 const MP_TRIP_ROUTE_NEAR = 400;  // km: an airport this near a city is the city's
 const MP_TRIP_SUBURB = 50;  // km: a one-day place this near a longer stay a day out from it, whatever the day
+// km: the city's own way from or to an airport this far off drawn, the airport not its own city's (Kemer, 40 km
+// from Antalya's, by bus; not Moscow's Domodedovo, 43 km)
+const MP_TRIP_AIRPORT_RIDE = 39;
 const MP_TRIP_AIRPORT_OFF = 50;  // km: one this far off it a dot of its own, the way to it drawn (Kayseri - Goreme by taxi)
 const MP_TRIP_ROUTE_LAND_MAX = 3000;  // km: a way by land guessed no longer (Irkutsk - Khabarovsk 2205; not New York - Moscow)
 const MP_TRIP_ROUTE_HOME_NEAR = 600;  // km: ... and this near home (Nizhny's Moscow, 420 km)
@@ -851,22 +854,24 @@ function mpTripRoutes(trips, cities, flights, periods, tickets = []) {
   const side = [], main = [];
   for (const c of stops) { const h = holder(c); if (h) side.push([c, h]); else main.push(c); }
   main.sort((a, b) => (a.start_day !== b.start_day ? (a.start_day < b.start_day ? -1 : 1) : a.end_day !== b.end_day ? (a.end_day < b.end_day ? -1 : 1) : a.id - b.id));
-  // a trip's last city a day out from the one before it, the same day and near (Innopolis from Kazan,
-  // Platres from Limassol): there and back, home from that one
-  for (let i = main.length - 1; i > 0; i--) {
-    const b = main[i], a = main[i - 1], next = main[i + 1];
-    if (b.start_day === b.end_day && a.trip_id === b.trip_id && a.end_day === b.start_day && (!next || next.trip_id !== b.trip_id)
-      && mpTripKm(a, b) < 60 && !twoWays(b)) {
-      side.push([b, a]);
-      main.splice(i, 1);
-    }
-  }
-  const homeOf = c => c.country && c.country === mpTripHomeOn(periods, c.start_day);
   // a city's ways in and out: its own when put in (only the plane: none on the ground -- Shanghai, flown
   // in and out), else its trip's
   const own = c => (c.transport || []).length > 0;
   const arrive = c => (own(c) ? way(c.transport) : way(c.t.transport));
   const leave = c => (own(c) ? way(c.transport, true) : way(c.t.transport, true));
+  // a trip's last city a day out from the one before it, the same day and near (Innopolis from Kazan,
+  // Platres from Limassol): there and back, home from that one -- not one nearer home, left by the way
+  // the one before was reached by: on the way home (Alanya, then Side, then Antalya, by car)
+  for (let i = main.length - 1; i > 0; i--) {
+    const b = main[i], a = main[i - 1], next = main[i + 1];
+    if (b.start_day === b.end_day && a.trip_id === b.trip_id && a.end_day === b.start_day && (!next || next.trip_id !== b.trip_id)
+      && mpTripKm(a, b) < 60 && !twoWays(b)
+      && !(leave(b) === arrive(a) && [mpTripHomeCity(periods, b.end_day)].some(h => h && mpTripKm(b, h) < mpTripKm(a, h)))) {
+      side.push([b, a]);
+      main.splice(i, 1);
+    }
+  }
+  const homeOf = c => c.country && c.country === mpTripHomeOn(periods, c.start_day);
   // home to a city by land through home's gates (MP_TRIP_HOME_GATE): home, the gates by train, the
   // city by its way from the last (none if it's the last gate: Podgorica)
   const gate = (h, c) => (MP_TRIP_HOME_GATE[h.name] || []).find(g => c.country && (g.to ? c.country === g.to : c.country !== g.abroad) && (!g.cities || g.cities.includes(c.name))) || null;
@@ -883,8 +888,8 @@ function mpTripRoutes(trips, cities, flights, periods, tickets = []) {
     const fs = fl.filter(f => n(f.day) >= d0 && n(f.day) <= d1);
     const off = fs.find(f => mpTripKm(f.from, a) < MP_TRIP_ROUTE_NEAR && mpTripKm(f.from, a) < mpTripKm(f.to, a));
     const on = fs.find(f => mpTripKm(f.to, b) < MP_TRIP_ROUTE_NEAR && mpTripKm(f.to, b) < mpTripKm(f.from, b));
-    if (off && own(a) && mpTripKm(off.from, a) >= MP_TRIP_AIRPORT_OFF) put(a, off.from, leave(a), off.day, a.t);
-    if (on && own(b) && mpTripKm(on.to, b) >= MP_TRIP_AIRPORT_OFF) put(on.to, b, arrive(b), on.day, b.t);
+    if (off && own(a) && mpTripKm(off.from, a) >= MP_TRIP_AIRPORT_RIDE && off.from.name !== a.name) put(a, off.from, leave(a), off.day, a.t);
+    if (on && own(b) && mpTripKm(on.to, b) >= MP_TRIP_AIRPORT_RIDE && on.to.name !== b.name) put(on.to, b, arrive(b), on.day, b.t);
   };
   // a ticket home from a station off the city (Rtishchevo, 200 km from Saratov; the train home from
   // there): the city's way to the station, the ticket on -- not a way of its own from the city home;
@@ -1085,7 +1090,8 @@ const MP_TRIP_RAIL_VIA = [
 // Gedi to Masada's east gate, as the Egged buses go (486/487), not through Arad (2022; the ends within
 // 15 km, not Bethlehem); Sarajevo - Belgrade (FlixBus, Feb 2023) through Visegrad and Uzice, not Zvornik
 // Prague - Warsaw, the night bus (FlixBus, Oct 2016, its line a guess) through Liberec, Zawidow,
-// Wroclaw and Lodz, not Ostrava and Katowice
+// Wroclaw and Lodz, not Ostrava and Katowice; Brcko - Belgrade (Jul 2024) through Bijeljina, Raca and
+// Sremska Mitrovica, not Croatia (the towns a guess)
 const MP_TRIP_ROAD_VIA = [
   [{ lat: 45.2671, lng: 19.8335 }, { lat: 44.7722, lng: 17.1910 }, [{ lat: 44.7569, lng: 19.2144 }, { lat: 44.9770, lng: 17.9090 }]],
   [{ lat: 50.4501, lng: 30.5234 }, { lat: 55.7558, lng: 37.6173 }, [{ lat: 51.4982, lng: 31.2893 }, { lat: 52.1063, lng: 31.7814 }, { lat: 52.1803, lng: 31.9201 }, { lat: 52.3769, lng: 32.1899 }]],
@@ -1093,6 +1099,7 @@ const MP_TRIP_ROAD_VIA = [
   [{ lat: 54.6872, lng: 25.2797 }, { lat: 54.3520, lng: 18.6466 }, [{ lat: 54.1115, lng: 22.9302 }, { lat: 53.7784, lng: 20.4942 }]],
   [{ lat: 50.0755, lng: 14.4378 }, { lat: 52.2297, lng: 21.0122 }, [{ lat: 50.7671, lng: 15.0562 }, { lat: 51.0253, lng: 15.0614 }, { lat: 51.1079, lng: 17.0385 }, { lat: 51.7592, lng: 19.4560 }]],
   [{ lat: 43.8563, lng: 18.4131 }, { lat: 44.7866, lng: 20.4489 }, [{ lat: 43.7826, lng: 19.2925 }, { lat: 43.8586, lng: 19.8488 }]],
+  [{ lat: 44.8727, lng: 18.8106 }, { lat: 44.8125, lng: 20.4612 }, [{ lat: 44.7569, lng: 19.2144 }, { lat: 44.9046, lng: 19.3196 }, { lat: 44.9764, lng: 19.6122 }], 20],
   [{ lat: 31.7683, lng: 35.2137 }, { lat: 31.3156, lng: 35.3536 }, [{ lat: 31.7905, lng: 35.4580 }, { lat: 31.4616, lng: 35.3878 }, { lat: 31.3150, lng: 35.3880 }], 15],
 ];
 // ... and any way between Russia and Finland the way it went: a train through Kouvola and Vyborg, a
@@ -2019,14 +2026,14 @@ function mpTripsDrawRoutes(g, open, sky) {
 const MP_TRIP_SMALL_PLACES = new Set([
   'Akademgorodok', 'Arzamas', 'Aydin', 'Ayia Napa', 'Balakhna', 'Bar', 'Bethlehem', 'Bodrum', 'Borjomi', 'Brcko',
   'Budva', 'Cambridge', 'Chkalovsk', 'Dzerzhinsk', 'Fethiye', 'Fussen', 'Gorodets', 'Herceg Novi', 'Innopolis',
-  'Jurmala', 'Knyaginino', 'Kotor', 'Kronshtadt', 'Kstovo', 'La Rochelle', 'Lyskovo', 'Marmaris', 'Mir', 'Niksic',
-  'Obninsk', 'Oxford', 'Paphos', 'Pushkin', 'Rostov Veliky', 'Semyonov', 'Sergiev Posad', 'Trakai', 'Turgutreis',
+  'Jurmala', 'Kemer', 'Knyaginino', 'Kotor', 'Kronshtadt', 'Kstovo', 'La Rochelle', 'Lyskovo', 'Marmaris', 'Mir', 'Niksic',
+  'Obninsk', 'Oxford', 'Paphos', 'Pushkin', 'Rostov Veliky', 'Semyonov', 'Sergiev Posad', 'Side', 'Trakai', 'Turgutreis',
   'Vagharshapat', 'Vatican City', 'Vyborg', 'Windsor', 'Zaandam', 'Zavolzhye', 'Zelenogradsk', 'Zhujiajiao']);
 
 // ... and smaller still: what's no town -- a sight, a beach, a village, the summer camp
 const MP_TRIP_TINY_PLACES = new Set([
   'Baptism Site', 'Dead Sea', 'Masada', 'Petra', 'Stonehenge', 'DMZ', 'Great Wall', 'Salda Lake', 'Ephesus', 'Troy',
-  'Cappadocia', 'Omaha Beach', 'Mont-Saint-Michel', 'Yug camp', 'Mendeleevo', 'Listvyanka', 'Zavidovo', 'Ananye', 'Diveevo', 'Platres']);
+  'Cappadocia', 'Omaha Beach', 'Mont-Saint-Michel', 'Yug camp', 'Mendeleevo', 'Listvyanka', 'Zavidovo', 'Ananye', 'Diveevo', 'Platres', 'Tahtali']);
 
 // The globe's link for anyone (globe_shares, share.html): made once, shown to copy; a new one makes
 // the old one dead, as does taking it back

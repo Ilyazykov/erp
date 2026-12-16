@@ -409,6 +409,23 @@ check('routes: the cities inside a longer one in turn, then back to it; a one-da
     [{ day: '2023-03-19', from: { code: 'AYT', name: 'Antalya', lat: 36.90, lng: 30.80 }, to: { code: 'ASR', name: 'Kayseri', lat: 38.7704, lng: 35.4954 } }],
     [{ place: 'Antalya', start_day: '2022-08-01', end_day: '2023-04-21' }]);
   assert.ok(plain(cap.ground).some(x => x.mode === 'car' && x.from.name === 'Kayseri' && x.to.name === 'Cappadocia'));
+  // ... an airport 40 km off by the city's own way (Kemer, the bus from Antalya's), not Moscow's own
+  const ke = mpTripRoutes([t(154, 'TR', '2024-10-03', '2024-10-07', ['plane'])], [{ ...m(138, 154, 'Kemer', 'TR', 36.5983, 30.5594, '2024-10-03', '2024-10-07'), transport: ['bus'] }],
+    [{ day: '2024-10-03', from: { code: 'BEG', name: 'Belgrade', lat: 44.82, lng: 20.29 }, to: { code: 'IST', name: 'Istanbul', lat: 41.26, lng: 28.74 } },
+      { day: '2024-10-03', from: { code: 'IST', name: 'Istanbul', lat: 41.26, lng: 28.74 }, to: { code: 'AYT', name: 'Antalya', lat: 36.8987, lng: 30.8005 } },
+      { day: '2024-10-07', from: { code: 'AYT', name: 'Antalya', lat: 36.8987, lng: 30.8005 }, to: { code: 'IST', name: 'Istanbul', lat: 41.26, lng: 28.74 } },
+      { day: '2024-10-07', from: { code: 'IST', name: 'Istanbul', lat: 41.26, lng: 28.74 }, to: { code: 'BEG', name: 'Belgrade', lat: 44.82, lng: 20.29 } }],
+    [{ place: 'Novi Sad', start_day: '2023-05-01', end_day: '2025-05-31' }]);
+  assert.deepEqual(plain(ke.ground).map(x => `${x.mode} ${x.from.name} - ${x.to.name}`), ['bus Antalya - Kemer', 'bus Kemer - Antalya']);
+  const mo = mpTripRoutes([t(1, 'RU', '2025-05-20', '2025-05-22', ['plane'])], [{ ...m(1, 1, 'Moscow', 'RU', 55.7558, 37.6173, '2025-05-20', '2025-05-22'), transport: ['plane', 'train'] }],
+    [{ day: '2025-05-20', from: { code: 'BEG', name: 'Belgrade', lat: 44.82, lng: 20.29 }, to: { code: 'DME', name: 'Moscow', lat: 55.4088, lng: 37.9063 } }],
+    [{ place: 'Novi Sad', start_day: '2023-05-01', end_day: '2025-05-31' }]);
+  assert.ok(!mo.ground.some(x => x.day === '2025-05-20'));
+  // Alanya, then Side on the way home by car (nearer home, left the way Alanya was reached), not a day out from Alanya
+  const si = mpTripRoutes([t(209, 'TR', '2022-07-24', '2022-07-24', ['car'])],
+    [m(229, 209, 'Alanya', 'TR', 36.5444, 31.9954, '2022-07-24', '2022-07-24'), { ...m(307, 209, 'Side', 'TR', 36.7643, 31.3868, '2022-07-24', '2022-07-24'), transport: ['car'] }],
+    [], [{ place: 'Antalya', start_day: '2022-06-23', end_day: '2022-08-02' }]);
+  assert.deepEqual(plain(si.ground).map(x => `${x.from.name} - ${x.to.name}`), ['Antalya - Alanya', 'Alanya - Side', 'Side - Antalya']);
   // ... to Podgorica itself the trains alone (the night train 25-26 Dec 2023, flown on to Istanbul)
   const pg = mpTripRoutes([t(132, 'ME', '2023-12-26', '2023-12-26', ['train', 'plane'])], [{ ...m(108, 132, 'Podgorica', 'ME', 42.43, 19.26, '2023-12-26', '2023-12-26'), transport: ['train', 'plane'] }],
     [{ day: '2023-12-26', from: { code: 'TGD', name: 'TGD', lat: 42.36, lng: 19.25 }, to: { code: 'SAW', name: 'SAW', lat: 40.90, lng: 29.31 } }],
@@ -431,6 +448,8 @@ check('a train Nizhny - Saint Petersburg drawn through Moscow, either way; a bus
   assert.equal(mpTripVia({ mode: 'bus', from: jer, to: { lat: 31.7054, lng: 35.2024 } }).length, 0);
   assert.equal(mpTripVia({ mode: 'train', from: nn, to: { lat: 55.76, lng: 37.62 } }).length, 0);
   assert.equal(mpTripVia({ mode: 'train', from: { lat: 53.90, lng: 27.56 }, to: sp })[0].lng, 30.2049);
+  // Brcko - Belgrade through Bijeljina, Raca and Sremska Mitrovica, not Croatia
+  assert.deepEqual(plain(mpTripVia({ mode: 'bus', from: { lat: 44.8727, lng: 18.8106 }, to: { lat: 44.8125, lng: 20.4612 } })).map(p => p.lng), [19.2144, 19.3196, 19.6122]);
   // Nizhny - Yekaterinburg through Kirov and Perm, either way its own order
   const ekb = { lat: 56.8389, lng: 60.6057 };
   // ... Perm - Omsk through Yekaterinburg, Tyumen and Ishim (not Kazakhstan)
