@@ -944,14 +944,20 @@ const MP_TRIP_RAIL_VIA = [
   [{ lat: 56.2965, lng: 43.9361 }, { lat: 59.9343, lng: 30.3351 }, { lat: 55.7558, lng: 37.6173 }],
   [{ lat: 56.2965, lng: 43.9361 }, { lat: 57.6261, lng: 39.8845 }, { lat: 56.9972, lng: 40.9714 }],
 ];
-// ... and any way between Petersburg's side and Finland through Vyborg and Hamina: today's map has
-// the border shut (2022), a router goes round through Estonia
-const MP_TRIP_FINLAND_VIA = [{ lat: 60.7092, lng: 28.7299 }, { lat: 60.5697, lng: 27.1979 }];
+// ... and any way between Russia and Finland the way it went: a train through Kouvola and Vyborg, a
+// road through Hamina and Vyborg, then on through Petersburg (Helsinki - Moscow); today's map has the
+// border shut (2022), a router goes round through Estonia
+const MP_TRIP_SPB = { lat: 59.9343, lng: 30.3351 };
+const MP_TRIP_FINLAND_VIA = { train: [{ lat: 60.8679, lng: 26.7042 }, { lat: 60.7092, lng: 28.7299 }],
+  road: [{ lat: 60.5697, lng: 27.1979 }, { lat: 60.7092, lng: 28.7299 }] };
 function mpTripVia(x) {
   const near = (p, q, km = 60) => mpTripKm(p, q) < km;
-  const ru = p => near(p, { lat: 59.9343, lng: 30.3351 }, 150), fi = p => p.lng < 27.3 && p.lat > 59.8 && near(p, { lat: 60.1699, lng: 24.9384 }, 450);
-  if (ru(x.from) && fi(x.to)) return MP_TRIP_FINLAND_VIA;
-  if (fi(x.from) && ru(x.to)) return [...MP_TRIP_FINLAND_VIA].reverse();
+  const fi = p => p.lng < 27.3 && p.lat > 59.8 && near(p, { lat: 60.1699, lng: 24.9384 }, 450);
+  // Russia: east of the Baltic states and Finland, north of Ukraine
+  const ru = p => p.lng > 28.5 && p.lat > 52 && !fi(p);
+  const out = (f, r) => [...MP_TRIP_FINLAND_VIA[x.mode === 'train' ? 'train' : 'road'], ...(near(r, MP_TRIP_SPB, 120) ? [] : [MP_TRIP_SPB])];
+  if (fi(x.from) && ru(x.to)) return out(x.from, x.to);
+  if (ru(x.from) && fi(x.to)) return out(x.to, x.from).reverse();
   if (x.mode !== 'train') return [];
   const v = MP_TRIP_RAIL_VIA.find(([p, q]) => (near(x.from, p) && near(x.to, q)) || (near(x.from, q) && near(x.to, p)));
   return v ? [v[2]] : [];
