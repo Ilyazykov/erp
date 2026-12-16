@@ -381,6 +381,7 @@ check('a train Nizhny - Saint Petersburg drawn through Moscow, either way; a bus
   assert.equal(mpTripRailVia({ mode: 'train', from: sp, to: nn }).lng, 37.6173);
   assert.equal(mpTripRailVia({ mode: 'bus', from: nn, to: sp }), null);
   assert.equal(mpTripRailVia({ mode: 'train', from: nn, to: { lat: 55.76, lng: 37.62 } }), null);
+  assert.equal(mpTripRailVia({ mode: 'train', from: { lat: 57.63, lng: 39.89 }, to: nn }).lat, 56.9972);
 });
 check('dates and flags', () => {
   assert.equal(mpTripDates({ start_day: '2026-10-05', end_day: '2026-10-16' }), '5 – 16 Oct');

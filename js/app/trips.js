@@ -936,8 +936,11 @@ function mpTripRoutes(trips, cities, flights, periods, tickets = []) {
 }
 // a way on the ground: the great circle's points, half a degree apart
 // a train between these two runs through the third (Nizhny - Saint Petersburg through Moscow, the
-// through train too): its line drawn so
-const MP_TRIP_RAIL_VIA = [[{ lat: 56.2965, lng: 43.9361 }, { lat: 59.9343, lng: 30.3351 }, { lat: 55.7558, lng: 37.6173 }]];
+// through train too; Nizhny - Yaroslavl through Ivanovo): its line drawn so
+const MP_TRIP_RAIL_VIA = [
+  [{ lat: 56.2965, lng: 43.9361 }, { lat: 59.9343, lng: 30.3351 }, { lat: 55.7558, lng: 37.6173 }],
+  [{ lat: 56.2965, lng: 43.9361 }, { lat: 57.6261, lng: 39.8845 }, { lat: 56.9972, lng: 40.9714 }],
+];
 function mpTripRailVia(x) {
   if (x.mode !== 'train') return null;
   const v = MP_TRIP_RAIL_VIA.find(([p, q]) => (mpTripKm(x.from, p) < 60 && mpTripKm(x.to, q) < 60) || (mpTripKm(x.from, q) < 60 && mpTripKm(x.to, p) < 60));
