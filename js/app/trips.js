@@ -563,7 +563,10 @@ function mpDrawTrips() {
   const shown = trips.filter(t => !t.hidden).map(t => ({ t, rows: spend.get(t.id) || [] }))
     .map(x => ({ ...x, f: mpTripFigures(x.t, x.rows, mpTripsWithin(x.t, trips)) }))
     .map(x => {
-      const there = x.f.byCat.filter(c => !MP_TRIP_AHEAD_CATS.includes(c.category)).reduce((s, c) => s + c.usd, 0);
+      // paid there: all paid on the trip's days, tickets too (SNCF to Luxembourg bought that morning);
+      // a ticket, a hotel paid before it isn't
+      const there = x.rows.filter(r => !MP_TRIP_AHEAD_CATS.includes(r.category) || (r.day >= x.t.start_day && r.day <= x.t.end_day))
+        .reduce((s, r) => s + (Number(r.usd) || 0), 0);
       const few = !noData(x.t) && x.f.days > 0 && there / x.f.days < MP_TRIP_FEW_A_DAY;
       return { ...x, few, partial: !!x.t.spend_partial || few };
     })
