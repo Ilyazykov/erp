@@ -1015,11 +1015,13 @@ const MP_TRIP_RAIL_VIA = [
 // Sad - Banja Luka through Bijeljina and Derventa, not Croatia's motorway (2024; the towns a guess);
 // Kyiv - Moscow on the M3 through Hlukhiv and Sevsk, the border today's map has shut (2016; the
 // stretch across it the straight line); Fethiye - Antalya along the sea through Kas, Finike and Kemer,
-// not over the mountains (2022)
+// not over the mountains (2022); Vilnius - Gdansk through Suwalki and Olsztyn, not Kaliningrad's
+// region (2017, in the Schengen area)
 const MP_TRIP_ROAD_VIA = [
   [{ lat: 45.2671, lng: 19.8335 }, { lat: 44.7722, lng: 17.1910 }, [{ lat: 44.7569, lng: 19.2144 }, { lat: 44.9770, lng: 17.9090 }]],
   [{ lat: 50.4501, lng: 30.5234 }, { lat: 55.7558, lng: 37.6173 }, [{ lat: 51.6780, lng: 33.9130 }, { lat: 52.1486, lng: 34.4946 }]],
   [{ lat: 36.6216, lng: 29.1164 }, { lat: 36.8969, lng: 30.7133 }, [{ lat: 36.2018, lng: 29.6377 }, { lat: 36.2953, lng: 30.1460 }, { lat: 36.6027, lng: 30.5596 }]],
+  [{ lat: 54.6872, lng: 25.2797 }, { lat: 54.3520, lng: 18.6466 }, [{ lat: 54.1115, lng: 22.9302 }, { lat: 53.7784, lng: 20.4942 }]],
 ];
 // ... and any way between Russia and Finland the way it went: a train through Kouvola and Vyborg, a
 // road through Hamina and Vyborg, then on through Petersburg (Helsinki - Moscow); today's map has the
