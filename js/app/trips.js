@@ -548,7 +548,7 @@ async function mpLoadTrips() {
       mpFetchAll(() => sb.from('travel_leg_payments').select('tx_source, tx_external_id, kind, leg:travel_legs(*)')
         .eq('kind', 'payment').order('id'))
         .catch(() => []),
-      mpFetchAll(() => sb.from('airports').select('iata, city, country').order('iata')).catch(() => []),
+      mpFetchAll(() => sb.from('airports').select('iata, city, country, lat, lon').order('iata')).catch(() => []),
       // a trip's cities (migration ...335); none while that's not in
       mpFetchAll(() => sb.from('trip_cities').select('*').order('start_day').order('id')).catch(() => []),
     ]);
@@ -604,9 +604,14 @@ async function mpLoadTrips() {
     }
     for (const ls of ticketsOf.values()) ls.sort((a, b) => ((a.departs_at || a.day) < (b.departs_at || b.day) ? -1 : 1));
     for (const r of byId.values()) r.placeCountry = placeOf.get(`${r.external_source}|${r.external_id}`) || null;
+    // every flight, for the globe's routes: from and to the airports' places
+    const at = new Map(airports.filter(a => a.lat != null).map(a => [a.iata, { name: a.city || a.iata, lat: a.lat, lng: a.lon }]));
+    const flights = (await mpFetchAll(() => sb.from('travel_legs').select('id, day, from_iata, to_iata, trip_id').eq('mode', 'plane').order('day').order('id')).catch(() => []))
+      .filter(f => at.has(f.from_iata) && at.has(f.to_iata) && f.from_iata !== f.to_iata)
+      .map(f => ({ day: f.day, trip_id: f.trip_id, from: { ...at.get(f.from_iata), code: f.from_iata }, to: { ...at.get(f.to_iata), code: f.to_iata } }));
     mpTripsData = { trips, spend: mpTripsSpend(trips, [...byId.values()], periods,
       new Map(movesRows.map(m => [`${m.external_source}|${m.external_id}`, m.trip_id])), legsOf), firstDay: first.data?.[0]?.day || '', ticketsOf, cities,
-      hasTransport: extras[has].includes('transport'), hasPartial: extras[has].includes('spend_partial'), periods };
+      hasTransport: extras[has].includes('transport'), hasPartial: extras[has].includes('spend_partial'), periods, flights };
     mpDrawTrips();
   } catch (error) {
     el.innerHTML = `<p class="note">${mpEscapeHtml(error.message)}</p>`;
@@ -704,6 +709,95 @@ function mpTripsLivedCities(periods) {
   }
   return [...days.values()].filter(x => x.n >= MP_TRIP_LIVED_DAYS).map(({ c }) => ({ name: c[0], lat: c[1], lng: c[2] }));
 }
+// Routes (the globe's "Routes"): every flight (travel_legs, the airports' places) and the ways by
+// land and sea between the cities -- the cities in their order by days, each reached by the way put
+// in it (trip_cities.transport, else the trip's), a flight on those days instead where there was one.
+// A city inside another one's days (the Vatican in Rome's, Brest in Moscow's) is a day there and back
+// from it; between two trips with days between them the way goes through home (the city lived in
+// then), as between two at home a day apart (North Nicosia, then Limassol)
+const MP_TRIP_ROUTE_NEAR = 400;  // km: an airport this near a city is the city's
+const MP_TRIP_HOME_BEFORE_CITY = ['Nizhny Novgorod', 56.2965, 43.9361];
+function mpTripKm(a, b) {
+  const r = Math.PI / 180, h = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lng - a.lng) * r / 2) ** 2;
+  return 12742 * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+// the city lived in on a day: that of the last life period begun by then in a city lived in (one still
+// going first); before them all, Nizhny
+function mpTripHomeCity(periods, day) {
+  const ps = (periods || []).filter(p => MP_TRIP_LIVED_CITY[p.place] && p.start_day <= day)
+    .sort((a, b) => (a.start_day < b.start_day ? -1 : 1));
+  const p = ps.filter(p => !p.end_day || p.end_day >= day).at(-1) || ps.at(-1);
+  const c = p ? MP_TRIP_LIVED_CITY[p.place] : MP_TRIP_HOME_BEFORE_CITY;
+  return { name: c[0], lat: c[1], lng: c[2] };
+}
+// {flights: [{from, to, day, trip}], ground: [{mode, from, to, day, trip}]}; from/to {name, lat, lng};
+// trip: a trip's id; mode one of MP_TRIP_TRANSPORT's but the plane
+function mpTripRoutes(trips, cities, flights, periods) {
+  const tripOf = new Map(trips.map(t => [t.id, t]));
+  const stops = (cities || []).filter(c => c.lat != null && tripOf.has(c.trip_id) && !tripOf.get(c.trip_id).hidden)
+    .map(c => ({ ...c, name: c.city, t: tripOf.get(c.trip_id) }));
+  const n = mpTripNum, len = c => n(c.end_day) - n(c.start_day);
+  const fl = (flights || []).map(f => ({ ...f, trip: f.trip_id ?? trips.find(t => !t.hidden && t.start_day <= f.day && t.end_day >= f.day)?.id ?? null }));
+  const out = { flights: fl, ground: [] };
+  // a flight between them on those days: one off near the first or in near the second
+  const flew = (a, b, d0, d1) => fl.some(f => n(f.day) >= d0 && n(f.day) <= d1
+    && ((a && mpTripKm(f.from, a) < MP_TRIP_ROUTE_NEAR) || (b && mpTripKm(f.to, b) < MP_TRIP_ROUTE_NEAR)));
+  const way = (ms, last) => { const g = (ms || []).filter(m => m !== 'plane'); return last ? g.at(-1) : g[0]; };
+  const put = (a, b, mode, day, t) => {
+    if (mode && mpTripKm(a, b) >= 1) out.ground.push({ mode, from: { name: a.name, lat: a.lat, lng: a.lng }, to: { name: b.name, lat: b.lat, lng: b.lng }, day, trip: t.id });
+  };
+  // inside another's days, not on its first or last: a day out from it
+  const holder = c => stops.filter(o => o !== c && n(o.start_day) < n(c.start_day) && n(o.end_day) > n(c.end_day))
+    .sort((a, b) => len(a) - len(b))[0] || null;
+  const side = [], main = [];
+  for (const c of stops) { const h = holder(c); if (h) side.push([c, h]); else main.push(c); }
+  main.sort((a, b) => (a.start_day !== b.start_day ? (a.start_day < b.start_day ? -1 : 1) : a.end_day !== b.end_day ? (a.end_day < b.end_day ? -1 : 1) : a.id - b.id));
+  const homeOf = c => c.country && c.country === mpTripHomeOn(periods, c.start_day);
+  const back = a => {
+    const h = mpTripHomeCity(periods, a.end_day);
+    if (!flew(a, h, n(a.end_day), n(a.end_day) + 1)) put(a, h, way(a.transport, true) || way(a.t.transport, true), a.end_day, a.t);
+  };
+  const off = b => {
+    const h = mpTripHomeCity(periods, b.start_day);
+    if (!flew(h, b, n(b.start_day) - 1, n(b.start_day))) put(h, b, way(b.transport) || way(b.t.transport), b.start_day, b.t);
+  };
+  main.forEach((b, i) => {
+    const a = main[i - 1];
+    if (!a) { off(b); return; }
+    const step = homeOf(a) && homeOf(b) ? 0 : 1;
+    if (a.trip_id !== b.trip_id && n(b.start_day) > n(a.end_day) + step) { back(a); off(b); return; }
+    if (!flew(a, b, n(a.end_day), n(b.start_day))) put(a, b, way(b.transport) || way(a.transport, true) || way(b.t.transport), b.start_day, b.t);
+  });
+  if (main.length) back(main.at(-1));
+  for (const [c, h] of side) {
+    if (flew(h, c, n(c.start_day), n(c.end_day))) continue;
+    const m = way(c.transport) || way(c.t.transport);
+    put(h, c, m, c.start_day, c.t);
+    put(c, h, way(c.transport, true) || m, c.end_day, c.t);
+  }
+  return out;
+}
+// a way on the ground: the great circle's points, half a degree apart
+function mpTripGroundPoints(a, b) {
+  const r = Math.PI / 180, v = p => [Math.cos(p.lat * r) * Math.cos(p.lng * r), Math.cos(p.lat * r) * Math.sin(p.lng * r), Math.sin(p.lat * r)];
+  const [x, y] = [v(a), v(b)], w = Math.acos(Math.min(1, x[0] * y[0] + x[1] * y[1] + x[2] * y[2]));
+  const k = Math.max(2, Math.ceil(w / r / 0.5));
+  return Array.from({ length: k + 1 }, (_, i) => {
+    if (w < 1e-9) return [a.lat, a.lng];
+    const f = i / k, s1 = Math.sin((1 - f) * w) / Math.sin(w), s2 = Math.sin(f * w) / Math.sin(w);
+    const p = [0, 1, 2].map(j => s1 * x[j] + s2 * y[j]);
+    return [Math.atan2(p[2], Math.hypot(p[0], p[1])) / r, Math.atan2(p[1], p[0]) / r];
+  });
+}
+// each way its look: the plane an arc in the air, the rest lines on the ground, each its colour and
+// dash and gap, km (the same on a short way as on a long one): the train near solid, the bus dashed,
+// the car long dashes, the ferry and on foot dots
+const MP_TRIP_ROUTE_LOOK = { train: ['#f59e0b', 60, 10], bus: ['#34d399', 22, 18], car: ['#f472b6', 50, 25],
+  ship: ['#38bdf8', 5, 12], boat: ['#38bdf8', 5, 12], walk: ['#e5e7eb', 2, 4] };
+const MP_TRIP_ROUTE_ANY = ['#9ca3af', 20, 20];
+const mpTripsRoutesOn = () => { try { return localStorage.getItem('mp_trips_routes') === '1'; } catch { return false; } };
+const mpTripsRoutesMode = () => { try { return localStorage.getItem('mp_trips_routes_mode') || 'all'; } catch { return 'all'; } };
+const mpTripsRoutesYear = () => { try { return localStorage.getItem('mp_trips_routes_year') || ''; } catch { return ''; } };
 const mpTripsByCity = () => { try { return localStorage.getItem('mp_trips_by_city') === '1'; } catch { return false; } };
 
 function mpDrawTrips() {
@@ -914,6 +1008,10 @@ function mpDrawTrips() {
 </tr>
       ${mpTripsOpen === x.t.id ? detail(x) : ''}`).join('')}`; }).join('');
   const hidden = trips.filter(t => t.hidden).length;
+  // the routes on the globe, when ticked: all, a year's (picked) or the trip opened
+  const routesOn = mpTripsRoutesOn(), routesMode = mpTripsRoutesMode();
+  const routeYears = [...years.keys()].sort((a, b) => b - a);
+  const routeYear = routeYears.includes(mpTripsRoutesYear()) ? mpTripsRoutesYear() : routeYears[0];
   const left = spend.visasLeft || [];
   const leftNote = left.length ? ` Visas with no trip: ${mpTripUsd(left.reduce((s, r) => s + (Number(r.usd) || 0), 0))} (${[...new Set(left.map(r => r.day.slice(0, 7)))].join(', ')}).` : '';
   el.innerHTML = `
@@ -925,8 +1023,17 @@ function mpDrawTrips() {
       <span style="margin-left:auto;display:flex;gap:16px;align-items:center">
         <label style="cursor:pointer"><input type="checkbox" id="mp_trips_by_city"${byCity ? ' checked' : ''}> By city</label>
         <label style="cursor:pointer"><input type="checkbox" id="mp_trips_in_local"${inLocal ? ' checked' : ''}> In local money</label>
+        <label style="cursor:pointer"><input type="checkbox" id="mp_trips_routes"${routesOn ? ' checked' : ''}> Routes</label>
         <button class="btn" id="mp_trip_add">+ Add trip</button></span>
     </div>
+    ${routesOn ? `<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:8px">
+      ${[['all', 'All'], ['year', 'A year'], ['trip', 'A trip']].map(([v, l]) => `<label style="cursor:pointer"><input type="radio" name="mp_trips_routes_mode" value="${v}"${routesMode === v ? ' checked' : ''}> ${l}</label>`).join('')}
+      ${routesMode === 'year' ? `<select id="mp_trips_routes_year" style="${MP_FIELD};width:auto">${routeYears.map(y => `<option${y === routeYear ? ' selected' : ''}>${y}</option>`).join('')}</select>` : ''}
+      ${routesMode === 'trip' && !mpTripsOpen ? '<span class="muted">open a trip in the list</span>' : ''}
+      <span style="margin-left:auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap" class="muted">
+        <span><span style="display:inline-block;width:18px;border-top:2px solid rgba(255,255,255,0.8);border-radius:6px 6px 0 0;height:6px;vertical-align:middle"></span> ✈️ plane</span>
+        ${['train', 'bus', 'car', 'ship', 'walk'].map(m => `<span><span style="display:inline-block;width:18px;border-top:3px ${m === 'train' ? 'solid' : m === 'ship' || m === 'walk' ? 'dotted' : 'dashed'} ${MP_TRIP_ROUTE_LOOK[m][0]};vertical-align:middle"></span> ${MP_TRIP_TRANSPORT.find(x => x[0] === m)[1]} ${MP_TRIP_TRANSPORT.find(x => x[0] === m)[2].toLowerCase()}</span>`).join('')}
+      </span></div>` : ''}
     <p class="note">Found by the spending: rent, bills and subscriptions aren't counted, tickets bought up to ${MP_TRIP_AHEAD_DAYS} days ahead are; a visa is shared by the trips it was for.${leftNote}${hidden ? ` ${hidden} hidden.` : ''}</p>
     <table class="data-table"><thead><tr><th>Trip</th><th>Dates</th><th>Days</th><th>Spent</th><th>A day</th></tr></thead>
       <tbody>${yearHtml || '<tr><td colspan="5">No trips found yet</td></tr>'}</tbody></table>`;
@@ -966,6 +1073,21 @@ function mpDrawTrips() {
   document.getElementById('mp_trips_by_city').onchange = e => {
     try { localStorage.setItem('mp_trips_by_city', e.target.checked ? '1' : '0'); } catch { /* private mode: stays as it is */ }
     mpTripsOpen = null;
+    mpDrawTrips();
+  };
+  document.getElementById('mp_trips_routes').onchange = e => {
+    try { localStorage.setItem('mp_trips_routes', e.target.checked ? '1' : '0'); } catch { /* private mode: stays as it is */ }
+    mpDrawTrips();
+  };
+  el.querySelectorAll('[name="mp_trips_routes_mode"]').forEach(b => {
+    b.onchange = () => {
+      try { localStorage.setItem('mp_trips_routes_mode', b.value); } catch { /* private mode: stays as it is */ }
+      mpDrawTrips();
+    };
+  });
+  const ry = document.getElementById('mp_trips_routes_year');
+  if (ry) ry.onchange = () => {
+    try { localStorage.setItem('mp_trips_routes_year', ry.value); } catch { /* private mode: stays as it is */ }
     mpDrawTrips();
   };
   document.getElementById('mp_trips_in_local').onchange = e => {
@@ -1110,9 +1232,11 @@ async function mpDrawTripsMap(shown, byCity = false) {
       if (step === mpTripsGlobe.step || !mpTripsGlobe.alt) return;
       mpTripsGlobe.step = step;
       g.polygonAltitude(mpTripsGlobe.alt);
+      if (mpTripsGlobe.pathAlt) g.pathPointAlt(mpTripsGlobe.pathAlt);
     });
   }
   const g = mpTripsGlobe.g;
+  mpTripsDrawRoutes(g, open);
   const label = c => {
     if (!lit.has(c)) return '';
     const k = by.get(c);
@@ -1187,6 +1311,36 @@ async function mpDrawTripsMap(shown, byCity = false) {
     // the camera's flight may not tell onZoom: the countries' height set again where it lands
     setTimeout(() => { if (mpTripsGlobe?.g === g) g.polygonAltitude(mpTripsGlobe.alt); }, 950);
   }
+}
+
+// The routes on the globe (mpTripRoutes), when ticked: all, a year's, or the trip opened's (a city
+// opened: its trip's); the flights arcs in the air, the rest lines on the ground just over the
+// countries, raised with them as the camera comes close
+function mpTripsDrawRoutes(g, open) {
+  const on = mpTripsRoutesOn() && mpTripsData;
+  let r = { flights: [], ground: [] };
+  if (on) {
+    const all = mpTripRoutes(mpTripsData.trips, mpTripsData.cities, mpTripsData.flights, mpTripsData.periods);
+    const mode = mpTripsRoutesMode(), id = open ? open.parent ?? open.id : null;
+    const years = [...new Set(mpTripsData.trips.filter(t => !t.hidden).flatMap(t => [t.start_day.slice(0, 4), t.end_day.slice(0, 4)]))].sort().reverse();
+    const year = years.includes(mpTripsRoutesYear()) ? mpTripsRoutesYear() : years[0];
+    const keep = x => (mode === 'year' ? x.day.slice(0, 4) === year : mode === 'trip' ? id != null && x.trip === id : true);
+    r = { flights: all.flights.filter(keep), ground: all.ground.filter(keep) };
+  }
+  const fmt = d => mpTripDates({ start_day: d, end_day: d });
+  const tip = (what, x) => `<div style="background:#161b22;padding:4px 8px;border-radius:4px;font-size:13px">${what} ${mpEscapeHtml(x.from.name)} - ${mpEscapeHtml(x.to.name)} · ${fmt(x.day)} ${x.day.slice(0, 4)}</div>`;
+  const icon = m => MP_TRIP_TRANSPORT.find(x => x[0] === m)?.[1] || '';
+  g.arcsData(r.flights)
+    .arcStartLat(f => f.from.lat).arcStartLng(f => f.from.lng).arcEndLat(f => f.to.lat).arcEndLng(f => f.to.lng)
+    .arcColor(() => ['rgba(255,255,255,0.75)', 'rgba(255,255,255,0.75)']).arcStroke(0.25).arcAltitudeAutoScale(0.35)
+    .arcLabel(f => tip(`${icon('plane')} ${f.from.code} - ${f.to.code}:`, f)).arcsTransitionDuration(0);
+  mpTripsGlobe.pathAlt = () => Math.min(0.013, Math.max(0.0016, g.pointOfView().altitude * 0.0075));
+  const look = x => MP_TRIP_ROUTE_LOOK[x.mode] || MP_TRIP_ROUTE_ANY;
+  g.pathsData(r.ground.map(x => ({ ...x, pts: mpTripGroundPoints(x.from, x.to), km: Math.max(1, mpTripKm(x.from, x.to)) })))
+    .pathPoints('pts').pathPointLat(p => p[0]).pathPointLng(p => p[1]).pathPointAlt(mpTripsGlobe.pathAlt)
+    .pathColor(x => look(x)[0]).pathStroke(1.6)
+    .pathDashLength(x => Math.min(1, look(x)[1] / x.km)).pathDashGap(x => (look(x)[1] >= x.km ? 0 : look(x)[2] / x.km)).pathDashAnimateTime(0)
+    .pathLabel(x => tip(`${icon(x.mode)}`, x)).pathTransitionDuration(0);
 }
 
 // A trip's name, country, dates and note, or a new trip (t null); a kept trip can be hidden

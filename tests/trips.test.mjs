@@ -11,8 +11,8 @@ const check = (name, f) => {
 };
 const ctx = vm.createContext({ Intl });
 vm.runInContext(readFileSync(new URL('../js/app/trips.js', import.meta.url), 'utf8')
-  + '\nObject.assign(globalThis, { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit });', ctx);
-const { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit } = ctx;
+  + '\nObject.assign(globalThis, { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes });', ctx);
+const { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes } = ctx;
 const plain = x => JSON.parse(JSON.stringify(x));
 const T = (day, currency, country = null) => ({ day, travel: true, currency, country });
 const P = (day, country, currency = 'GEL') => ({ day, travel: false, currency, country });
@@ -222,6 +222,23 @@ check('a US visa shares into a UK trip on the way, one with no UK visa of its ow
   const usd = id => Math.round((spend.get(id) || []).filter(r => r.id === 1).reduce((s, r) => s + r.usd, 0));
   // London 2 days (the 25th the shorter trip's), 3 in the US in 2018, 4 in 2019: of 9; June's London had its own UK visa
   assert.deepEqual([1, 2, 3, 4, 5].map(usd), [36, 53, 0, 0, 71]);
+});
+check("routes: a flight where there was one, the city's way else; a day out there and back; home between trips", () => {
+  const t = (id, country, start_day, end_day, transport) => ({ id, country, start_day, end_day, transport, hidden: false });
+  const c = (id, trip_id, city, country, lat, lng, start_day, end_day, transport = null) => ({ id, trip_id, city, country, lat, lng, start_day, end_day, transport });
+  const trips = [t(1, 'IT', '2019-09-28', '2019-10-05', ['plane', 'train']), t(2, 'VA', '2019-09-29', '2019-09-29', ['walk']),
+    t(3, 'CY', '2025-06-27', '2025-06-27', ['walk']), t(4, 'CY', '2025-06-28', '2025-06-29', ['bus'])];
+  const cities = [c(1, 1, 'Rome', 'IT', 41.9, 12.5, '2019-09-28', '2019-10-02'), c(2, 1, 'Florence', 'IT', 43.77, 11.25, '2019-10-02', '2019-10-05', ['train', 'plane']),
+    c(3, 2, 'Vatican City', 'VA', 41.903, 12.453, '2019-09-29', '2019-09-29', ['walk']),
+    c(4, 3, 'North Nicosia', 'CY', 35.19, 33.36, '2025-06-27', '2025-06-27', ['walk']), c(5, 4, 'Limassol', 'CY', 34.68, 33.04, '2025-06-28', '2025-06-29', ['bus'])];
+  const periods = [{ start_day: '2019-01-01', end_day: '2019-12-31', place: 'Moscow' }, { start_day: '2025-06-01', end_day: '2026-10-18', place: 'Cyprus' }];
+  const flights = [{ day: '2019-09-28', from: { name: 'Moscow', lat: 55.97, lng: 37.41 }, to: { name: 'Rome', lat: 41.8, lng: 12.25 } },
+    { day: '2019-10-05', from: { name: 'Florence', lat: 43.81, lng: 11.2 }, to: { name: 'Moscow', lat: 55.97, lng: 37.41 } }];
+  const r = mpTripRoutes(trips, cities, flights, periods);
+  const ways = plain(r.ground).map(x => `${x.mode} ${x.from.name} - ${x.to.name}`);
+  assert.deepEqual(ways, ['train Rome - Florence', 'walk Nicosia - North Nicosia', 'walk North Nicosia - Nicosia',
+    'bus Nicosia - Limassol', 'bus Limassol - Nicosia', 'walk Rome - Vatican City', 'walk Vatican City - Rome']);
+  assert.deepEqual(plain(r.flights).map(f => f.trip), [1, 1]);
 });
 check('dates and flags', () => {
   assert.equal(mpTripDates({ start_day: '2026-10-05', end_day: '2026-10-16' }), '5 – 16 Oct');
