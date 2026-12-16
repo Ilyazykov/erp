@@ -27,7 +27,8 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:17
+        # the official image from Amazon's mirror: Docker Hub refused the runners' pulls (Dec 2026)
+        image: public.ecr.aws/docker/library/postgres:17
         env:
           POSTGRES_HOST_AUTH_METHOD: trust
         ports:
