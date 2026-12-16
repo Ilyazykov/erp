@@ -380,6 +380,9 @@ check('routes: the cities inside a longer one in turn, then back to it; a one-da
     [], rp);
   assert.deepEqual(plain(ba.ground).map(x => `${x.mode} ${x.from.name} - ${x.to.name}`),
     ['train Nizhny Novgorod - Saint Petersburg', 'train Saint Petersburg - Nizhny Novgorod', 'car Balakhna - Nizhny Novgorod', 'car Nizhny Novgorod - Balakhna']);
+  // ... but to a place nearer Balakhna than Nizhny is (Zavolzhye) from Balakhna
+  const za = mpTripRoutes([t(303, 'RU', '2021-06-05', '2021-06-05', ['train'])], [{ ...m(403, 303, 'Zavolzhye', 'RU', 56.64, 43.39, '2021-06-05', '2021-06-05'), transport: ['train'] }], [], rp);
+  assert.deepEqual(plain(za.ground).map(x => `${x.from.name} - ${x.to.name}`), ['Balakhna - Zavolzhye', 'Zavolzhye - Balakhna']);
   // a place by the city on its first day (Pushkin, Petersburg's first day) a day out, not the way in
   const pu = mpTripRoutes([t(226, 'RU', '2014-08-24', '2014-08-30', ['train'])],
     [{ ...m(269, 226, 'Saint Petersburg', 'RU', 59.93, 30.34, '2014-08-24', '2014-08-30'), transport: null }, { ...m(279, 226, 'Pushkin', 'RU', 59.72, 30.42, '2014-08-24', '2014-08-24'), transport: ['train'] }],

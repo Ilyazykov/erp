@@ -751,8 +751,8 @@ const MP_TRIP_HOME_GATE = {
   'Nizhny Novgorod': [{ abroad: 'RU', via: [{ name: 'Moscow', lat: 55.7558, lng: 37.6173 }] }],
   'Novi Sad': [{ to: 'ME', via: [{ name: 'Belgrade', lat: 44.8125, lng: 20.4612 }, { name: 'Podgorica', lat: 42.4304, lng: 19.2594 }], then: 'bus' }],
 };
-// ... and a home left by another city: from Balakhna (lived in 2020-22) only to Nizhny itself, every
-// other way from Nizhny
+// ... and a home left by another city: from Balakhna (lived in 2020-22) only to Nizhny itself and
+// what's nearer Balakhna than Nizhny (Zavolzhye by the elektrichka), every other way from Nizhny
 const MP_TRIP_HOME_FROM = { 'Balakhna': { name: 'Nizhny Novgorod', lat: 56.2965, lng: 43.9361 } };
 function mpTripKm(a, b) {
   const r = Math.PI / 180, h = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lng - a.lng) * r / 2) ** 2;
@@ -893,7 +893,7 @@ function mpTripRoutes(trips, cities, flights, periods, tickets = []) {
     && mpTripKm(out ? x.to : x.from, h) < MP_TRIP_ROUTE_HOME_NEAR) || null;
   const homeFor = (c, day) => {
     const h = mpTripHomeCity(periods, day), by = h && MP_TRIP_HOME_FROM[h.name];
-    return by && mpTripKm(c, by) > 20 ? by : h;
+    return by && mpTripKm(c, by) > 20 && mpTripKm(c, h) > mpTripKm(h, by) ? by : h;
   };
   const back = a => {
     const h = homeFor(a, a.end_day);
@@ -1977,7 +1977,7 @@ function mpTripsDrawRoutes(g, open, sky) {
 const MP_TRIP_SMALL_PLACES = new Set(['Akademgorodok', 'Ananye', 'Ayia Napa', 'Balakhna', 'Bar', 'Bethlehem', 'Bodrum', 'Borjomi', 'Brcko', 'Cambridge', 'Chkalovsk',
   'Budva', 'Cappadocia', 'Diveevo', 'DMZ', 'Ephesus', 'Fethiye', 'Fussen', 'Gorodets', 'Herceg Novi', 'Innopolis', 'Jurmala', 'Knyaginino', 'Kotor', 'Kronshtadt', 'Kstovo', 'La Rochelle', 'Listvyanka', 'Lyskovo',
   'Marmaris', 'Masada', 'Mendeleevo', 'Mir', 'Mont-Saint-Michel', 'Niksic', 'Obninsk', 'Omaha Beach', 'Oxford', 'Paphos', 'Petra', 'Platres', 'Pushkin', 'Rostov Veliky',
-  'Salda Lake', 'Semyonov', 'Sergiev Posad', 'Stonehenge', 'Trakai', 'Troy', 'Vagharshapat', 'Turgutreis', 'Vatican City', 'Vyborg', 'Windsor', 'Yug camp', 'Zaandam', 'Zavidovo', 'Zelenogradsk']);
+  'Salda Lake', 'Semyonov', 'Sergiev Posad', 'Stonehenge', 'Trakai', 'Troy', 'Vagharshapat', 'Turgutreis', 'Vatican City', 'Vyborg', 'Windsor', 'Yug camp', 'Zaandam', 'Zavidovo', 'Zavolzhye', 'Zelenogradsk']);
 
 // The globe's link for anyone (globe_shares, share.html): made once, shown to copy; a new one makes
 // the old one dead, as does taking it back
