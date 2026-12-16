@@ -941,13 +941,14 @@ function mpTripRoutes(trips, cities, flights, periods, tickets = []) {
   if (at) back(at);
   // the days out from one city on one day, one after another and back, in the order put in (Paris -
   // Omaha Beach - Mont-Saint-Michel - Paris, a bus tour); and on the next day, when left by the way the
-  // next is reached by (Stockholm, the night ferry, Turku; then the bus back to Helsinki)
+  // next is reached by, not the way come by (Stockholm, flown to, the night ferry, Turku; then the bus
+  // back to Helsinki -- not Oxford by train and back, then Cambridge the next day)
   side.sort(([a, ha], [b, hb]) => ha.id - hb.id || (a.start_day < b.start_day ? -1 : a.start_day > b.start_day ? 1 : a.id - b.id));
   const outs = [];
   for (const [c, h] of side) {
     const g = outs.at(-1), p = g?.cs.at(-1);
     const on = g && g.h === h && (p.start_day === c.start_day
-      || (n(c.start_day) === n(p.end_day) + 1 && way(p.transport, true) && way(p.transport, true) === way(c.transport)));
+      || (n(c.start_day) === n(p.end_day) + 1 && way(p.transport, true) && way(p.transport, true) === way(c.transport) && (p.transport || [])[0] !== way(p.transport, true)));
     if (on) g.cs.push(c); else outs.push({ h, cs: [c] });
   }
   for (const { h, cs } of outs) {
@@ -1075,13 +1076,14 @@ const MP_TRIP_RAIL_VIA = [
 // stretch across it the straight line); Fethiye - Antalya along the sea through Kas, Finike and Kemer,
 // not over the mountains (2022); Vilnius - Gdansk through Suwalki and Olsztyn, not Kaliningrad's
 // region (2017, in the Schengen area); Jerusalem - Masada down to the Dead Sea and along it past Ein
-// Gedi, as the Egged buses go (486/487), not through Arad (2022; the ends within 15 km, not Bethlehem)
+// Gedi to Masada's east gate, as the Egged buses go (486/487), not through Arad (2022; the ends within
+// 15 km, not Bethlehem)
 const MP_TRIP_ROAD_VIA = [
   [{ lat: 45.2671, lng: 19.8335 }, { lat: 44.7722, lng: 17.1910 }, [{ lat: 44.7569, lng: 19.2144 }, { lat: 44.9770, lng: 17.9090 }]],
   [{ lat: 50.4501, lng: 30.5234 }, { lat: 55.7558, lng: 37.6173 }, [{ lat: 51.6780, lng: 33.9130 }, { lat: 52.1486, lng: 34.4946 }]],
   [{ lat: 36.6216, lng: 29.1164 }, { lat: 36.8969, lng: 30.7133 }, [{ lat: 36.2018, lng: 29.6377 }, { lat: 36.2953, lng: 30.1460 }, { lat: 36.6027, lng: 30.5596 }]],
   [{ lat: 54.6872, lng: 25.2797 }, { lat: 54.3520, lng: 18.6466 }, [{ lat: 54.1115, lng: 22.9302 }, { lat: 53.7784, lng: 20.4942 }]],
-  [{ lat: 31.7683, lng: 35.2137 }, { lat: 31.3156, lng: 35.3536 }, [{ lat: 31.7905, lng: 35.4580 }, { lat: 31.4616, lng: 35.3878 }], 15],
+  [{ lat: 31.7683, lng: 35.2137 }, { lat: 31.3156, lng: 35.3536 }, [{ lat: 31.7905, lng: 35.4580 }, { lat: 31.4616, lng: 35.3878 }, { lat: 31.3150, lng: 35.3880 }], 15],
 ];
 // ... and any way between Russia and Finland the way it went: a train through Kouvola and Vyborg, a
 // road through Hamina and Vyborg, then on through Petersburg (Helsinki - Moscow); today's map has the
