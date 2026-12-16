@@ -2033,7 +2033,7 @@ const MP_TRIP_SMALL_PLACES = new Set([
 // ... and smaller still: what's no town -- a sight, a beach, a village, the summer camp
 const MP_TRIP_TINY_PLACES = new Set([
   'Baptism Site', 'Dead Sea', 'Masada', 'Petra', 'Stonehenge', 'DMZ', 'Great Wall', 'Salda Lake', 'Ephesus', 'Troy',
-  'Cappadocia', 'Omaha Beach', 'Mont-Saint-Michel', 'Yug camp', 'Mendeleevo', 'Listvyanka', 'Zavidovo', 'Ananye', 'Diveevo', 'Platres', 'Tahtali']);
+  'Cappadocia', 'Omaha Beach', 'Mont-Saint-Michel', 'Yug camp', 'Mendeleevo', 'Listvyanka', 'Zavidovo', 'Ananye', 'Diveevo', 'Platres', 'Tahtali', 'Grand Canyon']);
 
 // The globe's link for anyone (globe_shares, share.html): made once, shown to copy; a new one makes
 // the old one dead, as does taking it back
