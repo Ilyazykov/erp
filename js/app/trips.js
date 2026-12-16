@@ -210,18 +210,70 @@ function mpTripsMerge(found, kept) {
   return { insert, remove: own.filter(t => !stays.has(t.id)).map(t => t.id) };
 }
 
-// Each shown trip's expenses: Map id -> rows. rows: expenses ({day, category, ...}). A day two
-// trips share (the one left, the one arrived at) is the later trip's.
+// Visas: one paid for a country (the UK) or for Schengen is shared by all the trips there from its
+// payment to the next visa there (Germany, France, Luxembourg in Dec 2017 share one). Its photos,
+// insurance and centre fees paid within MP_TRIP_VISA_NEAR days go with it; a visa centre's fee alone
+// (VF Services) is for the zone of the trip it's paid ahead of. Other visas (on arrival) are the
+// trip's they're paid on or ahead of, as tickets are.
+const MP_TRIP_SCHENGEN = ['AT', 'BE', 'BG', 'CH', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'HU', 'IS', 'IT',
+  'LI', 'LT', 'LU', 'LV', 'MT', 'NL', 'NO', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK'];
+const MP_TRIP_VISA_ZONES = [[/UK Visas|Великобритан/i, 'GB'], [/US VISA|США/i, 'US'],
+  [/France|Франци|Hungar|Венгри|German|Германи|Schengen|Шенген/i, 'Schengen']];
+const MP_TRIP_VISA_CENTRES = /VF SERVI[CS]ES|VFS Global|TLS ?[CK]ONTA[CK]T/i;
+const MP_TRIP_VISA_NEAR = 14;
+const mpTripZone = c => (MP_TRIP_SCHENGEN.includes(c) ? 'Schengen' : c || null);
+
+// Each shown trip's expenses: Map id -> rows. rows: expenses ({day, category, note, ...}). A day two
+// trips share (the one left, the one arrived at) is the later trip's. A visa shared by n trips is
+// in each as a row with 1/n of the sum (share: n); out.visasLeft: the visas no trip went on.
 function mpTripsSpend(trips, rows) {
   const shown = trips.filter(t => !t.hidden);
   const out = new Map(shown.map(t => [t.id, []]));
   const byStart = [...shown].sort((a, b) => (a.start_day < b.start_day ? -1 : a.start_day > b.start_day ? 1 : 0));
-  for (const r of rows) {
-    if (MP_TRIP_HOME_CATS.includes(r.category)) continue;
+  const tripOf = r => {
     let t = byStart.filter(x => x.start_day <= r.day && x.end_day >= r.day).at(-1);
     if (!t && MP_TRIP_AHEAD_CATS.includes(r.category)) {
       t = byStart.find(x => x.start_day > r.day && mpTripNum(x.start_day) - mpTripNum(r.day) <= MP_TRIP_AHEAD_DAYS);
     }
+    return t;
+  };
+  // the visas' zones: by the words, then by a worded visa near it, then a centre's by its trip
+  const visas = rows.filter(r => r.category === 'Visas').sort((a, b) => (a.day < b.day ? -1 : 1));
+  const zone = new Map();
+  for (const r of visas) {
+    const z = MP_TRIP_VISA_ZONES.find(([re]) => re.test(`${r.description || ''} ${r.note || ''}`));
+    if (z) zone.set(r, z[1]);
+  }
+  for (const r of visas) {
+    if (zone.has(r)) continue;
+    const near = visas.filter(v => zone.has(v) && Math.abs(mpTripNum(v.day) - mpTripNum(r.day)) <= MP_TRIP_VISA_NEAR)
+      .sort((a, b) => Math.abs(mpTripNum(a.day) - mpTripNum(r.day)) - Math.abs(mpTripNum(b.day) - mpTripNum(r.day)))[0];
+    const z = near ? zone.get(near) : MP_TRIP_VISA_CENTRES.test(r.description || '') ? mpTripZone(tripOf(r)?.country) : null;
+    if (z) zone.set(r, z);
+  }
+  // a zone's visas in applications (a gap over MP_TRIP_AHEAD_DAYS starts the next), each for the
+  // trips there from it to the next; a trip inside another one there (Luxembourg in France) isn't one more
+  const apps = [];
+  for (const r of visas.filter(v => zone.has(v))) {
+    const last = apps.filter(a => a.zone === zone.get(r)).at(-1);
+    if (last && mpTripNum(r.day) - mpTripNum(last.rows.at(-1).day) <= MP_TRIP_AHEAD_DAYS) last.rows.push(r);
+    else apps.push({ zone: zone.get(r), rows: [r] });
+  }
+  out.visasLeft = [];
+  for (const a of apps) {
+    const from = a.rows[0].day;
+    const next = apps.find(b => b.zone === a.zone && b.rows[0].day > from);
+    const there = byStart.filter(t => mpTripZone(t.country) === a.zone && t.start_day >= from && (!next || t.start_day < next.rows[0].day));
+    const on = there.filter(t => !there.some(o => o !== t && o.start_day <= t.start_day && o.end_day >= t.end_day
+      && (o.start_day < t.start_day || o.end_day > t.end_day)));
+    if (!on.length) { out.visasLeft.push(...a.rows); continue; }
+    for (const t of on) for (const r of a.rows) {
+      out.get(t.id).push({ ...r, amount: Number(r.amount) / on.length, usd: (Number(r.usd) || 0) / on.length, share: on.length });
+    }
+  }
+  for (const r of rows) {
+    if (MP_TRIP_HOME_CATS.includes(r.category) || zone.has(r)) continue;
+    const t = tripOf(r);
     if (t) out.get(t.id).push(r);
   }
   return out;
@@ -229,8 +281,12 @@ function mpTripsSpend(trips, rows) {
 
 // A trip's figures: dollars in all and a day, the days, by category; local: the currency most
 // of its expenses were paid in, with their sum, when it's not dollars
-function mpTripFigures(t, rows) {
-  const days = mpTripMonthOnly(t) ? null : mpTripNum(t.end_day) - mpTripNum(t.start_day) + 1;
+// within: the trips made out of this one (Belarus for 3 days in the middle of Russia): their days,
+// and so their expenses (mpTripsSpend), aren't this one's
+function mpTripFigures(t, rows, within = []) {
+  const off = new Set();
+  for (const w of within) for (let n = mpTripNum(w.start_day); n <= mpTripNum(w.end_day); n++) off.add(n);
+  const days = mpTripMonthOnly(t) ? null : mpTripNum(t.end_day) - mpTripNum(t.start_day) + 1 - off.size;
   const usd = rows.reduce((s, r) => s + (Number(r.usd) || 0), 0);
   const cats = new Map();
   for (const r of rows) {
@@ -251,6 +307,10 @@ function mpTripFigures(t, rows) {
 const MP_TRIP_MONTH_ONLY = 'Month only';
 const mpTripMonthOnly = t => t.note === MP_TRIP_MONTH_ONLY;
 
+// The shown trips made out of t: begun later, ended no later (Belarus in the middle of Russia)
+const mpTripsWithin = (t, trips) => mpTripMonthOnly(t) ? [] : trips.filter(w => w !== t && !w.hidden && !mpTripMonthOnly(w)
+  && w.start_day > t.start_day && w.end_day <= t.end_day);
+
 // "5 – 16 Oct", "28 Dec – 11 Jan"; a trip known by its months: "Aug", "Sep – Oct"
 function mpTripDates(t) {
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -265,9 +325,14 @@ function mpTripDates(t) {
 }
 const mpTripUsd = n => `$${Math.round(n).toLocaleString('en-US')}`;
 
+// How one got there and about (from the travel app): trips.transport (migration ...325)
+const MP_TRIP_TRANSPORT = [['plane', '✈️', 'Plane'], ['train', '🚆', 'Train'], ['bus', '🚌', 'Bus'], ['ship', '⛴️', 'Ferry'], ['boat', '⛵', 'Boat']];
+const mpTripTransport = t => MP_TRIP_TRANSPORT.filter(([k]) => (t.transport || []).includes(k))
+  .map(([, icon, name]) => `<span title="${name}">${icon}</span>`).join('');
+const MP_TRIP_EXPENSE_COLS = 'id, day, description, category, amount, currency, usd, account, note';
 let mpTripsOpen = null;     // the trip opened onto its expenses
 let mpTripsLoading = null;  // the load running: a second call waits for it
-let mpTripsData = null;     // {trips, spend}: what's drawn, for the dialogs
+let mpTripsData = null;     // {trips, spend, firstDay, hasTransport}: what's drawn, for the dialogs
 
 function mpRenderTrips() {
   if (!mpTripsLoading) mpTripsLoading = mpLoadTrips().finally(() => { mpTripsLoading = null; });
@@ -277,14 +342,25 @@ async function mpLoadTrips() {
   const el = document.getElementById('mp_trips_panel');
   if (!mpTripsData) el.innerHTML = '<p class="note">Loading trips…</p>';
   try {
-    const keptQuery = () => sb.from('trips').select('id, title, country, start_day, end_day, note, found, edited, hidden').order('start_day').order('id');
-    const [signals, periods, kept] = await Promise.all([
+    // with the transport column (migration ...325); without it while that's not in
+    let hasTransport = true;
+    const cols = () => `id, title, country, start_day, end_day, note, found, edited, hidden${hasTransport ? ', transport' : ''}`;
+    const keptQuery = () => sb.from('trips').select(cols()).order('start_day').order('id');
+    const keptAll = () => mpFetchAll(keptQuery).catch(e => {
+      if (!hasTransport) throw e;
+      hasTransport = false;
+      return mpFetchAll(keptQuery);
+    });
+    const [signals, periods, kept, first] = await Promise.all([
       // with the codes column (migration ...324); without it while that's not in
       mpFetchAll(() => sb.from('trip_signals').select('day, travel, currency, country, codes').order('day'))
         .catch(() => mpFetchAll(() => sb.from('trip_signals').select('day, travel, currency, country').order('day'))),
       mpFetchAll(() => sb.from('life_periods').select('start_day, end_day, place').order('start_day')),
-      mpFetchAll(keptQuery),
+      keptAll(),
+      // the first expense in the base: a trip before it has no expenses to count
+      sb.from('expenses').select('day').eq('counted', true).order('day').limit(1),
     ]);
+    if (first.error) throw new Error(first.error.message);
     const { insert, remove } = mpTripsMerge(mpTripsFind(signals, periods), kept);
     if (remove.length) {
       const { error } = await sb.from('trips').delete().in('id', remove);
@@ -294,17 +370,21 @@ async function mpLoadTrips() {
       const { error } = await sb.from('trips').insert(insert);
       if (error) throw new Error(error.message);
     }
-    const trips = insert.length || remove.length ? await mpFetchAll(keptQuery) : kept;
+    const trips = insert.length || remove.length ? await keptAll() : kept;
     const shown = trips.filter(t => !t.hidden);
     // the expenses of the trips' days and of the days tickets were bought ahead, 20 trips a query
     const ranges = shown.map(t => `and(day.gte.${mpTripIso(mpTripNum(t.start_day) - MP_TRIP_AHEAD_DAYS)},day.lte.${t.end_day})`);
     const byId = new Map();
     for (let i = 0; i < ranges.length; i += 20) {
-      const part = await mpFetchAll(() => sb.from('expenses').select('id, day, description, category, amount, currency, usd, account')
+      const part = await mpFetchAll(() => sb.from('expenses').select(MP_TRIP_EXPENSE_COLS)
         .eq('counted', true).eq('extrapolated', false).or(ranges.slice(i, i + 20).join(',')).order('day').order('id'));
       for (const r of part) byId.set(r.id, r);
     }
-    mpTripsData = { trips, spend: mpTripsSpend(trips, [...byId.values()]) };
+    // every visa: one is shared by the trips up to the next one there, months after it's paid
+    const visas = await mpFetchAll(() => sb.from('expenses').select(MP_TRIP_EXPENSE_COLS)
+      .eq('counted', true).eq('extrapolated', false).eq('category', 'Visas').order('day').order('id'));
+    for (const r of visas) byId.set(r.id, r);
+    mpTripsData = { trips, spend: mpTripsSpend(trips, [...byId.values()]), firstDay: first.data?.[0]?.day || '', hasTransport };
     mpDrawTrips();
   } catch (error) {
     el.innerHTML = `<p class="note">${mpEscapeHtml(error.message)}</p>`;
@@ -317,9 +397,10 @@ function mpDrawTrips() {
     document.getElementById('mp_trips_panel').innerHTML = '<div id="mp_trips_map" style="height:460px"></div><div id="mp_trips_list"></div>';
   }
   const el = document.getElementById('mp_trips_list');
-  const { trips, spend } = mpTripsData;
+  const { trips, spend, firstDay } = mpTripsData;
+  const noData = t => !firstDay || t.end_day < firstDay;
   const shown = trips.filter(t => !t.hidden).map(t => ({ t, rows: spend.get(t.id) || [] }))
-    .map(x => ({ ...x, f: mpTripFigures(x.t, x.rows) }))
+    .map(x => ({ ...x, f: mpTripFigures(x.t, x.rows, mpTripsWithin(x.t, trips)) }))
     .sort((a, b) => (a.t.start_day < b.t.start_day ? 1 : -1));
   const years = new Map();
   for (const x of shown) {
@@ -339,16 +420,16 @@ function mpDrawTrips() {
         <td>${mpTripUsd(c.usd)}</td><td class="muted">${share}%</td></tr>`;
     }).join('');
     const rows = [...x.rows].sort((a, b) => (a.day < b.day ? -1 : 1)).map(r => `<tr><td>${r.day}</td>
-      <td style="text-align:left">${mpEscapeHtml(mpShortDesc(r.description || ''))}</td><td style="text-align:left">${mpEscapeHtml(r.category || '')}</td>
+      <td style="text-align:left">${mpEscapeHtml(mpShortDesc(r.description || ''))}${r.share ? ` <span class="muted">· 1/${r.share} of the visa</span>` : ''}</td><td style="text-align:left">${mpEscapeHtml(r.category || '')}</td>
       <td>${mpExpAmount(Number(r.amount), r.currency)}</td><td>${mpTripUsd(Number(r.usd) || 0)}</td></tr>`).join('');
     return `<tr class="trip-detail"><td colspan="6" style="text-align:left;background:#0d1117">
       <div style="display:flex;gap:24px;align-items:baseline;flex-wrap:wrap;margin:6px 0 10px">
-        <span>Spent <b style="font-size:1.3rem">${mpTripUsd(x.f.usd)}</b></span>
+        ${noData(x.t) ? '' : `<span>Spent <b style="font-size:1.3rem">${mpTripUsd(x.f.usd)}</b></span>`}
         ${x.f.days ? `<span>A day <b style="font-size:1.3rem">${mpTripUsd(x.f.perDay)}</b></span>` : ''}
         <span style="color:#8b949e">${[x.f.days ? `${x.f.days} day${x.f.days === 1 ? '' : 's'}` : '', x.t.note ? mpEscapeHtml(x.t.note) : ''].filter(Boolean).join(' · ')}</span>
         <span style="margin-left:auto"><button class="btn" data-trip-edit="${x.t.id}">Edit</button></span>
       </div>
-      <table class="data-table">${cats || '<tr><td>No expenses on these days</td></tr>'}</table>
+      <table class="data-table">${cats || `<tr><td>${noData(x.t) ? `No expense data: the records start ${firstDay}` : 'No expenses on these days'}</td></tr>`}</table>
       ${rows ? `<details style="margin-top:8px"><summary>${x.rows.length} expense${x.rows.length === 1 ? '' : 's'}</summary>
         <table class="data-table"><thead><tr><th>Date</th><th style="text-align:left">Description</th><th style="text-align:left">Category</th><th>Amount</th><th>USD</th></tr></thead>
         <tbody>${rows}</tbody></table></details>` : ''}
@@ -358,11 +439,13 @@ function mpDrawTrips() {
     <tr><th colspan="4" style="text-align:left;font-size:0.95rem">${y}</th><th colspan="2">${mpTripUsd(xs.reduce((s, x) => s + x.f.usd, 0))}</th></tr>
     ${xs.map(x => `<tr data-trip="${x.t.id}" style="cursor:pointer">
       <td>${mpTripFlags(x.t)} <b>${mpEscapeHtml(x.t.title)}</b></td>
-      <td>${mpTripDates(x.t)}</td><td class="muted">${x.f.days ? x.f.days + ' d' : ''}</td>
-      <td><b>${mpTripUsd(x.f.usd)}</b></td><td>${x.f.days ? mpTripUsd(x.f.perDay) + '/day' : ''}</td>
+      <td>${mpTripTransport(x.t)} ${mpTripDates(x.t)}</td><td class="muted">${x.f.days ? x.f.days + ' d' : ''}</td>
+      <td>${noData(x.t) ? '<span class="muted">no data</span>' : `<b>${mpTripUsd(x.f.usd)}</b>`}</td><td>${x.f.days && !noData(x.t) ? mpTripUsd(x.f.perDay) + '/day' : ''}</td>
       <td class="muted">${x.f.local ? mpExpAmount(x.f.local.amount, x.f.local.ccy) : ''}</td></tr>
       ${mpTripsOpen === x.t.id ? detail(x) : ''}`).join('')}`).join('');
   const hidden = trips.filter(t => t.hidden).length;
+  const left = spend.visasLeft || [];
+  const leftNote = left.length ? ` Visas with no trip there after them: ${mpTripUsd(left.reduce((s, r) => s + (Number(r.usd) || 0), 0))} (${[...new Set(left.map(r => r.day.slice(0, 7)))].join(', ')}).` : '';
   el.innerHTML = `
     <div style="display:flex;gap:28px;align-items:baseline;flex-wrap:wrap">
       <span><b style="font-size:1.4rem">${shown.length}</b> trips</span>
@@ -370,7 +453,7 @@ function mpDrawTrips() {
       <span>this year <b style="font-size:1.4rem">${mpTripUsd(thisYear.reduce((s, x) => s + x.f.usd, 0))}</b></span>
       <span style="margin-left:auto"><button class="btn" id="mp_trip_add">+ Add trip</button></span>
     </div>
-    <p class="note">Found by the spending: rent, bills and subscriptions aren't counted, tickets bought up to ${MP_TRIP_AHEAD_DAYS} days ahead are.${hidden ? ` ${hidden} hidden.` : ''}</p>
+    <p class="note">Found by the spending: rent, bills and subscriptions aren't counted, tickets bought up to ${MP_TRIP_AHEAD_DAYS} days ahead are; a visa is shared by the trips it was for.${leftNote}${hidden ? ` ${hidden} hidden.` : ''}</p>
     <table class="data-table"><thead><tr><th>Trip</th><th>Dates</th><th>Days</th><th>Spent</th><th>A day</th><th>Local</th></tr></thead>
       <tbody>${yearHtml || '<tr><td colspan="6">No trips found yet</td></tr>'}</tbody></table>`;
   el.querySelectorAll('tr[data-trip]').forEach(tr => {
@@ -443,6 +526,8 @@ function mpEditTrip(t) {
     <div style="display:flex;gap:8px"><label style="flex:1">From <input type="date" name="from" value="${v('start_day')}" style="${MP_FIELD}" required></label>
       <label style="flex:1">To <input type="date" name="to" value="${v('end_day')}" style="${MP_FIELD}" required></label></div>
     <label>Note <input name="note" value="${v('note')}" style="${MP_FIELD}"></label>
+    ${mpTripsData?.hasTransport ? `<div style="display:flex;gap:12px;flex-wrap:wrap">${MP_TRIP_TRANSPORT.map(([k, icon, name]) =>
+      `<label><input type="checkbox" name="transport" value="${k}"${(t?.transport || []).includes(k) ? ' checked' : ''}> ${icon} ${name}</label>`).join('')}</div>` : ''}
     ${t ? '<button type="button" data-act="hide">Hide this trip</button>' : ''}`);
   const done = () => { form.closest('dialog').close(); mpRenderTrips(); };
   form.querySelector('[data-act=hide]')?.addEventListener('click', async () => {
@@ -456,6 +541,7 @@ function mpEditTrip(t) {
     const f = form.elements;
     const row = { title: f.title.value.trim(), country: f.country.value.trim().toUpperCase() || null,
       start_day: f.from.value, end_day: f.to.value, note: f.note.value.trim() || null, edited: true };
+    if (mpTripsData?.hasTransport) row.transport = [...form.querySelectorAll('input[name=transport]:checked')].map(i => i.value);
     if (row.end_day < row.start_day) { alert('The trip ends before it starts'); return; }
     const btn = form.querySelector('[data-act=save]');
     const { error } = await mpWriteRetry(() => (t ? sb.from('trips').update(row).eq('id', t.id) : sb.from('trips').insert(row)), btn);

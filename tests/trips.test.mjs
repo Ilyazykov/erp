@@ -11,8 +11,8 @@ const check = (name, f) => {
 };
 const ctx = vm.createContext({ Intl });
 vm.runInContext(readFileSync(new URL('../js/app/trips.js', import.meta.url), 'utf8')
-  + '\nObject.assign(globalThis, { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries });', ctx);
-const { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries } = ctx;
+  + '\nObject.assign(globalThis, { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin });', ctx);
+const { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin } = ctx;
 const plain = x => JSON.parse(JSON.stringify(x));
 const T = (day, currency, country = null) => ({ day, travel: true, currency, country });
 const P = (day, country, currency = 'GEL') => ({ day, travel: false, currency, country });
@@ -104,6 +104,29 @@ check("a trip's figures: in all, a day, by category, the local currency", () => 
   assert.equal(f.days, 4); assert.equal(f.usd, 200); assert.equal(f.perDay, 50);
   assert.deepEqual(f.byCat.map(c => [c.category, c.usd, c.n]), [['Flights', 150, 1], ['Travel restaurants', 50, 2]]);
   assert.deepEqual(f.local, { ccy: 'HUF', amount: 17000 });
+});
+check("a trip made out of another: its days aren't the other one's", () => {
+  const ru = { id: 1, start_day: '2025-05-21', end_day: '2025-06-13' }, by = { id: 2, start_day: '2025-06-04', end_day: '2025-06-06' };
+  const within = mpTripsWithin(ru, [ru, by]);
+  assert.deepEqual(plain(within).map(w => w.id), [2]);
+  assert.deepEqual(plain(mpTripsWithin(by, [ru, by])), []);
+  assert.equal(plain(mpTripFigures(ru, [{ category: 'Travel taxi', usd: 210, amount: 1, currency: 'RUB' }], within)).days, 21);
+});
+check('a visa is shared by the trips there up to the next one; its photos go with it', () => {
+  const trip = (id, country, start_day, end_day) => ({ id, country, start_day, end_day });
+  const trips = [trip(1, 'GB', '2025-10-18', '2025-10-25'), trip(2, 'GB', '2025-12-23', '2025-12-28'),
+    trip(3, 'GB', '2026-04-04', '2026-04-14'), trip(4, 'HU', '2026-05-01', '2026-05-04'),
+    trip(5, 'FR', '2026-10-05', '2026-10-15'), trip(6, 'LU', '2026-10-13', '2026-10-13'), trip(7, 'GB', '2026-10-16', '2026-10-18'),
+    trip(8, 'KH', '2024-03-03', '2024-03-04')];
+  const V = (id, day, description, usd, note = null) => ({ id, day, description, usd, amount: usd, currency: 'USD', category: 'Visas', note });
+  const spend = mpTripsSpend(trips, [V(1, '2025-09-01', 'UK Visas and Immigration', 180), V(2, '2025-09-01', 'VFS Global', 108),
+    V(3, '2026-04-20', 'UK Visas and Immigration', 712), V(4, '2025-12-04', 'Fotopixbox', 17, 'Фото на визу'),
+    V(5, '2025-12-05', 'Embassy Of France', 105), V(6, '2026-03-18', 'Sent money', 199, 'Помощнику по визе в Венгрию'),
+    V(7, '2026-09-08', 'Embassy Of France', 105), V(8, '2024-03-02', 'Visa on arrival in cash: Cambodia', 30)]);
+  const usd = id => Math.round(spend.get(id).reduce((s, r) => s + r.usd, 0));
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8].map(usd), [96, 96, 96, 199, 105, 0, 712, 30]);
+  assert.equal(spend.get(1)[0].share, 3);
+  assert.deepEqual(plain(spend.visasLeft).map(r => r.id), [4, 5]);
 });
 check('dates and flags', () => {
   assert.equal(mpTripDates({ start_day: '2026-10-05', end_day: '2026-10-16' }), '5 – 16 Oct');
