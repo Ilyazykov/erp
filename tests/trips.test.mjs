@@ -181,7 +181,7 @@ check('a ticket is the trip its flight lands in, else the one it takes off from 
     ['r|train', [{ day: '2026-10-15', trip_id: null, from: null, to: null }]],
     // London - Istanbul - Skopje the day after the UK: the UK's and North Macedonia's by half
     ['r|skopje', [{ day: '2026-10-19', trip_id: null, from: 'GB', to: 'TR' }, { day: '2026-10-19', trip_id: null, from: 'TR', to: 'MK' }]],
-    // Skopje - Manila - Macau: a change of planes in Manila, not the Philippines' though a trip's there
+    // Skopje - Manila - Macau, out into Manila (a trip there): the three trips' by a third
     ['r|macau', [{ day: '2026-10-20', trip_id: null, from: 'MK', to: 'PH' }, { day: '2026-10-20', trip_id: null, from: 'PH', to: 'MO' }]]]);
   const spend = mpTripsSpend([gr, fr, gb, mk, ph, mo], [R('ath', 'EUR'), R('home', 'GBP'), R('eurostar', 'USD'), R('both', 'USD'), R('other', 'EUR'),
     R('domestic', 'EUR'), R('train', 'EUR'), R('skopje', 'GBP'), R('macau', 'EUR')], [{ start_day: '2026-01-01', end_day: null, place: 'Cyprus' }], new Map(), legs);
@@ -190,9 +190,9 @@ check('a ticket is the trip its flight lands in, else the one it takes off from 
   assert.deepEqual(plain(spend.get(1)).map(r => [r.external_id, r.usd]), [['ath', 50], ['both', third], ['other', 50]]);
   assert.deepEqual(plain(spend.get(2)).map(r => [r.external_id, r.usd]), [['eurostar', 25], ['both', third], ['train', 50]]);
   assert.deepEqual(plain(spend.get(3)).map(r => [r.external_id, r.usd]), [['home', 50], ['eurostar', 25], ['both', third], ['skopje', 25]]);
-  assert.deepEqual(plain(spend.get(4)).map(r => [r.external_id, r.usd]), [['skopje', 25], ['macau', 25]]);
-  assert.deepEqual(plain(spend.get(6)).map(r => r.external_id), []);
-  assert.deepEqual(plain(spend.get(7)).map(r => [r.external_id, r.usd, r.shareOf]), [['macau', 25, 'the booking with MK']]);
+  assert.deepEqual(plain(spend.get(4)).map(r => [r.external_id, r.usd]), [['skopje', 25], ['macau', third]]);
+  assert.deepEqual(plain(spend.get(6)).map(r => [r.external_id, r.usd]), [['macau', third]]);
+  assert.deepEqual(plain(spend.get(7)).map(r => [r.external_id, r.usd]), [['macau', third]]);
 });
 check('a visa is shared by the trips there up to the next one, by their days; its photos go with it', () => {
   const trip = (id, country, start_day, end_day) => ({ id, country, start_day, end_day });

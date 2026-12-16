@@ -322,12 +322,15 @@ function mpTripsSpend(trips, rows, periods = [], moves = new Map(), legs = new M
     // two countries been to, the tickets between them are both's by half: the one it goes to and the one
     // it leaves (London - Istanbul - Skopje: the UK's and North Macedonia's), or the one put by hand
     // (shared_trip_id: the Eurostar out of France into the UK)
-    // A change of planes isn't a country been to: a leg landing where another of the payment takes
-    // off that day or the next (Bali - Manila - Macau) goes to no trip there, nor the next leaves one
+    // A change of planes with no trip there isn't a country been to: a leg landing where another of
+    // the payment takes off that day or the next (London - Istanbul - Skopje) goes to no trip by the
+    // later rules, nor the next leaves one. With a trip there it is (Manila between Bali and Macau,
+    // out into the city): that trip's share too
     if (!ls) return null;
     const near = (a, b) => mpTripNum(b.day) - mpTripNum(a.day) >= 0 && mpTripNum(b.day) - mpTripNum(a.day) <= 1;
-    const changeIn = l => !l.trip_id && l.to && ls.some(o => o !== l && o.from === l.to && near(l, o));
-    const changeOut = l => l.from && ls.some(o => o !== l && o.to === l.from && near(o, l));
+    const tripIn = (c, day) => byStart.some(x => x.country === c && x.start_day <= day && x.end_day >= day);
+    const changeIn = l => !l.trip_id && l.to && !tripIn(l.to, l.day) && ls.some(o => o !== l && o.from === l.to && near(l, o));
+    const changeOut = l => l.from && !tripIn(l.from, l.day) && ls.some(o => o !== l && o.to === l.from && near(o, l));
     return [...new Set(ls.flatMap(l => [changeIn(l) ? null : legTrip(l), changeOut(l) ? null : leftTrip(l),
       l.shared_trip_id && byStart.find(x => x.id === l.shared_trip_id)]).filter(Boolean))];
   };
