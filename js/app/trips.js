@@ -676,6 +676,21 @@ function mpTripCitySplit(trip, rows, stays) {
   }
   return ss.map(c => ({ stay: c, rows: out.get(c) }));
 }
+// the cities lived in (life_periods, MP_TRIP_LIVED_DAYS in all or more): a period's place, or the city
+// of one named by its country -- Russia's the flat in Nizhny Novgorod, Cyprus's Nicosia (the water
+// bills), Georgia's Tbilisi; [{name, lat, lng}]
+const MP_TRIP_LIVED_CITY = { 'Moscow': ['Moscow', 55.7558, 37.6173], 'Russia': ['Nizhny Novgorod', 56.2965, 43.9361],
+  'Antalya': ['Antalya', 36.8969, 30.7133], 'Novi Sad': ['Novi Sad', 45.2671, 19.8335], 'Cyprus': ['Nicosia', 35.1856, 33.3823],
+  'Georgia': ['Tbilisi', 41.7151, 44.8271], 'Tbilisi': ['Tbilisi', 41.7151, 44.8271] };
+function mpTripsLivedCities(periods) {
+  const days = new Map();
+  const today = new Date().toISOString().slice(0, 10);
+  for (const p of periods || []) {
+    const c = MP_TRIP_LIVED_CITY[p.place];
+    if (c) days.set(c[0], { c, n: (days.get(c[0])?.n || 0) + mpTripNum(p.end_day || today) - mpTripNum(p.start_day) + 1 });
+  }
+  return [...days.values()].filter(x => x.n >= MP_TRIP_LIVED_DAYS).map(({ c }) => ({ name: c[0], lat: c[1], lng: c[2] }));
+}
 const mpTripsByCity = () => { try { return localStorage.getItem('mp_trips_by_city') === '1'; } catch { return false; } };
 
 function mpDrawTrips() {
@@ -998,7 +1013,7 @@ async function mpDrawTripsMap(shown, byCity = false) {
     if (!d.last || x.t.start_day > d.last.start_day) d.last = x.t;
     return m.set(k, d);
   }, new Map()).values()] : [];
-  const lit = new Set(byCity ? (open ? mpTripGlobeCodes(open) : [...lived]) : open ? mpTripGlobeCodes(open) : [...by.keys(), ...lived]);
+  const lit = new Set(byCity ? (open ? mpTripGlobeCodes(open) : []) : open ? mpTripGlobeCodes(open) : [...by.keys(), ...lived]);
   const colour = c => (open ? '#ffffff' : lived.has(c) ? '#9ad7a4' : '#c9d3ff');
   if (mpTripsGlobe?.div !== div) {
     div.innerHTML = '';
@@ -1043,10 +1058,14 @@ async function mpDrawTripsMap(shown, byCity = false) {
   const middles = features.filter(f => lit.has(f.code)).map(mpTripCountryMiddle);
   if (byCity) {
     const openDot = open && dots.find(d => d.name === open.title && d.lat === open.lat);
-    g.ringsData([]).pointsData(dots)
-      .pointColor(d => (open ? (d === openDot ? '#ffffff' : '#5b6bd8') : '#c9d3ff')).pointAltitude(0.01).pointRadius(d => (d === openDot ? 0.25 : 0.18))
-      .pointLabel(d => `<div style="background:#161b22;padding:4px 8px;border-radius:4px;font-size:13px">${mpEscapeHtml(d.name)} · ${d.n} time${d.n === 1 ? '' : 's'} · ${d.data ? mpTripUsd(d.usd) : 'no data'}</div>`)
+    // the cities lived in green, not their countries
+    const home = mpTripsLivedCities(mpTripsData?.periods).filter(h => !dots.some(d => d.name === h.name)).map(h => ({ ...h, home: true }));
+    for (const d of dots) if (mpTripsLivedCities(mpTripsData?.periods).some(h => h.name === d.name)) d.home = true;
+    g.ringsData([]).pointsData([...dots, ...home])
+      .pointColor(d => (d.home && !open ? '#9ad7a4' : open ? (d === openDot ? '#ffffff' : '#5b6bd8') : '#c9d3ff')).pointAltitude(0.01).pointRadius(d => (d === openDot ? 0.25 : 0.18))
+      .pointLabel(d => `<div style="background:#161b22;padding:4px 8px;border-radius:4px;font-size:13px">${mpEscapeHtml(d.name)}${d.home ? ' · lived here' : ''}${d.n ? ` · ${d.n} time${d.n === 1 ? '' : 's'} · ${d.data ? mpTripUsd(d.usd) : 'no data'}` : ''}</div>`)
       .onPointClick(d => {
+        if (!d.last) return;
         mpTripsOpen = d.last.id;
         mpTripsOpenYear = null;
         mpDrawTrips();
