@@ -327,6 +327,11 @@ check('routes: the cities inside a longer one in turn, then back to it; a one-da
     [{ day: '2025-10-28', from: { code: 'TIA', name: 'TIA', lat: 41.41, lng: 19.72 }, to: { code: 'LCA', name: 'LCA', lat: 34.88, lng: 33.62 } }],
     [{ place: 'Cyprus', start_day: '2025-06-16', end_day: '2026-10-18' }]);
   assert.ok(!plain(la.ground).some(x => [x.from.name, x.to.name].includes('Tirana') && [x.from.name, x.to.name].includes('Larnaca')));
+  // to Montenegro from Novi Sad: the train through Belgrade to Podgorica, the bus to Budva; back the same
+  const bu = mpTripRoutes([t(149, 'ME', '2024-06-11', '2024-06-15', ['train'])], [m(130, 149, 'Budva', 'ME', 42.29, 18.84, '2024-06-11', '2024-06-15')], [],
+    [{ place: 'Novi Sad', start_day: '2023-05-01', end_day: '2025-05-31' }]);
+  assert.deepEqual(plain(bu.ground).map(x => `${x.mode} ${x.from.name} - ${x.to.name}`),
+    ['train Novi Sad - Belgrade', 'train Belgrade - Podgorica', 'bus Podgorica - Budva', 'bus Budva - Podgorica', 'train Podgorica - Belgrade', 'train Belgrade - Novi Sad']);
 });
 check('dates and flags', () => {
   assert.equal(mpTripDates({ start_day: '2026-10-05', end_day: '2026-10-16' }), '5 – 16 Oct');
