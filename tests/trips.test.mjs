@@ -388,6 +388,12 @@ check('routes: the cities inside a longer one in turn, then back to it; a one-da
     [{ ...m(269, 226, 'Saint Petersburg', 'RU', 59.93, 30.34, '2014-08-24', '2014-08-30'), transport: null }, { ...m(279, 226, 'Pushkin', 'RU', 59.72, 30.42, '2014-08-24', '2014-08-24'), transport: ['train'] }],
     [], [{ place: 'Moscow', start_day: '2018-06-01', end_day: '2020-09-30' }]);
   assert.deepEqual(plain(pu.ground).filter(x => x.to.name === 'Pushkin' || x.from.name === 'Pushkin').map(x => `${x.from.name} - ${x.to.name}`), ['Saint Petersburg - Pushkin', 'Pushkin - Saint Petersburg']);
+  // ... only on the longer one's first day: Antalya 21 Mar 2022 isn't a day out of Antalya Oct 2024
+  const ay = mpTripRoutes([t(210, 'TR', '2022-03-13', '2022-03-21', ['car']), t(154, 'TR', '2024-10-04', '2024-10-07', ['plane'])],
+    [{ ...m(236, 210, 'Fethiye', 'TR', 36.6214, 29.1164, '2022-03-13', '2022-03-18'), transport: ['car'] }, { ...m(237, 210, 'Antalya', 'TR', 36.8969, 30.7133, '2022-03-21', '2022-03-21'), transport: ['car'] },
+      { ...m(138, 154, 'Antalya', 'TR', 36.8969, 30.7133, '2024-10-04', '2024-10-07'), transport: null }],
+    [], [{ place: 'Antalya', start_day: '2022-03-25', end_day: '2023-02-17' }]);
+  assert.ok(plain(ay.ground).some(x => x.from.name === 'Fethiye' && x.to.name === 'Antalya'));
   // ... an airport only 55 km off (Kayseri for Goreme, by taxi) the same
   const cap = mpTripRoutes([t(182, 'TR', '2023-03-19', '2023-03-22', ['plane'])], [{ ...m(180, 182, 'Cappadocia', 'TR', 38.6431, 34.8289, '2023-03-19', '2023-03-22'), transport: ['plane', 'car'] }],
     [{ day: '2023-03-19', from: { code: 'AYT', name: 'Antalya', lat: 36.90, lng: 30.80 }, to: { code: 'ASR', name: 'Kayseri', lat: 38.7704, lng: 35.4954 } }],

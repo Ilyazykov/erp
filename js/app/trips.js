@@ -827,7 +827,7 @@ function mpTripRoutes(trips, cities, flights, periods, tickets = []) {
   };
   // a day out: a one-day city inside a longer one's days, not on its first (Pisa on Florence's last
   // day, the Vatican from Rome); one on its first is on the way in (Strasbourg, then Paris)
-  // ... but one by the longer one (Pushkin by Petersburg, 50 km) a day out even on its first, if
+  // ... but one by the longer one (Pushkin by Petersburg, 50 km) a day out even on its first (that one begun then: not Antalya 2022 as a day out of Antalya 2024), if
   // reached and left the same way (not Kazan, by train from Nizhny, by bus to Innopolis)
   // ... but one on its last day reached and left by two ways is on the way out (Saint Petersburg, the
   // bus from Helsinki, the train home), a day out coming back as it went
@@ -842,7 +842,7 @@ function mpTripRoutes(trips, cities, flights, periods, tickets = []) {
   const homeward = (c, o) => !stops.some(x => (x.trip_id === c.trip_id || x.trip_id === o.trip_id) && n(x.end_day) > n(c.end_day))
     && [mpTripHomeCity(periods, c.end_day)].some(h => h && mpTripKm(c, h) < mpTripKm(o, h));
   const holder = c => (c.start_day !== c.end_day ? null : stops.filter(o => o !== c && o.start_day !== o.end_day
-    && (n(o.start_day) < n(c.start_day) || (mpTripKm(c, o) < MP_TRIP_SUBURB && !twoWays(c))) && n(o.end_day) >= n(c.end_day) && !(o.end_day === c.end_day && (twoWays(c) || goesOn(c, o) || homeward(c, o)))
+    && (n(o.start_day) < n(c.start_day) || (o.start_day === c.start_day && mpTripKm(c, o) < MP_TRIP_SUBURB && !twoWays(c))) && n(o.end_day) >= n(c.end_day) && !(o.end_day === c.end_day && (twoWays(c) || goesOn(c, o) || homeward(c, o)))
     && !(c.country && c.country !== o.country && c.country === mpTripHomeOn(periods, c.start_day)))
     .sort((a, b) => len(a) - len(b))[0] || null);
   const side = [], main = [];
@@ -1992,7 +1992,7 @@ function mpTripsDrawRoutes(g, open, sky) {
 const MP_TRIP_SMALL_PLACES = new Set(['Akademgorodok', 'Ananye', 'Arzamas', 'Ayia Napa', 'Balakhna', 'Bar', 'Bethlehem', 'Bodrum', 'Borjomi', 'Brcko', 'Cambridge', 'Chkalovsk',
   'Budva', 'Cappadocia', 'Diveevo', 'DMZ', 'Dzerzhinsk', 'Ephesus', 'Fethiye', 'Fussen', 'Gorodets', 'Herceg Novi', 'Innopolis', 'Jurmala', 'Knyaginino', 'Kotor', 'Kronshtadt', 'Kstovo', 'La Rochelle', 'Listvyanka', 'Lyskovo',
   'Marmaris', 'Masada', 'Mir', 'Mont-Saint-Michel', 'Niksic', 'Obninsk', 'Omaha Beach', 'Oxford', 'Paphos', 'Petra', 'Platres', 'Pushkin', 'Rostov Veliky',
-  'Salda Lake', 'Semyonov', 'Sergiev Posad', 'Stonehenge', 'Trakai', 'Troy', 'Vagharshapat', 'Turgutreis', 'Vatican City', 'Vyborg', 'Windsor', 'Yug camp', 'Zaandam', 'Zavidovo', 'Zavolzhye', 'Zhujiajiao', 'Zelenogradsk']);
+  'Salda Lake', 'Semyonov', 'Sergiev Posad', 'Stonehenge', 'Trakai', 'Troy', 'Vagharshapat', 'Turgutreis', 'Vatican City', 'Vyborg', 'Windsor', 'Yug camp', 'Zaandam', 'Zavidovo', 'Zavolzhye', 'Zhujiajiao', 'Great Wall', 'Zelenogradsk']);
 
 // ... and smaller still: a place not even a village (the summer camp, the hotel of the summer school)
 const MP_TRIP_TINY_PLACES = new Set(['Yug camp', 'Mendeleevo']);
