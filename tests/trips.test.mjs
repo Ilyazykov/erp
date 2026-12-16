@@ -11,8 +11,8 @@ const check = (name, f) => {
 };
 const ctx = vm.createContext({ Intl });
 vm.runInContext(readFileSync(new URL('../js/app/trips.js', import.meta.url), 'utf8')
-  + '\nObject.assign(globalThis, { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes });', ctx);
-const { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes } = ctx;
+  + '\nObject.assign(globalThis, { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripRailVia });', ctx);
+const { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripRailVia } = ctx;
 const plain = x => JSON.parse(JSON.stringify(x));
 const T = (day, currency, country = null) => ({ day, travel: true, currency, country });
 const P = (day, country, currency = 'GEL') => ({ day, travel: false, currency, country });
@@ -374,6 +374,13 @@ check('routes: the cities inside a longer one in turn, then back to it; a one-da
     [{ day: '2023-12-26', from: { code: 'TGD', name: 'TGD', lat: 42.36, lng: 19.25 }, to: { code: 'SAW', name: 'SAW', lat: 40.90, lng: 29.31 } }],
     [{ place: 'Novi Sad', start_day: '2023-05-01', end_day: '2025-05-31' }]);
   assert.deepEqual(plain(pg.ground).map(x => `${x.mode} ${x.from.name} - ${x.to.name}`).slice(0, 2), ['train Novi Sad - Belgrade', 'train Belgrade - Podgorica']);
+});
+check('a train Nizhny - Saint Petersburg drawn through Moscow, either way; a bus not', () => {
+  const nn = { lat: 56.30, lng: 43.94 }, sp = { lat: 59.93, lng: 30.34 };
+  assert.equal(mpTripRailVia({ mode: 'train', from: nn, to: sp }).lat, 55.7558);
+  assert.equal(mpTripRailVia({ mode: 'train', from: sp, to: nn }).lng, 37.6173);
+  assert.equal(mpTripRailVia({ mode: 'bus', from: nn, to: sp }), null);
+  assert.equal(mpTripRailVia({ mode: 'train', from: nn, to: { lat: 55.76, lng: 37.62 } }), null);
 });
 check('dates and flags', () => {
   assert.equal(mpTripDates({ start_day: '2026-10-05', end_day: '2026-10-16' }), '5 – 16 Oct');

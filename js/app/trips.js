@@ -935,6 +935,14 @@ function mpTripRoutes(trips, cities, flights, periods, tickets = []) {
   return out;
 }
 // a way on the ground: the great circle's points, half a degree apart
+// a train between these two runs through the third (Nizhny - Saint Petersburg through Moscow, the
+// through train too): its line drawn so
+const MP_TRIP_RAIL_VIA = [[{ lat: 56.2965, lng: 43.9361 }, { lat: 59.9343, lng: 30.3351 }, { lat: 55.7558, lng: 37.6173 }]];
+function mpTripRailVia(x) {
+  if (x.mode !== 'train') return null;
+  const v = MP_TRIP_RAIL_VIA.find(([p, q]) => (mpTripKm(x.from, p) < 60 && mpTripKm(x.to, q) < 60) || (mpTripKm(x.from, q) < 60 && mpTripKm(x.to, p) < 60));
+  return v ? v[2] : null;
+}
 function mpTripGroundPoints(a, b) {
   const r = Math.PI / 180, v = p => [Math.cos(p.lat * r) * Math.cos(p.lng * r), Math.cos(p.lat * r) * Math.sin(p.lng * r), Math.sin(p.lat * r)];
   const [x, y] = [v(a), v(b)], w = Math.acos(Math.min(1, x[0] * y[0] + x[1] * y[1] + x[2] * y[2]));
@@ -1542,7 +1550,11 @@ function mpTripsDrawRoutes(g, open) {
     .arcsTransitionDuration(0);
   mpTripsGlobe.pathAlt = () => Math.min(0.013, Math.max(0.0016, g.pointOfView().altitude * 0.0075));
   const look = x => MP_TRIP_ROUTE_LOOK[x.mode] || MP_TRIP_ROUTE_ANY;
-  g.pathsData(r.ground.map(x => ({ ...x, pts: mpTripGroundPoints(x.from, x.to), km: Math.max(1, mpTripKm(x.from, x.to)) })))
+  g.pathsData(r.ground.map(x => {
+    const v = mpTripRailVia(x);
+    const pts = v ? [...mpTripGroundPoints(x.from, v), ...mpTripGroundPoints(v, x.to).slice(1)] : mpTripGroundPoints(x.from, x.to);
+    return { ...x, pts, km: Math.max(1, v ? mpTripKm(x.from, v) + mpTripKm(v, x.to) : mpTripKm(x.from, x.to)) };
+  }))
     .pathPoints('pts').pathPointLat(p => p[0]).pathPointLng(p => p[1]).pathPointAlt(mpTripsGlobe.pathAlt)
     .pathColor(x => look(x)[0]).pathStroke(1.6)
     .pathDashLength(x => Math.min(1, look(x)[1] / x.km)).pathDashGap(x => (look(x)[1] >= x.km ? 0 : look(x)[2] / x.km)).pathDashAnimateTime(0)
