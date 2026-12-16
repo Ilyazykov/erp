@@ -473,6 +473,9 @@ const mpTripsOpenTickets = new Set();  // the tickets opened onto their legs ('s
 const MP_TRIP_AS_HOME = { 'Travel restaurants': 'Restaurants & cafés', 'Travel groceries': 'Groceries', 'Travel food delivery': 'Food delivery',
   'Travel taxi': 'Taxi', 'Travel public transport': 'Public transport', 'Travel entertainment': 'Entertainment' };
 // ... and one with no home pair named without it (Travel souvenirs: Souvenirs; Other travel: Other)
+// how one got into a country and out: the flights and every ticket put to a leg (the Eurostar, a bus)
+const MP_TRIP_WAY = 'Getting there & away';
+const mpTripMeta = c => (c === MP_TRIP_WAY ? { icon: '🧳', color: mpExpMeta('Flights').color } : mpExpMeta(c));
 const mpTripCatName = c => (/^Travel /.test(c) ? c.slice(7, 8).toUpperCase() + c.slice(8) : c === 'Other travel' ? 'Other' : c);
 const mpTripsInLocal = () => { try { return localStorage.getItem('mp_trips_in_local') === '1'; } catch { return false; } };
 // the trips shown without their visas (ticked in each): Set of ids
@@ -654,13 +657,16 @@ function mpDrawTrips() {
     if (!l || !x.f.usd) return mpTripUsd(usd);
     return mpExpAmount(Math.round(usd * l.amount / x.f.usd), l.ccy).replace(/\.00(?=\D*$)/, '');
   };
-  const asTravel = r => (MP_TRIP_AS_HOME[r.category] ? { ...r, category: MP_TRIP_AS_HOME[r.category] } : r);
-  const shown = trips.filter(t => !t.hidden).map(t => ({ t, rows: (spend.get(t.id) || []).filter(r => !noVisas.has(t.id) || r.category !== 'Visas').map(asTravel) }))
+  const way = r => r.category === 'Flights' || mpTripsData.ticketsOf?.has(`${r.external_source}|${r.external_id}`);
+  const asTravel = r => (way(r) ? { ...r, category: MP_TRIP_WAY } : MP_TRIP_AS_HOME[r.category] ? { ...r, category: MP_TRIP_AS_HOME[r.category] } : r);
+  // (off: the visas left out -- still listed, dimmed)
+  const shown = trips.filter(t => !t.hidden).map(t => ({ t, rows: (spend.get(t.id) || []).filter(r => !noVisas.has(t.id) || r.category !== 'Visas').map(asTravel),
+    off: noVisas.has(t.id) ? (spend.get(t.id) || []).filter(r => r.category === 'Visas') : [] }))
     .map(x => ({ ...x, f: mpTripFigures(x.t, x.rows, mpTripsWithin(x.t, trips)) }))
     .map(x => {
       // paid there: all paid on the trip's days, tickets too (SNCF to Luxembourg bought that morning);
       // a ticket, a hotel paid before it isn't
-      const there = x.rows.filter(r => !MP_TRIP_AHEAD_CATS.includes(r.category) || (r.day >= x.t.start_day && r.day <= x.t.end_day))
+      const there = x.rows.filter(r => !(MP_TRIP_AHEAD_CATS.includes(r.category) || r.category === MP_TRIP_WAY) || (r.day >= x.t.start_day && r.day <= x.t.end_day))
         .reduce((s, r) => s + (Number(r.usd) || 0), 0);
       const few = !noData(x.t) && x.f.days > 0 && there / x.f.days < MP_TRIP_FEW_A_DAY;
       return { ...x, few, partial: !!x.t.spend_partial || few };
@@ -708,9 +714,9 @@ function mpDrawTrips() {
       ? `<tr${hide}><td colspan="${cols}" style="text-align:left;padding-left:28px">${mpTripTicketsHtml(tickets(r))}</td></tr>` : '');
     const what = r => `${mpEscapeHtml(mpShortDesc(r.description || ''))}${r.part ? ` <span class="muted">· ${r.part} of the visa</span>` : r.share ? ` <span class="muted">· 1/${r.share} of ${r.shareOf || 'the visa'}</span>` : ''}${r.note ? ` <span class="muted">· ${mpEscapeHtml(r.note)}</span>` : ''}`;
     // an expense's row
-    const row = r => `<tr${tickets(r) ? ` data-ticket="${mpEscapeHtml(tkey(r))}" style="cursor:pointer"` : ''}>
+    const row = r => `<tr${tickets(r) ? ` data-ticket="${mpEscapeHtml(tkey(r))}" style="cursor:pointer"` : ''}${x.off.includes(r) ? ' style="opacity:0.4" title="Left out of the sums"' : ''}>
       <td style="white-space:nowrap">${r.day}${at(r) ? ` <span class="muted">${at(r)}</span>` : ''}</td>
-      <td style="text-align:left">${what(r)}${tmark(r)}</td><td style="text-align:center;font-size:1.2rem" title="${mpEscapeHtml(mpTripCatName(r.category || ''))}">${r.category ? mpExpMeta(r.category).icon : ''}</td>
+      <td style="text-align:left">${what(r)}${tmark(r)}</td><td style="text-align:center;font-size:1.2rem" title="${mpEscapeHtml(mpTripCatName(r.category || ''))}">${r.category ? mpTripMeta(r.category).icon : ''}</td>
       <td>${mpExpAmount(Number(r.amount), r.currency)}</td><td>${mpTripUsd(Number(r.usd) || 0)}</td></tr>${trow(r, 5, '')}`;
     const head = '<thead><tr><th>Date</th><th style="text-align:left">Description</th><th></th><th>Amount</th><th>USD</th></tr></thead>';
     // the pie: a slice a category, picked (again: none) -- its expenses under it, else all
@@ -719,7 +725,7 @@ function mpDrawTrips() {
       const R = 70, C = 2 * Math.PI * R;
       let from = 0;
       const slices = x.f.byCat.map(c => {
-        const f = c.usd / total, m = mpExpMeta(c.category), on = c.category === picked;
+        const f = c.usd / total, m = mpTripMeta(c.category), on = c.category === picked;
         const arc = `<circle cx="100" cy="100" r="${R}" fill="none" stroke="${m.color}" stroke-width="${on ? 46 : 34}"
           stroke-dasharray="${Math.max(0, f * C - (x.f.byCat.length > 1 ? 1 : 0))} ${C}" stroke-dashoffset="${-from * C}" transform="rotate(-90 100 100)"
           style="cursor:pointer;opacity:${picked && !on ? 0.45 : 1}" data-pie-cat="${mpEscapeHtml(c.category)}"><title>${mpEscapeHtml(mpTripCatName(c.category))} · ${mpTripUsd(c.usd)} · ${Math.round(f * 100)}%</title></circle>`;
@@ -727,10 +733,14 @@ function mpDrawTrips() {
         return arc;
       }).join('');
       const legend = x.f.byCat.map(c => `<div data-pie-cat="${mpEscapeHtml(c.category)}" style="cursor:pointer;display:flex;gap:8px;align-items:center;padding:2px 6px;border-radius:4px;${c.category === picked ? 'background:#21262d;' : ''}opacity:${picked && c.category !== picked ? 0.55 : 1}">
-        <span style="width:10px;height:10px;border-radius:2px;background:${mpExpMeta(c.category).color}"></span>${mpExpMeta(c.category).icon} ${mpEscapeHtml(mpTripCatName(c.category))}
+        <span style="width:10px;height:10px;border-radius:2px;background:${mpTripMeta(c.category).color}"></span>${mpTripMeta(c.category).icon} ${mpEscapeHtml(mpTripCatName(c.category))}
         <b style="margin-left:auto;padding-left:16px;text-align:right;font-variant-numeric:tabular-nums">${mpTripUsd(c.usd)}</b>
-        <span class="muted" style="width:48px;text-align:right;font-variant-numeric:tabular-nums">${Math.round((c.usd / total) * 100)}%</span></div>`).join('');
-      const rs = x.rows.filter(r => !picked || r.category === picked).sort(byDay);
+        <span class="muted" style="width:48px;text-align:right;font-variant-numeric:tabular-nums">${Math.round((c.usd / total) * 100)}%</span></div>`).join('')
+        + (x.off.length ? `<div style="display:flex;gap:8px;align-items:center;padding:2px 6px;opacity:0.4" title="Left out of the sums">
+        <span style="width:10px;height:10px;border-radius:2px;background:${mpTripMeta('Visas').color}"></span>${mpTripMeta('Visas').icon} Visas
+        <b style="margin-left:auto;padding-left:16px;text-align:right;font-variant-numeric:tabular-nums">${mpTripUsd(x.off.reduce((n, r) => n + (Number(r.usd) || 0), 0))}</b>
+        <span class="muted" style="width:48px"></span></div>` : '');
+      const rs = [...x.rows, ...(picked ? [] : x.off)].filter(r => !picked || r.category === picked).sort(byDay);
       // all of them hidden, when so; a slice picked shows its own anyway
       const shut = listHidden && !picked;
       return `<div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
@@ -926,7 +936,15 @@ async function mpDrawTripsMap(shown) {
     g.globeMaterial().color.set('#0a1260');
     g.pointOfView({ lat: 40, lng: 40, altitude: 1.7 });
     new ResizeObserver(() => { if (div.clientWidth) g.width(div.clientWidth).height(div.clientHeight); }).observe(div);
-    mpTripsGlobe = { g, div };
+    mpTripsGlobe = { g, div, step: null, alt: null };
+    // the countries raised by how far the camera is: from afar a low one flickers through the globe
+    // (the depth buffer can't tell them apart), close up a high one floats off it; redrawn by steps
+    g.onZoom(({ altitude }) => {
+      const step = Math.round(Math.log(altitude) / Math.log(1.4));
+      if (step === mpTripsGlobe.step || !mpTripsGlobe.alt) return;
+      mpTripsGlobe.step = step;
+      g.polygonAltitude(mpTripsGlobe.alt);
+    });
   }
   const g = mpTripsGlobe.g;
   const label = c => {
@@ -953,11 +971,10 @@ async function mpDrawTripsMap(shown) {
     .pointColor(m => colour(m.code)).pointAltitude(0.015).pointRadius(0.35)
     .pointLabel(m => label(m.code)).onPointClick(m => openLast(m.code));
   g.polygonCapColor(f => (lit.has(f.code) ? colour(f.code) : '#05071a'))
-    // raised on the whole globe; a trip opened, the camera close: flat, or the raised country floats
-    // off the map (0.012 is 76 km up, the Vatican a pillar in the sky)
-    // ... yet over the globe: a cap's flat triangles sag under its curve between their corners
-    // (1 - cos 1°: 0.00015 at 2° apart), so lower than that the globe shows through in spots
-    .polygonAltitude(f => (open ? (lit.has(f.code) ? 0.0012 : 0.0007) : lit.has(f.code) ? 0.012 : 0.005))
+    .polygonAltitude(mpTripsGlobe.alt = f => {
+      const cam = g.pointOfView().altitude;
+      return lit.has(f.code) ? Math.min(0.012, Math.max(0.0012, cam * 0.007)) : Math.min(0.005, Math.max(0.0007, cam * 0.003));
+    })
     .polygonLabel(f => label(f.code))
     .onPolygonClick(f => openLast(f.code));
   // a trip opened: its countries' middle, closer the smaller they are
@@ -965,6 +982,8 @@ async function mpDrawTripsMap(shown) {
     const span = Math.max(...middles.map(m => m.span));
     g.pointOfView({ lat: middles.reduce((s, m) => s + m.lat, 0) / middles.length,
       lng: middles.reduce((s, m) => s + m.lng, 0) / middles.length, altitude: Math.min(1.2, Math.max(0.08, span / 40)) }, 900);
+    // the camera's flight may not tell onZoom: the countries' height set again where it lands
+    setTimeout(() => { if (mpTripsGlobe?.g === g) g.polygonAltitude(mpTripsGlobe.alt); }, 950);
   }
 }
 
