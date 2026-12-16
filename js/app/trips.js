@@ -746,10 +746,13 @@ const MP_TRIP_ROUTE_HOME_NEAR = 600;  // km: ... and this near home (Nizhny's Mo
 const MP_TRIP_HOME_BEFORE_CITY = ['Nizhny Novgorod', 56.2965, 43.9361];
 // by land from home through these cities by train, then on by the city's way (then: by this one):
 // abroad from Nizhny through Moscow (the bus to Riga 2017); to Montenegro from Novi Sad the train from
-// Belgrade to Podgorica, the bus on (never the train to Bar). UNSURE: Novi Sad - Belgrade by train
+// Belgrade to Podgorica, the bus on (never the train to Bar); to Sarajevo and Brcko through Belgrade,
+// the bus on (never straight: the bus Sarajevo - Belgrade, Dec 2023; Belgrade's bus station on the way
+// from Brcko, Jul 2024). UNSURE: Novi Sad - Belgrade by train
 const MP_TRIP_HOME_GATE = {
   'Nizhny Novgorod': [{ abroad: 'RU', via: [{ name: 'Moscow', lat: 55.7558, lng: 37.6173 }] }],
-  'Novi Sad': [{ to: 'ME', via: [{ name: 'Belgrade', lat: 44.8125, lng: 20.4612 }, { name: 'Podgorica', lat: 42.4304, lng: 19.2594 }], then: 'bus' }],
+  'Novi Sad': [{ to: 'ME', via: [{ name: 'Belgrade', lat: 44.8125, lng: 20.4612 }, { name: 'Podgorica', lat: 42.4304, lng: 19.2594 }], then: 'bus' },
+    { to: 'BA', cities: ['Sarajevo', 'Brcko'], via: [{ name: 'Belgrade', lat: 44.8125, lng: 20.4612 }], then: 'bus' }],
 };
 // ... and a home left by another city: from Balakhna (lived in 2020-22) only to Nizhny itself and
 // what's nearer Balakhna than Nizhny (Zavolzhye by the elektrichka), every other way from Nizhny
@@ -866,7 +869,7 @@ function mpTripRoutes(trips, cities, flights, periods, tickets = []) {
   const leave = c => (own(c) ? way(c.transport, true) : way(c.t.transport, true));
   // home to a city by land through home's gates (MP_TRIP_HOME_GATE): home, the gates by train, the
   // city by its way from the last (none if it's the last gate: Podgorica)
-  const gate = (h, c) => (MP_TRIP_HOME_GATE[h.name] || []).find(g => c.country && (g.to ? c.country === g.to : c.country !== g.abroad)) || null;
+  const gate = (h, c) => (MP_TRIP_HOME_GATE[h.name] || []).find(g => c.country && (g.to ? c.country === g.to : c.country !== g.abroad) && (!g.cities || g.cities.includes(c.name))) || null;
   const chain = (h, c, m) => {
     const g = gate(h, c);
     if (!g) return [[h, c, m]];
@@ -1064,11 +1067,14 @@ function mpTripFlightPoints(a, via, b) {
 // a way on the ground: the great circle's points, half a degree apart
 // a train between these two runs through the third (Nizhny - Saint Petersburg through Moscow, the
 // through train too; Minsk - Saint Petersburg through Vitebsk, not Lithuania; Nizhny - Yekaterinburg
-// over the Volga at Bor, through Kirov and Perm, not Kazan): its line drawn so
+// over the Volga at Bor, through Kirov and Perm, not Kazan; Perm - Omsk on the Trans-Siberian through
+// Yekaterinburg, Tyumen and Ishim, not Kazakhstan -- the rails' router stops at the Urals, the roads
+// beyond take Kurgan and Petropavlovsk): its line drawn so
 const MP_TRIP_RAIL_VIA = [
   [{ lat: 56.2965, lng: 43.9361 }, { lat: 59.9343, lng: 30.3351 }, { lat: 55.7558, lng: 37.6173 }],
   [{ lat: 53.9045, lng: 27.5615 }, { lat: 59.9343, lng: 30.3351 }, { lat: 55.1904, lng: 30.2049 }],
   [{ lat: 56.2965, lng: 43.9361 }, { lat: 56.8389, lng: 60.6057 }, [{ lat: 58.5837, lng: 49.6412 }, { lat: 58.0083, lng: 56.1866 }]],
+  [{ lat: 58.0105, lng: 56.2502 }, { lat: 54.9885, lng: 73.3242 }, [{ lat: 56.8389, lng: 60.6057 }, { lat: 57.1522, lng: 65.5272 }, { lat: 56.1124, lng: 69.4900 }]],
 ];
 // ... and a bus or a car between these two through these, the router's own way the wrong one: Novi
 // Sad - Banja Luka through Bijeljina and Derventa, not Croatia's motorway (2024; the towns a guess);

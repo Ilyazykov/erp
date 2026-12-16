@@ -367,7 +367,7 @@ check('routes: the cities inside a longer one in turn, then back to it; a one-da
     [{ ...m(131, 150, 'Banja Luka', 'BA', 44.77, 17.19, '2024-07-14', '2024-07-21'), transport: ['bus'] }, { ...m(132, 150, 'Brcko', 'BA', 44.87, 18.81, '2024-07-21', '2024-07-21'), transport: ['bus'] }],
     [], [{ place: 'Novi Sad', start_day: '2023-05-01', end_day: '2025-05-31' }]);
   assert.deepEqual(plain(bl.ground).map(x => `${x.mode} ${x.from.name} - ${x.to.name}`),
-    ['bus Novi Sad - Banja Luka', 'bus Banja Luka - Brcko', 'bus Brcko - Novi Sad']);
+    ['bus Novi Sad - Banja Luka', 'bus Banja Luka - Brcko', 'bus Brcko - Belgrade', 'train Belgrade - Novi Sad']);
   // ... flown in from home the same (Larnaca - Abu Dhabi, the bus to Dubai)
   const du2 = mpTripRoutes([t(162, 'AE', '2025-11-22', '2025-11-29', ['plane'])], [{ ...m(8, 162, 'Dubai', 'AE', 25.20, 55.27, '2025-11-22', '2025-11-29'), transport: ['bus', 'car'] }],
     [{ day: '2025-11-22', from: { code: 'LCA', name: 'Larnaca', lat: 34.88, lng: 33.62 }, to: { code: 'AUH', name: 'Abu Dhabi', lat: 24.43, lng: 54.65 } }],
@@ -400,6 +400,10 @@ check('routes: the cities inside a longer one in turn, then back to it; a one-da
       { ...m(268, 165, 'Cambridge', 'GB', 52.2053, 0.1218, '2026-04-06', '2026-04-06'), transport: ['train'] }],
     [], [{ place: 'Cyprus', start_day: '2025-06-16', end_day: '2026-10-18' }]);
   assert.deepEqual(plain(ox.ground).map(x => `${x.from.name} - ${x.to.name}`), ['London - Oxford', 'Oxford - London', 'London - Cambridge', 'Cambridge - London']);
+  // Sarajevo home to Novi Sad through Belgrade (the bus, then the train), never straight; Banja Luka not so
+  const sa = mpTripRoutes([t(131, 'BA', '2023-12-11', '2023-12-13', ['bus'])], [{ ...m(82, 131, 'Sarajevo', 'BA', 43.8563, 18.4131, '2023-12-11', '2023-12-13'), transport: null }],
+    [], [{ place: 'Novi Sad', start_day: '2023-05-01', end_day: '2025-05-31' }]);
+  assert.deepEqual(plain(sa.ground).filter(x => x.day === '2023-12-13').map(x => `${x.mode} ${x.from.name} - ${x.to.name}`), ['bus Sarajevo - Belgrade', 'train Belgrade - Novi Sad']);
   // ... an airport only 55 km off (Kayseri for Goreme, by taxi) the same
   const cap = mpTripRoutes([t(182, 'TR', '2023-03-19', '2023-03-22', ['plane'])], [{ ...m(180, 182, 'Cappadocia', 'TR', 38.6431, 34.8289, '2023-03-19', '2023-03-22'), transport: ['plane', 'car'] }],
     [{ day: '2023-03-19', from: { code: 'AYT', name: 'Antalya', lat: 36.90, lng: 30.80 }, to: { code: 'ASR', name: 'Kayseri', lat: 38.7704, lng: 35.4954 } }],
@@ -429,6 +433,8 @@ check('a train Nizhny - Saint Petersburg drawn through Moscow, either way; a bus
   assert.equal(mpTripVia({ mode: 'train', from: { lat: 53.90, lng: 27.56 }, to: sp })[0].lng, 30.2049);
   // Nizhny - Yekaterinburg through Kirov and Perm, either way its own order
   const ekb = { lat: 56.8389, lng: 60.6057 };
+  // ... Perm - Omsk through Yekaterinburg, Tyumen and Ishim (not Kazakhstan)
+  assert.deepEqual(plain(mpTripVia({ mode: 'train', from: { lat: 58.0105, lng: 56.2502 }, to: { lat: 54.9885, lng: 73.3242 } })).map(p => p.lng), [60.6057, 65.5272, 69.49]);
   assert.deepEqual(plain(mpTripVia({ mode: 'train', from: nn, to: ekb })).map(p => p.lng), [49.6412, 56.1866]);
   assert.deepEqual(plain(mpTripVia({ mode: 'train', from: ekb, to: nn })).map(p => p.lng), [56.1866, 49.6412]);
   assert.deepEqual(plain(mpTripVia({ mode: 'bus', from: sp, to: hel })).map(p => p.lng), [28.7299, 27.1979]);
