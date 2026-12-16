@@ -875,10 +875,11 @@ function mpDrawTrips() {
       of.set(x, run[0]);
     }
     close();
-    // a gap before and after a journey in a year's list (Limassol - Platres, then the UK a day later)
+    // a gap between two journeys in a year's list, a lone trip's too (Limassol - Platres, then the UK
+    // a day later; Ayia Napa, then Limassol on the 17th)
     return xs => {
       const bar = new Map(xs.filter(x => colour.has(x)).map(x => [x, colour.get(x)]));
-      bar.gap = new Set(xs.filter((x, i) => i && of.get(x) !== of.get(xs[i - 1]) && (colour.has(x) || colour.has(xs[i - 1]))));
+      bar.gap = new Set(xs.filter((x, i) => i && of.get(x) !== of.get(xs[i - 1])));
       return bar;
     };
   })();
