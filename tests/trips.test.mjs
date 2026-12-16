@@ -213,6 +213,16 @@ check('a visa is shared by the trips there up to the next one, by their days; it
   assert.equal(spend.get(6)[0].part, '1 of 11 days');
   assert.deepEqual(plain(spend.visasLeft).map(r => r.id), [9, 4, 5]);
 });
+check('a US visa shares into a UK trip on the way, one with no UK visa of its own', () => {
+  const trip = (id, country, start_day, end_day) => ({ id, country, start_day, end_day });
+  const trips = [trip(1, 'GB', '2018-12-24', '2018-12-25'), trip(2, 'US', '2018-12-25', '2018-12-28'),
+    trip(3, 'GB', '2019-03-01', '2019-03-03'), trip(4, 'GB', '2019-06-01', '2019-06-01'), trip(5, 'US', '2019-06-02', '2019-06-05')];
+  const V = (id, day, description, usd) => ({ id, day, description, usd, amount: usd, currency: 'USD', category: 'Visas', note: null });
+  const spend = mpTripsSpend(trips, [V(1, '2018-02-25', 'US VISA/2 MOSKVA', 160), V(2, '2019-05-01', 'UK Visas and Immigration', 100)]);
+  const usd = id => Math.round((spend.get(id) || []).filter(r => r.id === 1).reduce((s, r) => s + r.usd, 0));
+  // London 2 days (the 25th the shorter trip's), 3 in the US in 2018, 4 in 2019: of 9; June's London had its own UK visa
+  assert.deepEqual([1, 2, 3, 4, 5].map(usd), [36, 53, 0, 0, 71]);
+});
 check('dates and flags', () => {
   assert.equal(mpTripDates({ start_day: '2026-10-05', end_day: '2026-10-16' }), '5 – 16 Oct');
   assert.equal(mpTripDates({ start_day: '2025-12-29', end_day: '2026-01-10' }), '29 Dec – 10 Jan');

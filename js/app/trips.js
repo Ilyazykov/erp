@@ -358,10 +358,21 @@ function mpTripsSpend(trips, rows, periods = [], moves = new Map(), legs = new M
     else apps.push({ zone: zone.get(r), rows: [r] });
   }
   out.visasLeft = visas.filter(r => MP_TRIP_VISA_UNUSED.test(r.note || ''));
-  for (const a of apps) {
+  const thereOf = a => {
     const from = a.rows[0].day;
     const next = apps.find(b => b.zone === a.zone && b.rows[0].day > from);
-    const there = byStart.filter(t => mpTripZone(t.country) === a.zone && t.start_day >= from && (!next || t.start_day < next.rows[0].day));
+    return byStart.filter(t => mpTripZone(t.country) === a.zone && t.start_day >= from && (!next || t.start_day < next.rows[0].day));
+  };
+  // a US visa lets one into the UK on the way: a UK trip with no UK visa of its own, ending the day a
+  // trip to the US begins or the day before (London 24-25 Dec 2018, then New York), shares it
+  const ukHeld = new Set(apps.filter(a => a.zone === 'GB').flatMap(thereOf));
+  for (const a of apps) {
+    let there = thereOf(a);
+    if (a.zone === 'US') {
+      const onTheWay = byStart.filter(t => t.country === 'GB' && !ukHeld.has(t)
+        && there.some(u => mpTripNum(u.start_day) - mpTripNum(t.end_day) >= 0 && mpTripNum(u.start_day) - mpTripNum(t.end_day) <= 1));
+      there = [...there, ...onTheWay];
+    }
     const days = new Map();
     const len = t => mpTripNum(t.end_day) - mpTripNum(t.start_day);
     for (const t of there) {
@@ -861,15 +872,20 @@ function mpDrawTrips() {
     const all = [...new Set([...years.values()].flat())]
       .sort((p, q) => (p.t.start_day === q.t.start_day ? (p.t.end_day < q.t.end_day ? -1 : 1) : p.t.start_day < q.t.start_day ? -1 : 1));
     const of = new Map(), colour = new Map();
-    let run = [], hi = 0, n = 0;
+    let run = [], hi = 0, last = null, n = 0;
     // two such journeys one after the other told apart by the shade
     const close = () => {
       if (run.length > 1) { const c = n++ % 2 ? '#5b4a7d' : '#3a4a6b'; for (const x of run) colour.set(x, c); }
       run = [];
     };
-    // the cities of one trip are one all the same, days on the train between them (Perm, then Omsk)
+    // the cities of one trip are one all the same, days on the train between them (Perm, then Omsk);
+    // two trips in the country lived in a day apart are two, home between them (North Nicosia on the
+    // 27th, Limassol on the 28th), unless their days meet; Moscow, then Minsk the next day, are one
+    const home = x => x.t.country && x.t.country === mpTripHomeOn(mpTripsData.periods, x.t.start_day);
     for (const x of all) {
-      if (run.length && mpTripNum(x.t.start_day) > hi + 1 && !(x.t.parent != null && run.some(r => r.t.parent === x.t.parent))) close();
+      const step = home(x) && last && home(last) ? 0 : 1;
+      if (run.length && mpTripNum(x.t.start_day) > hi + step && !(x.t.parent != null && run.some(r => r.t.parent === x.t.parent))) close();
+      if (!run.length || mpTripNum(x.t.end_day) >= hi) last = x;
       hi = run.length ? Math.max(hi, mpTripNum(x.t.end_day)) : mpTripNum(x.t.end_day);
       run.push(x);
       of.set(x, run[0]);
