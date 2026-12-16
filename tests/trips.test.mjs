@@ -369,6 +369,11 @@ check('routes: the cities inside a longer one in turn, then back to it; a one-da
     [{ day: '2025-11-22', from: { code: 'LCA', name: 'Larnaca', lat: 34.88, lng: 33.62 }, to: { code: 'AUH', name: 'Abu Dhabi', lat: 24.43, lng: 54.65 } }],
     [{ place: 'Cyprus', start_day: '2025-06-16', end_day: '2026-10-18' }]);
   assert.ok(plain(du2.ground).some(x => x.mode === 'bus' && x.from.name === 'Abu Dhabi' && x.to.name === 'Dubai'));
+  // ... an airport only 55 km off (Kayseri for Goreme, by taxi) the same
+  const cap = mpTripRoutes([t(182, 'TR', '2023-03-19', '2023-03-22', ['plane'])], [{ ...m(180, 182, 'Cappadocia', 'TR', 38.6431, 34.8289, '2023-03-19', '2023-03-22'), transport: ['plane', 'car'] }],
+    [{ day: '2023-03-19', from: { code: 'AYT', name: 'Antalya', lat: 36.90, lng: 30.80 }, to: { code: 'ASR', name: 'Kayseri', lat: 38.7704, lng: 35.4954 } }],
+    [{ place: 'Antalya', start_day: '2022-08-01', end_day: '2023-04-21' }]);
+  assert.ok(plain(cap.ground).some(x => x.mode === 'car' && x.from.name === 'Kayseri' && x.to.name === 'Cappadocia'));
   // ... to Podgorica itself the trains alone (the night train 25-26 Dec 2023, flown on to Istanbul)
   const pg = mpTripRoutes([t(132, 'ME', '2023-12-26', '2023-12-26', ['train', 'plane'])], [{ ...m(108, 132, 'Podgorica', 'ME', 42.43, 19.26, '2023-12-26', '2023-12-26'), transport: ['train', 'plane'] }],
     [{ day: '2023-12-26', from: { code: 'TGD', name: 'TGD', lat: 42.36, lng: 19.25 }, to: { code: 'SAW', name: 'SAW', lat: 40.90, lng: 29.31 } }],

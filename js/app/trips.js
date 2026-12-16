@@ -731,6 +731,7 @@ function mpTripsLivedCities(periods) {
 // from it; between two trips with days between them the way goes through home (the city lived in
 // then), as between two at home a day apart (North Nicosia, then Limassol)
 const MP_TRIP_ROUTE_NEAR = 400;  // km: an airport this near a city is the city's
+const MP_TRIP_AIRPORT_OFF = 50;  // km: one this far off it a dot of its own, the way to it drawn (Kayseri - Goreme by taxi)
 const MP_TRIP_ROUTE_LAND_MAX = 3000;  // km: a way by land guessed no longer (Irkutsk - Khabarovsk 2205; not New York - Moscow)
 const MP_TRIP_ROUTE_HOME_NEAR = 600;  // km: ... and this near home (Nizhny's Moscow, 420 km)
 const MP_TRIP_HOME_BEFORE_CITY = ['Nizhny Novgorod', 56.2965, 43.9361];
@@ -865,8 +866,8 @@ function mpTripRoutes(trips, cities, flights, periods, tickets = []) {
     const fs = fl.filter(f => n(f.day) >= d0 && n(f.day) <= d1);
     const off = fs.find(f => mpTripKm(f.from, a) < MP_TRIP_ROUTE_NEAR && mpTripKm(f.from, a) < mpTripKm(f.to, a));
     const on = fs.find(f => mpTripKm(f.to, b) < MP_TRIP_ROUTE_NEAR && mpTripKm(f.to, b) < mpTripKm(f.from, b));
-    if (off && own(a) && mpTripKm(off.from, a) >= 60) put(a, off.from, leave(a), off.day, a.t);
-    if (on && own(b) && mpTripKm(on.to, b) >= 60) put(on.to, b, arrive(b), on.day, b.t);
+    if (off && own(a) && mpTripKm(off.from, a) >= MP_TRIP_AIRPORT_OFF) put(a, off.from, leave(a), off.day, a.t);
+    if (on && own(b) && mpTripKm(on.to, b) >= MP_TRIP_AIRPORT_OFF) put(on.to, b, arrive(b), on.day, b.t);
   };
   // a ticket home from a station off the city (Rtishchevo, 200 km from Saratov; the train home from
   // there): the city's way to the station, the ticket on -- not a way of its own from the city home;
@@ -1780,7 +1781,7 @@ async function mpDrawTripsMap(shown, byCity = false) {
     if (mpTripsRoutesOn()) {
       for (const f of mpTripsData?.flights || []) {
         for (const e of [f.from, f.to]) {
-          if (!pts.some(p => mpTripKm(p, e) < 50)) pts.push({ name: e.name, lat: e.lat, lng: e.lng, n: 0, transit: true, stays: [] });
+          if (!pts.some(p => mpTripKm(p, e) < MP_TRIP_AIRPORT_OFF)) pts.push({ name: e.name, lat: e.lat, lng: e.lng, n: 0, transit: true, stays: [] });
         }
       }
     }
