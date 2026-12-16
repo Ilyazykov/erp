@@ -862,7 +862,8 @@ async function mpDrawTripsMap(shown) {
     document.querySelector(`#mp_trips_list tr[data-trip="${last.id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
   const middles = features.filter(f => lit.has(f.code)).map(mpTripCountryMiddle);
-  g.pointsData(middles.filter(m => m.span < MP_TRIP_GLOBE_TINY))
+  // a dot for a tiny country only on the whole globe; a trip opened comes close enough to see its shape
+  g.pointsData(open ? [] : middles.filter(m => m.span < MP_TRIP_GLOBE_TINY))
     .pointColor(m => colour(m.code)).pointAltitude(0.015).pointRadius(0.35)
     .pointLabel(m => label(m.code)).onPointClick(m => openLast(m.code));
   g.polygonCapColor(f => (lit.has(f.code) ? colour(f.code) : '#05071a'))
@@ -873,7 +874,7 @@ async function mpDrawTripsMap(shown) {
   if (open && middles.length) {
     const span = Math.max(...middles.map(m => m.span));
     g.pointOfView({ lat: middles.reduce((s, m) => s + m.lat, 0) / middles.length,
-      lng: middles.reduce((s, m) => s + m.lng, 0) / middles.length, altitude: Math.min(1.4, Math.max(0.35, span / 25)) }, 900);
+      lng: middles.reduce((s, m) => s + m.lng, 0) / middles.length, altitude: Math.min(1.2, Math.max(0.08, span / 40)) }, 900);
   }
 }
 
