@@ -426,17 +426,22 @@ check('a way kept for one 3 km off its ends drawn for it, the rails before the r
   assert.equal(mpTripGroundFind({ mode: 'bus', from: bgGate, to: pg }, rows), null);
   assert.equal(mpTripGroundFind({ mode: 'train', from: { lat: 45.25, lng: 19.84 }, to: pg }, rows), null);
 });
-check('a flight after 24 Feb 2022 round Ukraine over the Black Sea; one before it, or not over it, straight', () => {
-  // Ukraine, near enough
-  const ua = { geometry: { type: 'Polygon', coordinates: [[[22, 48], [24, 51.8], [33.8, 52.3], [38.3, 50], [40.2, 49.6], [38, 47], [36.6, 45.3], [33, 44.4], [29.7, 45.3], [22, 48]]] } };
-  const svo = { lat: 55.97, lng: 37.41 }, beg = { lat: 44.82, lng: 20.29 }, ist = { lat: 41.26, lng: 28.74 }, msq = { lat: 53.88, lng: 28.03 }, evn = { lat: 40.15, lng: 44.4 };
-  assert.equal(mpTripFlightVia({ day: '2021-06-01', from: svo, to: ist }, ua), null);
-  const there = mpTripFlightVia({ day: '2025-06-13', from: svo, to: beg }, ua), back = mpTripFlightVia({ day: '2025-05-20', from: beg, to: svo }, ua);
-  assert.ok(there && there.length, 'Moscow - Belgrade round');
-  assert.deepEqual(plain(back), plain([...there].reverse()));
-  assert.ok(mpTripFlightVia({ day: '2022-09-23', from: msq, to: evn }, ua), 'Minsk - Yerevan round');
-  assert.equal(mpTripFlightVia({ day: '2025-01-01', from: ist, to: evn }, ua), null);
-  const pts = mpTripFlightPoints(svo, there, beg);
+check('a flight after 24 Feb 2022 round Ukraine the way flown: to Europe over the EU, to Turkey over Georgia, Belarus to the south over Russia', () => {
+  // Ukraine and Belarus, near enough
+  const UA = { geometry: { type: 'Polygon', coordinates: [[[22, 48], [24, 51.8], [33.8, 52.3], [38.3, 50], [40.2, 49.6], [38, 47], [36.6, 45.3], [33, 44.4], [29.7, 45.3], [22, 48]]] } };
+  const BY = { geometry: { type: 'Polygon', coordinates: [[[23.5, 51.8], [24, 53.8], [26.5, 55.7], [28.2, 56.2], [31.8, 55.2], [32.7, 53.3], [30.8, 51.4], [24, 51.8], [23.5, 51.8]]] } };
+  const sky = { UA, BY };
+  const svo = { lat: 55.97, lng: 37.41 }, beg = { lat: 44.82, lng: 20.29 }, ist = { lat: 41.26, lng: 28.74 }, msq = { lat: 53.88, lng: 28.03 },
+    evn = { lat: 40.15, lng: 44.4 }, ayt = { lat: 36.9, lng: 30.8 };
+  const lngs = v => plain(v).map(p => p.lng);
+  assert.equal(mpTripFlightVia({ day: '2021-06-01', from: svo, to: ist }, sky), null);
+  assert.deepEqual(lngs(mpTripFlightVia({ day: '2025-06-13', from: svo, to: beg }, sky)), [27.6, 21]);
+  assert.deepEqual(lngs(mpTripFlightVia({ day: '2025-05-20', from: beg, to: svo }, sky)), [21, 27.6]);
+  assert.ok(lngs(mpTripFlightVia({ day: '2022-03-03', from: svo, to: ist }, sky)).includes(27.6), 'Moscow - Istanbul over the EU');
+  assert.ok(lngs(mpTripFlightVia({ day: '2025-12-28', from: ayt, to: svo }, sky)).includes(43.3), 'Antalya - Moscow over Georgia');
+  assert.ok(lngs(mpTripFlightVia({ day: '2022-09-23', from: msq, to: evn }, sky)).includes(34.5), 'Minsk - Yerevan over Russia');
+  assert.equal(mpTripFlightVia({ day: '2025-01-01', from: ist, to: evn }, sky), null);
+  const pts = mpTripFlightPoints(svo, mpTripFlightVia({ day: '2025-06-13', from: svo, to: beg }, sky), beg);
   assert.equal(pts[0][2], 0);
   assert.ok(Math.abs(pts.at(-1)[2]) < 1e-9);
   assert.ok(Math.max(...pts.map(p => p[2])) > 0.03);

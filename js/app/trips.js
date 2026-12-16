@@ -942,13 +942,19 @@ function mpTripRoutes(trips, cities, flights, periods, tickets = []) {
   }
   return out;
 }
-// A flight after 24 Feb 2022 round Ukraine, its sky shut (ua: its borders, the globe's feature): the
-// points it flies through when its great circle crosses it, else null -- from Russia's side (east of
-// it, or Belarus north of it: Minsk - Yerevan round by Bryansk) over the Black Sea south of Crimea
-// (Moscow - Istanbul, Moscow - Belgrade, Tbilisi - London), the fewest that keep off it, the shortest
-// way of those
+// A flight after 24 Feb 2022 round Ukraine, its sky shut (sky: the globe's features of Ukraine and
+// Belarus): the points it flies through when its great circle crosses Ukraine, else null. From
+// Russia's side (east of Ukraine, or Belarus) by the way flown: to Europe (Belgrade, Istanbul) over
+// the EU, round Belarus too -- Latvia, Poland, Hungary; to Turkey and the south (Antalya) over Georgia;
+// from Belarus to the south (Minsk - Yerevan) over Russia; any other (Tbilisi - London) over the
+// Black Sea south of Crimea. The fewest of the way's points that keep off, the shortest of those
 const MP_TRIP_UA_SHUT = '2022-02-24';
-const MP_TRIP_UA_ROUND = [{ lat: 53.3, lng: 34.5 }, { lat: 48.0, lng: 42.5 }, { lat: 43.6, lng: 38.5 }, { lat: 43.2, lng: 32.0 }];
+const MP_TRIP_SKY_WAYS = {
+  eu: [{ lat: 56.5, lng: 27.6 }, { lat: 52.2, lng: 21.0 }, { lat: 47.0, lng: 21.9 }],
+  georgia: [{ lat: 48.0, lng: 42.5 }, { lat: 42.3, lng: 43.3 }],
+  russia: [{ lat: 53.3, lng: 34.5 }, { lat: 48.0, lng: 42.5 }],
+  sea: [{ lat: 48.0, lng: 42.5 }, { lat: 43.6, lng: 38.5 }, { lat: 43.2, lng: 32.0 }],
+};
 function mpTripInside(p, f) {
   const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
   return polys.some(([ring]) => {
@@ -960,19 +966,30 @@ function mpTripInside(p, f) {
     return inside;
   });
 }
-const mpTripCrosses = (a, b, f) => mpTripGroundPoints(a, b).some(([lat, lng]) => mpTripInside({ lat, lng }, f));
-function mpTripFlightVia(f, ua) {
-  if (!ua || f.day < MP_TRIP_UA_SHUT || !mpTripCrosses(f.from, f.to, ua)) return null;
-  const east = p => (p.lng > 36 || (p.lat > 51.5 && p.lng > 23.2 && p.lng < 32.8)) && !mpTripInside(p, ua);
-  let a = f.from, b = f.to, back = false;
-  if (!east(a)) { if (!east(b)) return null; [a, b] = [b, a]; back = true; }
+const mpTripCrosses = (a, b, fs) => mpTripGroundPoints(a, b).some(([lat, lng]) => fs.some(f => f && mpTripInside({ lat, lng }, f)));
+function mpTripFlightVia(f, sky) {
+  const ua = sky?.UA, by = sky?.BY;
+  if (!ua || f.day < MP_TRIP_UA_SHUT || !mpTripCrosses(f.from, f.to, [ua])) return null;
+  const belarus = p => !!by && mpTripInside(p, by);
+  const russia = p => !mpTripInside(p, ua) && ((p.lng > 36 && p.lat > 46) || belarus(p));
+  // r: the end on Russia's side, o: the other; the way's points listed from Russia's side
+  let r = f.from, o = f.to, back = false;
+  if (!russia(r) && russia(o)) { [r, o] = [o, r]; back = true; }
+  let way = 'sea', avoid = [ua];
+  if (russia(r)) {
+    if (o.lng < 30 && o.lat > 40) { way = 'eu'; avoid = [ua, by]; }
+    else if (belarus(r)) way = 'russia';
+    else way = 'georgia';
+  } else if (mpTripKm(o, MP_TRIP_SKY_WAYS.sea[0]) < mpTripKm(r, MP_TRIP_SKY_WAYS.sea[0])) { [r, o] = [o, r]; back = !back; }
+  // (over Georgia it goes: that point kept, whatever the shortest)
+  const ws = MP_TRIP_SKY_WAYS[way], last = way === 'georgia' ? ws.length : 1;
   let best = null;
-  for (let i = 0; i < MP_TRIP_UA_ROUND.length; i++) {
-    for (let j = i + 1; j <= MP_TRIP_UA_ROUND.length; j++) {
-      const ps = [a, ...MP_TRIP_UA_ROUND.slice(i, j), b];
-      if (ps.slice(1).some((q, k) => mpTripCrosses(ps[k], q, ua))) continue;
+  for (let i = 0; i < ws.length; i++) {
+    for (let j = Math.max(i + 1, last); j <= ws.length; j++) {
+      const ps = [r, ...ws.slice(i, j), o];
+      if (ps.slice(1).some((q, k) => mpTripCrosses(ps[k], q, avoid))) continue;
       const km = ps.slice(1).reduce((s, q, k) => s + mpTripKm(ps[k], q), 0);
-      if (!best || j - i < best.n || (j - i === best.n && km < best.km)) best = { n: j - i, km, via: MP_TRIP_UA_ROUND.slice(i, j) };
+      if (!best || j - i < best.n || (j - i === best.n && km < best.km)) best = { n: j - i, km, via: ws.slice(i, j) };
     }
   }
   return best ? (back ? [...best.via].reverse() : best.via) : null;
@@ -1672,7 +1689,7 @@ async function mpDrawTripsMap(shown, byCity = false) {
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && div.closest('.mp-trips')?.classList.contains('mp-trips-wide')) wide(false); });
     div.append(b);
   }
-  const routes = mpTripsDrawRoutes(g, open, features.find(f => f.code === 'UA'));
+  const routes = mpTripsDrawRoutes(g, open, { UA: features.find(f => f.code === 'UA'), BY: features.find(f => f.code === 'BY') });
   const label = c => {
     if (!lit.has(c)) return '';
     const k = by.get(c);
@@ -1786,7 +1803,7 @@ async function mpDrawTripsMap(shown, byCity = false) {
 // The routes on the globe (mpTripRoutes), when ticked: all, a year's, or the trip opened's (a city
 // opened: its trip's); the flights arcs in the air, the rest lines on the ground just over the
 // countries, raised with them as the camera comes close
-function mpTripsDrawRoutes(g, open, ua) {
+function mpTripsDrawRoutes(g, open, sky) {
   const on = mpTripsRoutesOn() && mpTripsData;
   let r = { flights: [], ground: [] }, all = null;
   if (on) {
@@ -1806,7 +1823,6 @@ function mpTripsDrawRoutes(g, open, ua) {
     }
   }
   const fmt = d => mpTripDates({ start_day: d, end_day: d });
-  const tip = (what, x) => `<div style="background:#161b22;padding:4px 8px;border-radius:4px;font-size:13px">${what} ${mpEscapeHtml(x.from.name)} - ${mpEscapeHtml(x.to.name)} · ${fmt(x.day)} ${x.day.slice(0, 4)}</div>`;
   const icon = m => MP_TRIP_TRANSPORT.find(x => x[0] === m)?.[1] || '';
   // the flights between two airports, there and back, one arc (two on one place flicker through each
   // other in stripes), the dates in its label; a thin line, as the ways on the ground, whatever the
@@ -1814,13 +1830,14 @@ function mpTripsDrawRoutes(g, open, ua) {
   // (one round Ukraine, after 24 Feb 2022: a line of its own, the arc's height along its way)
   const pairs = new Map();
   for (const f of r.flights) {
-    const via = mpTripFlightVia(f, ua);
+    const via = mpTripFlightVia(f, sky);
     const k = [f.from.code, f.to.code].sort().join('|') + (via ? '|round' : '');
     if (!pairs.has(k)) pairs.set(k, { ...f, via, days: [] });
     pairs.get(k).days.push(f.day);
   }
   const dates = ds => ds.map(d => `${fmt(d)} ${d.slice(0, 4)}`).join(', ');
-  const flightTip = f => `<div style="background:#161b22;padding:4px 8px;border-radius:4px;font-size:13px">${icon('plane')} ${mpEscapeHtml(f.from.name)} - ${mpEscapeHtml(f.to.name)} · ${dates(f.days)}</div>`;
+  const daysTip = (m, f) => `<div style="background:#161b22;padding:4px 8px;border-radius:4px;font-size:13px">${icon(m)} ${mpEscapeHtml(f.from.name)} - ${mpEscapeHtml(f.to.name)} · ${dates(f.days)}</div>`;
+  const flightTip = f => daysTip('plane', f);
   const round = [...pairs.values()].filter(f => f.via).map(f => ({ ...f, flight: true, pts: mpTripFlightPoints(f.from, f.via, f.to), km: 1 }));
   g.arcsData([...pairs.values()].filter(f => !f.via))
     .arcStartLat(f => f.from.lat).arcStartLng(f => f.from.lng).arcEndLat(f => f.to.lat).arcEndLng(f => f.to.lng)
@@ -1831,11 +1848,19 @@ function mpTripsDrawRoutes(g, open, ua) {
   const look = x => (x.flight ? ['#ffffff', 1, 0] : MP_TRIP_ROUTE_LOOK[x.mode] || MP_TRIP_ROUTE_ANY);
   const rows = mpTripsData?.groundRoutes?.rows;
   const flightColour = 'rgba(255,255,255,0.8)';
-  g.pathsData([...r.ground.map(x => ({ ...x, ...mpTripGroundLine(x, rows) })), ...round])
+  // one way taken many times (Nizhny - Moscow by train), either way round, one line, its dates in its
+  // label: dozens one over another, faint each, add up to a bright one
+  const ways = new Map();
+  for (const x of r.ground) {
+    const pt = p => `${p.lat.toFixed(2)},${p.lng.toFixed(2)}`, k = `${x.mode}|${[pt(x.from), pt(x.to)].sort().join('|')}`;
+    if (!ways.has(k)) ways.set(k, { ...x, days: [] });
+    ways.get(k).days.push(x.day);
+  }
+  g.pathsData([...[...ways.values()].map(x => ({ ...x, ...mpTripGroundLine(x, rows) })), ...round])
     .pathPoints('pts').pathPointLat(p => p[0]).pathPointLng(p => p[1]).pathPointAlt(p => p[2] ?? mpTripsGlobe.pathAlt())
     .pathColor(x => (x.flight ? flightColour : look(x)[0])).pathStroke(x => (x.flight ? null : 1.6))
     .pathDashLength(x => (x.flight ? 1 : Math.min(1, look(x)[1] / x.km))).pathDashGap(x => (x.flight || look(x)[1] >= x.km ? 0 : look(x)[2] / x.km)).pathDashAnimateTime(0)
-    .pathLabel(x => (x.flight ? flightTip(x) : tip(`${icon(x.mode)}`, x))).pathTransitionDuration(0);
+    .pathLabel(x => (x.flight ? flightTip(x) : daysTip(x.mode, x))).pathTransitionDuration(0);
   // a city pointed at: its ways as they are, the rest faint (hl null: all as they are)
   const faint = (c, a) => `rgba(${[1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)).join(',')},${a})`;
   r.hover = hl => {
