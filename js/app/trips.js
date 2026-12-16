@@ -1820,15 +1820,26 @@ async function mpDrawTripsMap(shown, byCity = false) {
       const a = linked ? (linked.has(d) ? 1 : 0.1) : touched(d) ? 1 : 0.18;
       return a === 1 ? c : `rgba(${[1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)).join(',')},${a})`;
     };
+    // a way's end: the city it belongs to, the nearest within 50 km (kept: the dots don't move)
+    const allDots = [...pts, ...pts.flatMap(p => p.near || [])], dotOf = new Map();
+    const nearestDot = e => {
+      const k = `${e.lat},${e.lng}`;
+      if (!dotOf.has(k)) {
+        let c = null, km = 50;
+        for (const q of allDots) { const x = mpTripKm(e, q); if (x < km) { km = x; c = q; } }
+        dotOf.set(k, c);
+      }
+      return dotOf.get(k);
+    };
     const point = d => {
       if (d === hov) return;
       hov = d;
       // an airport up to 50 km off its city (Abu Dhabi) -- the nearest city's, not another's near it
       // (Nizhny's ways not Balakhna's)
-      const mine = [d, ...(d.near || [])], all = [...pts, ...pts.flatMap(p => p.near || [])];
-      const at = e => { const c = all.reduce((m, q) => (mpTripKm(e, q) < mpTripKm(e, m) ? q : m), all[0]); return mine.includes(c) && mpTripKm(e, c) < 50; };
-      const hl = x => at(x.from) || at(x.to);
       linked = d ? new Set([d]) : null;
+      const mine = d ? [d, ...(d.near || [])] : [];
+      const at = e => { const c = nearestDot(e); return !!c && mine.includes(c); };
+      const hl = x => at(x.from) || at(x.to);
       g.pointColor(p => dotColour(p));
       routes?.hover?.(d ? hl : null);
     };
