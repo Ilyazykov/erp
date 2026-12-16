@@ -1655,6 +1655,15 @@ async function mpDrawTripsMap(shown, byCity = false) {
     const near = (a, b) => Math.hypot(a.lat - b.lat, a.lng - b.lng) < 0.4;
     for (const h of home) h.near = dots.filter(d => near(d, h));
     const pts = [...dots.filter(d => !home.some(h => h.near.includes(d))), ...home];
+    // the routes on: an airport a flight ends at with no city by it (50 km), a change of planes
+    // (Shymkent, Astana - Antalya), a small dot -- an arc not ending nowhere
+    if (mpTripsRoutesOn()) {
+      for (const f of mpTripsData?.flights || []) {
+        for (const e of [f.from, f.to]) {
+          if (!pts.some(p => mpTripKm(p, e) < 50)) pts.push({ name: e.name, lat: e.lat, lng: e.lng, n: 0, transit: true, stays: [] });
+        }
+      }
+    }
     for (const h of home) h.last = h.near.map(d => d.last).sort((a, b) => (a.start_day < b.start_day ? 1 : -1))[0] || null;
     const times = d => `${d.n} time${d.n === 1 ? '' : 's'}${mpTripsPublic ? '' : ` · ${d.data ? mpTripUsd(d.usd) : 'no data'}`}`;
     // the routes of a year or a trip: a city they don't touch (no stay then, no way from or to it) faint
@@ -1683,9 +1692,9 @@ async function mpDrawTripsMap(shown, byCity = false) {
     };
     g.ringsData([]).pointsData(pts)
       .pointColor(d => dotColour(d)).onPointHover(point)
-      .pointAltitude(d => (d.home ? 0.014 : MP_TRIP_SMALL_PLACES.has(d.name) && d !== openDot ? 0.006 : 0.01))
-      .pointRadius(d => (d.home ? 0.24 : d === openDot ? 0.25 : MP_TRIP_SMALL_PLACES.has(d.name) ? 0.09 : 0.18))
-      .pointLabel(d => `<div style="background:#161b22;padding:4px 8px;border-radius:4px;font-size:13px">${mpEscapeHtml(d.name)}${d.home ? ' · lived here' : ''}${d.n ? ` · ${times(d)}` : ''}${(d.near || []).map(x => ` · ${mpEscapeHtml(x.name)} ${times(x)}`).join('')}</div>`)
+      .pointAltitude(d => (d.home ? 0.014 : d.transit || (MP_TRIP_SMALL_PLACES.has(d.name) && d !== openDot) ? 0.006 : 0.01))
+      .pointRadius(d => (d.home ? 0.24 : d === openDot ? 0.25 : d.transit ? 0.07 : MP_TRIP_SMALL_PLACES.has(d.name) ? 0.09 : 0.18))
+      .pointLabel(d => `<div style="background:#161b22;padding:4px 8px;border-radius:4px;font-size:13px">${mpEscapeHtml(d.name)}${d.home ? ' · lived here' : ''}${d.transit ? ' · a change of planes' : ''}${d.n ? ` · ${times(d)}` : ''}${(d.near || []).map(x => ` · ${mpEscapeHtml(x.name)} ${times(x)}`).join('')}</div>`)
       .onPointClick(d => {
         if (!d.last || mpTripsPublic) return;
         mpTripsOpen = d.last.id;
