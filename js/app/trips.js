@@ -1013,8 +1013,8 @@ const mpTripCrosses = (a, b, fs) => mpTripGroundPoints(a, b).some(([lat, lng]) =
 // Moscow along the border; Bratislava - Moscow over Poland and Belarus); Syria shut -- Ankara - Abu
 // Dhabi, Abu Dhabi - Sarajevo over Iraq and Turkey's south-east, Yerevan - Larnaca down Turkey to
 // the sea; Tel Aviv - Baku (AZAL) over Turkey and Georgia; Vnukovo - Istanbul (Turkish Airlines, 3 Mar
-// 2022) west round Ukraine over Belarus, Lithuania, Poland, Slovakia's and Hungary's east, Romania and
-// Bulgaria (the points a guess)
+// 2022) west round Ukraine over Belarus and Lithuania, down Poland from Warsaw, over Slovakia, Hungary's
+// east, Romania and Bulgaria by Sliven (the points from a photo of the screen on board)
 const MP_TRIP_SKY_FLIGHTS = {
   'AUH|KUT': [{ lat: 26.3, lng: 51.6 }, { lat: 29.3, lng: 47.9 }, { lat: 33.3, lng: 44.4 }, { lat: 38.5, lng: 43.4 }],
   'AUH|LCA': [{ lat: 24.5, lng: 45.0 }, { lat: 27.0, lng: 35.0 }, { lat: 30.6, lng: 32.3 }],
@@ -1027,7 +1027,7 @@ const MP_TRIP_SKY_FLIGHTS = {
   'AER|DME': [{ lat: 47.5, lng: 40.8 }, { lat: 51.6, lng: 39.4 }],
   'ROV|SVO': [{ lat: 49.5, lng: 40.9 }, { lat: 51.6, lng: 39.4 }],
   'BTS|VKO': [{ lat: 51.9, lng: 23.6 }],
-  'IST|VKO': [{ lat: 42.8, lng: 26.8 }, { lat: 45.5, lng: 25.0 }, { lat: 47.9, lng: 22.3 }, { lat: 48.9, lng: 22.2 }, { lat: 52.5, lng: 22.9 }, { lat: 54.2, lng: 24.3 }, { lat: 54.4, lng: 29.5 }],
+  'IST|VKO': [{ lat: 42.3, lng: 26.4 }, { lat: 44.0, lng: 24.2 }, { lat: 46.2, lng: 22.3 }, { lat: 48.2, lng: 20.8 }, { lat: 49.5, lng: 20.2 }, { lat: 51.3, lng: 20.4 }, { lat: 53.2, lng: 21.8 }, { lat: 54.5, lng: 25.0 }, { lat: 55.0, lng: 30.0 }],
 };
 function mpTripFlightVia(f, sky) {
   const pair = [f.from.code, f.to.code], own = MP_TRIP_SKY_FLIGHTS[[...pair].sort().join('|')];
