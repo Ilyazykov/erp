@@ -648,29 +648,32 @@ function mpDrawTrips() {
     // a ticket (its legs in travel_legs) opens onto them
     const tkey = r => `${r.external_source}|${r.external_id}`;
     const tickets = r => mpTripsData.ticketsOf?.get(tkey(r));
-    const tattr = r => (tickets(r) ? ` data-ticket="${mpEscapeHtml(tkey(r))}" style="cursor:pointer"` : '');
     const tmark = r => (tickets(r) ? ` <span title="The ticket">${mpTripsOpenTickets.has(tkey(r)) ? '▾' : '▸'}🎫</span>` : '');
     const trow = (r, cols, hide) => (tickets(r) && mpTripsOpenTickets.has(tkey(r))
       ? `<tr${hide}><td colspan="${cols}" style="text-align:left;padding-left:28px">${tickets(r).map(mpTripTicketHtml).join('')}</td></tr>` : '');
     const what = r => `${mpEscapeHtml(mpShortDesc(r.description || ''))}${r.share ? ` <span class="muted">· 1/${r.share} of ${r.shareOf || 'the visa'}</span>` : ''}${r.note ? ` <span class="muted">· ${mpEscapeHtml(r.note)}</span>` : ''}`;
     // a category opens onto its expenses, day by day
+    // an expense's row: the same in both views (by category, under its category; or all by date)
+    const row = (r, cat) => {
+      const hide = cat ? ` data-cat-of="${cat.i}"${cat.open ? '' : ' style="display:none"'}` : '';
+      return `<tr${hide}${tickets(r) ? ` data-ticket="${mpEscapeHtml(tkey(r))}"` : ''}${tickets(r) && !cat ? ' style="cursor:pointer"' : ''}>
+      <td style="white-space:nowrap${tickets(r) ? ';cursor:pointer' : ''}">${r.day}${at(r) ? ` <span class="muted">${at(r)}</span>` : ''}</td>
+      <td style="text-align:left">${what(r)}${tmark(r)}</td><td style="text-align:center;font-size:1.2rem" title="${mpEscapeHtml(r.category || '')}">${r.category ? mpExpMeta(r.category).icon : ''}</td>
+      <td>${mpExpAmount(Number(r.amount), r.currency)}</td><td>${mpTripUsd(Number(r.usd) || 0)}</td></tr>${trow(r, 5, hide)}`;
+    };
+    // a category opens onto its expenses, day by day
     const cats = x.f.byCat.map((c, i) => {
       const m = mpExpMeta(c.category);
       const share = Math.round((c.usd / total) * 100);
       const open = mpTripsOpenCats.has(c.category);
-      const hide = ` data-cat-of="${i}" style="${open ? '' : 'display:none'}"`;
-      const items = x.rows.filter(r => r.category === c.category).sort(byDay).map(r => `<tr data-cat-of="${i}" style="${open ? '' : 'display:none'};color:#8b949e"${tickets(r) ? ` data-ticket="${mpEscapeHtml(tkey(r))}"` : ''}>
-        <td style="text-align:left;padding-left:28px${tickets(r) ? ';cursor:pointer' : ''}">${r.day.slice(8)}.${r.day.slice(5, 7)}${at(r) ? ` <span class="muted">${at(r)}</span>` : ''} ${what(r)}${tmark(r)}</td><td></td>
-        <td>${mpTripUsd(Number(r.usd) || 0)}</td><td class="muted">${mpExpAmount(Number(r.amount), r.currency)}</td></tr>${trow(r, 4, hide)}`).join('');
-      return `<tr data-cat="${i}" data-cat-name="${mpEscapeHtml(c.category)}" style="cursor:pointer"><td>${open ? '▾' : '▸'} ${m.icon} ${mpEscapeHtml(c.category)} <span style="color:#8b949e">· ${c.n}</span></td>
-        <td style="width:40%"><div style="height:6px;border-radius:3px;background:${m.color};width:${Math.max(0, share)}%"></div></td>
-        <td>${mpTripUsd(c.usd)}</td><td class="muted">${share}%</td></tr>${items}`;
+      const items = x.rows.filter(r => r.category === c.category).sort(byDay).map(r => row(r, { i, open })).join('');
+      return `<tr data-cat="${i}" data-cat-name="${mpEscapeHtml(c.category)}" style="cursor:pointer;background:#161b22"><td colspan="3" style="text-align:left">
+        <div style="display:flex;align-items:center;gap:16px"><span style="white-space:nowrap">${open ? '▾' : '▸'} ${m.icon} <b>${mpEscapeHtml(c.category)}</b> <span style="color:#8b949e">· ${c.n}</span></span>
+        <div style="flex:1"><div style="height:6px;border-radius:3px;background:${m.color};width:${Math.max(0, share)}%"></div></div></div></td>
+        <td class="muted">${share}%</td><td><b>${mpTripUsd(c.usd)}</b></td></tr>${items}`;
     }).join('');
-    const rows = [...x.rows].sort(byDay).map(r => `<tr${tattr(r)}><td style="white-space:nowrap">${r.day}${at(r) ? ` <span class="muted">${at(r)}</span>` : ''}</td>
-      <td style="text-align:left">${what(r)}${tmark(r)}</td><td style="text-align:center;font-size:1.2rem" title="${mpEscapeHtml(r.category || '')}">${r.category ? mpExpMeta(r.category).icon : ''}</td>
-      <td>${mpExpAmount(Number(r.amount), r.currency)}</td><td>${mpTripUsd(Number(r.usd) || 0)}</td></tr>${trow(r, 5, '')}`).join('');
-    const list = `<table class="data-table"><thead><tr><th>Date</th><th style="text-align:left">Description</th><th></th><th>Amount</th><th>USD</th></tr></thead>
-        <tbody>${rows}</tbody></table>`;
+    const head = '<thead><tr><th>Date</th><th style="text-align:left">Description</th><th></th><th>Amount</th><th>USD</th></tr></thead>';
+    const list = `<table class="data-table">${head}<tbody>${[...x.rows].sort(byDay).map(r => row(r)).join('')}</tbody></table>`;
     return `<tr class="trip-detail"><td colspan="6" style="text-align:left;background:#0d1117">
       <div style="display:flex;gap:24px;align-items:baseline;flex-wrap:wrap;margin:6px 0 10px">
         ${noData(x.t) ? '' : `<span>Spent <b style="font-size:1.3rem${dim(x)}">${mpTripUsd(x.f.usd)}${plus(x)}</b></span>`}
@@ -679,11 +682,11 @@ function mpDrawTrips() {
           : x.few ? `<span style="color:#d29922">Under ${mpTripUsd(MP_TRIP_FEW_A_DAY)} a day paid there: the rest was cash, not recorded</span>` : ''}
         <span style="color:#8b949e">${[x.f.days ? `${x.f.days} day${x.f.days === 1 ? '' : 's'}` : '', x.t.note ? mpEscapeHtml(x.t.note) : ''].filter(Boolean).join(' · ')}</span>
         <span style="margin-left:auto;display:flex;gap:16px;align-items:center">
-          ${rows ? `<label style="cursor:pointer"><input type="checkbox" data-trips-by-cat ${byCat ? 'checked' : ''}> By category</label>` : ''}
+          ${x.rows.length ? `<label style="cursor:pointer"><input type="checkbox" data-trips-by-cat ${byCat ? 'checked' : ''}> By category</label>` : ''}
           <button class="btn" data-trip-edit="${x.t.id}">Edit</button></span>
       </div>
-      ${!rows ? `<table class="data-table"><tr><td>${x.t.end_day < firstDay ? `No expense data: the records start ${firstDay}` : 'No expense data for these days'}</td></tr></table>`
-        : byCat ? `<table class="data-table">${cats}</table>` : list}
+      ${!x.rows.length ? `<table class="data-table"><tr><td>${x.t.end_day < firstDay ? `No expense data: the records start ${firstDay}` : 'No expense data for these days'}</td></tr></table>`
+        : byCat ? `<table class="data-table">${head}<tbody>${cats}</tbody></table>` : list}
     </td></tr>`;
   };
   const yearHtml = [...years].sort((a, b) => b[0] - a[0]).map(([y, xs]) => `
@@ -720,7 +723,7 @@ function mpDrawTrips() {
     tr.onclick = () => {
       const name = tr.dataset.catName, open = !mpTripsOpenCats.has(name);
       if (open) mpTripsOpenCats.add(name); else mpTripsOpenCats.delete(name);
-      tr.querySelector('td').innerHTML = tr.querySelector('td').innerHTML.replace(/^[▸▾]/, open ? '▾' : '▸');
+      const t = tr.querySelector('td span'); t.innerHTML = t.innerHTML.replace(/^[▸▾]/, open ? '▾' : '▸');
       tr.parentElement.querySelectorAll(`tr[data-cat-of="${tr.dataset.cat}"]`).forEach(r => { r.style.display = open ? '' : 'none'; });
     };
   });
