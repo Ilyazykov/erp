@@ -167,7 +167,7 @@ check('an expense put in a trip by hand goes there, whatever the rules say', () 
 });
 check('a ticket is the trip its flight lands in, else the one it takes off from -- not the next trip after it was bought', () => {
   const gr = { id: 1, country: 'GR', start_day: '2026-10-03', end_day: '2026-10-04' }, fr = { id: 2, country: 'FR', start_day: '2026-10-05', end_day: '2026-10-15' },
-    gb = { id: 3, country: 'GB', start_day: '2026-10-16', end_day: '2026-10-18' };
+    gb = { id: 3, country: 'GB', start_day: '2026-10-16', end_day: '2026-10-18' }, mk = { id: 4, country: 'MK', start_day: '2026-10-19', end_day: '2026-10-19' };
   const R = (external_id, currency) => ({ day: '2026-09-01', description: 'wizzair.com*Budapest', category: 'Flights', usd: 50, amount: 50, currency, account: 'Revolut', external_source: 'r', external_id });
   const legs = new Map([['r|ath', [{ day: '2026-10-03', trip_id: null, from: 'CY', to: 'GR' }]],
     ['r|home', [{ day: '2026-10-18', trip_id: null, from: 'GB', to: 'CY' }]],
@@ -176,12 +176,17 @@ check('a ticket is the trip its flight lands in, else the one it takes off from 
     // a flight in the country lived in, no trip's: not Greece's by the tickets-ahead rule either
     ['r|domestic', [{ day: '2026-09-20', trip_id: null, from: 'CY', to: 'CY' }]],
     // a train, no countries: the trip it's on the day of, not the one starting the day after
-    ['r|train', [{ day: '2026-10-15', trip_id: null, from: null, to: null }]]]);
-  const spend = mpTripsSpend([gr, fr, gb], [R('ath', 'EUR'), R('home', 'GBP'), R('eurostar', 'USD'), R('both', 'USD'), R('other', 'EUR'),
-    R('domestic', 'EUR'), R('train', 'EUR')], [], new Map(), legs);
-  assert.deepEqual(plain(spend.get(1)).map(r => r.external_id), ['ath', 'other']);
-  assert.deepEqual(plain(spend.get(2)).map(r => [r.external_id, r.usd]), [['eurostar', 25], ['both', 25], ['train', 50]]);
-  assert.deepEqual(plain(spend.get(3)).map(r => [r.external_id, r.usd]), [['home', 50], ['eurostar', 25], ['both', 25]]);
+    ['r|train', [{ day: '2026-10-15', trip_id: null, from: null, to: null }]],
+    // London - Istanbul - Skopje the day after the UK: the UK's and North Macedonia's by half
+    ['r|skopje', [{ day: '2026-10-19', trip_id: null, from: 'GB', to: 'TR' }, { day: '2026-10-19', trip_id: null, from: 'TR', to: 'MK' }]]]);
+  const spend = mpTripsSpend([gr, fr, gb, mk], [R('ath', 'EUR'), R('home', 'GBP'), R('eurostar', 'USD'), R('both', 'USD'), R('other', 'EUR'),
+    R('domestic', 'EUR'), R('train', 'EUR'), R('skopje', 'GBP')], [{ start_day: '2026-01-01', end_day: null, place: 'Cyprus' }], new Map(), legs);
+  const third = 50 / 3;
+  // Athens - Paris on the 5th: Greece's (left the day after it), France's; its way home: the UK's
+  assert.deepEqual(plain(spend.get(1)).map(r => [r.external_id, r.usd]), [['ath', 50], ['both', third], ['other', 50]]);
+  assert.deepEqual(plain(spend.get(2)).map(r => [r.external_id, r.usd]), [['eurostar', 25], ['both', third], ['train', 50]]);
+  assert.deepEqual(plain(spend.get(3)).map(r => [r.external_id, r.usd]), [['home', 50], ['eurostar', 25], ['both', third], ['skopje', 25]]);
+  assert.deepEqual(plain(spend.get(4)).map(r => [r.external_id, r.usd]), [['skopje', 25]]);
 });
 check('a visa is shared by the trips there up to the next one, by their days; its photos go with it', () => {
   const trip = (id, country, start_day, end_day) => ({ id, country, start_day, end_day });

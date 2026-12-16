@@ -307,12 +307,22 @@ function mpTripsSpend(trips, rows, periods = [], moves = new Map(), legs = new M
       || byStart.filter(x => x.end_day >= prev && x.end_day <= l.day).at(-1)
       || byStart.filter(x => x.start_day <= l.day && x.end_day >= l.day).at(-1) || null;
   };
+  // the trip a flight leaves: the one in its country that day or ended the day before (London on the
+  // 26th, the UK 18-25 Oct) -- none from the country lived in then, nor for a leg put in a trip by hand
+  const homeAt = day => homes.find(h => h.from <= day && h.to >= day)?.c;
+  const leftTrip = l => {
+    if (l.trip_id || !l.from || l.from === homeAt(l.day)) return null;
+    const prev = mpTripIso(mpTripNum(l.day) - 1);
+    return byStart.filter(x => x.country === l.from && x.start_day <= l.day && x.end_day >= prev).at(-1) || null;
+  };
   // the trips of a payment's legs; null: not a ticket's. [] -- tickets for no trip (Nizhny - Moscow
   // when living there): no trip's, not the next one's by the tickets-ahead rule
   const ticketTrips = r => {
     const ls = legs.get(`${r.external_source}|${r.external_id}`);
-    // a leg two trips' by half (shared_trip_id: the Eurostar out of France into the UK) is both
-    return ls ? [...new Set(ls.flatMap(l => [legTrip(l), l.shared_trip_id && byStart.find(x => x.id === l.shared_trip_id)]).filter(Boolean))] : null;
+    // two countries been to, the tickets between them are both's by half: the one it goes to and the one
+    // it leaves (London - Istanbul - Skopje: the UK's and North Macedonia's), or the one put by hand
+    // (shared_trip_id: the Eurostar out of France into the UK)
+    return ls ? [...new Set(ls.flatMap(l => [legTrip(l), leftTrip(l), l.shared_trip_id && byStart.find(x => x.id === l.shared_trip_id)]).filter(Boolean))] : null;
   };
   // the visas' zones: by the words, then by a worded visa near it, then a centre's by its trip
   const visas = rows.filter(r => r.category === 'Visas' && !moved(r)).sort((a, b) => (a.day < b.day ? -1 : 1));
@@ -627,7 +637,7 @@ function mpDrawTrips() {
   // cash (Hong Kong, $5 in two days): the sums are floors ("$5+", "$2+/day")
   // ... and dim: not an exact sum
   const dim = x => (x.partial ? ';color:#8b949e' : '');
-  const plus = x => (x.partial ? '<span title="Not all the cash spending is recorded: it was more">+</span>' : '');
+  const plus = x => (x.partial ? '<span title="Not all the spending is recorded: it was more">+</span>' : '');
   // the visas left out, when so: every sum, the pie and the list without them
   const noVisas = mpTripsNoVisas();
   const asTravel = r => (MP_TRIP_AS_HOME[r.category] ? { ...r, category: MP_TRIP_AS_HOME[r.category] } : r);
@@ -718,7 +728,7 @@ function mpDrawTrips() {
     };
     return `<tr class="trip-detail"><td colspan="6" style="text-align:left;background:#0d1117">
       <div style="display:flex;gap:24px;align-items:baseline;flex-wrap:wrap;margin:6px 0 10px">
-        ${x.t.spend_partial ? '<span style="color:#d29922">Not all the cash is recorded: it was more</span>'
+        ${x.t.spend_partial ? '<span style="color:#d29922">Not all is recorded (cash, a card with no statements): it was more</span>'
           : x.few ? `<span style="color:#d29922">Under ${mpTripUsd(MP_TRIP_FEW_A_DAY)} a day paid there: the rest was cash, not recorded</span>` : ''}
         <span style="color:#8b949e">${x.t.note ? mpEscapeHtml(x.t.note) : ''}</span>
         <span style="margin-left:auto;display:flex;gap:16px;align-items:center">
@@ -936,7 +946,7 @@ function mpEditTrip(t) {
     <label>Note <input name="note" value="${v('note')}" style="${MP_FIELD}"></label>
     ${mpTripsData?.hasTransport ? `<div style="display:flex;gap:12px;flex-wrap:wrap">${MP_TRIP_TRANSPORT.map(([k, icon, name]) =>
       `<label><input type="checkbox" name="transport" value="${k}"${(t?.transport || []).includes(k) ? ' checked' : ''}> ${icon} ${name}</label>`).join('')}</div>` : ''}
-    ${mpTripsData?.hasPartial ? `<label><input type="checkbox" name="partial"${t?.spend_partial ? ' checked' : ''}> Not all the cash is recorded</label>` : ''}
+    ${mpTripsData?.hasPartial ? `<label><input type="checkbox" name="partial"${t?.spend_partial ? ' checked' : ''}> Not all is recorded (cash, a card with no statements)</label>` : ''}
     ${t ? '<button type="button" data-act="hide">Hide this trip</button>' : ''}`);
   const done = () => { form.closest('dialog').close(); mpRenderTrips(); };
   form.querySelector('[data-act=hide]')?.addEventListener('click', async () => {
