@@ -454,6 +454,8 @@ let mpTripsOpenYear = null; // ... under which year, for one over New Year (null
 const mpTripsOpenTickets = new Set();  // the tickets opened onto their legs ('source|id' of the payment)
 // a trip opened shows its expenses as a pie: a slice picked shows its expenses; none, all of them
 // -- or none, the list hidden (kept between visits)
+const MP_TRIP_AS_TRAVEL = { 'Restaurants & cafés': 'Travel restaurants', 'Groceries': 'Travel groceries', 'Food delivery': 'Travel food delivery',
+  'Taxi': 'Travel taxi', 'Public transport': 'Travel public transport', 'Entertainment': 'Travel entertainment' };
 const mpTripsNoVisas = () => { try { return localStorage.getItem('mp_trips_no_visas') === '1'; } catch { return false; } };
 let mpTripsPieCat = null;  // the slice picked: a category's name
 const mpTripsListHidden = () => { try { return localStorage.getItem('mp_trips_list_hidden') === '1'; } catch { return false; } };
@@ -625,7 +627,9 @@ function mpDrawTrips() {
   const plus = x => (x.partial ? '<span title="Not all the cash spending is recorded: it was more">+</span>' : '');
   // the visas left out, when so: every sum, the pie and the list without them
   const noVisas = mpTripsNoVisas();
-  const shown = trips.filter(t => !t.hidden).map(t => ({ t, rows: (spend.get(t.id) || []).filter(r => !noVisas || r.category !== 'Visas') }))
+  // on a trip a café is a café: the home category and the travel one shown as the travel one
+  const asTravel = r => (MP_TRIP_AS_TRAVEL[r.category] ? { ...r, category: MP_TRIP_AS_TRAVEL[r.category] } : r);
+  const shown = trips.filter(t => !t.hidden).map(t => ({ t, rows: (spend.get(t.id) || []).filter(r => !noVisas || r.category !== 'Visas').map(asTravel) }))
     .map(x => ({ ...x, f: mpTripFigures(x.t, x.rows, mpTripsWithin(x.t, trips)) }))
     .map(x => {
       // paid there: all paid on the trip's days, tickets too (SNCF to Luxembourg bought that morning);
