@@ -807,17 +807,22 @@ async function mpExpLoadTotals() {
 // background) has the old ids, and merged by id they showed every row of the period twice
 // (26.11.2026). Such a load leaves out the days re-read since it began: they are fresh already.
 const mpExpReloaded = [];
-function mpExpLoadFresh(range) {
-  const seen = mpExpReloaded.length;
-  // the lookups the tab has, unless some of them failed to load (then read anew with this span)
-  const cache = mpExpCache;
-  return mpExpLoad(range, !cache || cache.refs.failed ? null : () => cache.refs).then(part => {
+// The tab re-loaded while the span was read (an upload): read it again with the new tab's
+// lookups. A bank statement gives the rows receipts had made new keys, and the old lookups know
+// the receipts, places and times by the old ones: merged, the rows lost them (16.12.2026)
+async function mpExpLoadFresh(range) {
+  for (;;) {
+    const seen = mpExpReloaded.length;
+    // the lookups the tab has, unless some of them failed to load (then read anew with this span)
+    const cache = mpExpCache;
+    const part = await mpExpLoad(range, !cache || cache.refs.failed ? null : () => cache.refs);
+    if (mpExpCache && mpExpCache !== cache) continue;
     const since = mpExpReloaded.slice(seen);
     if (!since.length) return part;
     const fresh = r => since.some(p => r.day >= p.from && r.day <= p.to);
     return { ...part, spent: part.spent.filter(r => !fresh(r)), skipped: part.skipped.filter(r => !fresh(r)),
       incomeRows: (part.incomeRows || []).filter(r => !fresh(r)) };
-  });
+  }
 }
 function mpMergeExpCache(part) {
   const cur = mpExpCache;
