@@ -944,6 +944,11 @@ const MP_TRIP_RAIL_VIA = [
   [{ lat: 56.2965, lng: 43.9361 }, { lat: 59.9343, lng: 30.3351 }, { lat: 55.7558, lng: 37.6173 }],
   [{ lat: 56.2965, lng: 43.9361 }, { lat: 57.6261, lng: 39.8845 }, { lat: 56.9972, lng: 40.9714 }],
 ];
+// ... and a bus or a car between these two through these, the router's own way the wrong one: Novi
+// Sad - Banja Luka through Bijeljina and Derventa, not Croatia's motorway (2024; the towns a guess)
+const MP_TRIP_ROAD_VIA = [
+  [{ lat: 45.2671, lng: 19.8335 }, { lat: 44.7722, lng: 17.1910 }, [{ lat: 44.7569, lng: 19.2144 }, { lat: 44.9770, lng: 17.9090 }]],
+];
 // ... and any way between Russia and Finland the way it went: a train through Kouvola and Vyborg, a
 // road through Hamina and Vyborg, then on through Petersburg (Helsinki - Moscow); today's map has the
 // border shut (2022), a router goes round through Estonia
@@ -958,7 +963,13 @@ function mpTripVia(x) {
   const out = (f, r) => [...MP_TRIP_FINLAND_VIA[x.mode === 'train' ? 'train' : 'road'], ...(near(r, MP_TRIP_SPB, 120) ? [] : [MP_TRIP_SPB])];
   if (fi(x.from) && ru(x.to)) return out(x.from, x.to);
   if (ru(x.from) && fi(x.to)) return out(x.to, x.from).reverse();
-  if (x.mode !== 'train') return [];
+  if (x.mode !== 'train') {
+    for (const [p, q, via] of MP_TRIP_ROAD_VIA) {
+      if (near(x.from, p) && near(x.to, q)) return via;
+      if (near(x.from, q) && near(x.to, p)) return [...via].reverse();
+    }
+    return [];
+  }
   const v = MP_TRIP_RAIL_VIA.find(([p, q]) => (near(x.from, p) && near(x.to, q)) || (near(x.from, q) && near(x.to, p)));
   return v ? [v[2]] : [];
 }
