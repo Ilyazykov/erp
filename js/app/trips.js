@@ -1993,13 +1993,17 @@ function mpTripsDrawRoutes(g, open, sky) {
 
 // the towns, villages and sights (no city of their own size: Trakai, Balakhna, Akademgorodok) a
 // smaller dot on the globe, the cities' over them; one lived in (Balakhna) green still, smaller
-const MP_TRIP_SMALL_PLACES = new Set(['Akademgorodok', 'Ananye', 'Arzamas', 'Ayia Napa', 'Balakhna', 'Bar', 'Bethlehem', 'Bodrum', 'Borjomi', 'Brcko', 'Cambridge', 'Chkalovsk',
-  'Budva', 'Cappadocia', 'Diveevo', 'DMZ', 'Dzerzhinsk', 'Ephesus', 'Fethiye', 'Fussen', 'Gorodets', 'Herceg Novi', 'Innopolis', 'Jurmala', 'Knyaginino', 'Kotor', 'Kronshtadt', 'Kstovo', 'La Rochelle', 'Listvyanka', 'Lyskovo',
-  'Marmaris', 'Masada', 'Mir', 'Mont-Saint-Michel', 'Niksic', 'Obninsk', 'Omaha Beach', 'Oxford', 'Paphos', 'Petra', 'Platres', 'Pushkin', 'Rostov Veliky',
-  'Salda Lake', 'Semyonov', 'Sergiev Posad', 'Stonehenge', 'Trakai', 'Troy', 'Vagharshapat', 'Turgutreis', 'Vatican City', 'Vyborg', 'Windsor', 'Yug camp', 'Zaandam', 'Zavidovo', 'Zavolzhye', 'Zhujiajiao', 'Great Wall', 'Baptism Site', 'Dead Sea', 'Zelenogradsk']);
+const MP_TRIP_SMALL_PLACES = new Set([
+  'Akademgorodok', 'Arzamas', 'Aydin', 'Ayia Napa', 'Balakhna', 'Bar', 'Bethlehem', 'Bodrum', 'Borjomi', 'Brcko',
+  'Budva', 'Cambridge', 'Chkalovsk', 'Dzerzhinsk', 'Fethiye', 'Fussen', 'Gorodets', 'Herceg Novi', 'Innopolis',
+  'Jurmala', 'Knyaginino', 'Kotor', 'Kronshtadt', 'Kstovo', 'La Rochelle', 'Lyskovo', 'Marmaris', 'Mir', 'Niksic',
+  'Obninsk', 'Oxford', 'Paphos', 'Pushkin', 'Rostov Veliky', 'Semyonov', 'Sergiev Posad', 'Trakai', 'Turgutreis',
+  'Vagharshapat', 'Vatican City', 'Vyborg', 'Windsor', 'Zaandam', 'Zavolzhye', 'Zelenogradsk', 'Zhujiajiao']);
 
-// ... and smaller still: a place not even a village (the summer camp, the hotel of the summer school)
-const MP_TRIP_TINY_PLACES = new Set(['Yug camp', 'Mendeleevo']);
+// ... and smaller still: what's no town -- a sight, a beach, a village, the summer camp
+const MP_TRIP_TINY_PLACES = new Set([
+  'Baptism Site', 'Dead Sea', 'Masada', 'Petra', 'Stonehenge', 'DMZ', 'Great Wall', 'Salda Lake', 'Ephesus', 'Troy',
+  'Cappadocia', 'Omaha Beach', 'Mont-Saint-Michel', 'Yug camp', 'Mendeleevo', 'Listvyanka', 'Zavidovo', 'Ananye', 'Diveevo', 'Platres']);
 
 // The globe's link for anyone (globe_shares, share.html): made once, shown to copy; a new one makes
 // the old one dead, as does taking it back
