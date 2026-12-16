@@ -677,17 +677,18 @@ function mpTripCitySplit(trip, rows, stays) {
   return ss.map(c => ({ stay: c, rows: out.get(c) }));
 }
 // the cities lived in (life_periods, MP_TRIP_LIVED_DAYS in all or more): a period's place, or the city
-// of one named by its country -- Russia's the flat in Nizhny Novgorod, Cyprus's Nicosia (the water
-// bills), Georgia's Tbilisi; [{name, lat, lng}]
-const MP_TRIP_LIVED_CITY = { 'Moscow': ['Moscow', 55.7558, 37.6173], 'Russia': ['Nizhny Novgorod', 56.2965, 43.9361],
-  'Antalya': ['Antalya', 36.8969, 30.7133], 'Novi Sad': ['Novi Sad', 45.2671, 19.8335], 'Cyprus': ['Nicosia', 35.1856, 33.3823],
-  'Georgia': ['Tbilisi', 41.7151, 44.8271], 'Tbilisi': ['Tbilisi', 41.7151, 44.8271] };
+// or the cities of one named by its country -- Russia's Balakhna, Nizhny Novgorod, Moscow, Balakhna
+// again (the days between them not written down: each counted the whole period's), Cyprus's Nicosia
+// (the water bills), Georgia's Tbilisi; [{name, lat, lng}]
+const MP_TRIP_LIVED_CITY = { 'Moscow': [['Moscow', 55.7558, 37.6173]],
+  'Russia': [['Balakhna', 56.4950, 43.6000], ['Nizhny Novgorod', 56.2965, 43.9361], ['Moscow', 55.7558, 37.6173]],
+  'Antalya': [['Antalya', 36.8969, 30.7133]], 'Novi Sad': [['Novi Sad', 45.2671, 19.8335]], 'Cyprus': [['Nicosia', 35.1856, 33.3823]],
+  'Georgia': [['Tbilisi', 41.7151, 44.8271]], 'Tbilisi': [['Tbilisi', 41.7151, 44.8271]] };
 function mpTripsLivedCities(periods) {
   const days = new Map();
   const today = new Date().toISOString().slice(0, 10);
   for (const p of periods || []) {
-    const c = MP_TRIP_LIVED_CITY[p.place];
-    if (c) days.set(c[0], { c, n: (days.get(c[0])?.n || 0) + mpTripNum(p.end_day || today) - mpTripNum(p.start_day) + 1 });
+    for (const c of MP_TRIP_LIVED_CITY[p.place] || []) days.set(c[0], { c, n: (days.get(c[0])?.n || 0) + mpTripNum(p.end_day || today) - mpTripNum(p.start_day) + 1 });
   }
   return [...days.values()].filter(x => x.n >= MP_TRIP_LIVED_DAYS).map(({ c }) => ({ name: c[0], lat: c[1], lng: c[2] }));
 }
