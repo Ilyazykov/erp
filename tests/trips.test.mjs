@@ -140,6 +140,20 @@ check("a day between two trips: what's paid in the other trip's currency is that
   assert.deepEqual(plain(spend.get(1)).map(r => r.description), ['Uber', 'Cafe', 'Bolt']);
   assert.deepEqual(plain(spend.get(2)).map(r => r.description), ['Pret', 'Tube', 'Raif card', 'Raif pub']);
 });
+check("paid at home (the life period's country) on a trip's last day: no trip's", () => {
+  const gb = { id: 1, country: 'GB', start_day: '2019-01-07', end_day: '2019-01-07' };
+  const R = (description, category) => ({ day: '2019-01-07', description, category, usd: 10, amount: 10, currency: 'EUR', account: 'T-Bank' });
+  const spend = mpTripsSpend([gb], [R('HAMLEYS OF LONDON HEATHROW T4 GBR', 'Gifts'), R('Payment in YANDEX.EDA MOSKVA RUS', 'Food delivery')],
+    [{ start_day: '2018-06-01', end_day: '2020-09-30', place: 'Moscow' }]);
+  assert.deepEqual(plain(spend.get(1)).map(r => r.category), ['Gifts']);
+});
+check('an expense put in a trip by hand goes there, whatever the rules say', () => {
+  const a = { id: 1, country: 'GB', start_day: '2018-12-26', end_day: '2018-12-26' }, b = { id: 2, country: 'GB', start_day: '2019-01-07', end_day: '2019-01-07' };
+  const R = (external_id, description) => ({ day: '2019-01-07', description, category: 'Gifts', usd: 10, amount: 10, currency: 'EUR', external_source: 't', external_id });
+  const spend = mpTripsSpend([a, b], [R('x1', 'HAMLEYS GBR'), R('x2', 'Coffee GBR')], [], new Map([['t|x1', 1]]));
+  assert.deepEqual(plain(spend.get(1)).map(r => r.description), ['HAMLEYS GBR']);
+  assert.deepEqual(plain(spend.get(2)).map(r => r.description), ['Coffee GBR']);
+});
 check('a visa is shared by the trips there up to the next one; its photos go with it', () => {
   const trip = (id, country, start_day, end_day) => ({ id, country, start_day, end_day });
   const trips = [trip(1, 'GB', '2025-10-18', '2025-10-25'), trip(2, 'GB', '2025-12-23', '2025-12-28'),
