@@ -753,11 +753,13 @@ function mpDrawTrips() {
         note: stay.note, transport: stay.transport ?? (cs.length === 1 ? x.t.transport : []), spend_partial: x.t.spend_partial, lat: stay.lat, lng: stay.lng };
       const inner = cs.filter(o => o !== stay && o.start_day >= stay.start_day && o.end_day <= stay.end_day && (o.start_day > stay.start_day || o.end_day < stay.end_day));
       return { t, rows, off: [], f: mpTripFigures(t, rows, inner), few: false, partial: x.partial };
-      // the latest first; begun the same day, the one ending later higher (Strasbourg on the way, then
-      // Paris), then by the order put in, the later one higher (Yaroslavl, then Moscow on 5 Mar 2016)
-    }).sort((a, b) => (a.t.start_day !== b.t.start_day ? (a.t.start_day < b.t.start_day ? 1 : -1)
-      : a.t.end_day !== b.t.end_day ? (a.t.end_day < b.t.end_day ? 1 : -1) : Number(b.t.id.slice(1)) - Number(a.t.id.slice(1))));
-  });
+    });
+    // all the cities by their days, not trip by trip (the Vatican, a trip of its own on 29 Sep, between
+    // Florence and Rome): the latest first; begun the same day, the one ending later higher (Strasbourg
+    // on the way, then Paris), then by the order put in, the later one higher (Yaroslavl, then Moscow)
+  }).sort((a, b) => (a.t.start_day !== b.t.start_day ? (a.t.start_day < b.t.start_day ? 1 : -1)
+    : a.t.end_day !== b.t.end_day ? (a.t.end_day < b.t.end_day ? 1 : -1)
+    : Number(String(b.t.id).replace('c', '')) - Number(String(a.t.id).replace('c', ''))));
   const years = new Map();
   // a trip over New Year (Georgia, 30 Dec 2023 - 10 Feb 2024) is in both years; a year's sum takes
   // of it what was paid on its days there (a ticket bought before the trip: the first year's)
@@ -865,8 +867,9 @@ function mpDrawTrips() {
       if (run.length > 1) { const c = n++ % 2 ? '#5b4a7d' : '#3a4a6b'; for (const x of run) colour.set(x, c); }
       run = [];
     };
+    // the cities of one trip are one all the same, days on the train between them (Perm, then Omsk)
     for (const x of all) {
-      if (run.length && mpTripNum(x.t.end_day) + 1 < lo) close();
+      if (run.length && mpTripNum(x.t.end_day) + 1 < lo && !(x.t.parent != null && run.some(r => r.t.parent === x.t.parent))) close();
       lo = run.length ? Math.min(lo, mpTripNum(x.t.start_day)) : mpTripNum(x.t.start_day);
       run.push(x);
       of.set(x, n + '|' + run[0].t.id);
