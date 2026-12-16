@@ -624,8 +624,7 @@ function mpDrawTrips() {
           <button class="btn" data-trip-edit="${x.t.id}">Edit</button></span>
       </div>
       ${!rows ? `<table class="data-table"><tr><td>${x.t.end_day < firstDay ? `No expense data: the records start ${firstDay}` : 'No expense data for these days'}</td></tr></table>`
-        : byCat ? `<table class="data-table">${cats}</table>
-      <details style="margin-top:8px"><summary>${x.rows.length} expense${x.rows.length === 1 ? '' : 's'}</summary>${list}</details>` : list}
+        : byCat ? `<table class="data-table">${cats}</table>` : list}
     </td></tr>`;
   };
   const yearHtml = [...years].sort((a, b) => b[0] - a[0]).map(([y, xs]) => `
