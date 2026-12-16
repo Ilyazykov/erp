@@ -236,9 +236,14 @@ check("routes: a flight where there was one, the city's way else; a day out ther
     { day: '2019-10-05', from: { name: 'Florence', lat: 43.81, lng: 11.2 }, to: { name: 'Moscow', lat: 55.97, lng: 37.41 } }];
   const r = mpTripRoutes(trips, cities, flights, periods);
   const ways = plain(r.ground).map(x => `${x.mode} ${x.from.name} - ${x.to.name}`);
-  assert.deepEqual(ways, ['train Rome - Florence', 'walk Nicosia - North Nicosia', 'walk North Nicosia - Nicosia',
-    'bus Nicosia - Limassol', 'bus Limassol - Nicosia', 'walk Rome - Vatican City', 'walk Vatican City - Rome']);
+  // on foot not drawn (the Vatican, North Nicosia)
+  assert.deepEqual(ways, ['train Rome - Florence', 'bus Nicosia - Limassol', 'bus Limassol - Nicosia']);
   assert.deepEqual(plain(r.flights).map(f => f.trip), [1, 1]);
+  // a ticket is a way of its own, and the same way from the cities isn't drawn again
+  const st = (name, lat, lng) => ({ name, lat, lng });
+  const r2 = mpTripRoutes(trips, cities, flights, periods, [{ day: '2025-06-28', mode: 'bus', from: st('Nicosia', 35.1856, 33.3823), to: st('Limassol', 34.68, 33.04), trip_id: null }]);
+  assert.deepEqual(plain(r2.ground).map(x => `${x.mode} ${x.from.name} - ${x.to.name} ${x.trip}`),
+    ['bus Nicosia - Limassol 4', 'train Rome - Florence 1', 'bus Limassol - Nicosia 4']);
 });
 check('dates and flags', () => {
   assert.equal(mpTripDates({ start_day: '2026-10-05', end_day: '2026-10-16' }), '5 – 16 Oct');
