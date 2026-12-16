@@ -103,7 +103,8 @@ check("a trip's figures: in all, a day, by category, the local currency", () => 
     { category: 'Flights', usd: 150, amount: 140, currency: 'EUR' }]));
   assert.equal(f.days, 4); assert.equal(f.usd, 200); assert.equal(f.perDay, 50);
   assert.deepEqual(f.byCat.map(c => [c.category, c.usd, c.n]), [['Flights', 150, 1], ['Travel restaurants', 50, 2]]);
-  assert.deepEqual(f.local, { ccy: 'HUF', amount: 17000 });
+  // the whole $200 in forints at the rate paid in them, 340 a dollar
+  assert.deepEqual(f.local, { ccy: 'HUF', amount: 68000 });
 });
 check("a trip made out of another: its days aren't the other one's", () => {
   const ru = { id: 1, start_day: '2025-05-21', end_day: '2025-06-13' }, by = { id: 2, start_day: '2025-06-04', end_day: '2025-06-06' };
