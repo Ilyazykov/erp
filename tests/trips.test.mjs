@@ -364,6 +364,11 @@ check('routes: the cities inside a longer one in turn, then back to it; a one-da
     [], [{ place: 'Novi Sad', start_day: '2023-05-01', end_day: '2025-05-31' }]);
   assert.deepEqual(plain(bl.ground).map(x => `${x.mode} ${x.from.name} - ${x.to.name}`),
     ['bus Novi Sad - Banja Luka', 'bus Banja Luka - Brcko', 'bus Brcko - Novi Sad']);
+  // ... flown in from home the same (Larnaca - Abu Dhabi, the bus to Dubai)
+  const du2 = mpTripRoutes([t(162, 'AE', '2025-11-22', '2025-11-29', ['plane'])], [{ ...m(8, 162, 'Dubai', 'AE', 25.20, 55.27, '2025-11-22', '2025-11-29'), transport: ['bus', 'car'] }],
+    [{ day: '2025-11-22', from: { code: 'LCA', name: 'Larnaca', lat: 34.88, lng: 33.62 }, to: { code: 'AUH', name: 'Abu Dhabi', lat: 24.43, lng: 54.65 } }],
+    [{ place: 'Cyprus', start_day: '2025-06-16', end_day: '2026-10-18' }]);
+  assert.ok(plain(du2.ground).some(x => x.mode === 'bus' && x.from.name === 'Abu Dhabi' && x.to.name === 'Dubai'));
   // ... to Podgorica itself the trains alone (the night train 25-26 Dec 2023, flown on to Istanbul)
   const pg = mpTripRoutes([t(132, 'ME', '2023-12-26', '2023-12-26', ['train', 'plane'])], [{ ...m(108, 132, 'Podgorica', 'ME', 42.43, 19.26, '2023-12-26', '2023-12-26'), transport: ['train', 'plane'] }],
     [{ day: '2023-12-26', from: { code: 'TGD', name: 'TGD', lat: 42.36, lng: 19.25 }, to: { code: 'SAW', name: 'SAW', lat: 40.90, lng: 29.31 } }],

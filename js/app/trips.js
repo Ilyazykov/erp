@@ -851,6 +851,15 @@ function mpTripRoutes(trips, cities, flights, periods, tickets = []) {
     const legs = pts.slice(1).map((v, i) => [pts[i], v, 'train']);
     return [...legs, [pts.at(-1), c, via.length < g.via.length ? 'train' : g.then || m]];
   };
+  // flown from or to an airport off the city (Abu Dhabi's for Dubai, 120 km): the city's own way
+  // between them, when put in (the bus from the airport, the taxi back)
+  const airports = (a, b, d0, d1) => {
+    const fs = fl.filter(f => n(f.day) >= d0 && n(f.day) <= d1);
+    const off = fs.find(f => mpTripKm(f.from, a) < MP_TRIP_ROUTE_NEAR && mpTripKm(f.from, a) < mpTripKm(f.to, a));
+    const on = fs.find(f => mpTripKm(f.to, b) < MP_TRIP_ROUTE_NEAR && mpTripKm(f.to, b) < mpTripKm(f.from, b));
+    if (off && own(a) && mpTripKm(off.from, a) >= 60) put(a, off.from, leave(a), off.day, a.t);
+    if (on && own(b) && mpTripKm(on.to, b) >= 60) put(on.to, b, arrive(b), on.day, b.t);
+  };
   // a ticket home from a station off the city (Rtishchevo, 200 km from Saratov; the train home from
   // there): the city's way to the station, the ticket on -- not a way of its own from the city home;
   // and one from home to a station off the city the same way in
@@ -861,27 +870,20 @@ function mpTripRoutes(trips, cities, flights, periods, tickets = []) {
     && mpTripKm(out ? x.to : x.from, h) < MP_TRIP_ROUTE_HOME_NEAR) || null;
   const back = a => {
     const h = mpTripHomeCity(periods, a.end_day);
-    if (!h || flew(a, h, n(a.end_day) - 1, n(a.end_day) + 1, MP_TRIP_ROUTE_HOME_NEAR)) return;
+    if (!h) return;
+    if (flew(a, h, n(a.end_day) - 1, n(a.end_day) + 1, MP_TRIP_ROUTE_HOME_NEAR)) { airports(a, h, n(a.end_day) - 1, n(a.end_day) + 1); return; }
     const m = leave(a), st = station(a, h, n(a.end_day), n(a.end_day) + 1, true);
     if (st) { put(a, st.from, m, a.end_day, a.t); return; }
     if (m) for (const [x, y, w] of chain(h, a, m).reverse()) put(y, x, w, a.end_day, a.t);
   };
   const off = b => {
     const h = mpTripHomeCity(periods, b.start_day);
-    if (!h || flew(h, b, n(b.start_day) - 1, n(b.start_day) + 1, MP_TRIP_ROUTE_HOME_NEAR)) return;
+    if (!h) return;
+    if (flew(h, b, n(b.start_day) - 1, n(b.start_day) + 1, MP_TRIP_ROUTE_HOME_NEAR)) { airports(h, b, n(b.start_day) - 1, n(b.start_day) + 1); return; }
     const st = station(b, h, n(b.start_day) - 1, n(b.start_day), false);
     if (st) { put(st.to, b, arrive(b), b.start_day, b.t); return; }
     const m = arrive(b);
     if (m) for (const [x, y, w] of chain(h, b, m)) put(x, y, w, b.start_day, b.t);
-  };
-  // flown from or to an airport off the city (Abu Dhabi's for Dubai, 120 km): the city's own way
-  // between them, when put in (the bus from the airport, the taxi back)
-  const airports = (a, b, d0, d1) => {
-    const fs = fl.filter(f => n(f.day) >= d0 && n(f.day) <= d1);
-    const off = fs.find(f => mpTripKm(f.from, a) < MP_TRIP_ROUTE_NEAR && mpTripKm(f.from, a) < mpTripKm(f.to, a));
-    const on = fs.find(f => mpTripKm(f.to, b) < MP_TRIP_ROUTE_NEAR && mpTripKm(f.to, b) < mpTripKm(f.from, b));
-    if (off && own(a) && mpTripKm(off.from, a) >= 60) put(a, off.from, leave(a), off.day, a.t);
-    if (on && own(b) && mpTripKm(on.to, b) >= 60) put(on.to, b, arrive(b), on.day, b.t);
   };
   const go = (a, b) => {
     if (!flew(a, b, n(a.end_day), n(b.start_day))) put(a, b, arrive(b) || (!own(b) && leave(a)), b.start_day, b.t);
