@@ -1077,7 +1077,7 @@ async function mpTripsGroundAsk(ground, redraw) {
   const todo = new Map();
   for (const x of ground) {
     const k = mpTripGroundKey(x);
-    if (k && !gr.rows.has(k.key) && !todo.has(k.key)) todo.set(k.key, { ...k, x });
+    if (k && !todo.has(k.key) && !mpTripGroundFind(x, gr.rows)) todo.set(k.key, { ...k, x });
   }
   if (!todo.size) return;
   mpTripsGroundAsking = true;
@@ -1097,11 +1097,37 @@ async function mpTripsGroundAsk(ground, redraw) {
 }
 // a way's points to draw and km: the kept path, its ends the places' own, else the straight line
 // (through the points it runs through)
+// the way kept for a way drawn: its own, or one of its kind with the same points through no more than
+// 15 km off each (Belgrade the city and Belgrade on the way to Podgorica, 3 km apart: one line, not
+// two) -- the best of them: by the rails before the roads, the roads before none found.
+// back: the path kept is the other way's
+const MP_TRIP_GROUND_SAME_KM = 15;
+const mpTripGroundKeyParts = new Map();  // a key: [kind, [{lat, lng}]], read once
+function mpTripGroundFind(x, rows) {
+  const k = mpTripGroundKey(x);
+  if (!k || !rows) return null;
+  const ps = [x.from, ...mpTripVia(x), x.to];
+  const score = w => (w.path ? 10 : 0) + (w.source || '').split('+').filter(s => s === 'rail').length / Math.max(1, ps.length - 1);
+  let best = rows.has(k.key) ? { w: rows.get(k.key), back: k.back } : null;
+  for (const [key, w] of rows) {
+    if (key === k.key || (best && score(w) <= score(best.w))) continue;
+    if (!mpTripGroundKeyParts.has(key)) {
+      const [kind, ...qs] = key.split('|');
+      mpTripGroundKeyParts.set(key, [kind, qs.map(t => { const [lat, lng] = t.split(',').map(Number); return { lat, lng }; })]);
+    }
+    const [kind, q] = mpTripGroundKeyParts.get(key);
+    if (kind !== k.kind || q.length !== ps.length) continue;
+    const same = (a, b) => a.every((p, i) => mpTripKm(p, b[i]) < MP_TRIP_GROUND_SAME_KM);
+    if (same(ps, q)) best = { w, back: false };
+    else if (same([...ps].reverse(), q)) best = { w, back: true };
+  }
+  return best;
+}
 function mpTripGroundLine(x, rows) {
-  const k = mpTripGroundKey(x), w = k && rows?.get(k.key);
+  const f = mpTripGroundFind(x, rows), w = f?.w;
   if (w?.path) {
     const p = mpTripUnpolyline(w.path);
-    if (k.back) p.reverse();
+    if (f.back) p.reverse();
     return { pts: [[x.from.lat, x.from.lng], ...p, [x.to.lat, x.to.lng]], km: Math.max(1, w.km) };
   }
   const ps = [x.from, ...mpTripVia(x), x.to];

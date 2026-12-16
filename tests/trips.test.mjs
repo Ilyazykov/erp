@@ -11,8 +11,8 @@ const check = (name, f) => {
 };
 const ctx = vm.createContext({ Intl });
 vm.runInContext(readFileSync(new URL('../js/app/trips.js', import.meta.url), 'utf8')
-  + '\nObject.assign(globalThis, { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine });', ctx);
-const { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine } = ctx;
+  + '\nObject.assign(globalThis, { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine, mpTripGroundFind });', ctx);
+const { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine, mpTripGroundFind } = ctx;
 const plain = x => JSON.parse(JSON.stringify(x));
 const T = (day, currency, country = null) => ({ day, travel: true, currency, country });
 const P = (day, country, currency = 'GEL') => ({ day, travel: false, currency, country });
@@ -414,6 +414,18 @@ check('a way along the roads: one key either way round, the path kept turned for
   assert.equal(there.km, 400);
   const none = mpTripGroundLine({ mode: 'bus', from: sp, to: hel }, new Map());
   assert.ok(none.pts.some(p => Math.abs(p[1] - 28.7299) < 1e-9), 'the straight line through Vyborg');
+});
+check('a way kept for one 3 km off its ends drawn for it, the rails before the roads, either way round', () => {
+  const pg = { lat: 42.4304, lng: 19.2594 }, bgCity = { lat: 44.7866, lng: 20.4489 }, bgGate = { lat: 44.8125, lng: 20.4612 };
+  const kCity = mpTripGroundKey({ mode: 'train', from: pg, to: bgCity }), kGate = mpTripGroundKey({ mode: 'train', from: pg, to: bgGate });
+  const rail = [[42.5, 19.3], [44.7, 20.4]], road = [[42.6, 19.9], [44.6, 20.5]];
+  const rows = new Map([[kCity.key, { path: mpTripPolyline(kCity.back ? [...rail].reverse() : rail), km: 416, source: 'rail' }],
+    [kGate.key, { path: mpTripPolyline(kGate.back ? [...road].reverse() : road), km: 430, source: 'road' }]]);
+  const line = mpTripGroundLine({ mode: 'train', from: bgGate, to: pg }, rows);
+  assert.deepEqual(plain(line.pts.slice(1, -1)), [...rail].reverse());
+  assert.equal(line.km, 416);
+  assert.equal(mpTripGroundFind({ mode: 'bus', from: bgGate, to: pg }, rows), null);
+  assert.equal(mpTripGroundFind({ mode: 'train', from: { lat: 45.25, lng: 19.84 }, to: pg }, rows), null);
 });
 check('dates and flags', () => {
   assert.equal(mpTripDates({ start_day: '2026-10-05', end_day: '2026-10-16' }), '5 – 16 Oct');
