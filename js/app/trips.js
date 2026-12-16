@@ -765,11 +765,11 @@ function mpDrawTrips() {
     </td></tr>`;
   };
   const yearHtml = [...years].sort((a, b) => b[0] - a[0]).map(([y, xs]) => `
-    <tr><th colspan="3" style="text-align:left;font-size:0.95rem">${y}</th><th colspan="2">${xs.every(x => noData(x.t)) ? '<span class="muted">no data</span>' : mpTripUsd(xs.reduce((s, x) => s + partIn(x, y), 0))}</th></tr>
+    <tr><th colspan="3" style="text-align:left;font-size:0.95rem">${y}</th><th colspan="2">${xs.every(x => noData(x.t)) ? '<span style="color:#8b949e;font-weight:normal">no data</span>' : mpTripUsd(xs.reduce((s, x) => s + partIn(x, y), 0))}</th></tr>
     ${xs.map(x => `<tr data-trip="${x.t.id}" data-year="${y}" style="cursor:pointer">
       <td>${mpTripFlags(x.t)} <b>${mpEscapeHtml(x.t.title)}</b></td>
       <td>${mpTripTransport(x.t)} ${mpTripDates(x.t)}</td><td class="muted">${x.f.days ? x.f.days + ' d' : ''}</td>
-      <td>${noData(x.t) ? '<span class="muted">no data</span>' : `<b style="${dim(x)}">${money(x, x.f.usd)}${plus(x)}</b>`}</td><td style="${dim(x)}">${x.f.days && !noData(x.t) ? `${money(x, x.f.perDay)}${plus(x)}/day` : ''}</td>
+      <td>${noData(x.t) ? '<span style="color:#8b949e;font-weight:normal">no data</span>' : `<b style="${dim(x)}">${money(x, x.f.usd)}${plus(x)}</b>`}</td><td style="${dim(x)}">${x.f.days && !noData(x.t) ? `${money(x, x.f.perDay)}${plus(x)}/day` : ''}</td>
 </tr>
       ${mpTripsOpen === x.t.id && (mpTripsOpenYear || yearsOf(x.t).at(-1)) === y ? detail(x) : ''}`).join('')}`).join('');
   const hidden = trips.filter(t => t.hidden).length;
