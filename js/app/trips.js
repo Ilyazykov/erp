@@ -539,7 +539,7 @@ async function mpLoadTrips() {
         .catch(() => []),
       mpFetchAll(() => sb.from('airports').select('iata, city, country').order('iata')).catch(() => []),
       // a trip's cities (migration ...335); none while that's not in
-      mpFetchAll(() => sb.from('trip_cities').select('id, trip_id, city, country, lat, lng, start_day, end_day, note').order('start_day').order('id')).catch(() => []),
+      mpFetchAll(() => sb.from('trip_cities').select('*').order('start_day').order('id')).catch(() => []),
     ]);
     if (first.error) throw new Error(first.error.message);
     // the spending is searched for trips only after the last one put in by hand (mpTripsMerge): its
@@ -747,7 +747,7 @@ function mpDrawTrips() {
     if (!cs?.length) return [x];
     return mpTripCitySplit(x.t, x.rows, cs).map(({ stay, rows }) => {
       const t = { id: `c${stay.id}`, parent: x.t.id, title: stay.city, country: stay.country || x.t.country, start_day: stay.start_day, end_day: stay.end_day,
-        note: stay.note, transport: x.t.transport, spend_partial: x.t.spend_partial, lat: stay.lat, lng: stay.lng };
+        note: stay.note, transport: stay.transport ?? (cs.length === 1 ? x.t.transport : []), spend_partial: x.t.spend_partial, lat: stay.lat, lng: stay.lng };
       const inner = cs.filter(o => o !== stay && o.start_day >= stay.start_day && o.end_day <= stay.end_day && (o.start_day > stay.start_day || o.end_day < stay.end_day));
       return { t, rows, off: [], f: mpTripFigures(t, rows, inner), few: false, partial: x.partial };
     }).sort((a, b) => (a.t.start_day < b.t.start_day ? 1 : a.t.start_day > b.t.start_day ? -1 : 0));
