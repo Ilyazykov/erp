@@ -1595,6 +1595,12 @@ function mpDrawTrips() {
 // fetched when the tab is first drawn
 const MP_TRIP_GLOBE_JS = 'https://cdn.jsdelivr.net/npm/globe.gl@2.46.2/dist/globe.gl.min.js';
 const MP_TRIP_GLOBE_GEO = 'https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@v5.1.2/geojson/ne_50m_admin_0_countries.geojson';
+// ... and these lakes over the land, the sea's colour (the countries' shapes have them as land)
+const MP_TRIP_GLOBE_LAKES_GEO = 'https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@v5.1.2/geojson/ne_50m_lakes.geojson';
+const MP_TRIP_LAKES = new Set(['Lake Baikal', 'Dead Sea', 'Lake Superior', 'Lake Michigan', 'Lake Huron', 'Lake Erie', 'Lake Ontario']);
+const MP_TRIP_SEA = '#0a1260';
+// a lake as high as a country lit, a touch over it, to cover it
+const mpTripLakeAlt = (f, cam, lit) => (f.lake ? Math.min(0.012, Math.max(0.0012, cam * 0.007)) * 1.2 : lit);
 let mpTripsGlobe = null;       // {g: the globe, div}
 // Northern Cyprus has no code of its own (its trips are CY, by the title): on the globe it's this
 const MP_TRIP_NORTH_CYPRUS = 'CY-N';
@@ -1638,11 +1644,14 @@ function mpTripsGlobeData() {
     el.onerror = () => no(new Error('The globe did not load'));
     document.head.append(el);
   });
+  // (the lakes not loaded: the globe without them)
+  const lakes = () => fetch(MP_TRIP_GLOBE_LAKES_GEO).then(r => (r.ok ? r.json() : { features: [] })).catch(() => ({ features: [] }));
   mpTripsGlobeLoad ||= Promise.all([script(), fetch(MP_TRIP_GLOBE_GEO).then(r => {
     if (!r.ok) throw new Error(`The countries' borders did not load: ${r.status}`);
     return r.json();
-  })]).then(([, geo]) => geo.features.map(f => ({ type: f.type, geometry: f.geometry,
-    code: f.properties.NAME === 'N. Cyprus' ? MP_TRIP_NORTH_CYPRUS : f.properties.ISO_A2_EH })))
+  }), lakes()]).then(([, geo, lk]) => [...geo.features.map(f => ({ type: f.type, geometry: f.geometry,
+    code: f.properties.NAME === 'N. Cyprus' ? MP_TRIP_NORTH_CYPRUS : f.properties.ISO_A2_EH })),
+  ...lk.features.filter(f => MP_TRIP_LAKES.has(f.properties.name)).map(f => ({ type: f.type, geometry: f.geometry, code: null, lake: f.properties.name }))])
     .catch(e => { mpTripsGlobeLoad = null; throw e; });
   return mpTripsGlobeLoad;
 }
@@ -1705,7 +1714,7 @@ async function mpDrawTripsMap(shown, byCity = false) {
       .polygonStrokeColor(() => '#1b2150')
       .polygonCapCurvatureResolution(2)
       .polygonsTransitionDuration(250);
-    g.globeMaterial().color.set('#0a1260');
+    g.globeMaterial().color.set(MP_TRIP_SEA);
     g.pointOfView({ lat: 40, lng: 40, altitude: 1.7 });
     new ResizeObserver(() => { if (div.clientWidth) g.width(div.clientWidth).height(div.clientHeight); }).observe(div);
     mpTripsGlobe = { g, div, step: null, alt: null };
@@ -1744,6 +1753,7 @@ async function mpDrawTripsMap(shown, byCity = false) {
     const bits = [lived.has(c) ? 'lived here' : '', k ? `${k.n} trip${k.n === 1 ? '' : 's'}${mpTripsPublic ? '' : ` · ${k.data ? mpTripUsd(k.usd) : 'no data'}`}` : ''].filter(Boolean);
     return `<div style="background:#161b22;padding:4px 8px;border-radius:4px;font-size:13px">${mpEscapeHtml(name)} · ${bits.join(' · ')}</div>`;
   };
+  const lakeLabel = f => `<div style="background:#161b22;padding:4px 8px;border-radius:4px;font-size:13px">${mpEscapeHtml(f.lake)}</div>`;
   const openLast = c => {
     const last = by.get(c)?.last;
     if (!last || mpTripsPublic) return;
@@ -1811,12 +1821,12 @@ async function mpDrawTripsMap(shown, byCity = false) {
         mpDrawTrips();
         document.querySelector(`#mp_trips_list tr[data-trip="${d.last.id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       });
-    g.polygonCapColor(f => (lit.has(f.code) ? (open ? '#2a3170' : colour(f.code)) : '#05071a'))
+    g.polygonCapColor(f => (f.lake ? MP_TRIP_SEA : lit.has(f.code) ? (open ? '#2a3170' : colour(f.code)) : '#05071a'))
       .polygonAltitude(mpTripsGlobe.alt = f => {
         const cam = g.pointOfView().altitude;
-        return lit.has(f.code) ? Math.min(0.012, Math.max(0.0012, cam * 0.007)) : Math.min(0.005, Math.max(0.0007, cam * 0.003));
+        return mpTripLakeAlt(f, cam, lit.has(f.code) ? Math.min(0.012, Math.max(0.0012, cam * 0.007)) : Math.min(0.005, Math.max(0.0007, cam * 0.003)));
       })
-      .polygonLabel(() => '').onPolygonClick(() => {});
+      .polygonLabel(f => (f.lake ? lakeLabel(f) : '')).onPolygonClick(() => {});
     if (open && open.lat != null) {
       g.pointOfView({ lat: open.lat, lng: open.lng, altitude: 0.25 }, 900);
       setTimeout(() => { if (mpTripsGlobe?.g === g) g.polygonAltitude(mpTripsGlobe.alt); }, 950);
@@ -1830,12 +1840,12 @@ async function mpDrawTripsMap(shown, byCity = false) {
     .ringColor(() => t => `rgba(255,255,255,${1 - t})`).ringMaxRadius(0.6).ringPropagationSpeed(0.6).ringRepeatPeriod(1200).ringAltitude(0.0007)
     .pointColor(m => colour(m.code)).pointAltitude(0.015).pointRadius(0.35)
     .pointLabel(m => label(m.code)).onPointClick(m => openLast(m.code)).onPointHover(() => {});
-  g.polygonCapColor(f => (lit.has(f.code) ? colour(f.code) : '#05071a'))
+  g.polygonCapColor(f => (f.lake ? MP_TRIP_SEA : lit.has(f.code) ? colour(f.code) : '#05071a'))
     .polygonAltitude(mpTripsGlobe.alt = f => {
       const cam = g.pointOfView().altitude;
-      return lit.has(f.code) ? Math.min(0.012, Math.max(0.0012, cam * 0.007)) : Math.min(0.005, Math.max(0.0007, cam * 0.003));
+      return mpTripLakeAlt(f, cam, lit.has(f.code) ? Math.min(0.012, Math.max(0.0012, cam * 0.007)) : Math.min(0.005, Math.max(0.0007, cam * 0.003)));
     })
-    .polygonLabel(f => label(f.code))
+    .polygonLabel(f => (f.lake ? lakeLabel(f) : label(f.code)))
     .onPolygonClick(f => openLast(f.code));
   // a trip opened: its countries' middle, closer the smaller they are
   if (open && middles.length) {
