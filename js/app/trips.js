@@ -742,7 +742,10 @@ function mpDrawTrips() {
     if (!citiesOf.has(c.trip_id)) citiesOf.set(c.trip_id, []);
     citiesOf.get(c.trip_id).push(c);
   }
-  const shown = !byCity ? tripsShown : tripsShown.flatMap(x => {
+  // a trip in the country lived in then (Kazan from Nizhny, Limassol from Nicosia) isn't a journey:
+  // by country it's left out, by city only its cities count; the north of Cyprus is one all the same
+  const domestic = t => t.country && t.country === mpTripHomeOn(mpTripsData.periods, t.start_day) && !/northern cyprus/i.test(t.title);
+  const shown = !byCity ? tripsShown.filter(x => !domestic(x.t)) : tripsShown.flatMap(x => {
     const cs = citiesOf.get(x.t.id);
     if (!cs?.length) return [x];
     return mpTripCitySplit(x.t, x.rows, cs).map(({ stay, rows }) => {
@@ -853,7 +856,7 @@ function mpDrawTrips() {
     const close = () => { if (run.length > 1) { const c = n++ % 2 ? '#5b4a7d' : '#3a4a6b'; for (const x of run) bar.set(x, c); } run = []; };
     for (const x of xs) {
       const prev = run.at(-1);
-      if (prev && mpTripNum(prev.t.start_day) > mpTripNum(x.t.end_day) + 1 && mpTripNum(x.t.start_day) > mpTripNum(prev.t.end_day) + 1) close();
+      if (prev && (mpTripNum(prev.t.start_day) > mpTripNum(x.t.end_day) + 1 || mpTripNum(x.t.start_day) > mpTripNum(prev.t.end_day) + 1)) close();
       run.push(x);
     }
     close();
@@ -957,6 +960,16 @@ const MP_TRIP_COUNTED = new Set(('VA ' +
   'IQ IE IL IT JM JP JO KZ KE KI KW KG LA LV LB LS LR LY LI LT LU MG MW MY MV ML MT MH MR MU MX FM MC MN ME MA MZ MM NA NR ' +
   'NP NL NZ NI NE NG MK NO OM PK PW PA PG PY PE PH PL PT QA KR MD RO RU RW KN LC VC WS SM ST SA SN RS SC SL SG SK SI SB SO ' +
   'ZA SS ES LK SD SR SE CH SY TJ TH TL TG TO TT TN TR TM TV UG UA AE GB TZ US UY UZ VU VE VN YE ZM ZW').split(' '));
+// The country lived in on a day: that of the last life period begun by then in a country lived in
+// (the Moscow flat in 2019, not the USA trip; Istanbul from March 2022, the campervan after it);
+// before the periods begin, Russia (Apr 1991 - Mar 2022 in the travel app)
+const MP_TRIP_HOME_BEFORE = 'RU';
+function mpTripHomeOn(periods, day) {
+  const lived = mpTripsLived(periods);
+  const p = (periods || []).filter(p => p.start_day <= day && lived.has(mpTripPlaceCountry(p.place)))
+    .sort((a, b) => (a.start_day < b.start_day ? -1 : 1)).at(-1);
+  return p ? mpTripPlaceCountry(p.place) : MP_TRIP_HOME_BEFORE;
+}
 // The countries lived in (life_periods, MP_TRIP_LIVED_DAYS in all or more): Set of codes
 function mpTripsLived(periods) {
   const days = new Map();
