@@ -445,7 +445,14 @@ let mpTripsOpenYear = null; // ... under which year, for one over New Year (null
 const mpTripsOpenCats = new Set();
 const mpTripsOpenTickets = new Set();  // the tickets opened onto their legs ('source|id' of the payment)  // the categories opened onto their expenses, in any trip opened
 // a trip opened shows its expenses by category (the box ticked, the default) or all in one list by date
-const mpTripsByCat = () => { try { return localStorage.getItem('mp_trips_by_cat') !== '0'; } catch { return true; } };
+// ... or as a pie: a slice picked shows its expenses (list | cat | pie; the old by-category box read as cat or list)
+const mpTripsView = () => {
+  try {
+    const v = localStorage.getItem('mp_trips_view');
+    return ['list', 'cat', 'pie'].includes(v) ? v : localStorage.getItem('mp_trips_by_cat') === '0' ? 'list' : 'cat';
+  } catch { return 'cat'; }
+};
+let mpTripsPieCat = null;  // the slice picked: a category's name
 let mpTripsLoading = null;  // the load running: a second call waits for it
 let mpTripsData = null;     // {trips, spend, firstDay, hasTransport, periods}: what's drawn, for the dialogs
 
@@ -638,7 +645,7 @@ function mpDrawTrips() {
     .filter(c => MP_TRIP_COUNTED.has(c)));
   const thisYearNow = new Date().toISOString().slice(0, 4);
   const thisYear = years.get(thisYearNow) || [];
-  const byCat = mpTripsByCat();
+  const view = mpTripsView();
   const detail = x => {
     const total = x.f.usd || 1;
     // the time as the statement gives it (as the Expenses tab shows it); none for 00:00 -- no time there
@@ -674,6 +681,30 @@ function mpDrawTrips() {
     }).join('');
     const head = '<thead><tr><th>Date</th><th style="text-align:left">Description</th><th></th><th>Amount</th><th>USD</th></tr></thead>';
     const list = `<table class="data-table">${head}<tbody>${[...x.rows].sort(byDay).map(r => row(r)).join('')}</tbody></table>`;
+    // the pie: a slice a category, picked (again: none) -- its expenses under it, else all
+    const pie = () => {
+      const picked = x.f.byCat.some(c => c.category === mpTripsPieCat) ? mpTripsPieCat : null;
+      const R = 70, C = 2 * Math.PI * R;
+      let from = 0;
+      const slices = x.f.byCat.map(c => {
+        const f = c.usd / total, m = mpExpMeta(c.category), on = c.category === picked;
+        const arc = `<circle cx="100" cy="100" r="${R}" fill="none" stroke="${m.color}" stroke-width="${on ? 46 : 34}"
+          stroke-dasharray="${Math.max(0, f * C - (x.f.byCat.length > 1 ? 1 : 0))} ${C}" stroke-dashoffset="${-from * C}" transform="rotate(-90 100 100)"
+          style="cursor:pointer;opacity:${picked && !on ? 0.45 : 1}" data-pie-cat="${mpEscapeHtml(c.category)}"><title>${mpEscapeHtml(c.category)} · ${mpTripUsd(c.usd)} · ${Math.round(f * 100)}%</title></circle>`;
+        from += f;
+        return arc;
+      }).join('');
+      const legend = x.f.byCat.map(c => `<div data-pie-cat="${mpEscapeHtml(c.category)}" style="cursor:pointer;display:flex;gap:8px;align-items:center;padding:2px 6px;border-radius:4px;${c.category === picked ? 'background:#21262d;' : ''}opacity:${picked && c.category !== picked ? 0.55 : 1}">
+        <span style="width:10px;height:10px;border-radius:2px;background:${mpExpMeta(c.category).color}"></span>${mpExpMeta(c.category).icon} ${mpEscapeHtml(c.category)}
+        <span style="margin-left:auto;padding-left:16px"><b>${mpTripUsd(c.usd)}</b> <span class="muted">${Math.round((c.usd / total) * 100)}%</span></span></div>`).join('');
+      const rs = x.rows.filter(r => !picked || r.category === picked).sort(byDay);
+      return `<div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+        <svg viewBox="0 0 200 200" width="220" height="220">${slices}
+          <text x="100" y="96" text-anchor="middle" fill="#e6edf3" font-size="18" font-weight="600">${mpTripUsd(picked ? x.f.byCat.find(c => c.category === picked).usd : x.f.usd)}</text>
+          <text x="100" y="116" text-anchor="middle" fill="#8b949e" font-size="11">${mpEscapeHtml(picked || 'all')}</text></svg>
+        <div style="flex:1;min-width:260px">${legend}</div></div>
+        <table class="data-table">${head}<tbody>${rs.map(r => row(r)).join('')}</tbody></table>`;
+    };
     return `<tr class="trip-detail"><td colspan="6" style="text-align:left;background:#0d1117">
       <div style="display:flex;gap:24px;align-items:baseline;flex-wrap:wrap;margin:6px 0 10px">
         ${noData(x.t) ? '' : `<span>Spent <b style="font-size:1.3rem${dim(x)}">${mpTripUsd(x.f.usd)}${plus(x)}</b></span>`}
@@ -682,11 +713,12 @@ function mpDrawTrips() {
           : x.few ? `<span style="color:#d29922">Under ${mpTripUsd(MP_TRIP_FEW_A_DAY)} a day paid there: the rest was cash, not recorded</span>` : ''}
         <span style="color:#8b949e">${[x.f.days ? `${x.f.days} day${x.f.days === 1 ? '' : 's'}` : '', x.t.note ? mpEscapeHtml(x.t.note) : ''].filter(Boolean).join(' · ')}</span>
         <span style="margin-left:auto;display:flex;gap:16px;align-items:center">
-          ${x.rows.length ? `<label style="cursor:pointer"><input type="checkbox" data-trips-by-cat ${byCat ? 'checked' : ''}> By category</label>` : ''}
+          ${x.rows.length ? `<span style="display:inline-flex;border:1px solid #30363d;border-radius:6px;overflow:hidden">${[['list', 'List'], ['cat', 'By category'], ['pie', 'Pie']]
+            .map(([k, name]) => `<button type="button" data-trips-view="${k}" style="border:0;padding:4px 10px;cursor:pointer;color:#e6edf3;background:${view === k ? '#30363d' : 'transparent'}">${name}</button>`).join('')}</span>` : ''}
           <button class="btn" data-trip-edit="${x.t.id}">Edit</button></span>
       </div>
       ${!x.rows.length ? `<table class="data-table"><tr><td>${x.t.end_day < firstDay ? `No expense data: the records start ${firstDay}` : 'No expense data for these days'}</td></tr></table>`
-        : byCat ? `<table class="data-table">${head}<tbody>${cats}</tbody></table>` : list}
+        : view === 'cat' ? `<table class="data-table">${head}<tbody>${cats}</tbody></table>` : view === 'pie' ? pie() : list}
     </td></tr>`;
   };
   const yearHtml = [...years].sort((a, b) => b[0] - a[0]).map(([y, xs]) => `
@@ -735,9 +767,19 @@ function mpDrawTrips() {
       mpDrawTrips();
     };
   });
-  el.querySelectorAll('[data-trips-by-cat]').forEach(b => {
-    b.onclick = e => e.stopPropagation();
-    b.onchange = () => { try { localStorage.setItem('mp_trips_by_cat', b.checked ? '1' : '0'); } catch { /* private mode: for this draw only */ } mpDrawTrips(); };
+  el.querySelectorAll('[data-trips-view]').forEach(b => {
+    b.onclick = e => {
+      e.stopPropagation();
+      try { localStorage.setItem('mp_trips_view', b.dataset.tripsView); } catch { /* private mode: for this draw only */ }
+      mpDrawTrips();
+    };
+  });
+  el.querySelectorAll('[data-pie-cat]').forEach(b => {
+    b.onclick = e => {
+      e.stopPropagation();
+      mpTripsPieCat = mpTripsPieCat === b.dataset.pieCat ? null : b.dataset.pieCat;
+      mpDrawTrips();
+    };
   });
   el.querySelectorAll('[data-trip-edit]').forEach(b => { b.onclick = () => mpEditTrip(trips.find(t => t.id === Number(b.dataset.tripEdit))); });
   document.getElementById('mp_trip_add').onclick = () => mpEditTrip(null);
