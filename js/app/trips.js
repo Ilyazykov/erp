@@ -618,9 +618,9 @@ function mpDrawTrips() {
         <td>${mpTripUsd(c.usd)}</td><td class="muted">${share}%</td></tr>${items}`;
     }).join('');
     const rows = [...x.rows].sort(byDay).map(r => `<tr><td style="white-space:nowrap">${r.day}${at(r) ? ` <span class="muted">${at(r)}</span>` : ''}</td>
-      <td style="text-align:left">${what(r)}</td><td style="text-align:left">${mpEscapeHtml(r.category || '')}</td>
+      <td style="text-align:left">${what(r)}</td><td style="text-align:center;font-size:1.2rem" title="${mpEscapeHtml(r.category || '')}">${r.category ? mpExpMeta(r.category).icon : ''}</td>
       <td>${mpExpAmount(Number(r.amount), r.currency)}</td><td>${mpTripUsd(Number(r.usd) || 0)}</td></tr>`).join('');
-    const list = `<table class="data-table"><thead><tr><th>Date</th><th style="text-align:left">Description</th><th style="text-align:left">Category</th><th>Amount</th><th>USD</th></tr></thead>
+    const list = `<table class="data-table"><thead><tr><th>Date</th><th style="text-align:left">Description</th><th></th><th>Amount</th><th>USD</th></tr></thead>
         <tbody>${rows}</tbody></table>`;
     return `<tr class="trip-detail"><td colspan="6" style="text-align:left;background:#0d1117">
       <div style="display:flex;gap:24px;align-items:baseline;flex-wrap:wrap;margin:6px 0 10px">
