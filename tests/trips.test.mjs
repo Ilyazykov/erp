@@ -428,6 +428,11 @@ check('routes: the cities inside a longer one in turn, then back to it; a one-da
       { day: '2019-10-31', from: { code: 'SFO', name: 'San Francisco', lat: 37.6198, lng: -122.3748 }, to: { code: 'IAH', name: 'Houston', lat: 29.98, lng: -95.34 } }],
     [{ place: 'Nizhny Novgorod', start_day: '2019-01-01', end_day: '2019-12-31' }]);
   assert.deepEqual(plain(sv.ground).filter(x => x.day >= '2019-10-25').map(x => `${x.day} ${x.from.name} - ${x.to.name}`), ['2019-10-25 San Francisco - Sunnyvale', '2019-10-31 Sunnyvale - San Francisco']);
+  // a trip begun at Balakhna, no way put in: Balakhna its home -- Diveevo by bus there and back, nothing from Nizhny
+  const dv = mpTripRoutes([t(237, 'RU', '2000-07-01', '2000-07-01', ['bus'])],
+    [{ ...m(295, 237, 'Balakhna', 'RU', 56.495, 43.6, '2000-07-01', '2000-07-01'), transport: [] }, { ...m(318, 237, 'Diveevo', 'RU', 55.0417, 43.2403, '2000-07-01', '2000-07-01'), transport: ['bus'] }],
+    [], [{ place: 'Moscow', start_day: '2018-06-01', end_day: '2020-09-30' }]);
+  assert.deepEqual(plain(dv.ground).map(x => `${x.mode} ${x.from.name} - ${x.to.name}`), ['bus Balakhna - Diveevo', 'bus Diveevo - Balakhna']);
   // Alanya, then Side on the way home by car (nearer home, left the way Alanya was reached), not a day out from Alanya
   const si = mpTripRoutes([t(209, 'TR', '2022-07-24', '2022-07-24', ['car'])],
     [m(229, 209, 'Alanya', 'TR', 36.5444, 31.9954, '2022-07-24', '2022-07-24'), { ...m(307, 209, 'Side', 'TR', 36.7643, 31.3868, '2022-07-24', '2022-07-24'), transport: ['car'] }],

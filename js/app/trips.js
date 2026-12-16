@@ -904,7 +904,14 @@ function mpTripRoutes(trips, cities, flights, periods, tickets = []) {
     const h = mpTripHomeCity(periods, day), by = h && MP_TRIP_HOME_FROM[h.name];
     return by && mpTripKm(c, by) > 20 && mpTripKm(c, h) > mpTripKm(h, by) ? by : h;
   };
+  // a trip begun at a town lived in before, put in with no way of its own (Balakhna, the bus to Diveevo
+  // from there and back, 2000): that town its home -- none drawn to it, the trip back to it
+  const startOf = c => [stops.filter(x => x.trip_id === c.trip_id).sort((x, y) => (x.start_day < y.start_day ? -1 : x.start_day > y.start_day ? 1 : x.id - y.id))[0]]
+    .find(x => x && x.start_day === x.end_day && Array.isArray(x.transport) && !x.transport.length && MP_TRIP_LIVED_BEFORE.some(l => l[0] === x.name)) || null;
   const back = a => {
+    const s0 = startOf(a);
+    if (s0 && s0 !== a) { put(a, s0, leave(a), a.end_day, a.t); return; }
+    if (s0) return;
     const h = homeFor(a, a.end_day);
     if (!h) return;
     if (flew(a, h, n(a.end_day) - 1, n(a.end_day) + 1, MP_TRIP_ROUTE_HOME_NEAR)) { airports(a, h, n(a.end_day) - 1, n(a.end_day) + 1); return; }
@@ -913,6 +920,7 @@ function mpTripRoutes(trips, cities, flights, periods, tickets = []) {
     if (m) for (const [x, y, w] of chain(h, a, m).reverse()) put(y, x, w, a.end_day, a.t);
   };
   const off = b => {
+    if (startOf(b) === b) return;
     const h = homeFor(b, b.start_day);
     if (!h) return;
     if (flew(h, b, n(b.start_day) - 1, n(b.start_day) + 1, MP_TRIP_ROUTE_HOME_NEAR)) { airports(h, b, n(b.start_day) - 1, n(b.start_day) + 1); return; }
@@ -2028,7 +2036,7 @@ const MP_TRIP_SMALL_PLACES = new Set([
   'Akademgorodok', 'Arzamas', 'Aydin', 'Ayia Napa', 'Balakhna', 'Bar', 'Bethlehem', 'Bodrum', 'Borjomi', 'Brcko',
   'Budva', 'Cambridge', 'Carmel', 'Chkalovsk', 'Dzerzhinsk', 'Fethiye', 'Fussen', 'Gorodets', 'Herceg Novi', 'Innopolis',
   'Jurmala', 'Kemer', 'Knyaginino', 'Kotor', 'Kronshtadt', 'Kstovo', 'La Rochelle', 'Lyskovo', 'Marmaris', 'Mir', 'Niksic',
-  'Obninsk', 'Oxford', 'Paphos', 'Pushkin', 'Rostov Veliky', 'Santa Cruz', 'Semyonov', 'Sergiev Posad', 'Side', 'Trakai', 'Turgutreis',
+  'Obninsk', 'Oxford', 'Paphos', 'Pushkin', 'Rostov Veliky', 'Santa Cruz', 'Semyonov', 'Sergiev Posad', 'Side', 'Sunnyvale', 'Trakai', 'Turgutreis',
   'Vagharshapat', 'Vatican City', 'Vyborg', 'Windsor', 'Zaandam', 'Zavolzhye', 'Zelenogradsk', 'Zhujiajiao']);
 
 // ... and smaller still: what's no town -- a sight, a beach, a village, the summer camp
