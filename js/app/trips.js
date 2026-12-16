@@ -238,6 +238,8 @@ const MP_TRIP_CURRENCY = { GB: 'GBP', US: 'USD', CH: 'CHF', TR: 'TRY', GE: 'GEL'
   KZ: 'KZT', UZ: 'UZS', KG: 'KGS', TJ: 'TJS', JO: 'JOD', EG: 'EGP', IN: 'INR', TH: 'THB', VN: 'VND', KH: 'KHR', MY: 'MYR', SG: 'SGD',
   ID: 'IDR', PH: 'PHP', HK: 'HKD', MO: 'MOP', CN: 'CNY', KR: 'KRW', JP: 'JPY' };
 const mpTripCurrency = c => (MP_TRIP_EURO.includes(c) ? 'EUR' : MP_TRIP_CURRENCY[c] || null);
+// a trip's: the north of Cyprus pays in lira, though its trips are CY (by the title, as on the globe)
+const mpTripMoney = t => (/northern cyprus/i.test(t.title || '') ? 'TRY' : mpTripCurrency(t.country));
 
 // Each shown trip's expenses: Map id -> rows. rows: expenses ({day, category, note, ...}). A day two
 // trips share (the one left, the one arrived at) is the later trip's. A visa shared by n trips is
@@ -252,7 +254,12 @@ function mpTripsSpend(trips, rows, periods = [], moves = new Map()) {
     .map(p => ({ from: p.start_day, to: p.end_day || '9999-12-31', c: mpTripPlaceCountry(p.place) })).filter(p => p.c);
   const homeOn = day => homes.find(p => p.from <= day && p.to >= day)?.c || null;
   const out = new Map(shown.map(t => [t.id, []]));
-  const byStart = [...shown].sort((a, b) => (a.start_day < b.start_day ? -1 : a.start_day > b.start_day ? 1 : 0));
+  // a trip into the country lived in (the north of Cyprus, walked to from Nicosia): only what was paid
+  // on its days in its money (the Turkish card's lira) is its; the rest -- the shops of Nicosia, the
+  // tickets bought for the next trip -- is home's as on any day, so the rules below don't see it
+  const homeTrips = shown.filter(t => t.country && t.country === homeOn(t.start_day) && mpTripMoney(t) !== mpTripCurrency(t.country));
+  const homeTripOf = r => homeTrips.find(t => t.start_day <= r.day && t.end_day >= r.day && r.currency === mpTripMoney(t));
+  const byStart = shown.filter(t => !homeTrips.includes(t)).sort((a, b) => (a.start_day < b.start_day ? -1 : a.start_day > b.start_day ? 1 : 0));
   const tripOf = r => {
     // paid in a country (its place's, else the code in its description): that country's trip of
     // the day's, of the next day's, or -- tickets, hotels -- of the ones up to MP_TRIP_AHEAD_DAYS on
@@ -318,7 +325,7 @@ function mpTripsSpend(trips, rows, periods = [], moves = new Map()) {
       continue;
     }
     if (MP_TRIP_HOME_CATS.includes(r.category) || zone.has(r) || out.visasLeft.includes(r)) continue;
-    const t = tripOf(r);
+    const t = homeTripOf(r) || tripOf(r);
     if (Array.isArray(t)) {
       for (const x of t) out.get(x.id).push({ ...r, amount: Number(r.amount) / 2, usd: (Number(r.usd) || 0) / 2, share: 2, shareOf: 'the way there and back' });
     } else if (t) out.get(t.id).push(r);
@@ -326,7 +333,7 @@ function mpTripsSpend(trips, rows, periods = [], moves = new Map()) {
   // a day between two trips (left Paris, came to London): an expense paid in the next door trip's
   // currency, not this one's, is that trip's (the Bolt in euros on the day of the train to London) --
   // when its account paid in this trip's currency on it (a card charging in its own currency doesn't tell)
-  const local = new Map(shown.map(t => [t.id, mpTripCurrency(t.country)]));
+  const local = new Map(shown.map(t => [t.id, mpTripMoney(t)]));
   for (const t of shown) {
     const rs = out.get(t.id), ccy = local.get(t.id);
     if (!ccy) continue;
@@ -505,7 +512,9 @@ function mpDrawTrips() {
     if (!years.has(y)) years.set(y, []);
     years.get(y).push(x);
   }
-  const countries = new Set(shown.flatMap(x => mpTripCountries(x.t)));
+  // countries: those of the trips and those lived in; territories (Palestine, Hong Kong, Macao, the north of Cyprus) aren't ones
+  const countries = new Set([...shown.flatMap(x => mpTripGlobeCodes(x.t)), ...mpTripsLived(mpTripsData?.periods)]
+    .filter(c => !MP_TRIP_NOT_COUNTRIES.includes(c)));
   const thisYear = years.get(new Date().toISOString().slice(0, 4)) || [];
   const detail = x => {
     const total = x.f.usd || 1;
@@ -588,6 +597,18 @@ let mpTripsGlobe = null;       // {g: the globe, div}
 const MP_TRIP_NORTH_CYPRUS = 'CY-N';
 const mpTripGlobeCodes = t => mpTripCountries(t).map(c => (c === 'CY' && /northern cyprus/i.test(t.title) ? MP_TRIP_NORTH_CYPRUS : c));
 const MP_TRIP_LIVED_DAYS = 60;  // a country lived in this long in all (life_periods) is green, as in the travel app
+// Places with a code but no country of their own: not in the count of countries
+const MP_TRIP_NOT_COUNTRIES = ['PS', 'HK', 'MO', MP_TRIP_NORTH_CYPRUS];
+// The countries lived in (life_periods, MP_TRIP_LIVED_DAYS in all or more): Set of codes
+function mpTripsLived(periods) {
+  const days = new Map();
+  const today = new Date().toISOString().slice(0, 10);
+  for (const p of periods || []) {
+    const c = mpTripPlaceCountry(p.place);
+    if (c) days.set(c, (days.get(c) || 0) + mpTripNum(p.end_day || today) - mpTripNum(p.start_day) + 1);
+  }
+  return new Set([...days].filter(([, n]) => n >= MP_TRIP_LIVED_DAYS).map(([c]) => c));
+}
 let mpTripsGlobeLoad = null;   // the script and the borders: [features]
 function mpTripsGlobeData() {
   const script = () => new Promise((ok, no) => {
@@ -642,13 +663,7 @@ async function mpDrawTripsMap(shown) {
     }
   }
   const open = shown.find(x => x.t.id === mpTripsOpen)?.t;
-  const livedDays = new Map();
-  const today = new Date().toISOString().slice(0, 10);
-  for (const p of mpTripsData?.periods || []) {
-    const c = mpTripPlaceCountry(p.place);
-    if (c) livedDays.set(c, (livedDays.get(c) || 0) + mpTripNum(p.end_day || today) - mpTripNum(p.start_day) + 1);
-  }
-  const lived = new Set([...livedDays].filter(([, n]) => n >= MP_TRIP_LIVED_DAYS).map(([c]) => c));
+  const lived = mpTripsLived(mpTripsData?.periods);
   const lit = new Set(open ? mpTripGlobeCodes(open) : [...by.keys(), ...lived]);
   const colour = c => (open ? '#ffffff' : lived.has(c) ? '#9ad7a4' : '#c9d3ff');
   if (mpTripsGlobe?.div !== div) {

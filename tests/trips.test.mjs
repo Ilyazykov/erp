@@ -147,6 +147,17 @@ check("paid at home (the life period's country) on a trip's last day: no trip's"
     [{ start_day: '2018-06-01', end_day: '2020-09-30', place: 'Moscow' }]);
   assert.deepEqual(plain(spend.get(1)).map(r => r.category), ['Gifts']);
 });
+check('a walk into the north of Cyprus, living in the south: only the lira paid on its day is the trip\'s', () => {
+  const north = { id: 1, title: 'Northern Cyprus', country: 'CY', start_day: '2025-06-23', end_day: '2025-06-23' };
+  const gb = { id: 2, title: 'United Kingdom', country: 'GB', start_day: '2025-07-20', end_day: '2025-07-25' };
+  const R = (day, description, category, currency, account) => ({ day, description, category, usd: 10, amount: 10, currency, account });
+  const spend = mpTripsSpend([north, gb], [R('2025-06-23', 'POS ALISVERIS TUFFS BEACH BAR', 'Restaurants & cafés', 'TRY', 'Ziraat Bank'),
+    R('2025-06-23', 'KATHODON CYP NICOSIA', 'Restaurants & cafés', 'EUR', 'Raiffeisen'),
+    R('2025-06-23', 'Lost on the exchange: EUR100 -> 4433.90 TRY', 'Fees', 'EUR', 'Ziraat Bank'),
+    R('2025-06-10', 'WIZZ AIR CYP LARNACA', 'Flights', 'EUR', 'Raiffeisen')],
+    [{ start_day: '2025-06-16', end_day: null, place: 'Cyprus' }]);
+  assert.deepEqual(plain(spend.get(1)).map(r => r.description), ['POS ALISVERIS TUFFS BEACH BAR']);
+});
 check('an expense put in a trip by hand goes there, whatever the rules say', () => {
   const a = { id: 1, country: 'GB', start_day: '2018-12-26', end_day: '2018-12-26' }, b = { id: 2, country: 'GB', start_day: '2019-01-07', end_day: '2019-01-07' };
   const R = (external_id, description) => ({ day: '2019-01-07', description, category: 'Gifts', usd: 10, amount: 10, currency: 'EUR', external_source: 't', external_id });
