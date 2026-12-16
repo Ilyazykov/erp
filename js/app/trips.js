@@ -1394,12 +1394,14 @@ async function mpDrawTripsMap(shown, byCity = false) {
     const times = d => `${d.n} time${d.n === 1 ? '' : 's'} · ${d.data ? mpTripUsd(d.usd) : 'no data'}`;
     // the routes of a year or a trip: a city they don't touch (no stay then, no way from or to it) faint
     const ends = routes?.touches ? [...routes.flights, ...routes.ground].flatMap(x => [x.from, x.to]) : [];
-    // a city lived in: green as touched only if lived in then (Moscow in 2016: not yet)
-    const touched = d => !routes?.touches || (d.home && routes.span ? mpTripLivedIn(mpTripsData.periods, d.name, ...routes.span) : [d, ...(d.near || [])].some(e => (e.stays || []).some(routes.touches))
-      || ends.some(e => mpTripKm(e, d) < 30));
+    // a city lived in green only if lived in then (Moscow in 2016: not yet), else as any other city:
+    // bright if been in then (through Moscow by train), faint if not
+    const livedThen = d => d.home && (!routes?.span || mpTripLivedIn(mpTripsData.periods, d.name, ...routes.span));
+    const touched = d => !routes?.touches || livedThen(d) || [d, ...(d.near || [])].some(e => (e.stays || []).some(routes.touches))
+      || ends.some(e => mpTripKm(e, d) < 30);
     g.ringsData([]).pointsData(pts)
       .pointColor(d => {
-        const c = d.home ? '#22c55e' : open ? (d === openDot ? '#ffffff' : '#5b6bd8') : '#c9d3ff';
+        const c = livedThen(d) ? '#22c55e' : open ? (d === openDot ? '#ffffff' : '#5b6bd8') : '#c9d3ff';
         return touched(d) ? c : `rgba(${[1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)).join(',')},0.18)`;
       })
       .pointAltitude(d => (d.home ? 0.014 : 0.01)).pointRadius(d => (d.home ? 0.24 : d === openDot ? 0.25 : 0.18))
