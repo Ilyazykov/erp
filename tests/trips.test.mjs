@@ -175,8 +175,8 @@ check('a ticket is the trip its flight lands in, else the one it takes off from 
     ['r|both', [{ day: '2026-10-05', trip_id: null, from: 'GR', to: 'FR' }, { day: '2026-10-18', trip_id: null, from: 'GB', to: 'CY' }]],
     // a flight in the country lived in, no trip's: not Greece's by the tickets-ahead rule either
     ['r|domestic', [{ day: '2026-09-20', trip_id: null, from: 'CY', to: 'CY' }]],
-    // a train, no countries: the trip it's on the day of
-    ['r|train', [{ day: '2026-10-09', trip_id: null, from: null, to: null }]]]);
+    // a train, no countries: the trip it's on the day of, not the one starting the day after
+    ['r|train', [{ day: '2026-10-15', trip_id: null, from: null, to: null }]]]);
   const spend = mpTripsSpend([gr, fr, gb], [R('ath', 'EUR'), R('home', 'GBP'), R('eurostar', 'USD'), R('both', 'USD'), R('other', 'EUR'),
     R('domestic', 'EUR'), R('train', 'EUR')], [], new Map(), legs);
   assert.deepEqual(plain(spend.get(1)).map(r => r.external_id), ['ath', 'other']);

@@ -297,6 +297,10 @@ function mpTripsSpend(trips, rows, periods = [], moves = new Map(), legs = new M
   const legTrip = l => {
     if (l.trip_id) return byStart.find(x => x.id === l.trip_id) || null;
     const next = mpTripIso(mpTripNum(l.day) + 1), prev = mpTripIso(mpTripNum(l.day) - 1);
+    // a train's, a bus's (no countries): the trip it rides in, not the one starting the day after
+    // (Turku - Helsinki on 6 Aug is Finland's, not the next day's Tallinn's)
+    const within = byStart.filter(x => x.start_day <= l.day && x.end_day >= l.day).at(-1);
+    if (!l.from && !l.to && within) return within;
     return byStart.filter(x => l.to && x.country === l.to && x.start_day <= next && x.end_day >= l.day).at(-1)
       || byStart.filter(x => l.from && x.country === l.from && x.start_day <= l.day && x.end_day >= l.day).at(-1)
       || byStart.find(x => x.start_day >= l.day && x.start_day <= next)
