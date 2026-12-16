@@ -1717,7 +1717,9 @@ async function mpDrawTripsMap(shown, byCity = false) {
     g.globeMaterial().color.set(MP_TRIP_SEA);
     g.pointOfView({ lat: 40, lng: 40, altitude: 1.7 });
     new ResizeObserver(() => { if (div.clientWidth) g.width(div.clientWidth).height(div.clientHeight); }).observe(div);
-    mpTripsGlobe = { g, div, step: null, alt: null };
+    mpTripsGlobe = { g, div, step: null, alt: null, mouse: null };
+    // where the cursor is on the globe, for a city's dot to come before the routes over it
+    div.addEventListener('pointermove', e => { const b = div.getBoundingClientRect(); mpTripsGlobe.mouse = { x: e.clientX - b.left, y: e.clientY - b.top }; });
     // the countries raised by how far the camera is: from afar a low one flickers through the globe
     // (the depth buffer can't tell them apart), close up a high one floats off it; redrawn by steps
     g.onZoom(({ altitude }) => {
@@ -1753,7 +1755,6 @@ async function mpDrawTripsMap(shown, byCity = false) {
     const bits = [lived.has(c) ? 'lived here' : '', k ? `${k.n} trip${k.n === 1 ? '' : 's'}${mpTripsPublic ? '' : ` · ${k.data ? mpTripUsd(k.usd) : 'no data'}`}` : ''].filter(Boolean);
     return `<div style="background:#161b22;padding:4px 8px;border-radius:4px;font-size:13px">${mpEscapeHtml(name)} · ${bits.join(' · ')}</div>`;
   };
-  const lakeLabel = f => `<div style="background:#161b22;padding:4px 8px;border-radius:4px;font-size:13px">${mpEscapeHtml(f.lake)}</div>`;
   const openLast = c => {
     const last = by.get(c)?.last;
     if (!last || mpTripsPublic) return;
@@ -1809,10 +1810,28 @@ async function mpDrawTripsMap(shown, byCity = false) {
       g.pointColor(p => dotColour(p));
       routes?.hover?.(d ? hl : null);
     };
+    const dotAlt = d => (d.home ? 0.014 : d.transit || (MP_TRIP_SMALL_PLACES.has(d.name) && d !== openDot) ? 0.006 : 0.01);
+    const dotRadius = d => (d.home ? (MP_TRIP_SMALL_PLACES.has(d.name) ? 0.12 : 0.24) : d === openDot ? 0.25 : d.transit ? 0.07 : MP_TRIP_SMALL_PLACES.has(d.name) ? 0.09 : 0.18);
+    // a city's dot before a flight or a way over it: the cursor on a dot's pillar (foot to top, on
+    // the screen), the arcs and the lines let through to it
+    const onDot = () => {
+      const m = mpTripsGlobe.mouse;
+      if (!m) return false;
+      if (onDot.at === m) return onDot.hit;
+      onDot.at = m;
+      onDot.hit = pts.some(d => {
+        const a = g.getScreenCoords(d.lat, d.lng, 0), b = g.getScreenCoords(d.lat, d.lng, dotAlt(d)), e = g.getScreenCoords(d.lat + dotRadius(d), d.lng, 0);
+        const r = Math.hypot(e.x - a.x, e.y - a.y) + 2, dx = b.x - a.x, dy = b.y - a.y, l = dx * dx + dy * dy;
+        const t = l ? Math.max(0, Math.min(1, ((m.x - a.x) * dx + (m.y - a.y) * dy) / l)) : 0;
+        return Math.hypot(m.x - a.x - t * dx, m.y - a.y - t * dy) <= r;
+      });
+      return onDot.hit;
+    };
+    g.pointerEventsFilter((o, x) => !(x && x.days && x.from && onDot()));
     g.ringsData([]).pointsData(pts)
       .pointColor(d => dotColour(d)).onPointHover(point)
-      .pointAltitude(d => (d.home ? 0.014 : d.transit || (MP_TRIP_SMALL_PLACES.has(d.name) && d !== openDot) ? 0.006 : 0.01))
-      .pointRadius(d => (d.home ? (MP_TRIP_SMALL_PLACES.has(d.name) ? 0.12 : 0.24) : d === openDot ? 0.25 : d.transit ? 0.07 : MP_TRIP_SMALL_PLACES.has(d.name) ? 0.09 : 0.18))
+      .pointAltitude(dotAlt)
+      .pointRadius(dotRadius)
       .pointLabel(d => `<div style="background:#161b22;padding:4px 8px;border-radius:4px;font-size:13px">${mpEscapeHtml(d.name)}${d.home ? ' · lived here' : ''}${d.transit ? ' · a change of planes' : ''}${d.n ? ` · ${times(d)}` : ''}${(d.near || []).map(x => ` · ${mpEscapeHtml(x.name)} ${times(x)}`).join('')}</div>`)
       .onPointClick(d => {
         if (!d.last || mpTripsPublic) return;
@@ -1826,7 +1845,7 @@ async function mpDrawTripsMap(shown, byCity = false) {
         const cam = g.pointOfView().altitude;
         return mpTripLakeAlt(f, cam, lit.has(f.code) ? Math.min(0.012, Math.max(0.0012, cam * 0.007)) : Math.min(0.005, Math.max(0.0007, cam * 0.003)));
       })
-      .polygonLabel(f => (f.lake ? lakeLabel(f) : '')).onPolygonClick(() => {});
+      .polygonLabel(() => '').onPolygonClick(() => {});
     if (open && open.lat != null) {
       g.pointOfView({ lat: open.lat, lng: open.lng, altitude: 0.25 }, 900);
       setTimeout(() => { if (mpTripsGlobe?.g === g) g.polygonAltitude(mpTripsGlobe.alt); }, 950);
@@ -1834,6 +1853,7 @@ async function mpDrawTripsMap(shown, byCity = false) {
     return;
   }
   // a dot for a tiny country only on the whole globe; a trip opened comes close enough to see its shape
+  g.pointerEventsFilter(() => true);
   g.pointsData(open ? [] : middles.filter(m => m.span < MP_TRIP_GLOBE_TINY))
   // ... but one too small to see even close (the Vatican): rings on the ground round it
   g.ringsData(open ? middles.filter(m => m.span < 0.1) : [])
@@ -1845,7 +1865,7 @@ async function mpDrawTripsMap(shown, byCity = false) {
       const cam = g.pointOfView().altitude;
       return mpTripLakeAlt(f, cam, lit.has(f.code) ? Math.min(0.012, Math.max(0.0012, cam * 0.007)) : Math.min(0.005, Math.max(0.0007, cam * 0.003)));
     })
-    .polygonLabel(f => (f.lake ? lakeLabel(f) : label(f.code)))
+    .polygonLabel(f => (f.lake ? '' : label(f.code)))
     .onPolygonClick(f => openLast(f.code));
   // a trip opened: its countries' middle, closer the smaller they are
   if (open && middles.length) {
