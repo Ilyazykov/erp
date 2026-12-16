@@ -230,6 +230,15 @@ const MP_TRIP_DAY_OUT_CATS = ['Travel public transport', 'Flights'];
 const MP_TRIP_VISA_UNUSED = /поездки не было|no trip/i;
 const mpTripZone = c => (MP_TRIP_SCHENGEN.includes(c) ? 'Schengen' : c || null);
 
+// A country's money, for telling the trip of a day between two (mpTripsSpend); null: not known
+const MP_TRIP_EURO = ['AT', 'BE', 'CY', 'DE', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'IE', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PT', 'SI', 'SK',
+  'ME', 'XK', 'VA', 'SM', 'MC', 'AD'];
+const MP_TRIP_CURRENCY = { GB: 'GBP', US: 'USD', CH: 'CHF', TR: 'TRY', GE: 'GEL', RS: 'RSD', RU: 'RUB', AE: 'AED', HU: 'HUF', CZ: 'CZK',
+  PL: 'PLN', SE: 'SEK', NO: 'NOK', DK: 'DKK', IL: 'ILS', AM: 'AMD', AZ: 'AZN', BA: 'BAM', AL: 'ALL', MK: 'MKD', BY: 'BYN', UA: 'UAH',
+  KZ: 'KZT', UZ: 'UZS', KG: 'KGS', TJ: 'TJS', JO: 'JOD', EG: 'EGP', IN: 'INR', TH: 'THB', VN: 'VND', KH: 'KHR', MY: 'MYR', SG: 'SGD',
+  ID: 'IDR', PH: 'PHP', HK: 'HKD', MO: 'MOP', CN: 'CNY', KR: 'KRW', JP: 'JPY' };
+const mpTripCurrency = c => (MP_TRIP_EURO.includes(c) ? 'EUR' : MP_TRIP_CURRENCY[c] || null);
+
 // Each shown trip's expenses: Map id -> rows. rows: expenses ({day, category, note, ...}). A day two
 // trips share (the one left, the one arrived at) is the later trip's. A visa shared by n trips is
 // in each as a row with 1/n of the sum (share: n); out.visasLeft: the visas no trip went on.
@@ -299,6 +308,25 @@ function mpTripsSpend(trips, rows) {
     if (Array.isArray(t)) {
       for (const x of t) out.get(x.id).push({ ...r, amount: Number(r.amount) / 2, usd: (Number(r.usd) || 0) / 2, share: 2, shareOf: 'the way there and back' });
     } else if (t) out.get(t.id).push(r);
+  }
+  // a day between two trips (left Paris, came to London): an expense paid in the next door trip's
+  // currency, not this one's, is that trip's (the Bolt in euros on the day of the train to London) --
+  // when its account paid in this trip's currency on it (a card charging in its own currency doesn't tell)
+  const local = new Map(shown.map(t => [t.id, mpTripCurrency(t.country)]));
+  for (const t of shown) {
+    const rs = out.get(t.id), ccy = local.get(t.id);
+    if (!ccy) continue;
+    const near = shown.filter(o => o !== t && local.get(o.id) && local.get(o.id) !== ccy
+      && mpTripNum(o.start_day) <= mpTripNum(t.end_day) + 1 && mpTripNum(o.end_day) >= mpTripNum(t.start_day) - 1);
+    if (!near.length) continue;
+    const ownCcy = new Set(rs.filter(r => r.currency === ccy).map(r => r.account));
+    out.set(t.id, rs.filter(r => {
+      if (r.share || r.currency === ccy || !ownCcy.has(r.account) || (r.day !== t.start_day && r.day !== t.end_day)) return true;
+      const o = near.find(x => local.get(x.id) === r.currency && mpTripNum(x.start_day) <= mpTripNum(r.day) + 1 && mpTripNum(x.end_day) >= mpTripNum(r.day) - 1);
+      if (!o) return true;
+      out.get(o.id).push(r);
+      return false;
+    }));
   }
   return out;
 }

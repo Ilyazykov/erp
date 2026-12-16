@@ -131,6 +131,15 @@ check("a day out of a longer trip: what's paid there and half the tickets are it
   assert.deepEqual(plain(mpTripsWithin(fr, [fr, lu])), []);
   assert.equal(plain(mpTripFigures(fr, spend.get(1), mpTripsWithin(fr, [fr, lu]))).days, 11);
 });
+check("a day between two trips: what's paid in the other trip's currency is that trip's, if the account pays in local money", () => {
+  const fr = { id: 1, country: 'FR', start_day: '2026-10-05', end_day: '2026-10-15' }, gb = { id: 2, country: 'GB', start_day: '2026-10-16', end_day: '2026-10-18' };
+  const R = (day, description, currency, account, usd = 10) => ({ day, description, category: 'Taxi', usd, amount: usd, currency, account });
+  const spend = mpTripsSpend([fr, gb], [R('2026-10-10', 'Uber', 'EUR', 'Revolut'), R('2026-10-12', 'Cafe', 'EUR', 'Revolut'),
+    R('2026-10-16', 'Bolt', 'EUR', 'Revolut'), R('2026-10-17', 'Pret', 'GBP', 'Revolut'), R('2026-10-17', 'Tube', 'GBP', 'Revolut'),
+    R('2026-10-16', 'Raif card', 'EUR', 'Raiffeisen'), R('2026-10-17', 'Raif pub', 'EUR', 'Raiffeisen')]);
+  assert.deepEqual(plain(spend.get(1)).map(r => r.description), ['Uber', 'Cafe', 'Bolt']);
+  assert.deepEqual(plain(spend.get(2)).map(r => r.description), ['Pret', 'Tube', 'Raif card', 'Raif pub']);
+});
 check('a visa is shared by the trips there up to the next one; its photos go with it', () => {
   const trip = (id, country, start_day, end_day) => ({ id, country, start_day, end_day });
   const trips = [trip(1, 'GB', '2025-10-18', '2025-10-25'), trip(2, 'GB', '2025-12-23', '2025-12-28'),
