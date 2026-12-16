@@ -786,11 +786,17 @@ function mpDrawTrips() {
     const here = x.rows.filter(r => yearOfRow(r) === y).reduce((s, r) => s + (Number(r.usd) || 0), 0);
     return all ? (x.f.usd * here) / all : 0;
   };
+  // ... but listed once, under the year it begins (Russia 29 Dec - 11 Jan under the first year, by
+  // the UK trip before it): one trip not cut in two by a year's line; the next year's sum still has its part
+  const listed = new Map();
   for (const x of shown) {
     for (const y of yearsOf(x.t)) {
       if (!years.has(y)) years.set(y, []);
       years.get(y).push(x);
     }
+    const y0 = yearsOf(x.t)[0];
+    if (!listed.has(y0)) listed.set(y0, []);
+    listed.get(y0).push(x);
   }
   // countries: those of the trips and those lived in, the UN's members and the Vatican only
   const countries = new Set([...tripsShown.flatMap(x => mpTripGlobeCodes(x.t)), ...mpTripsLived(mpTripsData?.periods)]
@@ -899,14 +905,14 @@ function mpDrawTrips() {
       return bar;
     };
   })();
-  const yearHtml = [...years].sort((a, b) => b[0] - a[0]).map(([y, xs]) => { const bar = journeyBar(xs); return `
-    <tr><th colspan="3" style="text-align:left;font-size:0.95rem">${y}</th><th colspan="2">${xs.every(x => noData(x.t)) ? '<span style="color:#8b949e;font-weight:normal">no data</span>' : mpTripUsd(xs.reduce((s, x) => s + partIn(x, y), 0))}</th></tr>
+  const yearHtml = [...years].sort((a, b) => b[0] - a[0]).map(([y, inYear]) => { const xs = listed.get(y) || [], bar = journeyBar(xs); return `
+    <tr><th colspan="3" style="text-align:left;font-size:0.95rem">${y}</th><th colspan="2">${inYear.every(x => noData(x.t)) ? '<span style="color:#8b949e;font-weight:normal">no data</span>' : mpTripUsd(inYear.reduce((s, x) => s + partIn(x, y), 0))}</th></tr>
     ${xs.map((x, i) => `${bar.gap.has(x) ? '<tr><td colspan="5" style="height:10px;padding:0;border:0"></td></tr>' : ''}<tr data-trip="${x.t.id}" data-year="${y}" style="cursor:pointer">
       <td${bar.get(x) ? ` style="box-shadow:inset 3px 0 ${bar.get(x)}"` : ''}>${mpTripFlags(x.t)} <b>${mpEscapeHtml(x.t.title)}</b></td>
       <td>${mpTripTransport(x.t)} ${mpTripDates(x.t)}</td><td class="muted">${x.f.days ? x.f.days + ' d' : ''}</td>
       <td>${noData(x.t) ? '<span style="color:#8b949e;font-weight:normal">no data</span>' : `<b style="${dim(x)}">${money(x, x.f.usd)}${plus(x)}</b>`}</td><td style="${dim(x)}">${x.f.days && !noData(x.t) ? `${money(x, x.f.perDay)}${plus(x)}/day` : ''}</td>
 </tr>
-      ${mpTripsOpen === x.t.id && (mpTripsOpenYear || yearsOf(x.t).at(-1)) === y ? detail(x) : ''}`).join('')}`; }).join('');
+      ${mpTripsOpen === x.t.id ? detail(x) : ''}`).join('')}`; }).join('');
   const hidden = trips.filter(t => t.hidden).length;
   const left = spend.visasLeft || [];
   const leftNote = left.length ? ` Visas with no trip: ${mpTripUsd(left.reduce((s, r) => s + (Number(r.usd) || 0), 0))} (${[...new Set(left.map(r => r.day.slice(0, 7)))].join(', ')}).` : '';
