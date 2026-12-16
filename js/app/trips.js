@@ -411,14 +411,16 @@ async function mpLoadTrips() {
   const el = document.getElementById('mp_trips_panel');
   if (!mpTripsData) el.innerHTML = '<p class="note">Loading trips…</p>';
   try {
-    // with the transport column (migration ...325); without it while that's not in
-    let hasTransport = true;
-    const cols = () => `id, title, country, start_day, end_day, note, found, edited, hidden${hasTransport ? ', transport' : ''}`;
+    // with the transport and spend_partial columns (migrations ...325, ...328); without the newest
+    // while they're not in
+    const extras = [['transport', 'spend_partial'], ['transport'], []];
+    let has = 0;
+    const cols = () => ['id, title, country, start_day, end_day, note, found, edited, hidden', ...extras[has]].join(', ');
     const keptQuery = () => sb.from('trips').select(cols()).order('start_day').order('id');
     const keptAll = () => mpFetchAll(keptQuery).catch(e => {
-      if (!hasTransport) throw e;
-      hasTransport = false;
-      return mpFetchAll(keptQuery);
+      if (has === extras.length - 1) throw e;
+      has++;
+      return keptAll();
     });
     mpTripsGlobeData().catch(() => {});  // the globe's script and borders load meanwhile
     const fromCols = c => sb.from('expenses').select(c).eq('counted', true).eq('extrapolated', false);
@@ -475,7 +477,8 @@ async function mpLoadTrips() {
     }
     for (const r of byId.values()) r.placeCountry = placeOf.get(`${r.external_source}|${r.external_id}`) || null;
     mpTripsData = { trips, spend: mpTripsSpend(trips, [...byId.values()], periods,
-      new Map(movesRows.map(m => [`${m.external_source}|${m.external_id}`, m.trip_id]))), firstDay: first.data?.[0]?.day || '', hasTransport, periods };
+      new Map(movesRows.map(m => [`${m.external_source}|${m.external_id}`, m.trip_id]))), firstDay: first.data?.[0]?.day || '',
+      hasTransport: extras[has].includes('transport'), hasPartial: extras[has].includes('spend_partial'), periods };
     mpDrawTrips();
   } catch (error) {
     el.innerHTML = `<p class="note">${mpEscapeHtml(error.message)}</p>`;
@@ -491,6 +494,8 @@ function mpDrawTrips() {
   const { trips, spend, firstDay } = mpTripsData;
   // no expense data: before the records, or none on the trip's days (Hong Kong 2024, paid in cash)
   const noData = t => !firstDay || t.end_day < firstDay || !(spend.get(t.id) || []).length;
+  // not all its cash written down: the sums are a floor
+  const plus = t => (t.spend_partial ? '<span title="Not all the cash spending is recorded: it was more">+</span>' : '');
   const shown = trips.filter(t => !t.hidden).map(t => ({ t, rows: spend.get(t.id) || [] }))
     .map(x => ({ ...x, f: mpTripFigures(x.t, x.rows, mpTripsWithin(x.t, trips)) }))
     .sort((a, b) => (a.t.start_day < b.t.start_day ? 1 : -1));
@@ -523,8 +528,9 @@ function mpDrawTrips() {
       <td>${mpExpAmount(Number(r.amount), r.currency)}</td><td>${mpTripUsd(Number(r.usd) || 0)}</td></tr>`).join('');
     return `<tr class="trip-detail"><td colspan="6" style="text-align:left;background:#0d1117">
       <div style="display:flex;gap:24px;align-items:baseline;flex-wrap:wrap;margin:6px 0 10px">
-        ${noData(x.t) ? '' : `<span>Spent <b style="font-size:1.3rem">${mpTripUsd(x.f.usd)}</b></span>`}
-        ${x.f.days ? `<span>A day <b style="font-size:1.3rem">${mpTripUsd(x.f.perDay)}</b></span>` : ''}
+        ${noData(x.t) ? '' : `<span>Spent <b style="font-size:1.3rem">${mpTripUsd(x.f.usd)}${plus(x.t)}</b></span>`}
+        ${x.f.days && !noData(x.t) ? `<span>A day <b style="font-size:1.3rem">${mpTripUsd(x.f.perDay)}${plus(x.t)}</b></span>` : ''}
+        ${x.t.spend_partial ? '<span style="color:#d29922">Not all the cash is recorded: it was more</span>' : ''}
         <span style="color:#8b949e">${[x.f.days ? `${x.f.days} day${x.f.days === 1 ? '' : 's'}` : '', x.t.note ? mpEscapeHtml(x.t.note) : ''].filter(Boolean).join(' · ')}</span>
         <span style="margin-left:auto"><button class="btn" data-trip-edit="${x.t.id}">Edit</button></span>
       </div>
@@ -539,7 +545,7 @@ function mpDrawTrips() {
     ${xs.map(x => `<tr data-trip="${x.t.id}" style="cursor:pointer">
       <td>${mpTripFlags(x.t)} <b>${mpEscapeHtml(x.t.title)}</b></td>
       <td>${mpTripTransport(x.t)} ${mpTripDates(x.t)}</td><td class="muted">${x.f.days ? x.f.days + ' d' : ''}</td>
-      <td>${noData(x.t) ? '<span class="muted">no data</span>' : `<b>${mpTripUsd(x.f.usd)}</b>`}</td><td>${x.f.days && !noData(x.t) ? mpTripUsd(x.f.perDay) + '/day' : ''}</td>
+      <td>${noData(x.t) ? '<span class="muted">no data</span>' : `<b>${mpTripUsd(x.f.usd)}${plus(x.t)}</b>`}</td><td>${x.f.days && !noData(x.t) ? `${mpTripUsd(x.f.perDay)}${plus(x.t)}/day` : ''}</td>
       <td class="muted">${x.f.local ? mpExpAmount(x.f.local.amount, x.f.local.ccy) : ''}</td></tr>
       ${mpTripsOpen === x.t.id ? detail(x) : ''}`).join('')}`).join('');
   const hidden = trips.filter(t => t.hidden).length;
@@ -702,6 +708,7 @@ function mpEditTrip(t) {
     <label>Note <input name="note" value="${v('note')}" style="${MP_FIELD}"></label>
     ${mpTripsData?.hasTransport ? `<div style="display:flex;gap:12px;flex-wrap:wrap">${MP_TRIP_TRANSPORT.map(([k, icon, name]) =>
       `<label><input type="checkbox" name="transport" value="${k}"${(t?.transport || []).includes(k) ? ' checked' : ''}> ${icon} ${name}</label>`).join('')}</div>` : ''}
+    ${mpTripsData?.hasPartial ? `<label><input type="checkbox" name="partial"${t?.spend_partial ? ' checked' : ''}> Not all the cash is recorded</label>` : ''}
     ${t ? '<button type="button" data-act="hide">Hide this trip</button>' : ''}`);
   const done = () => { form.closest('dialog').close(); mpRenderTrips(); };
   form.querySelector('[data-act=hide]')?.addEventListener('click', async () => {
@@ -715,6 +722,7 @@ function mpEditTrip(t) {
     const f = form.elements;
     const row = { title: f.title.value.trim(), country: f.country.value.trim().toUpperCase() || null,
       start_day: f.from.value, end_day: f.to.value, note: f.note.value.trim() || null, edited: true };
+    if (mpTripsData?.hasPartial) row.spend_partial = f.partial.checked;
     if (mpTripsData?.hasTransport) row.transport = [...form.querySelectorAll('input[name=transport]:checked')].map(i => i.value);
     if (row.end_day < row.start_day) { alert('The trip ends before it starts'); return; }
     const btn = form.querySelector('[data-act=save]');
