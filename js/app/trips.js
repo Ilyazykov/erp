@@ -428,7 +428,8 @@ function mpDrawTrips() {
   }
   const el = document.getElementById('mp_trips_list');
   const { trips, spend, firstDay } = mpTripsData;
-  const noData = t => !firstDay || t.end_day < firstDay;
+  // no expense data: before the records, or none on the trip's days (Hong Kong 2024, paid in cash)
+  const noData = t => !firstDay || t.end_day < firstDay || !(spend.get(t.id) || []).length;
   const shown = trips.filter(t => !t.hidden).map(t => ({ t, rows: spend.get(t.id) || [] }))
     .map(x => ({ ...x, f: mpTripFigures(x.t, x.rows, mpTripsWithin(x.t, trips)) }))
     .sort((a, b) => (a.t.start_day < b.t.start_day ? 1 : -1));
@@ -459,7 +460,7 @@ function mpDrawTrips() {
         <span style="color:#8b949e">${[x.f.days ? `${x.f.days} day${x.f.days === 1 ? '' : 's'}` : '', x.t.note ? mpEscapeHtml(x.t.note) : ''].filter(Boolean).join(' · ')}</span>
         <span style="margin-left:auto"><button class="btn" data-trip-edit="${x.t.id}">Edit</button></span>
       </div>
-      <table class="data-table">${cats || `<tr><td>${noData(x.t) ? `No expense data: the records start ${firstDay}` : 'No expenses on these days'}</td></tr>`}</table>
+      <table class="data-table">${cats || `<tr><td>${x.t.end_day < firstDay ? `No expense data: the records start ${firstDay}` : 'No expense data for these days'}</td></tr>`}</table>
       ${rows ? `<details style="margin-top:8px"><summary>${x.rows.length} expense${x.rows.length === 1 ? '' : 's'}</summary>
         <table class="data-table"><thead><tr><th>Date</th><th style="text-align:left">Description</th><th style="text-align:left">Category</th><th>Amount</th><th>USD</th></tr></thead>
         <tbody>${rows}</tbody></table></details>` : ''}
