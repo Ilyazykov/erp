@@ -221,6 +221,8 @@ const MP_TRIP_VISA_ZONES = [[/UK Visas|Великобритан/i, 'GB'], [/US V
   [/France|Франци|Hungar|Венгри|German|Германи|Schengen|Шенген/i, 'Schengen']];
 const MP_TRIP_VISA_CENTRES = /VF SERVI[CS]ES|VFS Global|TLS ?[CK]ONTA[CK]T/i;
 const MP_TRIP_VISA_NEAR = 14;
+// a visa paid for a trip that didn't happen, by its expense note: in no trip
+const MP_TRIP_VISA_UNUSED = /поездки не было|no trip/i;
 const mpTripZone = c => (MP_TRIP_SCHENGEN.includes(c) ? 'Schengen' : c || null);
 
 // Each shown trip's expenses: Map id -> rows. rows: expenses ({day, category, note, ...}). A day two
@@ -259,7 +261,7 @@ function mpTripsSpend(trips, rows) {
     if (last && mpTripNum(r.day) - mpTripNum(last.rows.at(-1).day) <= MP_TRIP_AHEAD_DAYS) last.rows.push(r);
     else apps.push({ zone: zone.get(r), rows: [r] });
   }
-  out.visasLeft = [];
+  out.visasLeft = visas.filter(r => MP_TRIP_VISA_UNUSED.test(r.note || ''));
   for (const a of apps) {
     const from = a.rows[0].day;
     const next = apps.find(b => b.zone === a.zone && b.rows[0].day > from);
@@ -272,7 +274,7 @@ function mpTripsSpend(trips, rows) {
     }
   }
   for (const r of rows) {
-    if (MP_TRIP_HOME_CATS.includes(r.category) || zone.has(r)) continue;
+    if (MP_TRIP_HOME_CATS.includes(r.category) || zone.has(r) || out.visasLeft.includes(r)) continue;
     const t = tripOf(r);
     if (t) out.get(t.id).push(r);
   }
@@ -445,7 +447,7 @@ function mpDrawTrips() {
       ${mpTripsOpen === x.t.id ? detail(x) : ''}`).join('')}`).join('');
   const hidden = trips.filter(t => t.hidden).length;
   const left = spend.visasLeft || [];
-  const leftNote = left.length ? ` Visas with no trip there after them: ${mpTripUsd(left.reduce((s, r) => s + (Number(r.usd) || 0), 0))} (${[...new Set(left.map(r => r.day.slice(0, 7)))].join(', ')}).` : '';
+  const leftNote = left.length ? ` Visas with no trip: ${mpTripUsd(left.reduce((s, r) => s + (Number(r.usd) || 0), 0))} (${[...new Set(left.map(r => r.day.slice(0, 7)))].join(', ')}).` : '';
   el.innerHTML = `
     <div style="display:flex;gap:28px;align-items:baseline;flex-wrap:wrap">
       <span><b style="font-size:1.4rem">${shown.length}</b> trips</span>

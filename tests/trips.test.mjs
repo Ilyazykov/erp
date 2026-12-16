@@ -122,11 +122,12 @@ check('a visa is shared by the trips there up to the next one; its photos go wit
   const spend = mpTripsSpend(trips, [V(1, '2025-09-01', 'UK Visas and Immigration', 180), V(2, '2025-09-01', 'VFS Global', 108),
     V(3, '2026-04-20', 'UK Visas and Immigration', 712), V(4, '2025-12-04', 'Fotopixbox', 17, 'Фото на визу'),
     V(5, '2025-12-05', 'Embassy Of France', 105), V(6, '2026-03-18', 'Sent money', 199, 'Помощнику по визе в Венгрию'),
-    V(7, '2026-09-08', 'Embassy Of France', 105), V(8, '2024-03-02', 'Visa on arrival in cash: Cambodia', 30)]);
+    V(7, '2026-09-08', 'Embassy Of France', 105), V(8, '2024-03-02', 'Visa on arrival in cash: Cambodia', 30),
+    V(9, '2026-02-16', 'Misrad Hapnim', 8, 'Заплатил, но поездки не было')]);
   const usd = id => Math.round(spend.get(id).reduce((s, r) => s + r.usd, 0));
   assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8].map(usd), [96, 96, 96, 199, 105, 0, 712, 30]);
   assert.equal(spend.get(1)[0].share, 3);
-  assert.deepEqual(plain(spend.visasLeft).map(r => r.id), [4, 5]);
+  assert.deepEqual(plain(spend.visasLeft).map(r => r.id), [9, 4, 5]);
 });
 check('dates and flags', () => {
   assert.equal(mpTripDates({ start_day: '2026-10-05', end_day: '2026-10-16' }), '5 – 16 Oct');
