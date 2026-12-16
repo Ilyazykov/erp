@@ -1062,10 +1062,12 @@ function mpTripFlightPoints(a, via, b) {
 }
 // a way on the ground: the great circle's points, half a degree apart
 // a train between these two runs through the third (Nizhny - Saint Petersburg through Moscow, the
-// through train too; Minsk - Saint Petersburg through Vitebsk, not Lithuania): its line drawn so
+// through train too; Minsk - Saint Petersburg through Vitebsk, not Lithuania; Nizhny - Yekaterinburg
+// over the Volga at Bor, through Kirov and Perm, not Kazan): its line drawn so
 const MP_TRIP_RAIL_VIA = [
   [{ lat: 56.2965, lng: 43.9361 }, { lat: 59.9343, lng: 30.3351 }, { lat: 55.7558, lng: 37.6173 }],
   [{ lat: 53.9045, lng: 27.5615 }, { lat: 59.9343, lng: 30.3351 }, { lat: 55.1904, lng: 30.2049 }],
+  [{ lat: 56.2965, lng: 43.9361 }, { lat: 56.8389, lng: 60.6057 }, [{ lat: 58.5837, lng: 49.6412 }, { lat: 58.0083, lng: 56.1866 }]],
 ];
 // ... and a bus or a car between these two through these, the router's own way the wrong one: Novi
 // Sad - Banja Luka through Bijeljina and Derventa, not Croatia's motorway (2024; the towns a guess);
@@ -1113,7 +1115,9 @@ function mpTripVia(x) {
     return [];
   }
   const v = MP_TRIP_RAIL_VIA.find(([p, q]) => (near(x.from, p) && near(x.to, q)) || (near(x.from, q) && near(x.to, p)));
-  return v ? [v[2]] : [];
+  if (!v) return [];
+  const vs = [].concat(v[2]);
+  return near(x.from, v[0]) ? vs : vs.reverse();
 }
 
 // The ways along the roads and the rails (ground_routes): a router asked once for each, the page

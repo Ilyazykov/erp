@@ -421,6 +421,10 @@ check('a train Nizhny - Saint Petersburg drawn through Moscow, either way; a bus
   assert.equal(mpTripVia({ mode: 'bus', from: jer, to: { lat: 31.7054, lng: 35.2024 } }).length, 0);
   assert.equal(mpTripVia({ mode: 'train', from: nn, to: { lat: 55.76, lng: 37.62 } }).length, 0);
   assert.equal(mpTripVia({ mode: 'train', from: { lat: 53.90, lng: 27.56 }, to: sp })[0].lng, 30.2049);
+  // Nizhny - Yekaterinburg through Kirov and Perm, either way its own order
+  const ekb = { lat: 56.8389, lng: 60.6057 };
+  assert.deepEqual(plain(mpTripVia({ mode: 'train', from: nn, to: ekb })).map(p => p.lng), [49.6412, 56.1866]);
+  assert.deepEqual(plain(mpTripVia({ mode: 'train', from: ekb, to: nn })).map(p => p.lng), [56.1866, 49.6412]);
   assert.deepEqual(plain(mpTripVia({ mode: 'bus', from: sp, to: hel })).map(p => p.lng), [28.7299, 27.1979]);
   assert.deepEqual(plain(mpTripVia({ mode: 'bus', from: hel, to: sp })).map(p => p.lng), [27.1979, 28.7299]);
   const msk = { lat: 55.76, lng: 37.62 };
