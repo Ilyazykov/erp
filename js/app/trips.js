@@ -779,11 +779,25 @@ function mpTripRoutes(trips, cities, flights, periods, tickets = []) {
   };
   // a day out: a one-day city inside a longer one's days, not on its first (Pisa on Florence's last
   // day, the Vatican from Rome); one on its first is on the way in (Strasbourg, then Paris)
+  // ... but one on its last day reached and left by two ways is on the way out (Saint Petersburg, the
+  // bus from Helsinki, the train home), a day out coming back as it went
+  const twoWays = c => { const g = (c.transport || []).filter(m => m !== 'plane' && m !== 'walk'); return g.length > 1 && g[0] !== g.at(-1); };
   const holder = c => (c.start_day !== c.end_day ? null : stops.filter(o => o !== c && o.start_day !== o.end_day
-    && n(o.start_day) < n(c.start_day) && n(o.end_day) >= n(c.end_day)).sort((a, b) => len(a) - len(b))[0] || null);
+    && n(o.start_day) < n(c.start_day) && n(o.end_day) >= n(c.end_day) && !(o.end_day === c.end_day && twoWays(c)))
+    .sort((a, b) => len(a) - len(b))[0] || null);
   const side = [], main = [];
   for (const c of stops) { const h = holder(c); if (h) side.push([c, h]); else main.push(c); }
   main.sort((a, b) => (a.start_day !== b.start_day ? (a.start_day < b.start_day ? -1 : 1) : a.end_day !== b.end_day ? (a.end_day < b.end_day ? -1 : 1) : a.id - b.id));
+  // a trip's last city a day out from the one before it, the same day and near (Innopolis from Kazan,
+  // Platres from Limassol): there and back, home from that one
+  for (let i = main.length - 1; i > 0; i--) {
+    const b = main[i], a = main[i - 1], next = main[i + 1];
+    if (b.start_day === b.end_day && a.trip_id === b.trip_id && a.end_day === b.start_day && (!next || next.trip_id !== b.trip_id)
+      && mpTripKm(a, b) < 60 && !twoWays(b)) {
+      side.push([b, a]);
+      main.splice(i, 1);
+    }
+  }
   const homeOf = c => c.country && c.country === mpTripHomeOn(periods, c.start_day);
   // a city's ways in and out: its own when put in (only the plane: none on the ground -- Shanghai, flown
   // in and out), else its trip's
@@ -1425,10 +1439,21 @@ function mpTripsDrawRoutes(g, open) {
   const fmt = d => mpTripDates({ start_day: d, end_day: d });
   const tip = (what, x) => `<div style="background:#161b22;padding:4px 8px;border-radius:4px;font-size:13px">${what} ${mpEscapeHtml(x.from.name)} - ${mpEscapeHtml(x.to.name)} · ${fmt(x.day)} ${x.day.slice(0, 4)}</div>`;
   const icon = m => MP_TRIP_TRANSPORT.find(x => x[0] === m)?.[1] || '';
-  g.arcsData(r.flights)
+  // the flights between two airports, there and back, one arc (two on one place flicker through each
+  // other in stripes), the dates in its label; a thin line, as the ways on the ground, whatever the
+  // camera (a stroke in degrees grows fat up close)
+  const pairs = new Map();
+  for (const f of r.flights) {
+    const k = [f.from.code, f.to.code].sort().join('|');
+    if (!pairs.has(k)) pairs.set(k, { ...f, days: [] });
+    pairs.get(k).days.push(f.day);
+  }
+  const dates = ds => ds.map(d => `${fmt(d)} ${d.slice(0, 4)}`).join(', ');
+  g.arcsData([...pairs.values()])
     .arcStartLat(f => f.from.lat).arcStartLng(f => f.from.lng).arcEndLat(f => f.to.lat).arcEndLng(f => f.to.lng)
-    .arcColor(() => ['rgba(255,255,255,0.75)', 'rgba(255,255,255,0.75)']).arcStroke(0.25).arcAltitudeAutoScale(0.35)
-    .arcLabel(f => tip(`${icon('plane')} ${f.from.code} - ${f.to.code}:`, f)).arcsTransitionDuration(0);
+    .arcColor(() => ['rgba(255,255,255,0.8)', 'rgba(255,255,255,0.8)']).arcStroke(null).arcAltitudeAutoScale(0.35)
+    .arcLabel(f => `<div style="background:#161b22;padding:4px 8px;border-radius:4px;font-size:13px">${icon('plane')} ${mpEscapeHtml(f.from.name)} - ${mpEscapeHtml(f.to.name)} · ${dates(f.days)}</div>`)
+    .arcsTransitionDuration(0);
   mpTripsGlobe.pathAlt = () => Math.min(0.013, Math.max(0.0016, g.pointOfView().altitude * 0.0075));
   const look = x => MP_TRIP_ROUTE_LOOK[x.mode] || MP_TRIP_ROUTE_ANY;
   g.pathsData(r.ground.map(x => ({ ...x, pts: mpTripGroundPoints(x.from, x.to), km: Math.max(1, mpTripKm(x.from, x.to)) })))

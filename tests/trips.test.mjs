@@ -279,6 +279,19 @@ check('routes: the cities inside a longer one in turn, then back to it; a one-da
       k(154, 6, 'Shanghai', 31.23, 121.47, '2024-03-30', '2024-03-30', ['plane'])],
     [{ day: '2024-03-30', from: { name: 'HKG', lat: 22.31, lng: 113.92 }, to: { name: 'PVG', lat: 31.14, lng: 121.81 } }], []);
   assert.deepEqual(plain(r4.ground).map(x => `${x.mode} ${x.from.name} - ${x.to.name}`), ['train Hong Kong - Shenzhen']);
+  // the last city a day out from the one before (Innopolis from Kazan): there and back, home from Kazan
+  const z = (id, city, lat, lng, transport) => ({ id, trip_id: 7, city, country: 'RU', lat, lng, start_day: '2015-07-04', end_day: '2015-07-04', transport });
+  const r5 = mpTripRoutes([t(7, 'RU', '2015-07-04', '2015-07-04', ['train'])], [z(190, 'Kazan', 55.79, 49.12, ['train']), z(201, 'Innopolis', 55.75, 48.74, ['car'])], [], []);
+  assert.deepEqual(plain(r5.ground).map(x => `${x.mode} ${x.from.name} - ${x.to.name}`),
+    ['train Nizhny Novgorod - Kazan', 'train Kazan - Nizhny Novgorod', 'car Kazan - Innopolis', 'car Innopolis - Kazan']);
+  // on the way in and out through other cities: Moscow, Saint Petersburg, the bus to Helsinki; the bus
+  // back to Saint Petersburg on the last day, the train home
+  const w = (id, city, lat, lng, start_day, end_day, transport) => ({ id, trip_id: 8, city, country: 'FI', lat, lng, start_day, end_day, transport });
+  const r6 = mpTripRoutes([t(8, 'FI', '2015-08-03', '2015-08-08', ['plane'])], [w(26, 'Helsinki', 60.17, 24.94, '2015-08-03', '2015-08-08', ['bus', 'plane']),
+    w(256, 'Moscow', 55.76, 37.62, '2015-08-03', '2015-08-03', ['train']), w(257, 'Saint Petersburg', 59.93, 30.34, '2015-08-03', '2015-08-03', ['train', 'bus']),
+    w(258, 'Saint Petersburg', 59.93, 30.34, '2015-08-08', '2015-08-08', ['bus', 'train'])], [], []);
+  assert.deepEqual(plain(r6.ground).map(x => `${x.mode} ${x.from.name} - ${x.to.name}`),
+    ['train Nizhny Novgorod - Moscow', 'train Moscow - Saint Petersburg', 'bus Saint Petersburg - Helsinki', 'bus Helsinki - Saint Petersburg', 'train Saint Petersburg - Nizhny Novgorod']);
 });
 check('dates and flags', () => {
   assert.equal(mpTripDates({ start_day: '2026-10-05', end_day: '2026-10-16' }), '5 – 16 Oct');
