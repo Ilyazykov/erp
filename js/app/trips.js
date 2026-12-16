@@ -291,14 +291,24 @@ function mpTripsSpend(trips, rows, periods = [], moves = new Map(), legs = new M
     return t;
   };
   // a leg's trip: set by hand on the leg, else the trip there that it lands in (on its day or the next:
-  // a night flight), else the trip it takes off from
+  // a night flight), else the trip it takes off from; a leg with no country (a train) or out of
+  // both: the trip that starts on its day or the next, else the one ended on it or the day before
+  // (the way home through Yerevan), else the one it's in
   const legTrip = l => {
     if (l.trip_id) return byStart.find(x => x.id === l.trip_id) || null;
-    const next = mpTripIso(mpTripNum(l.day) + 1);
+    const next = mpTripIso(mpTripNum(l.day) + 1), prev = mpTripIso(mpTripNum(l.day) - 1);
     return byStart.filter(x => l.to && x.country === l.to && x.start_day <= next && x.end_day >= l.day).at(-1)
-      || byStart.filter(x => l.from && x.country === l.from && x.start_day <= l.day && x.end_day >= l.day).at(-1) || null;
+      || byStart.filter(x => l.from && x.country === l.from && x.start_day <= l.day && x.end_day >= l.day).at(-1)
+      || byStart.find(x => x.start_day >= l.day && x.start_day <= next)
+      || byStart.filter(x => x.end_day >= prev && x.end_day <= l.day).at(-1)
+      || byStart.filter(x => x.start_day <= l.day && x.end_day >= l.day).at(-1) || null;
   };
-  const ticketTrips = r => [...new Set((legs.get(`${r.external_source}|${r.external_id}`) || []).map(legTrip).filter(Boolean))];
+  // the trips of a payment's legs; null: not a ticket's. [] -- tickets for no trip (Nizhny - Moscow
+  // when living there): no trip's, not the next one's by the tickets-ahead rule
+  const ticketTrips = r => {
+    const ls = legs.get(`${r.external_source}|${r.external_id}`);
+    return ls ? [...new Set(ls.map(legTrip).filter(Boolean))] : null;
+  };
   // the visas' zones: by the words, then by a worded visa near it, then a centre's by its trip
   const visas = rows.filter(r => r.category === 'Visas' && !moved(r)).sort((a, b) => (a.day < b.day ? -1 : 1));
   const zone = new Map();
@@ -341,7 +351,7 @@ function mpTripsSpend(trips, rows, periods = [], moves = new Map(), legs = new M
     }
     if (MP_TRIP_HOME_CATS.includes(r.category) || zone.has(r) || out.visasLeft.includes(r)) continue;
     const tt = ticketTrips(r);
-    if (tt.length) {
+    if (tt) {
       for (const x of tt) out.get(x.id).push(tt.length > 1 ? { ...r, amount: Number(r.amount) / tt.length, usd: (Number(r.usd) || 0) / tt.length, share: tt.length, shareOf: 'the tickets of one payment' } : { ...r, ticket: true });
       continue;
     }
