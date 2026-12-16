@@ -245,6 +245,25 @@ check("routes: a flight where there was one, the city's way else; a day out ther
   assert.deepEqual(plain(r2.ground).map(x => `${x.mode} ${x.from.name} - ${x.to.name} ${x.trip}`),
     ['bus Nicosia - Limassol 4', 'train Rome - Florence 1', 'bus Limassol - Nicosia 4']);
 });
+check('routes: the cities inside a longer one in turn, then back to it; a one-day city a day out', () => {
+  const t = (id, country, start_day, end_day, transport) => ({ id, country, start_day, end_day, transport, hidden: false });
+  const c = (id, city, lat, lng, start_day, end_day) => ({ id, trip_id: 1, city, country: 'IT', lat, lng, start_day, end_day, transport: ['train'] });
+  const cities = [c(1, 'Rome', 41.9, 12.5, '2019-09-28', '2019-10-05'), c(2, 'Florence', 43.77, 11.25, '2019-10-01', '2019-10-02'),
+    c(3, 'Pisa', 43.72, 10.4, '2019-10-02', '2019-10-02'), c(4, 'Venice', 45.44, 12.33, '2019-10-03', '2019-10-04'),
+    c(5, 'Vatican City', 41.903, 12.453, '2019-09-29', '2019-09-29')];
+  const flights = [{ day: '2019-09-28', from: { name: 'Moscow', lat: 55.97, lng: 37.41 }, to: { name: 'Rome', lat: 41.8, lng: 12.25 } },
+    { day: '2019-10-05', from: { name: 'Rome', lat: 41.8, lng: 12.25 }, to: { name: 'Moscow', lat: 55.97, lng: 37.41 } }];
+  const r = mpTripRoutes([t(1, 'IT', '2019-09-28', '2019-10-05', ['plane', 'train'])], cities, flights, [{ start_day: '2019-01-01', end_day: '2019-12-31', place: 'Moscow' }]);
+  assert.deepEqual(plain(r.ground).map(x => `${x.from.name} - ${x.to.name}`),
+    ['Rome - Florence', 'Florence - Venice', 'Venice - Rome', 'Florence - Pisa', 'Pisa - Florence', 'Rome - Vatican City', 'Vatican City - Rome']);
+  // two out on one day: one after the other (Paris - Omaha Beach - Mont-Saint-Michel - Paris); no home
+  // while moving (Russia left, "Travelling"): no way back drawn
+  const f = (id, city, lat, lng, start_day, end_day) => ({ id, trip_id: 2, city, country: 'FR', lat, lng, start_day, end_day, transport: ['bus'] });
+  const r2 = mpTripRoutes([t(2, 'FR', '2026-10-05', '2026-10-15', ['train'])], [f(20, 'Paris', 48.86, 2.35, '2026-10-05', '2026-10-15'),
+    f(23, 'Omaha Beach', 49.37, -0.87, '2026-10-15', '2026-10-15'), f(255, 'Mont-Saint-Michel', 48.64, -1.51, '2026-10-15', '2026-10-15')], [],
+    [{ start_day: '2026-01-01', end_day: '2026-09-30', place: 'Cyprus' }, { start_day: '2026-10-01', end_day: '2026-10-30', place: 'Travelling' }]);
+  assert.deepEqual(plain(r2.ground).map(x => `${x.from.name} - ${x.to.name}`), ['Paris - Omaha Beach', 'Omaha Beach - Mont-Saint-Michel', 'Mont-Saint-Michel - Paris']);
+});
 check('dates and flags', () => {
   assert.equal(mpTripDates({ start_day: '2026-10-05', end_day: '2026-10-16' }), '5 – 16 Oct');
   assert.equal(mpTripDates({ start_day: '2025-12-29', end_day: '2026-01-10' }), '29 Dec – 10 Jan');
