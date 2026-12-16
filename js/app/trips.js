@@ -354,6 +354,7 @@ const mpTripUsd = n => `$${Math.round(n).toLocaleString('en-US')}`;
 const MP_TRIP_TRANSPORT = [['plane', '✈️', 'Plane'], ['train', '🚆', 'Train'], ['bus', '🚌', 'Bus'], ['ship', '⛴️', 'Ferry'], ['boat', '⛵', 'Boat'], ['walk', '🚶', 'On foot']];
 const mpTripTransport = t => MP_TRIP_TRANSPORT.filter(([k]) => (t.transport || []).includes(k))
   .map(([, icon, name]) => `<span title="${name}">${icon}</span>`).join('');
+const MP_TRIP_SIGNALS_BEFORE = 180;
 const MP_TRIP_EXPENSE_COLS = 'id, day, description, category, amount, currency, usd, account, note, external_source, external_id';
 let mpTripsOpen = null;     // the trip opened onto its expenses
 let mpTripsLoading = null;  // the load running: a second call waits for it
@@ -376,16 +377,27 @@ async function mpLoadTrips() {
       hasTransport = false;
       return mpFetchAll(keptQuery);
     });
-    const [signals, periods, kept, first] = await Promise.all([
-      // with the codes column (migration ...324); without it while that's not in
-      mpFetchAll(() => sb.from('trip_signals').select('day, travel, currency, country, codes').order('day'))
-        .catch(() => mpFetchAll(() => sb.from('trip_signals').select('day, travel, currency, country').order('day'))),
+    mpTripsGlobeData().catch(() => {});  // the globe's script and borders load meanwhile
+    const fromCols = c => sb.from('expenses').select(c).eq('counted', true).eq('extrapolated', false);
+    const [periods, kept, first, placed, visas] = await Promise.all([
       mpFetchAll(() => sb.from('life_periods').select('start_day, end_day, place').order('start_day')),
       keptAll(),
       // the first expense in the base: a trip before it has no expenses to count
       sb.from('expenses').select('day').eq('counted', true).order('day').limit(1),
+      // the countries of the expenses' places: one paid in Luxembourg on a day out of France is Luxembourg's
+      mpFetchAll(() => sb.from('bank_transactions').select('external_source, external_id, place:places!place_id(country)')
+        .not('place_id', 'is', null).order('id')).catch(() => []),
+      // every visa: one is shared by the trips up to the next one there, months after it's paid
+      mpFetchAll(() => fromCols(MP_TRIP_EXPENSE_COLS).eq('category', 'Visas').order('day').order('id')),
     ]);
     if (first.error) throw new Error(first.error.message);
+    // the spending is searched for trips only after the last one put in by hand (mpTripsMerge): its
+    // signals from MP_TRIP_SIGNALS_BEFORE days before that, for the home around then
+    const listed = kept.filter(t => !t.found).reduce((m, t) => (t.end_day > m ? t.end_day : m), '');
+    const since = q => (listed ? q.gte('day', mpTripIso(mpTripNum(listed) - MP_TRIP_SIGNALS_BEFORE)) : q);
+    // with the codes column (migration ...324); without it while that's not in
+    const signals = await mpFetchAll(() => since(sb.from('trip_signals').select('day, travel, currency, country, codes')).order('day'))
+      .catch(() => mpFetchAll(() => since(sb.from('trip_signals').select('day, travel, currency, country')).order('day')));
     const { insert, remove } = mpTripsMerge(mpTripsFind(signals, periods), kept);
     if (remove.length) {
       const { error } = await sb.from('trips').delete().in('id', remove);
@@ -397,22 +409,19 @@ async function mpLoadTrips() {
     }
     const trips = insert.length || remove.length ? await keptAll() : kept;
     const shown = trips.filter(t => !t.hidden);
-    // the expenses of the trips' days and of the days tickets were bought ahead, 20 trips a query
-    const ranges = shown.map(t => `and(day.gte.${mpTripIso(mpTripNum(t.start_day) - MP_TRIP_AHEAD_DAYS)},day.lte.${t.end_day})`);
-    const byId = new Map();
-    for (let i = 0; i < ranges.length; i += 20) {
-      const part = await mpFetchAll(() => sb.from('expenses').select(MP_TRIP_EXPENSE_COLS)
-        .eq('counted', true).eq('extrapolated', false).or(ranges.slice(i, i + 20).join(',')).order('day').order('id'));
-      for (const r of part) byId.set(r.id, r);
+    // the expenses of the trips' days and of the days tickets were bought ahead: the spans joined
+    // where they overlap, 20 spans a query, the queries at once
+    const spans = [];
+    for (const t of [...shown].sort((a, b) => (a.start_day < b.start_day ? -1 : 1))) {
+      const from = mpTripIso(mpTripNum(t.start_day) - MP_TRIP_AHEAD_DAYS), last = spans.at(-1);
+      if (last && from <= last.to) { if (t.end_day > last.to) last.to = t.end_day; } else spans.push({ from, to: t.end_day });
     }
-    // the countries of the expenses' places: one paid in Luxembourg on a day out of France is Luxembourg's
-    const placed = await mpFetchAll(() => sb.from('bank_transactions').select('external_source, external_id, place:places!place_id(country)')
-      .not('place_id', 'is', null).order('id')).catch(() => []);
+    const ranges = spans.map(x => `and(day.gte.${x.from},day.lte.${x.to})`);
+    const parts = await Promise.all(Array.from({ length: Math.ceil(ranges.length / 20) }, (_, i) =>
+      mpFetchAll(() => fromCols(MP_TRIP_EXPENSE_COLS).or(ranges.slice(i * 20, i * 20 + 20).join(',')).order('day').order('id'))));
+    const byId = new Map();
+    for (const r of [...parts.flat(), ...visas]) byId.set(r.id, r);
     const placeOf = new Map(placed.filter(b => b.place?.country).map(b => [`${b.external_source}|${b.external_id}`, b.place.country]));
-    // every visa: one is shared by the trips up to the next one there, months after it's paid
-    const visas = await mpFetchAll(() => sb.from('expenses').select(MP_TRIP_EXPENSE_COLS)
-      .eq('counted', true).eq('extrapolated', false).eq('category', 'Visas').order('day').order('id'));
-    for (const r of visas) byId.set(r.id, r);
     for (const r of byId.values()) r.placeCountry = placeOf.get(`${r.external_source}|${r.external_id}`) || null;
     mpTripsData = { trips, spend: mpTripsSpend(trips, [...byId.values()]), firstDay: first.data?.[0]?.day || '', hasTransport, periods };
     mpDrawTrips();
@@ -422,9 +431,9 @@ async function mpLoadTrips() {
 }
 
 function mpDrawTrips() {
-  // the globe stays across draws (dragged round, it keeps its turn); the list under it is drawn anew
+  // the globe stays across draws (dragged round, it keeps its turn); the list by it is drawn anew
   if (!document.getElementById('mp_trips_list')) {
-    document.getElementById('mp_trips_panel').innerHTML = '<div id="mp_trips_map" style="position:sticky;top:0;z-index:5;background:#0d1117;height:min(460px,45vh)"></div><div id="mp_trips_list"></div>';
+    document.getElementById('mp_trips_panel').innerHTML = '<div class="mp-trips"><div id="mp_trips_list"></div><div id="mp_trips_map"></div></div>';
   }
   const el = document.getElementById('mp_trips_list');
   const { trips, spend, firstDay } = mpTripsData;
@@ -580,8 +589,6 @@ async function mpDrawTripsMap(shown) {
     g.globeMaterial().color.set('#0a1260');
     g.pointOfView({ lat: 40, lng: 40, altitude: 1.7 });
     new ResizeObserver(() => { if (div.clientWidth) g.width(div.clientWidth).height(div.clientHeight); }).observe(div);
-    // the wheel scrolls the page, not the globe: it stays on top as the list goes by under it
-    g.controls().enableZoom = false;
     mpTripsGlobe = { g, div };
   }
   const g = mpTripsGlobe.g;

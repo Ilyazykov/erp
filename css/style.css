@@ -171,3 +171,8 @@
   .ci-tile .ci-v { font-size: 1.4rem; color: #e6edf3; font-variant-numeric: tabular-nums; margin: 4px 0; }
   .ci-tile .ci-l { font-size: 0.78rem; color: #6a7381; }
   .ci-transfers td:nth-child(3), .ci-transfers th:nth-child(3) { text-align: left; }
+  /* Trips: the list, the globe by it, staying in sight as the list scrolls; on a narrow screen above it */
+  .mp-trips { display: flex; gap: 16px; align-items: flex-start; }
+  .mp-trips #mp_trips_list { flex: 1 1 0; min-width: 0; }
+  .mp-trips #mp_trips_map { flex: 0 0 38%; min-width: 0; overflow: hidden; position: sticky; top: 12px; height: min(640px, calc(100vh - 24px)); }
+  @media (max-width: 1100px) { .mp-trips { flex-direction: column-reverse; align-items: stretch; } .mp-trips #mp_trips_map { flex: none; position: static; height: 360px; } .mp-trips #mp_trips_list { flex: none; } }
