@@ -10,6 +10,8 @@ const MP_TRIP_HOME_CATS = ['Rent & housing', 'Nizhny flat bills', 'Bills & utili
 // within MP_TRIP_AHEAD_DAYS after (one bought on another trip stays that trip's)
 const MP_TRIP_AHEAD_CATS = ['Flights', 'Hotels', 'Visas', 'Other travel', 'Travel public transport', 'Travel entertainment'];
 const MP_TRIP_AHEAD_DAYS = 60;
+// less than this a day paid on a trip, past its tickets and hotels: the rest was cash, not recorded
+const MP_TRIP_FEW_A_DAY = 20;
 // The currency paid in, when it tells the country. A card's own currency doesn't: dollars,
 // euros, roubles, lira, dinars, lari, yuan were paid on trips anywhere.
 const MP_TRIP_CCY_COUNTRY = { GBP: 'GB', AED: 'AE', HUF: 'HU', MKD: 'MK', ALL: 'AL', AMD: 'AM', INR: 'IN', THB: 'TH',
@@ -406,7 +408,10 @@ const mpTripTransport = t => MP_TRIP_TRANSPORT.filter(([k]) => (t.transport || [
 const MP_TRIP_SIGNALS_BEFORE = 180;
 const MP_TRIP_EXPENSE_COLS = 'id, day, description, category, amount, currency, usd, account, note, external_source, external_id';
 let mpTripsOpen = null;     // the trip opened onto its expenses
+let mpTripsOpenYear = null; // ... under which year, for one over New Year (null: the last; opened from the globe)
 const mpTripsOpenCats = new Set();  // the categories opened onto their expenses, in any trip opened
+// a trip opened shows its expenses by category (the box ticked, the default) or all in one list by date
+const mpTripsByCat = () => { try { return localStorage.getItem('mp_trips_by_cat') !== '0'; } catch { return true; } };
 let mpTripsLoading = null;  // the load running: a second call waits for it
 let mpTripsData = null;     // {trips, spend, firstDay, hasTransport, periods}: what's drawn, for the dialogs
 
@@ -502,20 +507,44 @@ function mpDrawTrips() {
   // no expense data: before the records, or none on the trip's days (Hong Kong 2024, paid in cash)
   const noData = t => !firstDay || t.end_day < firstDay || !(spend.get(t.id) || []).length;
   // not all its cash written down: the sums are a floor
-  const plus = t => (t.spend_partial ? '<span title="Not all the cash spending is recorded: it was more">+</span>' : '');
+  // not all the cash recorded -- ticked in Edit, or so little paid there a day that the rest was
+  // cash (Hong Kong, $5 in two days): the sums are floors ("$5+", "$2+/day")
+  const plus = x => (x.partial ? '<span title="Not all the cash spending is recorded: it was more">+</span>' : '');
   const shown = trips.filter(t => !t.hidden).map(t => ({ t, rows: spend.get(t.id) || [] }))
     .map(x => ({ ...x, f: mpTripFigures(x.t, x.rows, mpTripsWithin(x.t, trips)) }))
+    .map(x => {
+      const there = x.f.byCat.filter(c => !MP_TRIP_AHEAD_CATS.includes(c.category)).reduce((s, c) => s + c.usd, 0);
+      const few = !noData(x.t) && x.f.days > 0 && there / x.f.days < MP_TRIP_FEW_A_DAY;
+      return { ...x, few, partial: !!x.t.spend_partial || few };
+    })
     .sort((a, b) => (a.t.start_day < b.t.start_day ? 1 : -1));
   const years = new Map();
+  // a trip over New Year (Georgia, 30 Dec 2023 - 10 Feb 2024) is in both years; a year's sum takes
+  // of it what was paid on its days there (a ticket bought before the trip: the first year's)
+  const yearsOf = t => {
+    const out = [];
+    for (let y = Number(t.start_day.slice(0, 4)); y <= Number(t.end_day.slice(0, 4)); y++) out.push(String(y));
+    return out;
+  };
+  const partIn = (x, y) => {
+    if (yearsOf(x.t).length === 1) return x.f.usd;
+    const yearOfRow = r => (r.day < x.t.start_day ? x.t.start_day : r.day > x.t.end_day ? x.t.end_day : r.day).slice(0, 4);
+    const all = x.rows.reduce((s, r) => s + (Number(r.usd) || 0), 0);
+    const here = x.rows.filter(r => yearOfRow(r) === y).reduce((s, r) => s + (Number(r.usd) || 0), 0);
+    return all ? (x.f.usd * here) / all : 0;
+  };
   for (const x of shown) {
-    const y = x.t.start_day.slice(0, 4);
-    if (!years.has(y)) years.set(y, []);
-    years.get(y).push(x);
+    for (const y of yearsOf(x.t)) {
+      if (!years.has(y)) years.set(y, []);
+      years.get(y).push(x);
+    }
   }
   // countries: those of the trips and those lived in, the UN's members and the Vatican only
   const countries = new Set([...shown.flatMap(x => mpTripGlobeCodes(x.t)), ...mpTripsLived(mpTripsData?.periods)]
     .filter(c => MP_TRIP_COUNTED.has(c)));
-  const thisYear = years.get(new Date().toISOString().slice(0, 4)) || [];
+  const thisYearNow = new Date().toISOString().slice(0, 4);
+  const thisYear = years.get(thisYearNow) || [];
+  const byCat = mpTripsByCat();
   const detail = x => {
     const total = x.f.usd || 1;
     const byDay = (a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0);
@@ -535,28 +564,32 @@ function mpDrawTrips() {
     const rows = [...x.rows].sort(byDay).map(r => `<tr><td>${r.day}</td>
       <td style="text-align:left">${what(r)}</td><td style="text-align:left">${mpEscapeHtml(r.category || '')}</td>
       <td>${mpExpAmount(Number(r.amount), r.currency)}</td><td>${mpTripUsd(Number(r.usd) || 0)}</td></tr>`).join('');
+    const list = `<table class="data-table"><thead><tr><th>Date</th><th style="text-align:left">Description</th><th style="text-align:left">Category</th><th>Amount</th><th>USD</th></tr></thead>
+        <tbody>${rows}</tbody></table>`;
     return `<tr class="trip-detail"><td colspan="6" style="text-align:left;background:#0d1117">
       <div style="display:flex;gap:24px;align-items:baseline;flex-wrap:wrap;margin:6px 0 10px">
-        ${noData(x.t) ? '' : `<span>Spent <b style="font-size:1.3rem">${mpTripUsd(x.f.usd)}${plus(x.t)}</b></span>`}
-        ${x.f.days && !noData(x.t) ? `<span>A day <b style="font-size:1.3rem">${mpTripUsd(x.f.perDay)}${plus(x.t)}</b></span>` : ''}
-        ${x.t.spend_partial ? '<span style="color:#d29922">Not all the cash is recorded: it was more</span>' : ''}
+        ${noData(x.t) ? '' : `<span>Spent <b style="font-size:1.3rem">${mpTripUsd(x.f.usd)}${plus(x)}</b></span>`}
+        ${x.f.days && !noData(x.t) ? `<span>A day <b style="font-size:1.3rem">${mpTripUsd(x.f.perDay)}${plus(x)}</b></span>` : ''}
+        ${x.t.spend_partial ? '<span style="color:#d29922">Not all the cash is recorded: it was more</span>'
+          : x.few ? `<span style="color:#d29922">Under ${mpTripUsd(MP_TRIP_FEW_A_DAY)} a day paid there: the rest was cash, not recorded</span>` : ''}
         <span style="color:#8b949e">${[x.f.days ? `${x.f.days} day${x.f.days === 1 ? '' : 's'}` : '', x.t.note ? mpEscapeHtml(x.t.note) : ''].filter(Boolean).join(' · ')}</span>
-        <span style="margin-left:auto"><button class="btn" data-trip-edit="${x.t.id}">Edit</button></span>
+        <span style="margin-left:auto;display:flex;gap:16px;align-items:center">
+          ${rows ? `<label style="cursor:pointer"><input type="checkbox" data-trips-by-cat ${byCat ? 'checked' : ''}> By category</label>` : ''}
+          <button class="btn" data-trip-edit="${x.t.id}">Edit</button></span>
       </div>
-      <table class="data-table">${cats || `<tr><td>${x.t.end_day < firstDay ? `No expense data: the records start ${firstDay}` : 'No expense data for these days'}</td></tr>`}</table>
-      ${rows ? `<details style="margin-top:8px"><summary>${x.rows.length} expense${x.rows.length === 1 ? '' : 's'}</summary>
-        <table class="data-table"><thead><tr><th>Date</th><th style="text-align:left">Description</th><th style="text-align:left">Category</th><th>Amount</th><th>USD</th></tr></thead>
-        <tbody>${rows}</tbody></table></details>` : ''}
+      ${!rows ? `<table class="data-table"><tr><td>${x.t.end_day < firstDay ? `No expense data: the records start ${firstDay}` : 'No expense data for these days'}</td></tr></table>`
+        : byCat ? `<table class="data-table">${cats}</table>
+      <details style="margin-top:8px"><summary>${x.rows.length} expense${x.rows.length === 1 ? '' : 's'}</summary>${list}</details>` : list}
     </td></tr>`;
   };
-  const yearHtml = [...years].map(([y, xs]) => `
-    <tr><th colspan="4" style="text-align:left;font-size:0.95rem">${y}</th><th colspan="2">${xs.every(x => noData(x.t)) ? '<span class="muted">no data</span>' : mpTripUsd(xs.reduce((s, x) => s + x.f.usd, 0))}</th></tr>
-    ${xs.map(x => `<tr data-trip="${x.t.id}" style="cursor:pointer">
+  const yearHtml = [...years].sort((a, b) => b[0] - a[0]).map(([y, xs]) => `
+    <tr><th colspan="4" style="text-align:left;font-size:0.95rem">${y}</th><th colspan="2">${xs.every(x => noData(x.t)) ? '<span class="muted">no data</span>' : mpTripUsd(xs.reduce((s, x) => s + partIn(x, y), 0))}</th></tr>
+    ${xs.map(x => `<tr data-trip="${x.t.id}" data-year="${y}" style="cursor:pointer">
       <td>${mpTripFlags(x.t)} <b>${mpEscapeHtml(x.t.title)}</b></td>
       <td>${mpTripTransport(x.t)} ${mpTripDates(x.t)}</td><td class="muted">${x.f.days ? x.f.days + ' d' : ''}</td>
-      <td>${noData(x.t) ? '<span class="muted">no data</span>' : `<b>${mpTripUsd(x.f.usd)}${plus(x.t)}</b>`}</td><td>${x.f.days && !noData(x.t) ? `${mpTripUsd(x.f.perDay)}${plus(x.t)}/day` : ''}</td>
+      <td>${noData(x.t) ? '<span class="muted">no data</span>' : `<b>${mpTripUsd(x.f.usd)}${plus(x)}</b>`}</td><td>${x.f.days && !noData(x.t) ? `${mpTripUsd(x.f.perDay)}${plus(x)}/day` : ''}</td>
       <td class="muted">${x.f.local ? mpExpAmount(x.f.local.amount, x.f.local.ccy) : ''}</td></tr>
-      ${mpTripsOpen === x.t.id ? detail(x) : ''}`).join('')}`).join('');
+      ${mpTripsOpen === x.t.id && (mpTripsOpenYear || yearsOf(x.t).at(-1)) === y ? detail(x) : ''}`).join('')}`).join('');
   const hidden = trips.filter(t => t.hidden).length;
   const left = spend.visasLeft || [];
   const leftNote = left.length ? ` Visas with no trip: ${mpTripUsd(left.reduce((s, r) => s + (Number(r.usd) || 0), 0))} (${[...new Set(left.map(r => r.day.slice(0, 7)))].join(', ')}).` : '';
@@ -564,14 +597,20 @@ function mpDrawTrips() {
     <div style="display:flex;gap:28px;align-items:baseline;flex-wrap:wrap">
       <span><b style="font-size:1.4rem">${shown.length}</b> trips</span>
       <span><b style="font-size:1.4rem">${countries.size}</b> countries</span>
-      <span>this year <b style="font-size:1.4rem">${mpTripUsd(thisYear.reduce((s, x) => s + x.f.usd, 0))}</b></span>
+      <span>this year <b style="font-size:1.4rem">${mpTripUsd(thisYear.reduce((s, x) => s + partIn(x, thisYearNow), 0))}</b></span>
       <span style="margin-left:auto"><button class="btn" id="mp_trip_add">+ Add trip</button></span>
     </div>
     <p class="note">Found by the spending: rent, bills and subscriptions aren't counted, tickets bought up to ${MP_TRIP_AHEAD_DAYS} days ahead are; a visa is shared by the trips it was for.${leftNote}${hidden ? ` ${hidden} hidden.` : ''}</p>
     <table class="data-table"><thead><tr><th>Trip</th><th>Dates</th><th>Days</th><th>Spent</th><th>A day</th><th>Local</th></tr></thead>
       <tbody>${yearHtml || '<tr><td colspan="6">No trips found yet</td></tr>'}</tbody></table>`;
   el.querySelectorAll('tr[data-trip]').forEach(tr => {
-    tr.onclick = () => { const id = Number(tr.dataset.trip); mpTripsOpen = mpTripsOpen === id ? null : id; mpDrawTrips(); };
+    tr.onclick = () => {
+      const id = Number(tr.dataset.trip), y = tr.dataset.year;
+      const again = mpTripsOpen === id && (mpTripsOpenYear || y) === y;
+      mpTripsOpen = again ? null : id;
+      mpTripsOpenYear = again ? null : y;
+      mpDrawTrips();
+    };
   });
   el.querySelectorAll('tr[data-cat]').forEach(tr => {
     tr.onclick = () => {
@@ -580,6 +619,10 @@ function mpDrawTrips() {
       tr.querySelector('td').innerHTML = tr.querySelector('td').innerHTML.replace(/^[▸▾]/, open ? '▾' : '▸');
       tr.parentElement.querySelectorAll(`tr[data-cat-of="${tr.dataset.cat}"]`).forEach(r => { r.style.display = open ? '' : 'none'; });
     };
+  });
+  el.querySelectorAll('[data-trips-by-cat]').forEach(b => {
+    b.onclick = e => e.stopPropagation();
+    b.onchange = () => { try { localStorage.setItem('mp_trips_by_cat', b.checked ? '1' : '0'); } catch { /* private mode: for this draw only */ } mpDrawTrips(); };
   });
   el.querySelectorAll('[data-trip-edit]').forEach(b => { b.onclick = () => mpEditTrip(trips.find(t => t.id === Number(b.dataset.tripEdit))); });
   document.getElementById('mp_trip_add').onclick = () => mpEditTrip(null);
@@ -699,6 +742,7 @@ async function mpDrawTripsMap(shown) {
     const last = by.get(c)?.last;
     if (!last) return;
     mpTripsOpen = last.id;
+    mpTripsOpenYear = null;
     mpDrawTrips();
     document.querySelector(`#mp_trips_list tr[data-trip="${last.id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
