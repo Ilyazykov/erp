@@ -414,6 +414,11 @@ check('a train Nizhny - Saint Petersburg drawn through Moscow, either way; a bus
   const sto = { lat: 59.33, lng: 18.07 }, tku = { lat: 60.45, lng: 22.27 };
   assert.ok(mpTripVia({ mode: 'ship', from: tku, to: sto }).some(p => p.lng === 19.9));
   assert.equal(mpTripVia({ mode: 'bus', from: sto, to: tku }).length, 0);
+  // Jerusalem - Masada along the Dead Sea, each way its own order (the two 52 km apart); Bethlehem not
+  const jer = { lat: 31.7683, lng: 35.2137 }, mas = { lat: 31.3156, lng: 35.3536 };
+  assert.deepEqual(plain(mpTripVia({ mode: 'bus', from: jer, to: mas })).map(p => p.lng), [35.458, 35.3878]);
+  assert.deepEqual(plain(mpTripVia({ mode: 'bus', from: mas, to: jer })).map(p => p.lng), [35.3878, 35.458]);
+  assert.equal(mpTripVia({ mode: 'bus', from: jer, to: { lat: 31.7054, lng: 35.2024 } }).length, 0);
   assert.equal(mpTripVia({ mode: 'train', from: nn, to: { lat: 55.76, lng: 37.62 } }).length, 0);
   assert.equal(mpTripVia({ mode: 'train', from: { lat: 53.90, lng: 27.56 }, to: sp })[0].lng, 30.2049);
   assert.deepEqual(plain(mpTripVia({ mode: 'bus', from: sp, to: hel })).map(p => p.lng), [28.7299, 27.1979]);

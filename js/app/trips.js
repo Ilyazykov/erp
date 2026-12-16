@@ -1072,12 +1072,14 @@ const MP_TRIP_RAIL_VIA = [
 // Kyiv - Moscow on the M3 through Hlukhiv and Sevsk, the border today's map has shut (2016; the
 // stretch across it the straight line); Fethiye - Antalya along the sea through Kas, Finike and Kemer,
 // not over the mountains (2022); Vilnius - Gdansk through Suwalki and Olsztyn, not Kaliningrad's
-// region (2017, in the Schengen area)
+// region (2017, in the Schengen area); Jerusalem - Masada down to the Dead Sea and along it past Ein
+// Gedi, as the Egged buses go (486/487), not through Arad (2022; the ends within 15 km, not Bethlehem)
 const MP_TRIP_ROAD_VIA = [
   [{ lat: 45.2671, lng: 19.8335 }, { lat: 44.7722, lng: 17.1910 }, [{ lat: 44.7569, lng: 19.2144 }, { lat: 44.9770, lng: 17.9090 }]],
   [{ lat: 50.4501, lng: 30.5234 }, { lat: 55.7558, lng: 37.6173 }, [{ lat: 51.6780, lng: 33.9130 }, { lat: 52.1486, lng: 34.4946 }]],
   [{ lat: 36.6216, lng: 29.1164 }, { lat: 36.8969, lng: 30.7133 }, [{ lat: 36.2018, lng: 29.6377 }, { lat: 36.2953, lng: 30.1460 }, { lat: 36.6027, lng: 30.5596 }]],
   [{ lat: 54.6872, lng: 25.2797 }, { lat: 54.3520, lng: 18.6466 }, [{ lat: 54.1115, lng: 22.9302 }, { lat: 53.7784, lng: 20.4942 }]],
+  [{ lat: 31.7683, lng: 35.2137 }, { lat: 31.3156, lng: 35.3536 }, [{ lat: 31.7905, lng: 35.4580 }, { lat: 31.4616, lng: 35.3878 }], 15],
 ];
 // ... and any way between Russia and Finland the way it went: a train through Kouvola and Vyborg, a
 // road through Hamina and Vyborg, then on through Petersburg (Helsinki - Moscow); today's map has the
@@ -1102,9 +1104,11 @@ function mpTripVia(x) {
   if (fi(x.from) && ru(x.to)) return out(x.from, x.to);
   if (ru(x.from) && fi(x.to)) return out(x.to, x.from).reverse();
   if (x.mode !== 'train') {
-    for (const [p, q, via] of x.mode === 'ship' || x.mode === 'boat' ? MP_TRIP_SEA_VIA : MP_TRIP_ROAD_VIA) {
-      if (near(x.from, p) && near(x.to, q)) return via;
-      if (near(x.from, q) && near(x.to, p)) return [...via].reverse();
+    for (const [p, q, via, km = 60] of x.mode === 'ship' || x.mode === 'boat' ? MP_TRIP_SEA_VIA : MP_TRIP_ROAD_VIA) {
+      // the nearer end decides which way (Masada and Jerusalem, 52 km: each near both)
+      const fwd = mpTripKm(x.from, p) + mpTripKm(x.to, q) <= mpTripKm(x.from, q) + mpTripKm(x.to, p);
+      if (fwd && near(x.from, p, km) && near(x.to, q, km)) return via;
+      if (!fwd && near(x.from, q, km) && near(x.to, p, km)) return [...via].reverse();
     }
     return [];
   }
@@ -1992,7 +1996,7 @@ function mpTripsDrawRoutes(g, open, sky) {
 const MP_TRIP_SMALL_PLACES = new Set(['Akademgorodok', 'Ananye', 'Arzamas', 'Ayia Napa', 'Balakhna', 'Bar', 'Bethlehem', 'Bodrum', 'Borjomi', 'Brcko', 'Cambridge', 'Chkalovsk',
   'Budva', 'Cappadocia', 'Diveevo', 'DMZ', 'Dzerzhinsk', 'Ephesus', 'Fethiye', 'Fussen', 'Gorodets', 'Herceg Novi', 'Innopolis', 'Jurmala', 'Knyaginino', 'Kotor', 'Kronshtadt', 'Kstovo', 'La Rochelle', 'Listvyanka', 'Lyskovo',
   'Marmaris', 'Masada', 'Mir', 'Mont-Saint-Michel', 'Niksic', 'Obninsk', 'Omaha Beach', 'Oxford', 'Paphos', 'Petra', 'Platres', 'Pushkin', 'Rostov Veliky',
-  'Salda Lake', 'Semyonov', 'Sergiev Posad', 'Stonehenge', 'Trakai', 'Troy', 'Vagharshapat', 'Turgutreis', 'Vatican City', 'Vyborg', 'Windsor', 'Yug camp', 'Zaandam', 'Zavidovo', 'Zavolzhye', 'Zhujiajiao', 'Great Wall', 'Zelenogradsk']);
+  'Salda Lake', 'Semyonov', 'Sergiev Posad', 'Stonehenge', 'Trakai', 'Troy', 'Vagharshapat', 'Turgutreis', 'Vatican City', 'Vyborg', 'Windsor', 'Yug camp', 'Zaandam', 'Zavidovo', 'Zavolzhye', 'Zhujiajiao', 'Great Wall', 'Baptism Site', 'Dead Sea', 'Zelenogradsk']);
 
 // ... and smaller still: a place not even a village (the summer camp, the hotel of the summer school)
 const MP_TRIP_TINY_PLACES = new Set(['Yug camp', 'Mendeleevo']);
