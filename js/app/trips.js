@@ -2043,7 +2043,7 @@ const MP_TRIP_SMALL_PLACES = new Set([
 const MP_TRIP_TINY_PLACES = new Set([
   'Baptism Site', 'Dead Sea', 'Masada', 'Petra', 'Stonehenge', 'DMZ', 'Great Wall', 'Salda Lake', 'Ephesus', 'Troy',
   'Cappadocia', 'Omaha Beach', 'Mont-Saint-Michel', 'Yug camp', 'Mendeleevo', 'Listvyanka', 'Zavidovo', 'Ananye', 'Diveevo', 'Platres', 'Tahtali', 'Grand Canyon',
-  'Bixby Bridge', 'Googleplex', 'Apple Park', 'Stanford']);
+  'Bixby Bridge', 'Googleplex', 'Apple Park', 'Stanford', 'Angkor Wat']);
 
 // The globe's link for anyone (globe_shares, share.html): made once, shown to copy; a new one makes
 // the old one dead, as does taking it back
