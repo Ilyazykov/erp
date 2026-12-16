@@ -950,7 +950,7 @@ function mpTripRoutes(trips, cities, flights, periods, tickets = []) {
 // Black Sea south of Crimea. The fewest of the way's points that keep off, the shortest of those
 const MP_TRIP_UA_SHUT = '2022-02-24';
 const MP_TRIP_SKY_WAYS = {
-  eu: [{ lat: 56.5, lng: 27.6 }, { lat: 52.2, lng: 21.0 }, { lat: 47.0, lng: 21.9 }],
+  eu: [{ lat: 57.0, lng: 27.6 }, { lat: 52.2, lng: 21.0 }, { lat: 47.0, lng: 21.9 }],
   georgia: [{ lat: 48.0, lng: 42.5 }, { lat: 42.3, lng: 43.3 }],
   russia: [{ lat: 53.3, lng: 34.5 }, { lat: 48.0, lng: 42.5 }],
   sea: [{ lat: 48.0, lng: 42.5 }, { lat: 43.6, lng: 38.5 }, { lat: 43.2, lng: 32.0 }],
@@ -968,10 +968,12 @@ function mpTripInside(p, f) {
 }
 const mpTripCrosses = (a, b, fs) => mpTripGroundPoints(a, b).some(([lat, lng]) => fs.some(f => f && mpTripInside({ lat, lng }, f)));
 // ... and a flight between these two the way it went, whatever the date: Kutaisi - Abu Dhabi (Wizz
-// Air, 2024) round Iran -- eastern Turkey, Iraq, Kuwait, the Gulf (the points a guess); listed from
+// Air, 2024) round Iran -- eastern Turkey, Iraq, Kuwait, the Gulf; Larnaca - Abu Dhabi (2025, there
+// and back) over Egypt -- the Suez Canal, the Red Sea, Saudi Arabia (the points a guess); listed from
 // the first code
 const MP_TRIP_SKY_FLIGHTS = {
   'AUH|KUT': [{ lat: 26.3, lng: 51.6 }, { lat: 29.3, lng: 47.9 }, { lat: 33.3, lng: 44.4 }, { lat: 38.5, lng: 43.4 }],
+  'AUH|LCA': [{ lat: 24.5, lng: 45.0 }, { lat: 27.0, lng: 35.0 }, { lat: 30.6, lng: 32.3 }],
 };
 function mpTripFlightVia(f, sky) {
   const pair = [f.from.code, f.to.code], own = MP_TRIP_SKY_FLIGHTS[[...pair].sort().join('|')];
@@ -1004,8 +1006,21 @@ function mpTripFlightVia(f, sky) {
 }
 // a flight's line through these points, as high in the middle as the globe's arc for its ends
 // (globe.gl: half the angle between them, by 0.35) and down at both: [[lat, lng, alt]]
+// ... its turns rounded (Chaikin's corners cut, on the sphere: a plane turns in a curve, not a corner)
 function mpTripFlightPoints(a, via, b) {
-  const ps = [a, ...via, b], pts = [];
+  const r = Math.PI / 180, v = p => [Math.cos(p.lat * r) * Math.cos(p.lng * r), Math.cos(p.lat * r) * Math.sin(p.lng * r), Math.sin(p.lat * r)];
+  const back = q => { const l = Math.hypot(...q); return { lat: Math.asin(q[2] / l) / r, lng: Math.atan2(q[1], q[0]) / r }; };
+  let cs = [a, ...via, b].map(v);
+  for (let k = 0; k < 4; k++) {
+    const out = [cs[0]];
+    for (let i = 1; i < cs.length; i++) {
+      const [p, q] = [cs[i - 1], cs[i]];
+      out.push(p.map((x, j) => 0.75 * x + 0.25 * q[j]), p.map((x, j) => 0.25 * x + 0.75 * q[j]));
+    }
+    out.push(cs.at(-1));
+    cs = out;
+  }
+  const ps = [a, ...cs.slice(1, -1).map(back), b], pts = [];
   for (let i = 1; i < ps.length; i++) pts.push(...mpTripGroundPoints(ps[i - 1], ps[i]).slice(i > 1 ? 1 : 0));
   const d = pts.map((p, i) => (i ? mpTripKm({ lat: pts[i - 1][0], lng: pts[i - 1][1] }, { lat: p[0], lng: p[1] }) : 0));
   for (let i = 1; i < d.length; i++) d[i] += d[i - 1];
