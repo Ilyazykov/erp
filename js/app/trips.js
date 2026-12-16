@@ -725,6 +725,8 @@ function mpTripsLivedCities(periods) {
 const MP_TRIP_ROUTE_NEAR = 400;  // km: an airport this near a city is the city's
 const MP_TRIP_ROUTE_HOME_NEAR = 600;  // km: ... and this near home (Nizhny's Moscow, 420 km)
 const MP_TRIP_HOME_BEFORE_CITY = ['Nizhny Novgorod', 56.2965, 43.9361];
+// abroad by land from Nizhny: the train to Moscow, the bus on from there (Riga 2017)
+const MP_TRIP_HOME_GATE = { 'Nizhny Novgorod': { name: 'Moscow', lat: 55.7558, lng: 37.6173, country: 'RU' } };
 function mpTripKm(a, b) {
   const r = Math.PI / 180, h = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lng - a.lng) * r / 2) ** 2;
   return 12742 * Math.asin(Math.min(1, Math.sqrt(h)));
@@ -821,13 +823,19 @@ function mpTripRoutes(trips, cities, flights, periods, tickets = []) {
   const own = c => (c.transport || []).length > 0;
   const arrive = c => (own(c) ? way(c.transport) : way(c.t.transport));
   const leave = c => (own(c) ? way(c.transport, true) : way(c.t.transport, true));
+  // home to a city abroad by land through home's gate (MP_TRIP_HOME_GATE), the train to it
+  const gate = (h, c) => (c.country && c.country !== 'RU' && MP_TRIP_HOME_GATE[h.name]) || null;
   const back = a => {
     const h = mpTripHomeCity(periods, a.end_day);
-    if (h && !flew(a, h, n(a.end_day), n(a.end_day) + 1, MP_TRIP_ROUTE_HOME_NEAR)) put(a, h, leave(a), a.end_day, a.t);
+    if (!h || flew(a, h, n(a.end_day), n(a.end_day) + 1, MP_TRIP_ROUTE_HOME_NEAR)) return;
+    const m = leave(a), g = m && gate(h, a);
+    if (g) { put(a, g, m, a.end_day, a.t); put(g, h, 'train', a.end_day, a.t); } else put(a, h, m, a.end_day, a.t);
   };
   const off = b => {
     const h = mpTripHomeCity(periods, b.start_day);
-    if (h && !flew(h, b, n(b.start_day) - 1, n(b.start_day), MP_TRIP_ROUTE_HOME_NEAR)) put(h, b, arrive(b), b.start_day, b.t);
+    if (!h || flew(h, b, n(b.start_day) - 1, n(b.start_day), MP_TRIP_ROUTE_HOME_NEAR)) return;
+    const m = arrive(b), g = m && gate(h, b);
+    if (g) { put(h, g, 'train', b.start_day, b.t); put(g, b, m, b.start_day, b.t); } else put(h, b, m, b.start_day, b.t);
   };
   const go = (a, b) => { if (!flew(a, b, n(a.end_day), n(b.start_day))) put(a, b, arrive(b) || (!own(b) && leave(a)), b.start_day, b.t); };
   const ret = (a, t) => { if (!flew(a, t, n(a.end_day), n(a.end_day) + 1)) put(a, t, leave(a), a.end_day, a.t); };

@@ -286,7 +286,7 @@ check('routes: the cities inside a longer one in turn, then back to it; a one-da
     ['train Nizhny Novgorod - Kazan', 'train Kazan - Nizhny Novgorod', 'car Kazan - Innopolis', 'car Innopolis - Kazan']);
   // on the way in and out through other cities: Moscow, Saint Petersburg, the bus to Helsinki; the bus
   // back to Saint Petersburg on the last day, the train home
-  const w = (id, city, lat, lng, start_day, end_day, transport) => ({ id, trip_id: 8, city, country: 'FI', lat, lng, start_day, end_day, transport });
+  const w = (id, city, lat, lng, start_day, end_day, transport) => ({ id, trip_id: 8, city, country: city === 'Helsinki' ? 'FI' : 'RU', lat, lng, start_day, end_day, transport });
   const r6 = mpTripRoutes([t(8, 'FI', '2015-08-03', '2015-08-08', ['plane'])], [w(26, 'Helsinki', 60.17, 24.94, '2015-08-03', '2015-08-08', ['bus', 'plane']),
     w(256, 'Moscow', 55.76, 37.62, '2015-08-03', '2015-08-03', ['train']), w(257, 'Saint Petersburg', 59.93, 30.34, '2015-08-03', '2015-08-03', ['train', 'bus']),
     w(258, 'Saint Petersburg', 59.93, 30.34, '2015-08-08', '2015-08-08', ['bus', 'train'])], [], []);
@@ -306,8 +306,13 @@ check('routes: the cities inside a longer one in turn, then back to it; a one-da
   const r8 = mpTripRoutes([t(93, 'NL', '2017-12-24', '2017-12-27', ['bus']), t(94, 'DE', '2017-12-27', '2018-01-01', ['bus', 'train'])],
     [m(149, 93, 'Amsterdam', 'NL', 52.37, 4.90, '2017-12-24', '2017-12-27'), { ...m(194, 94, 'Essen', 'DE', 51.46, 7.01, '2017-12-27', '2017-12-27'), transport: ['bus'] },
       { ...m(150, 94, 'Munich', 'DE', 48.14, 11.58, '2017-12-28', '2018-01-01'), transport: ['bus', 'train'] }], [], []);
-  assert.deepEqual(plain(r8.ground).filter(x => x.from.name !== 'Nizhny Novgorod' && x.to.name !== 'Nizhny Novgorod').map(x => `${x.mode} ${x.from.name} - ${x.to.name}`),
+  assert.deepEqual(plain(r8.ground).filter(x => ![x.from.name, x.to.name].some(c => ['Nizhny Novgorod', 'Moscow'].includes(c))).map(x => `${x.mode} ${x.from.name} - ${x.to.name}`),
     ['bus Amsterdam - Essen', 'bus Essen - Munich']);
+  // abroad by bus from Nizhny: the train to Moscow, the bus from there (Riga 2017); flown back to
+  // Moscow, nothing drawn home
+  const r9 = mpTripRoutes([t(89, 'LV', '2017-03-13', '2017-03-15', ['bus'])], [m(44, 89, 'Riga', 'LV', 56.95, 24.11, '2017-03-13', '2017-03-15')], [], []);
+  assert.deepEqual(plain(r9.ground).map(x => `${x.mode} ${x.from.name} - ${x.to.name}`),
+    ['train Nizhny Novgorod - Moscow', 'bus Moscow - Riga', 'bus Riga - Moscow', 'train Moscow - Nizhny Novgorod']);
 });
 check('dates and flags', () => {
   assert.equal(mpTripDates({ start_day: '2026-10-05', end_day: '2026-10-16' }), '5 – 16 Oct');
