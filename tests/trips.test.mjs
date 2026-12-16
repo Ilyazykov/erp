@@ -292,6 +292,15 @@ check('routes: the cities inside a longer one in turn, then back to it; a one-da
     w(258, 'Saint Petersburg', 59.93, 30.34, '2015-08-08', '2015-08-08', ['bus', 'train'])], [], []);
   assert.deepEqual(plain(r6.ground).map(x => `${x.mode} ${x.from.name} - ${x.to.name}`),
     ['train Nizhny Novgorod - Moscow', 'train Moscow - Saint Petersburg', 'bus Saint Petersburg - Helsinki', 'bus Helsinki - Saint Petersburg', 'train Saint Petersburg - Nizhny Novgorod']);
+  // the train from Nizhny to Moscow the day before, flown from Vnukovo to Munich; flown back from
+  // Bratislava to Vnukovo, Nizhny's airport: no bus from Nizhny to Munich, none from Bratislava home
+  const m = (id, trip_id, city, country, lat, lng, start_day, end_day) => ({ id, trip_id, city, country, lat, lng, start_day, end_day, transport: null });
+  const r7 = mpTripRoutes([t(90, 'DE', '2017-12-16', '2017-12-18', ['plane', 'bus']), t(96, 'SK', '2017-12-19', '2017-12-20', ['plane', 'bus'])],
+    [m(47, 90, 'Munich', 'DE', 48.14, 11.58, '2017-12-16', '2017-12-18'), m(49, 96, 'Bratislava', 'SK', 48.15, 17.11, '2017-12-19', '2017-12-20')],
+    [{ day: '2017-12-16', from: { name: 'VKO', lat: 55.59, lng: 37.26 }, to: { name: 'MUC', lat: 48.35, lng: 11.79 } },
+      { day: '2017-12-20', from: { name: 'BTS', lat: 48.17, lng: 17.21 }, to: { name: 'VKO', lat: 55.59, lng: 37.26 } }], [],
+    [{ day: '2017-12-15', mode: 'train', from: { name: 'Nizhny Novgorod', lat: 56.30, lng: 43.94 }, to: { name: 'Moscow', lat: 55.76, lng: 37.62 }, trip_id: null }]);
+  assert.deepEqual(plain(r7.ground).filter(x => !x.ticket).map(x => `${x.mode} ${x.from.name} - ${x.to.name}`), ['bus Munich - Bratislava']);
 });
 check('dates and flags', () => {
   assert.equal(mpTripDates({ start_day: '2026-10-05', end_day: '2026-10-16' }), '5 – 16 Oct');
