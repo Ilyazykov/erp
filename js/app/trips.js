@@ -967,7 +967,15 @@ function mpTripInside(p, f) {
   });
 }
 const mpTripCrosses = (a, b, fs) => mpTripGroundPoints(a, b).some(([lat, lng]) => fs.some(f => f && mpTripInside({ lat, lng }, f)));
+// ... and a flight between these two the way it went, whatever the date: Kutaisi - Abu Dhabi (Wizz
+// Air, 2024) round Iran -- eastern Turkey, Iraq, Kuwait, the Gulf (the points a guess); listed from
+// the first code
+const MP_TRIP_SKY_FLIGHTS = {
+  'AUH|KUT': [{ lat: 26.3, lng: 51.6 }, { lat: 29.3, lng: 47.9 }, { lat: 33.3, lng: 44.4 }, { lat: 38.5, lng: 43.4 }],
+};
 function mpTripFlightVia(f, sky) {
+  const pair = [f.from.code, f.to.code], own = MP_TRIP_SKY_FLIGHTS[[...pair].sort().join('|')];
+  if (own) return pair[0] <= pair[1] ? own : [...own].reverse();
   const ua = sky?.UA, by = sky?.BY;
   if (!ua || f.day < MP_TRIP_UA_SHUT || !mpTripCrosses(f.from, f.to, [ua])) return null;
   const belarus = p => !!by && mpTripInside(p, by);

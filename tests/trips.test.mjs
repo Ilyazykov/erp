@@ -442,6 +442,8 @@ check('a flight after 24 Feb 2022 round Ukraine the way flown: to Europe over th
   assert.ok(lngs(mpTripFlightVia({ day: '2025-12-28', from: ayt, to: svo }, sky)).includes(43.3), 'Antalya - Moscow over Georgia');
   assert.ok(lngs(mpTripFlightVia({ day: '2022-09-23', from: msq, to: evn }, sky)).includes(34.5), 'Minsk - Yerevan over Russia');
   assert.equal(mpTripFlightVia({ day: '2025-01-01', from: ist, to: evn }, sky), null);
+  const kut = { lat: 42.18, lng: 42.48, code: 'KUT' }, auh = { lat: 24.43, lng: 54.65, code: 'AUH' };
+  assert.deepEqual(lngs(mpTripFlightVia({ day: '2024-02-11', from: kut, to: auh }, sky)), [43.4, 44.4, 47.9, 51.6]);
   const pts = mpTripFlightPoints(svo, mpTripFlightVia({ day: '2025-06-13', from: svo, to: beg }, sky), beg);
   assert.equal(pts[0][2], 0);
   assert.ok(Math.abs(pts.at(-1)[2]) < 1e-9);
