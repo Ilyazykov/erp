@@ -791,7 +791,9 @@ function mpTripRoutes(trips, cities, flights, periods, tickets = []) {
     const tk = (tickets || []).filter(x => n(x.day) >= d0 - 1 && n(x.day) <= d1 + 1);
     const nearA = p => mpTripKm(p, a) < far || tk.some(x => mpTripKm(x.from, a) < 60 && mpTripKm(x.to, p) < MP_TRIP_ROUTE_NEAR);
     const nearB = p => mpTripKm(p, b) < far || tk.some(x => mpTripKm(x.to, b) < 60 && mpTripKm(x.from, p) < MP_TRIP_ROUTE_NEAR);
-    return fs.some(f => nearA(f.from)) && fs.some(f => nearB(f.to));
+    // a flight landing by the first isn't one off it (Istanbul - Izmir, 330 km: not a flight from Izmir
+    // to Ephesus); one off the second isn't one in
+    return fs.some(f => nearA(f.from) && mpTripKm(f.from, a) < mpTripKm(f.to, a)) && fs.some(f => nearB(f.to) && mpTripKm(f.to, b) < mpTripKm(f.from, b));
   };
   // on foot isn't drawn: too short to see (the Vatican from Rome, North Nicosia)
   const way = (ms, last) => { const g = (ms || []).filter(m => m !== 'plane' && m !== 'walk'); return last ? g.at(-1) : g[0]; };
