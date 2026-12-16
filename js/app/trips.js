@@ -512,9 +512,9 @@ function mpDrawTrips() {
     if (!years.has(y)) years.set(y, []);
     years.get(y).push(x);
   }
-  // countries: those of the trips and those lived in; territories (Palestine, Hong Kong, Macao, the north of Cyprus) aren't ones
+  // countries: those of the trips and those lived in, the UN's members and the Vatican only
   const countries = new Set([...shown.flatMap(x => mpTripGlobeCodes(x.t)), ...mpTripsLived(mpTripsData?.periods)]
-    .filter(c => !MP_TRIP_NOT_COUNTRIES.includes(c)));
+    .filter(c => MP_TRIP_COUNTED.has(c)));
   const thisYear = years.get(new Date().toISOString().slice(0, 4)) || [];
   const detail = x => {
     const total = x.f.usd || 1;
@@ -597,8 +597,14 @@ let mpTripsGlobe = null;       // {g: the globe, div}
 const MP_TRIP_NORTH_CYPRUS = 'CY-N';
 const mpTripGlobeCodes = t => mpTripCountries(t).map(c => (c === 'CY' && /northern cyprus/i.test(t.title) ? MP_TRIP_NORTH_CYPRUS : c));
 const MP_TRIP_LIVED_DAYS = 60;  // a country lived in this long in all (life_periods) is green, as in the travel app
-// Places with a code but no country of their own: not in the count of countries
-const MP_TRIP_NOT_COUNTRIES = ['PS', 'HK', 'MO', MP_TRIP_NORTH_CYPRUS];
+// What counts as a country: the 193 members of the UN and the Vatican (not Palestine, Hong Kong,
+// Macao, Kosovo, the north of Cyprus)
+const MP_TRIP_COUNTED = new Set(('VA ' +
+  'AF AL DZ AD AO AG AR AM AU AT AZ BS BH BD BB BY BE BZ BJ BT BO BA BW BR BN BG BF BI CV KH CM CA CF TD CL CN CO KM CG CR ' +
+  'CI HR CU CY CZ KP CD DK DJ DM DO EC EG SV GQ ER EE SZ ET FJ FI FR GA GM GE DE GH GR GD GT GN GW GY HT HN HU IS IN ID IR ' +
+  'IQ IE IL IT JM JP JO KZ KE KI KW KG LA LV LB LS LR LY LI LT LU MG MW MY MV ML MT MH MR MU MX FM MC MN ME MA MZ MM NA NR ' +
+  'NP NL NZ NI NE NG MK NO OM PK PW PA PG PY PE PH PL PT QA KR MD RO RU RW KN LC VC WS SM ST SA SN RS SC SL SG SK SI SB SO ' +
+  'ZA SS ES LK SD SR SE CH SY TJ TH TL TG TO TT TN TR TM TV UG UA AE GB TZ US UY UZ VU VE VN YE ZM ZW').split(' '));
 // The countries lived in (life_periods, MP_TRIP_LIVED_DAYS in all or more): Set of codes
 function mpTripsLived(periods) {
   const days = new Map();
