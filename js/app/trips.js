@@ -439,7 +439,7 @@ const MP_TRIP_TRANSPORT = [['plane', '✈️', 'Plane'], ['train', '🚆', 'Trai
 const mpTripTransport = t => MP_TRIP_TRANSPORT.filter(([k]) => (t.transport || []).includes(k))
   .map(([, icon, name]) => `<span title="${name}">${icon}</span>`).join('');
 const MP_TRIP_SIGNALS_BEFORE = 180;
-const MP_TRIP_EXPENSE_COLS = 'id, day, description, category, amount, currency, usd, account, note, external_source, external_id';
+const MP_TRIP_EXPENSE_COLS = 'id, day, paid_at, description, category, amount, currency, usd, account, note, external_source, external_id';
 let mpTripsOpen = null;     // the trip opened onto its expenses
 let mpTripsOpenYear = null; // ... under which year, for one over New Year (null: the last; opened from the globe)
 const mpTripsOpenCats = new Set();  // the categories opened onto their expenses, in any trip opened
@@ -600,7 +600,10 @@ function mpDrawTrips() {
   const byCat = mpTripsByCat();
   const detail = x => {
     const total = x.f.usd || 1;
-    const byDay = (a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0);
+    // the time as the statement gives it (as the Expenses tab shows it); none for 00:00 -- no time there
+    const at = r => { const t = (r.paid_at || '').slice(11, 16); return t && t !== '00:00' ? t : ''; };
+    const when = r => `${r.day} ${at(r) || '99'}`;
+    const byDay = (a, b) => (when(a) < when(b) ? -1 : when(a) > when(b) ? 1 : 0);
     const what = r => `${mpEscapeHtml(mpShortDesc(r.description || ''))}${r.share ? ` <span class="muted">· 1/${r.share} of ${r.shareOf || 'the visa'}</span>` : ''}${r.note ? ` <span class="muted">· ${mpEscapeHtml(r.note)}</span>` : ''}`;
     // a category opens onto its expenses, day by day
     const cats = x.f.byCat.map((c, i) => {
@@ -608,13 +611,13 @@ function mpDrawTrips() {
       const share = Math.round((c.usd / total) * 100);
       const open = mpTripsOpenCats.has(c.category);
       const items = x.rows.filter(r => r.category === c.category).sort(byDay).map(r => `<tr data-cat-of="${i}" style="${open ? '' : 'display:none'};color:#8b949e">
-        <td style="text-align:left;padding-left:28px">${r.day.slice(8)}.${r.day.slice(5, 7)} ${what(r)}</td><td></td>
+        <td style="text-align:left;padding-left:28px">${r.day.slice(8)}.${r.day.slice(5, 7)}${at(r) ? ` <span class="muted">${at(r)}</span>` : ''} ${what(r)}</td><td></td>
         <td>${mpTripUsd(Number(r.usd) || 0)}</td><td class="muted">${mpExpAmount(Number(r.amount), r.currency)}</td></tr>`).join('');
       return `<tr data-cat="${i}" data-cat-name="${mpEscapeHtml(c.category)}" style="cursor:pointer"><td>${open ? '▾' : '▸'} ${m.icon} ${mpEscapeHtml(c.category)} <span style="color:#8b949e">· ${c.n}</span></td>
         <td style="width:40%"><div style="height:6px;border-radius:3px;background:${m.color};width:${Math.max(0, share)}%"></div></td>
         <td>${mpTripUsd(c.usd)}</td><td class="muted">${share}%</td></tr>${items}`;
     }).join('');
-    const rows = [...x.rows].sort(byDay).map(r => `<tr><td>${r.day}</td>
+    const rows = [...x.rows].sort(byDay).map(r => `<tr><td style="white-space:nowrap">${r.day}${at(r) ? ` <span class="muted">${at(r)}</span>` : ''}</td>
       <td style="text-align:left">${what(r)}</td><td style="text-align:left">${mpEscapeHtml(r.category || '')}</td>
       <td>${mpExpAmount(Number(r.amount), r.currency)}</td><td>${mpTripUsd(Number(r.usd) || 0)}</td></tr>`).join('');
     const list = `<table class="data-table"><thead><tr><th>Date</th><th style="text-align:left">Description</th><th style="text-align:left">Category</th><th>Amount</th><th>USD</th></tr></thead>
