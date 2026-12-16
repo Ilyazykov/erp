@@ -939,15 +939,20 @@ function mpTripRoutes(trips, cities, flights, periods, tickets = []) {
 }
 // a way on the ground: the great circle's points, half a degree apart
 // a train between these two runs through the third (Nizhny - Saint Petersburg through Moscow, the
-// through train too; Nizhny - Yaroslavl through Ivanovo): its line drawn so
+// through train too; Nizhny - Yaroslavl through Ivanovo; Minsk - Saint Petersburg through Vitebsk, not
+// Lithuania): its line drawn so
 const MP_TRIP_RAIL_VIA = [
   [{ lat: 56.2965, lng: 43.9361 }, { lat: 59.9343, lng: 30.3351 }, { lat: 55.7558, lng: 37.6173 }],
   [{ lat: 56.2965, lng: 43.9361 }, { lat: 57.6261, lng: 39.8845 }, { lat: 56.9972, lng: 40.9714 }],
+  [{ lat: 53.9045, lng: 27.5615 }, { lat: 59.9343, lng: 30.3351 }, { lat: 55.1904, lng: 30.2049 }],
 ];
 // ... and a bus or a car between these two through these, the router's own way the wrong one: Novi
-// Sad - Banja Luka through Bijeljina and Derventa, not Croatia's motorway (2024; the towns a guess)
+// Sad - Banja Luka through Bijeljina and Derventa, not Croatia's motorway (2024; the towns a guess);
+// Kyiv - Moscow on the M3 through Hlukhiv and Sevsk, the border today's map has shut (2016; the
+// stretch across it the straight line)
 const MP_TRIP_ROAD_VIA = [
   [{ lat: 45.2671, lng: 19.8335 }, { lat: 44.7722, lng: 17.1910 }, [{ lat: 44.7569, lng: 19.2144 }, { lat: 44.9770, lng: 17.9090 }]],
+  [{ lat: 50.4501, lng: 30.5234 }, { lat: 55.7558, lng: 37.6173 }, [{ lat: 51.6780, lng: 33.9130 }, { lat: 52.1486, lng: 34.4946 }]],
 ];
 // ... and any way between Russia and Finland the way it went: a train through Kouvola and Vyborg, a
 // road through Hamina and Vyborg, then on through Petersburg (Helsinki - Moscow); today's map has the

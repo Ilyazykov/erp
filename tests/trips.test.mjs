@@ -382,6 +382,7 @@ check('a train Nizhny - Saint Petersburg drawn through Moscow, either way; a bus
   assert.equal(mpTripVia({ mode: 'bus', from: nn, to: sp }).length, 0);
   assert.equal(mpTripVia({ mode: 'train', from: nn, to: { lat: 55.76, lng: 37.62 } }).length, 0);
   assert.equal(mpTripVia({ mode: 'train', from: { lat: 57.63, lng: 39.89 }, to: nn })[0].lat, 56.9972);
+  assert.equal(mpTripVia({ mode: 'train', from: { lat: 53.90, lng: 27.56 }, to: sp })[0].lng, 30.2049);
   assert.deepEqual(plain(mpTripVia({ mode: 'bus', from: sp, to: hel })).map(p => p.lng), [28.7299, 27.1979]);
   assert.deepEqual(plain(mpTripVia({ mode: 'bus', from: hel, to: sp })).map(p => p.lng), [27.1979, 28.7299]);
   const msk = { lat: 55.76, lng: 37.62 };
@@ -391,6 +392,7 @@ check('a train Nizhny - Saint Petersburg drawn through Moscow, either way; a bus
   const ns = { lat: 45.25, lng: 19.84 }, bl = { lat: 44.77, lng: 17.19 };
   assert.deepEqual(plain(mpTripVia({ mode: 'bus', from: ns, to: bl })).map(p => p.lng), [19.2144, 17.909]);
   assert.deepEqual(plain(mpTripVia({ mode: 'car', from: bl, to: ns })).map(p => p.lng), [17.909, 19.2144]);
+  assert.deepEqual(plain(mpTripVia({ mode: 'bus', from: { lat: 50.45, lng: 30.52 }, to: { lat: 55.76, lng: 37.62 } })).map(p => p.lng), [33.913, 34.4946]);
 });
 check('a way along the roads: one key either way round, the path kept turned for the other way; the straight line till found', () => {
   const sp = { lat: 59.93, lng: 30.34, name: 'SP' }, hel = { lat: 60.17, lng: 24.94, name: 'H' };
