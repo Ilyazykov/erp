@@ -1066,6 +1066,14 @@ const MP_TRIP_ROAD_VIA = [
 const MP_TRIP_SPB = { lat: 59.9343, lng: 30.3351 };
 const MP_TRIP_FINLAND_VIA = { train: [{ lat: 60.8679, lng: 26.7042 }, { lat: 60.7092, lng: 28.7299 }],
   road: [{ lat: 60.5697, lng: 27.1979 }, { lat: 60.7092, lng: 28.7299 }] };
+// ... and ferries by the sea way: Stockholm - Turku out through the archipelago, past Mariehamn
+// (Aland) and through the Turku archipelago; Macau - Hong Kong south of Lantau and in by the Sulphur
+// Channel (the ferries' way to Sheung Wan, the points a guess)
+const MP_TRIP_SEA_VIA = [
+  [{ lat: 22.1987, lng: 113.5439 }, { lat: 22.3193, lng: 114.1694 }, [{ lat: 22.17, lng: 113.75 }, { lat: 22.19, lng: 113.95 }, { lat: 22.25, lng: 114.08 }, { lat: 22.29, lng: 114.13 }]],
+  [{ lat: 59.3293, lng: 18.0686 }, { lat: 60.4518, lng: 22.2666 }, [{ lat: 59.37, lng: 18.30 }, { lat: 59.45, lng: 18.75 }, { lat: 59.72, lng: 19.35 },
+    { lat: 60.05, lng: 19.90 }, { lat: 60.12, lng: 20.45 }, { lat: 60.18, lng: 21.05 }, { lat: 60.28, lng: 21.60 }, { lat: 60.38, lng: 22.05 }]],
+];
 function mpTripVia(x) {
   const near = (p, q, km = 60) => mpTripKm(p, q) < km;
   const fi = p => p.lng < 27.3 && p.lat > 59.8 && near(p, { lat: 60.1699, lng: 24.9384 }, 450);
@@ -1075,7 +1083,7 @@ function mpTripVia(x) {
   if (fi(x.from) && ru(x.to)) return out(x.from, x.to);
   if (ru(x.from) && fi(x.to)) return out(x.to, x.from).reverse();
   if (x.mode !== 'train') {
-    for (const [p, q, via] of MP_TRIP_ROAD_VIA) {
+    for (const [p, q, via] of x.mode === 'ship' || x.mode === 'boat' ? MP_TRIP_SEA_VIA : MP_TRIP_ROAD_VIA) {
       if (near(x.from, p) && near(x.to, q)) return via;
       if (near(x.from, q) && near(x.to, p)) return [...via].reverse();
     }

@@ -380,6 +380,10 @@ check('a train Nizhny - Saint Petersburg drawn through Moscow, either way; a bus
   assert.equal(mpTripVia({ mode: 'train', from: nn, to: sp })[0].lat, 55.7558);
   assert.equal(mpTripVia({ mode: 'train', from: sp, to: nn })[0].lng, 37.6173);
   assert.equal(mpTripVia({ mode: 'bus', from: nn, to: sp }).length, 0);
+  // a ferry Stockholm - Turku by the sea, past Mariehamn; a bus there not
+  const sto = { lat: 59.33, lng: 18.07 }, tku = { lat: 60.45, lng: 22.27 };
+  assert.ok(mpTripVia({ mode: 'ship', from: tku, to: sto }).some(p => p.lng === 19.9));
+  assert.equal(mpTripVia({ mode: 'bus', from: sto, to: tku }).length, 0);
   assert.equal(mpTripVia({ mode: 'train', from: nn, to: { lat: 55.76, lng: 37.62 } }).length, 0);
   assert.equal(mpTripVia({ mode: 'train', from: { lat: 53.90, lng: 27.56 }, to: sp })[0].lng, 30.2049);
   assert.deepEqual(plain(mpTripVia({ mode: 'bus', from: sp, to: hel })).map(p => p.lng), [28.7299, 27.1979]);
