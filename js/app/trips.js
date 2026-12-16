@@ -329,7 +329,8 @@ function mpTripsSpend(trips, rows, periods = [], moves = new Map(), legs = new M
     if (z) zone.set(r, z);
   }
   // a zone's visas in applications (a gap over MP_TRIP_AHEAD_DAYS starts the next), each for the
-  // trips there from it to the next; a trip inside another one there (Luxembourg in France) isn't one more
+  // trips there from it to the next, by their days there; a day of a trip inside another one
+  // (Luxembourg in France) is the inner one's, not the outer's too
   const apps = [];
   for (const r of visas.filter(v => zone.has(v))) {
     const last = apps.filter(a => a.zone === zone.get(r)).at(-1);
@@ -341,11 +342,19 @@ function mpTripsSpend(trips, rows, periods = [], moves = new Map(), legs = new M
     const from = a.rows[0].day;
     const next = apps.find(b => b.zone === a.zone && b.rows[0].day > from);
     const there = byStart.filter(t => mpTripZone(t.country) === a.zone && t.start_day >= from && (!next || t.start_day < next.rows[0].day));
-    const on = there.filter(t => !there.some(o => o !== t && o.start_day <= t.start_day && o.end_day >= t.end_day
-      && (o.start_day < t.start_day || o.end_day > t.end_day)));
-    if (!on.length) { out.visasLeft.push(...a.rows); continue; }
-    for (const t of on) for (const r of a.rows) {
-      out.get(t.id).push({ ...r, amount: Number(r.amount) / on.length, usd: (Number(r.usd) || 0) / on.length, share: on.length });
+    const days = new Map();
+    const len = t => mpTripNum(t.end_day) - mpTripNum(t.start_day);
+    for (const t of there) {
+      for (let d = mpTripNum(t.start_day); d <= mpTripNum(t.end_day); d++) {
+        const day = mpTripIso(d);
+        const inner = there.filter(o => o.start_day <= day && o.end_day >= day).sort((x, y) => len(x) - len(y) || (x.start_day > y.start_day ? -1 : 1))[0];
+        if (inner === t) days.set(t.id, (days.get(t.id) || 0) + 1);
+      }
+    }
+    const all = [...days.values()].reduce((n, d) => n + d, 0);
+    if (!all) { out.visasLeft.push(...a.rows); continue; }
+    for (const [id, n] of days) for (const r of a.rows) {
+      out.get(id).push({ ...r, amount: Number(r.amount) * n / all, usd: (Number(r.usd) || 0) * n / all, part: n === all ? null : `${n} of ${all} days` });
     }
   }
   for (const r of rows) {
@@ -650,15 +659,16 @@ function mpDrawTrips() {
     const total = x.f.usd || 1;
     // the time as the statement gives it (as the Expenses tab shows it); none for 00:00 -- no time there
     const at = r => { const t = (r.paid_at || '').slice(11, 16); return t && t !== '00:00' ? t : ''; };
-    const when = r => `${r.day} ${at(r) || '99'}`;
-    const byDay = (a, b) => (when(a) < when(b) ? -1 : when(a) > when(b) ? 1 : 0);
+    // the latest first; one with no time last in its day
+    const when = r => `${r.day} ${at(r)}`;
+    const byDay = (a, b) => (when(a) > when(b) ? -1 : when(a) < when(b) ? 1 : 0);
     // a ticket (its legs in travel_legs) opens onto them
     const tkey = r => `${r.external_source}|${r.external_id}`;
     const tickets = r => mpTripsData.ticketsOf?.get(tkey(r));
     const tmark = r => (tickets(r) ? ` <span title="The ticket">${mpTripsOpenTickets.has(tkey(r)) ? '▾' : '▸'}🎫</span>` : '');
     const trow = (r, cols, hide) => (tickets(r) && mpTripsOpenTickets.has(tkey(r))
       ? `<tr${hide}><td colspan="${cols}" style="text-align:left;padding-left:28px">${tickets(r).map(mpTripTicketHtml).join('')}</td></tr>` : '');
-    const what = r => `${mpEscapeHtml(mpShortDesc(r.description || ''))}${r.share ? ` <span class="muted">· 1/${r.share} of ${r.shareOf || 'the visa'}</span>` : ''}${r.note ? ` <span class="muted">· ${mpEscapeHtml(r.note)}</span>` : ''}`;
+    const what = r => `${mpEscapeHtml(mpShortDesc(r.description || ''))}${r.part ? ` <span class="muted">· ${r.part} of the visa</span>` : r.share ? ` <span class="muted">· 1/${r.share} of ${r.shareOf || 'the visa'}</span>` : ''}${r.note ? ` <span class="muted">· ${mpEscapeHtml(r.note)}</span>` : ''}`;
     // a category opens onto its expenses, day by day
     // an expense's row: the same in both views (by category, under its category; or all by date)
     const row = (r, cat) => {

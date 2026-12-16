@@ -183,7 +183,7 @@ check('a ticket is the trip its flight lands in, else the one it takes off from 
   assert.deepEqual(plain(spend.get(2)).map(r => [r.external_id, r.usd]), [['eurostar', 25], ['both', 25], ['train', 50]]);
   assert.deepEqual(plain(spend.get(3)).map(r => [r.external_id, r.usd]), [['home', 50], ['eurostar', 25], ['both', 25]]);
 });
-check('a visa is shared by the trips there up to the next one; its photos go with it', () => {
+check('a visa is shared by the trips there up to the next one, by their days; its photos go with it', () => {
   const trip = (id, country, start_day, end_day) => ({ id, country, start_day, end_day });
   const trips = [trip(1, 'GB', '2025-10-18', '2025-10-25'), trip(2, 'GB', '2025-12-23', '2025-12-28'),
     trip(3, 'GB', '2026-04-04', '2026-04-14'), trip(4, 'HU', '2026-05-01', '2026-05-04'),
@@ -196,8 +196,10 @@ check('a visa is shared by the trips there up to the next one; its photos go wit
     V(7, '2026-09-08', 'Embassy Of France', 105), V(8, '2024-03-02', 'Visa on arrival in cash: Cambodia', 30),
     V(9, '2026-02-16', 'Misrad Hapnim', 8, 'Заплатил, но поездки не было')]);
   const usd = id => Math.round(spend.get(id).reduce((s, r) => s + r.usd, 0));
-  assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8].map(usd), [96, 96, 96, 199, 105, 0, 712, 30]);
-  assert.equal(spend.get(1)[0].share, 3);
+  // by the days there: 8, 6 and 11 of the UK's 25; Luxembourg's day in France its own, France 10 of 11
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8].map(usd), [92, 69, 127, 199, 95, 10, 712, 30]);
+  assert.equal(spend.get(1)[0].part, '8 of 25 days');
+  assert.equal(spend.get(6)[0].part, '1 of 11 days');
   assert.deepEqual(plain(spend.visasLeft).map(r => r.id), [9, 4, 5]);
 });
 check('dates and flags', () => {
