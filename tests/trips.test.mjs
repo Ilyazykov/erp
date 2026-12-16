@@ -530,6 +530,8 @@ check('a flight after 24 Feb 2022 round Ukraine the way flown: to Europe over th
   assert.equal(mpTripFlightVia({ day: '2025-01-01', from: ist, to: evn }, sky), null);
   // ... Vnukovo - Istanbul (Turkish Airlines, Mar 2022) over Belarus and Lithuania, down Poland from Warsaw to Bulgaria (a photo of the screen)
   assert.deepEqual(lngs(mpTripFlightVia({ day: '2022-03-03', from: { ...svo, code: 'VKO' }, to: { ...ist, code: 'IST' } }, sky)), [30, 25, 21.8, 20.4, 20.2, 20.8, 22.3, 24.2, 26.4]);
+  // ... Sabiha - Vnukovo (AJet, Dec 2026) over the Black Sea, then north east of Ukraine
+  assert.deepEqual(lngs(mpTripFlightVia({ day: '2026-12-31', from: { lat: 40.9, lng: 29.31, code: 'SAW' }, to: { ...svo, code: 'VKO' } }, sky)), [37.3, 41.2, 40.6]);
   const kut = { lat: 42.18, lng: 42.48, code: 'KUT' }, auh = { lat: 24.43, lng: 54.65, code: 'AUH' };
   assert.deepEqual(lngs(mpTripFlightVia({ day: '2024-02-11', from: kut, to: auh }, sky)), [43.4, 44.4, 47.9, 51.6]);
   assert.deepEqual(lngs(mpTripFlightVia({ day: '2025-11-22', from: { lat: 34.88, lng: 33.62, code: 'LCA' }, to: auh }, sky)), [32.3, 35, 45]);
