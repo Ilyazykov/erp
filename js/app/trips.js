@@ -707,11 +707,9 @@ function mpDrawTrips() {
     };
     return `<tr class="trip-detail"><td colspan="6" style="text-align:left;background:#0d1117">
       <div style="display:flex;gap:24px;align-items:baseline;flex-wrap:wrap;margin:6px 0 10px">
-        ${noData(x.t) ? '' : `<span>Spent <b style="font-size:1.3rem${dim(x)}">${mpTripUsd(x.f.usd)}${plus(x)}</b></span>`}
-        ${x.f.days && !noData(x.t) ? `<span>A day <b style="font-size:1.3rem${dim(x)}">${mpTripUsd(x.f.perDay)}${plus(x)}</b></span>` : ''}
         ${x.t.spend_partial ? '<span style="color:#d29922">Not all the cash is recorded: it was more</span>'
           : x.few ? `<span style="color:#d29922">Under ${mpTripUsd(MP_TRIP_FEW_A_DAY)} a day paid there: the rest was cash, not recorded</span>` : ''}
-        <span style="color:#8b949e">${[x.f.days ? `${x.f.days} day${x.f.days === 1 ? '' : 's'}` : '', x.t.note ? mpEscapeHtml(x.t.note) : ''].filter(Boolean).join(' · ')}</span>
+        <span style="color:#8b949e">${x.t.note ? mpEscapeHtml(x.t.note) : ''}</span>
         <span style="margin-left:auto;display:flex;gap:16px;align-items:center">
           ${x.rows.length ? `<span style="display:inline-flex;border:1px solid #30363d;border-radius:6px;overflow:hidden">${[['list', 'List'], ['cat', 'By category'], ['pie', 'Pie']]
             .map(([k, name]) => `<button type="button" data-trips-view="${k}" style="border:0;padding:4px 10px;cursor:pointer;color:#e6edf3;background:${view === k ? '#30363d' : 'transparent'}">${name}</button>`).join('')}</span>` : ''}
