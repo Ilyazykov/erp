@@ -345,9 +345,9 @@ check('routes: the cities inside a longer one in turn, then back to it; a one-da
     [{ ...m(230, 210, 'Izmir', 'TR', 38.42, 27.14, '2022-03-06', '2022-03-06'), transport: ['plane', 'car'] }, { ...m(231, 210, 'Ephesus', 'TR', 37.94, 27.34, '2022-03-09', '2022-03-09'), transport: ['car'] }],
     [{ day: '2022-03-06', from: { code: 'IST', name: 'IST', lat: 41.26, lng: 28.74 }, to: { code: 'ADB', name: 'ADB', lat: 38.29, lng: 27.16 } }], []);
   assert.ok(plain(iz.ground).some(x => x.mode === 'car' && x.from.name === 'Izmir' && x.to.name === 'Ephesus'));
-  // a ticket of no trip far from home isn't drawn (Nizhny - Saint Petersburg, May 2023, living in Novi Sad)
+  // a ticket with a passenger named is someone else's, not drawn (Nizhny - Saint Petersburg, May 2023)
   const ns = mpTripRoutes([], [], [], [{ place: 'Novi Sad', start_day: '2023-05-01', end_day: '2025-05-31' }],
-    [{ day: '2023-05-10', mode: 'train', from: { name: 'Nizhny Novgorod', lat: 56.30, lng: 43.94 }, to: { name: 'Saint Petersburg', lat: 59.93, lng: 30.34 }, trip_id: null }]);
+    [{ day: '2023-05-10', mode: 'train', from: { name: 'Nizhny Novgorod', lat: 56.30, lng: 43.94 }, to: { name: 'Saint Petersburg', lat: 59.93, lng: 30.34 }, trip_id: null, passenger: 'A. B.' }]);
   assert.deepEqual(plain(ns.ground), []);
   // ... to Podgorica itself the trains alone (the night train 25-26 Dec 2023, flown on to Istanbul)
   const pg = mpTripRoutes([t(132, 'ME', '2023-12-26', '2023-12-26', ['train', 'plane'])], [{ ...m(108, 132, 'Podgorica', 'ME', 42.43, 19.26, '2023-12-26', '2023-12-26'), transport: ['train', 'plane'] }],

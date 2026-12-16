@@ -610,11 +610,11 @@ async function mpLoadTrips() {
     // every flight, for the globe's routes: from and to the airports' places
     const at = new Map(airports.filter(a => a.lat != null).map(a => [a.iata, { name: a.city || a.iata, lat: a.lat, lng: a.lon }]));
     // ... and every ticket by land (RZD, Eurostar, a bus): its stations' cities' places
-    const legs = await mpFetchAll(() => sb.from('travel_legs').select('id, day, mode, from_iata, to_iata, from_place, to_place, trip_id').order('day').order('id')).catch(() => []);
+    const legs = await mpFetchAll(() => sb.from('travel_legs').select('id, day, mode, from_iata, to_iata, from_place, to_place, trip_id, passenger').order('day').order('id')).catch(() => []);
     const flights = legs.filter(f => f.mode === 'plane' && at.has(f.from_iata) && at.has(f.to_iata) && f.from_iata !== f.to_iata)
       .map(f => ({ day: f.day, trip_id: f.trip_id, from: { ...at.get(f.from_iata), code: f.from_iata }, to: { ...at.get(f.to_iata), code: f.to_iata } }));
     const tickets = legs.filter(f => f.mode !== 'plane' && mpTripStation(f.from_place) && mpTripStation(f.to_place))
-      .map(f => ({ day: f.day, mode: f.mode, trip_id: f.trip_id, from: mpTripStation(f.from_place), to: mpTripStation(f.to_place) }))
+      .map(f => ({ day: f.day, mode: f.mode, trip_id: f.trip_id, passenger: f.passenger || null, from: mpTripStation(f.from_place), to: mpTripStation(f.to_place) }))
       .filter(f => mpTripKm(f.from, f.to) >= 1);
     mpTripsData = { trips, spend: mpTripsSpend(trips, [...byId.values()], periods,
       new Map(movesRows.map(m => [`${m.external_source}|${m.external_id}`, m.trip_id])), legsOf), firstDay: first.data?.[0]?.day || '', ticketsOf, cities,
@@ -779,10 +779,9 @@ function mpTripRoutes(trips, cities, flights, periods, tickets = []) {
   const n = mpTripNum, len = c => n(c.end_day) - n(c.start_day);
   const fl = (flights || []).map(f => ({ ...f, trip: f.trip_id ?? trips.find(t => !t.hidden && t.start_day <= f.day && t.end_day >= f.day)?.id ?? null }));
   const tripAt = (id, day) => id ?? trips.find(t => !t.hidden && t.start_day <= day && t.end_day >= day)?.id ?? null;
-  // a ticket of no trip of mine (none a day near) far from home then isn't my way (Nizhny - Saint
-  // Petersburg in May 2023, living in Novi Sad: bought for someone else)
-  tickets = (tickets || []).filter(x => x.trip_id || trips.some(t => !t.hidden && n(t.start_day) - 1 <= n(x.day) && n(t.end_day) + 1 >= n(x.day))
-    || [mpTripHomeCity(periods, x.day)].some(h => h && (mpTripKm(h, x.from) < MP_TRIP_ROUTE_HOME_NEAR || mpTripKm(h, x.to) < MP_TRIP_ROUTE_HOME_NEAR)));
+  // a ticket with a passenger named is someone else's, bought for them (Nizhny - Saint Petersburg in
+  // May 2023); mine carry none
+  tickets = (tickets || []).filter(x => !x.passenger);
   const out = { flights: fl, ground: tickets.map(x => ({ mode: x.mode, from: x.from, to: x.to, day: x.day, trip: tripAt(x.trip_id, x.day), ticket: true })) };
   const rode = (a, b, d0, d1) => (tickets || []).some(x => n(x.day) >= d0 - 1 && n(x.day) <= d1 + 1 && mpTripKm(x.from, a) < 60 && mpTripKm(x.to, b) < 60);
   // flown between them on those days: a flight off near the first and one in near the second (the
