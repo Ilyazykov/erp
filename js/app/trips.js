@@ -193,13 +193,15 @@ const mpTripFlags = t => { const cs = mpTripCountries(t); return cs.length ? cs.
 // The trips found set against the ones kept: {insert, remove (ids)}. The tab's own trips (found,
 // not edited nor hidden) are what it finds now: one found again stays, the rest go and the new
 // ones come (a trip still going on grows, a better rule cuts it anew). A trip edited, hidden or
-// put in by hand stays as it is, and nothing found on its days comes in.
+// put in by hand stays as it is, and nothing found on its days comes in -- nor before the last
+// one put in by hand: the list of trips up to it is the user's own (16.12.2026, the years to Oct 2026).
 function mpTripsMerge(found, kept) {
   const own = kept.filter(t => t.found && !t.edited && !t.hidden);
   const fixed = kept.filter(t => !own.includes(t));
+  const listed = fixed.filter(t => !t.found).reduce((m, t) => (t.end_day > m ? t.end_day : m), '');
   const stays = new Set(), insert = [];
   for (const f of found) {
-    if (fixed.some(t => t.start_day <= f.end_day && t.end_day >= f.start_day)) continue;
+    if (f.start_day <= listed || fixed.some(t => t.start_day <= f.end_day && t.end_day >= f.start_day)) continue;
     const title = mpTripTitle(f);
     const same = own.find(t => t.start_day === f.start_day && t.end_day === f.end_day && t.title === title && (t.country || null) === f.country);
     if (same) stays.add(same.id);
@@ -228,7 +230,7 @@ function mpTripsSpend(trips, rows) {
 // A trip's figures: dollars in all and a day, the days, by category; local: the currency most
 // of its expenses were paid in, with their sum, when it's not dollars
 function mpTripFigures(t, rows) {
-  const days = mpTripNum(t.end_day) - mpTripNum(t.start_day) + 1;
+  const days = mpTripMonthOnly(t) ? null : mpTripNum(t.end_day) - mpTripNum(t.start_day) + 1;
   const usd = rows.reduce((s, r) => s + (Number(r.usd) || 0), 0);
   const cats = new Map();
   for (const r of rows) {
@@ -241,12 +243,22 @@ function mpTripFigures(t, rows) {
   for (const r of rows) ccyCount[r.currency] = (ccyCount[r.currency] || 0) + 1;
   const ccy = Object.keys(ccyCount).sort((a, b) => ccyCount[b] - ccyCount[a])[0];
   const local = ccy && ccy !== 'USD' ? { ccy, amount: rows.filter(r => r.currency === ccy).reduce((s, r) => s + Number(r.amount), 0) } : null;
-  return { days, usd, perDay: usd / days, byCat: [...cats.values()].sort((a, b) => b.usd - a.usd), local };
+  return { days, usd, perDay: days ? usd / days : null, byCat: [...cats.values()].sort((a, b) => b.usd - a.usd), local };
 }
 
-// "5 – 16 Oct", "28 Dec – 11 Jan"
+// A trip known only by its months (the years before the statements): note MP_TRIP_MONTH_ONLY,
+// from the 1st of the first month to the last of the last
+const MP_TRIP_MONTH_ONLY = 'Month only';
+const mpTripMonthOnly = t => t.note === MP_TRIP_MONTH_ONLY;
+
+// "5 – 16 Oct", "28 Dec – 11 Jan"; a trip known by its months: "Aug", "Sep – Oct"
 function mpTripDates(t) {
-  const f = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const m = d => MON[+d.slice(5, 7) - 1];
+  if (mpTripMonthOnly(t)) {
+    return t.start_day.slice(0, 7) === t.end_day.slice(0, 7) ? m(t.start_day) : `${m(t.start_day)} – ${m(t.end_day)}`;
+  }
+  const f = d => `${+d.slice(8)} ${m(d)}`;
   if (t.start_day === t.end_day) return f(t.start_day);
   const [a, b] = [f(t.start_day), f(t.end_day)];
   return t.start_day.slice(0, 7) === t.end_day.slice(0, 7) ? `${a.split(' ')[0]} – ${b}` : `${a} – ${b}`;
@@ -332,8 +344,8 @@ function mpDrawTrips() {
     return `<tr class="trip-detail"><td colspan="6" style="text-align:left;background:#0d1117">
       <div style="display:flex;gap:24px;align-items:baseline;flex-wrap:wrap;margin:6px 0 10px">
         <span>Spent <b style="font-size:1.3rem">${mpTripUsd(x.f.usd)}</b></span>
-        <span>A day <b style="font-size:1.3rem">${mpTripUsd(x.f.perDay)}</b></span>
-        <span style="color:#8b949e">${x.f.days} day${x.f.days === 1 ? '' : 's'}${x.t.note ? ' · ' + mpEscapeHtml(x.t.note) : ''}</span>
+        ${x.f.days ? `<span>A day <b style="font-size:1.3rem">${mpTripUsd(x.f.perDay)}</b></span>` : ''}
+        <span style="color:#8b949e">${[x.f.days ? `${x.f.days} day${x.f.days === 1 ? '' : 's'}` : '', x.t.note ? mpEscapeHtml(x.t.note) : ''].filter(Boolean).join(' · ')}</span>
         <span style="margin-left:auto"><button class="btn" data-trip-edit="${x.t.id}">Edit</button></span>
       </div>
       <table class="data-table">${cats || '<tr><td>No expenses on these days</td></tr>'}</table>
@@ -346,8 +358,8 @@ function mpDrawTrips() {
     <tr><th colspan="4" style="text-align:left;font-size:0.95rem">${y}</th><th colspan="2">${mpTripUsd(xs.reduce((s, x) => s + x.f.usd, 0))}</th></tr>
     ${xs.map(x => `<tr data-trip="${x.t.id}" style="cursor:pointer">
       <td>${mpTripFlags(x.t)} <b>${mpEscapeHtml(x.t.title)}</b></td>
-      <td>${mpTripDates(x.t)}</td><td class="muted">${x.f.days} d</td>
-      <td><b>${mpTripUsd(x.f.usd)}</b></td><td>${mpTripUsd(x.f.perDay)}/day</td>
+      <td>${mpTripDates(x.t)}</td><td class="muted">${x.f.days ? x.f.days + ' d' : ''}</td>
+      <td><b>${mpTripUsd(x.f.usd)}</b></td><td>${x.f.days ? mpTripUsd(x.f.perDay) + '/day' : ''}</td>
       <td class="muted">${x.f.local ? mpExpAmount(x.f.local.amount, x.f.local.ccy) : ''}</td></tr>
       ${mpTripsOpen === x.t.id ? detail(x) : ''}`).join('')}`).join('');
   const hidden = trips.filter(t => t.hidden).length;

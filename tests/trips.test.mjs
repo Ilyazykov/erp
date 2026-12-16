@@ -59,6 +59,19 @@ check('found against kept: a found one rebuilt, the same one kept, an edited or 
   assert.deepEqual(insert.map(t => `${t.title} ${t.country} ${t.start_day} ${t.end_day}`),
     ['Montenegro ME 2023-12-05 2023-12-10', 'Bosnia & Herzegovina BA 2023-12-11 2023-12-11']);
 });
+check('nothing is found before the last trip put in by hand: the list up to it is the own one', () => {
+  const kept = [{ id: 9, title: 'United Kingdom', country: 'GB', start_day: '2026-10-16', end_day: '2026-10-18', found: false, edited: true, hidden: false }];
+  const found = [{ start_day: '2026-01-11', end_day: '2026-01-11', country: 'AM', place: null },
+    { start_day: '2026-12-01', end_day: '2026-12-05', country: 'TR', place: null }];
+  assert.deepEqual(plain(mpTripsMerge(found, kept)).insert.map(t => t.country), ['TR']);
+});
+check('a trip known by its months: the months, no days, no a-day figure', () => {
+  const t = { start_day: '2016-09-01', end_day: '2016-10-31', note: 'Month only' };
+  assert.equal(mpTripDates(t), 'Sep – Oct');
+  assert.equal(mpTripDates({ ...t, end_day: '2016-09-30' }), 'Sep');
+  const f = plain(mpTripFigures(t, []));
+  assert.equal(f.days, null); assert.equal(f.perDay, null);
+});
 const C = (day, code, travel = false) => ({ day, travel, currency: 'EUR', country: null, codes: [code] });
 check("the statement's country codes cut a life period of several countries", () => {
   const periods = [{ start_day: '2023-12-04', end_day: '2023-12-13', place: 'Budva, Mostar, Sarajevo' }];
