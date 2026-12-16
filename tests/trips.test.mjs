@@ -165,6 +165,19 @@ check('an expense put in a trip by hand goes there, whatever the rules say', () 
   assert.deepEqual(plain(spend.get(1)).map(r => r.description), ['HAMLEYS GBR']);
   assert.deepEqual(plain(spend.get(2)).map(r => r.description), ['Coffee GBR']);
 });
+check('a ticket is the trip its flight lands in, else the one it takes off from -- not the next trip after it was bought', () => {
+  const gr = { id: 1, country: 'GR', start_day: '2026-10-03', end_day: '2026-10-04' }, fr = { id: 2, country: 'FR', start_day: '2026-10-05', end_day: '2026-10-15' },
+    gb = { id: 3, country: 'GB', start_day: '2026-10-16', end_day: '2026-10-18' };
+  const R = (external_id, currency) => ({ day: '2026-09-01', description: 'wizzair.com*Budapest', category: 'Flights', usd: 50, amount: 50, currency, account: 'Revolut', external_source: 'r', external_id });
+  const legs = new Map([['r|ath', [{ day: '2026-10-03', trip_id: null, from: 'CY', to: 'GR' }]],
+    ['r|home', [{ day: '2026-10-18', trip_id: null, from: 'GB', to: 'CY' }]],
+    ['r|eurostar', [{ day: '2026-10-16', trip_id: 3, from: null, to: null }]],
+    ['r|both', [{ day: '2026-10-05', trip_id: null, from: 'GR', to: 'FR' }, { day: '2026-10-18', trip_id: null, from: 'GB', to: 'CY' }]]]);
+  const spend = mpTripsSpend([gr, fr, gb], [R('ath', 'EUR'), R('home', 'GBP'), R('eurostar', 'USD'), R('both', 'USD'), R('other', 'EUR')], [], new Map(), legs);
+  assert.deepEqual(plain(spend.get(1)).map(r => r.external_id), ['ath', 'other']);
+  assert.deepEqual(plain(spend.get(2)).map(r => [r.external_id, r.usd]), [['both', 25]]);
+  assert.deepEqual(plain(spend.get(3)).map(r => [r.external_id, r.usd]), [['home', 50], ['eurostar', 50], ['both', 25]]);
+});
 check('a visa is shared by the trips there up to the next one; its photos go with it', () => {
   const trip = (id, country, start_day, end_day) => ({ id, country, start_day, end_day });
   const trips = [trip(1, 'GB', '2025-10-18', '2025-10-25'), trip(2, 'GB', '2025-12-23', '2025-12-28'),

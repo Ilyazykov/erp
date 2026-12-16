@@ -248,7 +248,11 @@ const mpTripMoney = t => (/northern cyprus/i.test(t.title || '') ? 'TRY' : mpTri
 // in each as a row with 1/n of the sum (share: n); out.visasLeft: the visas no trip went on.
 // moves: Map 'external_source|external_id' -> trip id or null, the expenses put in a trip by hand
 // (trip_expense_moves): they go there whatever the rules say
-function mpTripsSpend(trips, rows, periods = [], moves = new Map()) {
+// legs: Map 'external_source|external_id' -> the travel legs that payment bought ({day, trip_id,
+// from, to}: from/to the airports' countries), from travel_leg_payments (migration ...332): a ticket is
+// the trip its leg goes to, else the one it leaves (the flight home from London), not the next trip
+// after the day it was bought
+function mpTripsSpend(trips, rows, periods = [], moves = new Map(), legs = new Map()) {
   const shown = trips.filter(t => !t.hidden);
   const moved = r => moves.has(`${r.external_source}|${r.external_id}`);
   // home on a day: the country of a life period of MP_TRIP_LIVED_DAYS or more then
@@ -286,6 +290,15 @@ function mpTripsSpend(trips, rows, periods = [], moves = new Map()) {
     }
     return t;
   };
+  // a leg's trip: set by hand on the leg, else the trip there that it lands in (on its day or the next:
+  // a night flight), else the trip it takes off from
+  const legTrip = l => {
+    if (l.trip_id) return byStart.find(x => x.id === l.trip_id) || null;
+    const next = mpTripIso(mpTripNum(l.day) + 1);
+    return byStart.filter(x => l.to && x.country === l.to && x.start_day <= next && x.end_day >= l.day).at(-1)
+      || byStart.filter(x => l.from && x.country === l.from && x.start_day <= l.day && x.end_day >= l.day).at(-1) || null;
+  };
+  const ticketTrips = r => [...new Set((legs.get(`${r.external_source}|${r.external_id}`) || []).map(legTrip).filter(Boolean))];
   // the visas' zones: by the words, then by a worded visa near it, then a centre's by its trip
   const visas = rows.filter(r => r.category === 'Visas' && !moved(r)).sort((a, b) => (a.day < b.day ? -1 : 1));
   const zone = new Map();
@@ -327,6 +340,11 @@ function mpTripsSpend(trips, rows, periods = [], moves = new Map()) {
       continue;
     }
     if (MP_TRIP_HOME_CATS.includes(r.category) || zone.has(r) || out.visasLeft.includes(r)) continue;
+    const tt = ticketTrips(r);
+    if (tt.length) {
+      for (const x of tt) out.get(x.id).push(tt.length > 1 ? { ...r, amount: Number(r.amount) / tt.length, usd: (Number(r.usd) || 0) / tt.length, share: tt.length, shareOf: 'the tickets of one payment' } : { ...r, ticket: true });
+      continue;
+    }
     const t = homeTripOf(r) || tripOf(r);
     if (Array.isArray(t)) {
       for (const x of t) out.get(x.id).push({ ...r, amount: Number(r.amount) / 2, usd: (Number(r.usd) || 0) / 2, share: 2, shareOf: 'the way there and back' });
@@ -344,7 +362,7 @@ function mpTripsSpend(trips, rows, periods = [], moves = new Map()) {
     if (!near.length) continue;
     const ownCcy = new Set(rs.filter(r => r.currency === ccy).map(r => r.account));
     out.set(t.id, rs.filter(r => {
-      if (r.share || r.moved || r.currency === ccy || !ownCcy.has(r.account) || (r.day !== t.start_day && r.day !== t.end_day)) return true;
+      if (r.share || r.moved || r.ticket || r.currency === ccy || !ownCcy.has(r.account) || (r.day !== t.start_day && r.day !== t.end_day)) return true;
       const o = near.find(x => local.get(x.id) === r.currency && mpTripNum(x.start_day) <= mpTripNum(r.day) + 1 && mpTripNum(x.end_day) >= mpTripNum(r.day) - 1);
       if (!o) return true;
       out.get(o.id).push(r);
@@ -436,7 +454,7 @@ async function mpLoadTrips() {
     });
     mpTripsGlobeData().catch(() => {});  // the globe's script and borders load meanwhile
     const fromCols = c => sb.from('expenses').select(c).eq('counted', true).eq('extrapolated', false);
-    const [periods, kept, first, placed, visas, movesRows] = await Promise.all([
+    const [periods, kept, first, placed, visas, movesRows, legPays, airports] = await Promise.all([
       mpFetchAll(() => sb.from('life_periods').select('start_day, end_day, place').order('start_day')),
       keptAll(),
       // the first expense in the base: a trip before it has no expenses to count
@@ -448,6 +466,10 @@ async function mpLoadTrips() {
       mpFetchAll(() => fromCols(MP_TRIP_EXPENSE_COLS).eq('category', 'Visas').order('day').order('id')),
       // the expenses put in a trip by hand (migration ...327); none while that's not in
       mpFetchAll(() => sb.from('trip_expense_moves').select('external_source, external_id, trip_id').order('created_at')).catch(() => []),
+      // the tickets' legs (migration ...332) and the airports' countries; none while that's not in
+      mpFetchAll(() => sb.from('travel_leg_payments').select('tx_source, tx_external_id, kind, leg:travel_legs(day, trip_id, from_iata, to_iata)')
+        .eq('kind', 'payment').order('id')).catch(() => []),
+      mpFetchAll(() => sb.from('airports').select('iata, country').order('iata')).catch(() => []),
     ]);
     if (first.error) throw new Error(first.error.message);
     // the spending is searched for trips only after the last one put in by hand (mpTripsMerge): its
@@ -483,13 +505,22 @@ async function mpLoadTrips() {
     const placeOf = new Map(placed.filter(b => b.place?.country).map(b => [`${b.external_source}|${b.external_id}`, b.place.country]));
     // an expense put by hand in a trip far from its day: fetched on its own
     const have = new Set([...byId.values()].map(r => `${r.external_source}|${r.external_id}`));
-    const away = movesRows.filter(m => !have.has(`${m.external_source}|${m.external_id}`)).map(m => m.external_id);
+    // ... and a ticket bought more than MP_TRIP_AHEAD_DAYS before its trip
+    const away = [...movesRows, ...legPays.filter(p => p.leg && (p.leg.trip_id || p.leg.from_iata)).map(p => ({ external_source: p.tx_source, external_id: p.tx_external_id }))]
+      .filter(m => !have.has(`${m.external_source}|${m.external_id}`)).map(m => m.external_id);
     for (let i = 0; i < away.length; i += 50) {
       for (const r of await mpFetchAll(() => fromCols(MP_TRIP_EXPENSE_COLS).in('external_id', away.slice(i, i + 50)).order('id'))) byId.set(r.id, r);
     }
+    const countryOf = new Map(airports.map(a => [a.iata, a.country]));
+    const legsOf = new Map();
+    for (const p of legPays.filter(p => p.leg)) {
+      const k = `${p.tx_source}|${p.tx_external_id}`;
+      if (!legsOf.has(k)) legsOf.set(k, []);
+      legsOf.get(k).push({ day: p.leg.day, trip_id: p.leg.trip_id, from: countryOf.get(p.leg.from_iata) || null, to: countryOf.get(p.leg.to_iata) || null });
+    }
     for (const r of byId.values()) r.placeCountry = placeOf.get(`${r.external_source}|${r.external_id}`) || null;
     mpTripsData = { trips, spend: mpTripsSpend(trips, [...byId.values()], periods,
-      new Map(movesRows.map(m => [`${m.external_source}|${m.external_id}`, m.trip_id]))), firstDay: first.data?.[0]?.day || '',
+      new Map(movesRows.map(m => [`${m.external_source}|${m.external_id}`, m.trip_id])), legsOf), firstDay: first.data?.[0]?.day || '',
       hasTransport: extras[has].includes('transport'), hasPartial: extras[has].includes('spend_partial'), periods };
     mpDrawTrips();
   } catch (error) {
