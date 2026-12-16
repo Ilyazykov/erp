@@ -11,8 +11,8 @@ const check = (name, f) => {
 };
 const ctx = vm.createContext({ Intl });
 vm.runInContext(readFileSync(new URL('../js/app/trips.js', import.meta.url), 'utf8')
-  + '\nObject.assign(globalThis, { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripRailVia });', ctx);
-const { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripRailVia } = ctx;
+  + '\nObject.assign(globalThis, { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine });', ctx);
+const { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine } = ctx;
 const plain = x => JSON.parse(JSON.stringify(x));
 const T = (day, currency, country = null) => ({ day, travel: true, currency, country });
 const P = (day, country, currency = 'GEL') => ({ day, travel: false, currency, country });
@@ -375,13 +375,36 @@ check('routes: the cities inside a longer one in turn, then back to it; a one-da
     [{ place: 'Novi Sad', start_day: '2023-05-01', end_day: '2025-05-31' }]);
   assert.deepEqual(plain(pg.ground).map(x => `${x.mode} ${x.from.name} - ${x.to.name}`).slice(0, 2), ['train Novi Sad - Belgrade', 'train Belgrade - Podgorica']);
 });
-check('a train Nizhny - Saint Petersburg drawn through Moscow, either way; a bus not', () => {
-  const nn = { lat: 56.30, lng: 43.94 }, sp = { lat: 59.93, lng: 30.34 };
-  assert.equal(mpTripRailVia({ mode: 'train', from: nn, to: sp }).lat, 55.7558);
-  assert.equal(mpTripRailVia({ mode: 'train', from: sp, to: nn }).lng, 37.6173);
-  assert.equal(mpTripRailVia({ mode: 'bus', from: nn, to: sp }), null);
-  assert.equal(mpTripRailVia({ mode: 'train', from: nn, to: { lat: 55.76, lng: 37.62 } }), null);
-  assert.equal(mpTripRailVia({ mode: 'train', from: { lat: 57.63, lng: 39.89 }, to: nn }).lat, 56.9972);
+check('a train Nizhny - Saint Petersburg drawn through Moscow, either way; a bus not; Petersburg - Finland through Vyborg', () => {
+  const nn = { lat: 56.30, lng: 43.94 }, sp = { lat: 59.93, lng: 30.34 }, hel = { lat: 60.17, lng: 24.94 }, tal = { lat: 59.44, lng: 24.75 };
+  assert.equal(mpTripVia({ mode: 'train', from: nn, to: sp })[0].lat, 55.7558);
+  assert.equal(mpTripVia({ mode: 'train', from: sp, to: nn })[0].lng, 37.6173);
+  assert.equal(mpTripVia({ mode: 'bus', from: nn, to: sp }).length, 0);
+  assert.equal(mpTripVia({ mode: 'train', from: nn, to: { lat: 55.76, lng: 37.62 } }).length, 0);
+  assert.equal(mpTripVia({ mode: 'train', from: { lat: 57.63, lng: 39.89 }, to: nn })[0].lat, 56.9972);
+  assert.deepEqual(plain(mpTripVia({ mode: 'bus', from: sp, to: hel })).map(p => p.lng), [28.7299, 27.1979]);
+  assert.deepEqual(plain(mpTripVia({ mode: 'bus', from: hel, to: sp })).map(p => p.lng), [27.1979, 28.7299]);
+  assert.equal(mpTripVia({ mode: 'bus', from: sp, to: tal }).length, 0);
+});
+check('a way along the roads: one key either way round, the path kept turned for the other way; the straight line till found', () => {
+  const sp = { lat: 59.93, lng: 30.34, name: 'SP' }, hel = { lat: 60.17, lng: 24.94, name: 'H' };
+  const a = mpTripGroundKey({ mode: 'bus', from: sp, to: hel }), b = mpTripGroundKey({ mode: 'car', from: hel, to: sp });
+  assert.equal(a.key, b.key);
+  assert.notEqual(a.back, b.back);
+  assert.equal(mpTripGroundKey({ mode: 'walk', from: sp, to: hel }), null);
+  assert.equal(mpTripGroundKey({ mode: 'train', from: sp, to: hel }).kind, 'rail');
+  const pts = [[38.5, -120.2], [40.7, -120.95], [43.252, -126.453]];
+  assert.equal(mpTripPolyline(pts), '_p~iF~ps|U_ulLnnqC_mqNvxq`@');
+  assert.deepEqual(plain(mpTripUnpolyline('_p~iF~ps|U_ulLnnqC_mqNvxq`@')), pts);
+  assert.deepEqual(plain(mpTripSimplify([[0, 0], [0.5, 0.001], [1, 0], [1, 1]])), [[0, 0], [1, 0], [1, 1]]);
+  const path = [[60, 30], [60.5, 28], [60.2, 25]];
+  const rows = new Map([[a.key, { path: mpTripPolyline(a.back ? [...path].reverse() : path), km: 400 }]]);
+  const there = mpTripGroundLine({ mode: 'bus', from: sp, to: hel }, rows), back = mpTripGroundLine({ mode: 'bus', from: hel, to: sp }, rows);
+  assert.deepEqual(plain(there.pts), [[59.93, 30.34], ...path, [60.17, 24.94]]);
+  assert.deepEqual(plain(back.pts), [[60.17, 24.94], ...[...path].reverse(), [59.93, 30.34]]);
+  assert.equal(there.km, 400);
+  const none = mpTripGroundLine({ mode: 'bus', from: sp, to: hel }, new Map());
+  assert.ok(none.pts.some(p => Math.abs(p[1] - 28.7299) < 1e-9), 'the straight line through Vyborg');
 });
 check('dates and flags', () => {
   assert.equal(mpTripDates({ start_day: '2026-10-05', end_day: '2026-10-16' }), '5 – 16 Oct');

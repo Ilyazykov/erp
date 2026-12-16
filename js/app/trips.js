@@ -616,9 +616,12 @@ async function mpLoadTrips() {
     const tickets = legs.filter(f => f.mode !== 'plane' && mpTripStation(f.from_place) && mpTripStation(f.to_place))
       .map(f => ({ day: f.day, mode: f.mode, trip_id: f.trip_id, passenger: f.passenger || null, from: mpTripStation(f.from_place), to: mpTripStation(f.to_place) }))
       .filter(f => mpTripKm(f.from, f.to) >= 1);
+    // the ways along the roads and the rails found so far (none yet: the table not there, none asked)
+    const groundRows = await mpFetchAll(() => sb.from('ground_routes').select('key, path, km')).catch(() => null);
+    const groundRoutes = { rows: new Map((groundRows || []).map(w => [w.key, w])), off: !groundRows };
     mpTripsData = { trips, spend: mpTripsSpend(trips, [...byId.values()], periods,
       new Map(movesRows.map(m => [`${m.external_source}|${m.external_id}`, m.trip_id])), legsOf), firstDay: first.data?.[0]?.day || '', ticketsOf, cities,
-      hasTransport: extras[has].includes('transport'), hasPartial: extras[has].includes('spend_partial'), periods, flights, tickets };
+      hasTransport: extras[has].includes('transport'), hasPartial: extras[has].includes('spend_partial'), periods, flights, tickets, groundRoutes };
     mpDrawTrips();
   } catch (error) {
     el.innerHTML = `<p class="note">${mpEscapeHtml(error.message)}</p>`;
@@ -941,10 +944,149 @@ const MP_TRIP_RAIL_VIA = [
   [{ lat: 56.2965, lng: 43.9361 }, { lat: 59.9343, lng: 30.3351 }, { lat: 55.7558, lng: 37.6173 }],
   [{ lat: 56.2965, lng: 43.9361 }, { lat: 57.6261, lng: 39.8845 }, { lat: 56.9972, lng: 40.9714 }],
 ];
-function mpTripRailVia(x) {
-  if (x.mode !== 'train') return null;
-  const v = MP_TRIP_RAIL_VIA.find(([p, q]) => (mpTripKm(x.from, p) < 60 && mpTripKm(x.to, q) < 60) || (mpTripKm(x.from, q) < 60 && mpTripKm(x.to, p) < 60));
-  return v ? v[2] : null;
+// ... and any way between Petersburg's side and Finland through Vyborg and Hamina: today's map has
+// the border shut (2022), a router goes round through Estonia
+const MP_TRIP_FINLAND_VIA = [{ lat: 60.7092, lng: 28.7299 }, { lat: 60.5697, lng: 27.1979 }];
+function mpTripVia(x) {
+  const near = (p, q, km = 60) => mpTripKm(p, q) < km;
+  const ru = p => near(p, { lat: 59.9343, lng: 30.3351 }, 150), fi = p => p.lng < 27.3 && p.lat > 59.8 && near(p, { lat: 60.1699, lng: 24.9384 }, 450);
+  if (ru(x.from) && fi(x.to)) return MP_TRIP_FINLAND_VIA;
+  if (fi(x.from) && ru(x.to)) return [...MP_TRIP_FINLAND_VIA].reverse();
+  if (x.mode !== 'train') return [];
+  const v = MP_TRIP_RAIL_VIA.find(([p, q]) => (near(x.from, p) && near(x.to, q)) || (near(x.from, q) && near(x.to, p)));
+  return v ? [v[2]] : [];
+}
+
+// The ways along the roads and the rails (ground_routes): a router asked once for each, the page
+// keeping what it found; the straight line till then, and where it found none
+const MP_TRIP_GROUND_KIND = { train: 'rail', bus: 'road', car: 'road' };
+// the key of a way: its kind, its ends and points through, the same either way round (back: the
+// path kept is the other way's)
+function mpTripGroundKey(x) {
+  const kind = MP_TRIP_GROUND_KIND[x.mode];
+  if (!kind || mpTripKm(x.from, x.to) < 3) return null;
+  const pt = p => `${p.lat.toFixed(3)},${p.lng.toFixed(3)}`, ps = [x.from, ...mpTripVia(x), x.to].map(pt);
+  const a = [kind, ...ps].join('|'), b = [kind, ...[...ps].reverse()].join('|');
+  return a <= b ? { key: a, back: false, kind } : { key: b, back: true, kind };
+}
+// a Google polyline, precision 5: [[lat, lng]] to text and back
+function mpTripPolyline(pts) {
+  let out = '', last = [0, 0];
+  for (const p of pts) {
+    for (const i of [0, 1]) {
+      const v = Math.round(p[i] * 1e5);
+      let d = v - last[i];
+      last[i] = v;
+      d = d < 0 ? ~(d << 1) : d << 1;
+      while (d >= 0x20) { out += String.fromCharCode((0x20 | (d & 0x1f)) + 63); d >>= 5; }
+      out += String.fromCharCode(d + 63);
+    }
+  }
+  return out;
+}
+function mpTripUnpolyline(s) {
+  const pts = [], v = [0, 0];
+  for (let i = 0, k = 0; i < s.length; k = 1 - k) {
+    let d = 0, sh = 0, b;
+    do { b = s.charCodeAt(i++) - 63; d |= (b & 0x1f) << sh; sh += 5; } while (b >= 0x20);
+    v[k] += d & 1 ? ~(d >> 1) : d >> 1;
+    if (k === 1) pts.push([v[0] / 1e5, v[1] / 1e5]);
+  }
+  return pts;
+}
+// fewer points, none off the line by more than tol degrees (Douglas-Peucker)
+function mpTripSimplify(pts, tol = 0.005) {
+  if (pts.length < 3) return pts;
+  const keep = new Uint8Array(pts.length), st = [[0, pts.length - 1]];
+  keep[0] = keep[pts.length - 1] = 1;
+  while (st.length) {
+    const [i, j] = st.pop(), [a, b] = [pts[i], pts[j]], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1e-12;
+    let m = -1, md = tol;
+    for (let k = i + 1; k < j; k++) {
+      const d = Math.abs(dy * (pts[k][0] - a[0]) - dx * (pts[k][1] - a[1])) / l;
+      if (d > md) { md = d; m = k; }
+    }
+    if (m > 0) { keep[m] = 1; st.push([i, m], [m, j]); }
+  }
+  return pts.filter((_, k) => keep[k]);
+}
+// one stretch by a router: [[lat, lng]] and km, null if none, or one far longer than the straight
+// line (round a shut border, to a far track), or shorter (a track of its own by a place)
+async function mpTripRouteStretch(kind, a, b) {
+  try {
+    let pts, km;
+    if (kind === 'rail') {
+      const j = await (await fetch(`https://routing.openrailrouting.org/route?point=${a.lat},${a.lng}&point=${b.lat},${b.lng}&profile=all_tracks&points_encoded=false`)).json();
+      if (!j.paths?.[0]) return null;
+      pts = j.paths[0].points.coordinates.map(c => [c[1], c[0]]); km = j.paths[0].distance / 1000;
+    } else {
+      const j = await (await fetch(`https://router.project-osrm.org/route/v1/driving/${a.lng},${a.lat};${b.lng},${b.lat}?overview=full&geometries=geojson`)).json();
+      if (j.code !== 'Ok' || !j.routes?.[0]) return null;
+      pts = j.routes[0].geometry.coordinates.map(c => [c[1], c[0]]); km = j.routes[0].distance / 1000;
+    }
+    const d = mpTripKm(a, b);
+    return km <= d * 1.6 + 40 && km >= d * 0.9 ? { pts, km } : null;
+  } catch { return null; }
+}
+// a whole way, stretch by stretch between the points it runs through: a train's by the rails, else
+// the roads; a stretch neither found the straight line
+async function mpTripRouteWay(kind, ps) {
+  const out = [], src = [];
+  let km = 0;
+  for (let i = 1; i < ps.length; i++) {
+    let s = kind === 'rail' ? await mpTripRouteStretch('rail', ps[i - 1], ps[i]) : null;
+    if (s) src.push('rail');
+    else if ((s = await mpTripRouteStretch('road', ps[i - 1], ps[i]))) src.push('road');
+    else { s = { pts: mpTripGroundPoints(ps[i - 1], ps[i]), km: mpTripKm(ps[i - 1], ps[i]) }; src.push('line'); }
+    out.push(...(out.length ? s.pts.slice(1) : s.pts));
+    km += s.km;
+  }
+  if (src.every(x => x === 'line')) return { path: null, km: null, source: 'none' };
+  return { path: mpTripPolyline(mpTripSimplify(out)), km, source: src.join('+') };
+}
+// the ways drawn not yet asked: one at a time, a second apart (the routers are free ones), each kept
+// in ground_routes and the lines drawn again; stopped where the table won't take one
+let mpTripsGroundAsking = false;
+async function mpTripsGroundAsk(ground, redraw) {
+  const gr = mpTripsData?.groundRoutes;
+  if (!gr || gr.off || mpTripsGroundAsking) return;
+  const todo = new Map();
+  for (const x of ground) {
+    const k = mpTripGroundKey(x);
+    if (k && !gr.rows.has(k.key) && !todo.has(k.key)) todo.set(k.key, { ...k, x });
+  }
+  if (!todo.size) return;
+  mpTripsGroundAsking = true;
+  try {
+    let n = 0;
+    for (const { key, back, kind, x } of todo.values()) {
+      const ps = [x.from, ...mpTripVia(x), x.to];
+      const w = await mpTripRouteWay(kind, back ? ps.reverse() : ps);
+      const { error } = await sb.from('ground_routes').upsert({ key, ...w });
+      if (error) { gr.off = true; break; }
+      gr.rows.set(key, w);
+      if (++n % 5 === 0) redraw();
+      await new Promise(f => setTimeout(f, 1000));
+    }
+    redraw();
+  } finally { mpTripsGroundAsking = false; }
+}
+// a way's points to draw and km: the kept path, its ends the places' own, else the straight line
+// (through the points it runs through)
+function mpTripGroundLine(x, rows) {
+  const k = mpTripGroundKey(x), w = k && rows?.get(k.key);
+  if (w?.path) {
+    const p = mpTripUnpolyline(w.path);
+    if (k.back) p.reverse();
+    return { pts: [[x.from.lat, x.from.lng], ...p, [x.to.lat, x.to.lng]], km: Math.max(1, w.km) };
+  }
+  const ps = [x.from, ...mpTripVia(x), x.to];
+  let pts = [], km = 0;
+  for (let i = 1; i < ps.length; i++) {
+    pts.push(...mpTripGroundPoints(ps[i - 1], ps[i]).slice(i > 1 ? 1 : 0));
+    km += mpTripKm(ps[i - 1], ps[i]);
+  }
+  return { pts, km: Math.max(1, km) };
 }
 function mpTripGroundPoints(a, b) {
   const r = Math.PI / 180, v = p => [Math.cos(p.lat * r) * Math.cos(p.lng * r), Math.cos(p.lat * r) * Math.sin(p.lng * r), Math.sin(p.lat * r)];
@@ -1516,9 +1658,9 @@ async function mpDrawTripsMap(shown, byCity = false) {
 // countries, raised with them as the camera comes close
 function mpTripsDrawRoutes(g, open) {
   const on = mpTripsRoutesOn() && mpTripsData;
-  let r = { flights: [], ground: [] };
+  let r = { flights: [], ground: [] }, all = null;
   if (on) {
-    const all = mpTripRoutes(mpTripsData.trips, mpTripsData.cities, mpTripsData.flights, mpTripsData.periods, mpTripsData.tickets);
+    all = mpTripRoutes(mpTripsData.trips, mpTripsData.cities, mpTripsData.flights, mpTripsData.periods, mpTripsData.tickets);
     const mode = mpTripsRoutesMode(), id = open ? open.parent ?? open.id : null;
     const years = [...new Set(mpTripsData.trips.filter(t => !t.hidden).flatMap(t => [t.start_day.slice(0, 4), t.end_day.slice(0, 4)]))].sort().reverse();
     const year = years.includes(mpTripsRoutesYear()) ? mpTripsRoutesYear() : years[0];
@@ -1553,15 +1695,15 @@ function mpTripsDrawRoutes(g, open) {
     .arcsTransitionDuration(0);
   mpTripsGlobe.pathAlt = () => Math.min(0.013, Math.max(0.0016, g.pointOfView().altitude * 0.0075));
   const look = x => MP_TRIP_ROUTE_LOOK[x.mode] || MP_TRIP_ROUTE_ANY;
-  g.pathsData(r.ground.map(x => {
-    const v = mpTripRailVia(x);
-    const pts = v ? [...mpTripGroundPoints(x.from, v), ...mpTripGroundPoints(v, x.to).slice(1)] : mpTripGroundPoints(x.from, x.to);
-    return { ...x, pts, km: Math.max(1, v ? mpTripKm(x.from, v) + mpTripKm(v, x.to) : mpTripKm(x.from, x.to)) };
-  }))
+  const rows = mpTripsData?.groundRoutes?.rows;
+  g.pathsData(r.ground.map(x => ({ ...x, ...mpTripGroundLine(x, rows) })))
     .pathPoints('pts').pathPointLat(p => p[0]).pathPointLng(p => p[1]).pathPointAlt(mpTripsGlobe.pathAlt)
     .pathColor(x => look(x)[0]).pathStroke(1.6)
     .pathDashLength(x => Math.min(1, look(x)[1] / x.km)).pathDashGap(x => (look(x)[1] >= x.km ? 0 : look(x)[2] / x.km)).pathDashAnimateTime(0)
     .pathLabel(x => tip(`${icon(x.mode)}`, x)).pathTransitionDuration(0);
+  // the ways not yet along the roads and the rails asked for, the lines drawn again as they come
+  if (all) mpTripsGroundAsk(all.ground,
+    () => g.pathsData(g.pathsData().map(x => ({ ...x, ...mpTripGroundLine(x, mpTripsData.groundRoutes.rows) }))));
   return r;
 }
 
