@@ -33,6 +33,10 @@ TJKTJ TKLTK TKMTM TLSTL TONTO TTOTT TUNTN TURTR TUVTV TWNTW TZATZ UGAUG UKRUA UR
 VENVE VGBVG VIRVI VNMVN VUTVU WLFWF WSMWS YEMYE ZAFZA ZMBZM ZWEZW`.split(/\s+/).map(w => [w.slice(0, 3), w.slice(3)]));
 // A row's country by its description's code: the last one that is a country's (POS, OOO, DOO aren't)
 const mpTripCode = s => (s.codes || []).map(c => MP_TRIP_ISO3.get(c)).filter(Boolean).at(-1) ?? null;
+// the country of an expense by the code in its description ("... NEW YORK USA"), as trip_signals
+// reads it (migration ...324); none for an online shop's
+const mpTripDescCountry = d => (/internet|www\.|\.com/i.test(d || '') ? null
+  : [...(d || '').matchAll(/(?:^|[ (])(?<!VIET )([A-Z]{3})(?=[- ]+[A-Z]|$)/g)].map(m => MP_TRIP_ISO3.get(m[1])).filter(Boolean).at(-1) ?? null);
 const mpTripNum = d => Date.parse(d + 'T00:00:00Z') / 864e5;
 const mpTripIso = n => new Date(n * 864e5).toISOString().slice(0, 10);
 
@@ -233,6 +237,14 @@ function mpTripsSpend(trips, rows) {
   const out = new Map(shown.map(t => [t.id, []]));
   const byStart = [...shown].sort((a, b) => (a.start_day < b.start_day ? -1 : a.start_day > b.start_day ? 1 : 0));
   const tripOf = r => {
+    // paid in a country: that country's trip of the day's, of the next day's, or -- tickets, hotels --
+    // of the ones up to MP_TRIP_AHEAD_DAYS on (the New York hotel paid on the day in London)
+    const c = mpTripDescCountry(r.description);
+    if (c) {
+      const ahead = MP_TRIP_AHEAD_CATS.includes(r.category) ? MP_TRIP_AHEAD_DAYS : 1;
+      const there = byStart.filter(x => x.country === c && x.end_day >= r.day && mpTripNum(x.start_day) - mpTripNum(r.day) <= ahead);
+      if (there.length) return there.filter(x => x.start_day <= r.day).at(-1) || there[0];
+    }
     let t = byStart.filter(x => x.start_day <= r.day && x.end_day >= r.day).at(-1);
     if (!t && MP_TRIP_AHEAD_CATS.includes(r.category)) {
       t = byStart.find(x => x.start_day > r.day && mpTripNum(x.start_day) - mpTripNum(r.day) <= MP_TRIP_AHEAD_DAYS);
@@ -438,7 +450,7 @@ function mpDrawTrips() {
     </td></tr>`;
   };
   const yearHtml = [...years].map(([y, xs]) => `
-    <tr><th colspan="4" style="text-align:left;font-size:0.95rem">${y}</th><th colspan="2">${mpTripUsd(xs.reduce((s, x) => s + x.f.usd, 0))}</th></tr>
+    <tr><th colspan="4" style="text-align:left;font-size:0.95rem">${y}</th><th colspan="2">${xs.every(x => noData(x.t)) ? '<span class="muted">no data</span>' : mpTripUsd(xs.reduce((s, x) => s + x.f.usd, 0))}</th></tr>
     ${xs.map(x => `<tr data-trip="${x.t.id}" style="cursor:pointer">
       <td>${mpTripFlags(x.t)} <b>${mpEscapeHtml(x.t.title)}</b></td>
       <td>${mpTripTransport(x.t)} ${mpTripDates(x.t)}</td><td class="muted">${x.f.days ? x.f.days + ' d' : ''}</td>
@@ -466,13 +478,52 @@ function mpDrawTrips() {
   mpDrawTripsMap(shown);
 }
 
-// Plotly knows the countries by their English names, two of them by their older ones
-const MP_TRIP_PLOTLY_NAMES = { TR: 'Turkey', SZ: 'Swaziland' };
+// The globe (globe.gl: WebGL, turns smoothly where Plotly's SVG globe redrew every country at each
+// move), its script and the countries' borders (Natural Earth 1:50m, small ones like the Vatican in)
+// fetched when the tab is first drawn
+const MP_TRIP_GLOBE_JS = 'https://cdn.jsdelivr.net/npm/globe.gl@2.46.2/dist/globe.gl.min.js';
+const MP_TRIP_GLOBE_GEO = 'https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@v5.1.2/geojson/ne_50m_admin_0_countries.geojson';
+let mpTripsGlobe = null;       // {g: the globe, div}
+let mpTripsGlobeLoad = null;   // the script and the borders: [features]
+function mpTripsGlobeData() {
+  const script = () => new Promise((ok, no) => {
+    if (typeof Globe !== 'undefined') { ok(); return; }
+    const el = document.createElement('script');
+    el.src = MP_TRIP_GLOBE_JS;
+    el.onload = ok;
+    el.onerror = () => no(new Error('The globe did not load'));
+    document.head.append(el);
+  });
+  mpTripsGlobeLoad ||= Promise.all([script(), fetch(MP_TRIP_GLOBE_GEO).then(r => {
+    if (!r.ok) throw new Error(`The countries' borders did not load: ${r.status}`);
+    return r.json();
+  })]).then(([, geo]) => geo.features.map(f => ({ type: f.type, geometry: f.geometry, code: f.properties.ISO_A2_EH })))
+    .catch(e => { mpTripsGlobeLoad = null; throw e; });
+  return mpTripsGlobeLoad;
+}
+// a country's middle, near enough: the middle of its biggest ring's box; span: the box's size, degrees
+function mpTripCountryMiddle(f) {
+  const rings = f.geometry.type === 'Polygon' ? [f.geometry.coordinates[0]] : f.geometry.coordinates.map(p => p[0]);
+  const ring = rings.reduce((m, r) => (r.length > m.length ? r : m));
+  const lngs = ring.map(p => p[0]), lats = ring.map(p => p[1]);
+  const [w, e, s, n] = [Math.min(...lngs), Math.max(...lngs), Math.min(...lats), Math.max(...lats)];
+  return { lng: (w + e) / 2, lat: (s + n) / 2, span: Math.max(e - w, n - s), code: f.code };
+}
+const MP_TRIP_GLOBE_TINY = 1.5;  // a country smaller (degrees) gets a dot too: the Vatican, Singapore
+
 // The globe: the countries been to lit, a country's trips and dollars on hover; a click opens
 // the last trip there. A trip opened: the globe turns and comes close to its countries.
-function mpDrawTripsMap(shown) {
+async function mpDrawTripsMap(shown) {
   const div = document.getElementById('mp_trips_map');
-  if (!div || typeof Plotly === 'undefined') return;
+  if (!div) return;
+  let features;
+  try {
+    features = await mpTripsGlobeData();
+  } catch (e) {
+    div.innerHTML = `<p class="note">${mpEscapeHtml(e.message)}</p>`;
+    return;
+  }
+  if (!div.isConnected) return;
   const by = new Map();
   for (const x of shown) {
     const cs = mpTripCountries(x.t);
@@ -485,37 +536,48 @@ function mpDrawTripsMap(shown) {
     }
   }
   const open = shown.find(x => x.t.id === mpTripsOpen)?.t;
-  const cs = open ? mpTripCountries(open) : [...by.keys()];
-  const name = c => MP_TRIP_PLOTLY_NAMES[c] || mpTripCountryName(c);
-  const trace = {
-    type: 'choropleth', locationmode: 'country names', locations: cs.map(name), z: cs.map(() => 1),
-    colorscale: [[0, open ? '#ffffff' : '#c9d3ff'], [1, open ? '#ffffff' : '#c9d3ff']], showscale: false,
-    marker: { line: { color: '#0a1260', width: 0.5 } },
-    customdata: cs, text: cs.map(c => {
-      const k = by.get(c) || { n: 0, usd: 0 };
-      return `${mpTripCountryName(c)} · ${k.n} trip${k.n === 1 ? '' : 's'} · ${mpTripUsd(k.usd)}`;
-    }),
-    hovertemplate: '%{text}<extra></extra>',
+  const lit = new Set(open ? mpTripCountries(open) : by.keys());
+  if (mpTripsGlobe?.div !== div) {
+    div.innerHTML = '';
+    const g = Globe({ animateIn: false })(div)
+      .width(div.clientWidth).height(460)
+      .backgroundColor('rgba(0,0,0,0)')
+      .atmosphereColor('#3b4fd8').atmosphereAltitude(0.12)
+      .polygonsData(features)
+      .polygonSideColor(() => 'rgba(10,18,96,0.6)')
+      .polygonStrokeColor(() => '#1b2150')
+      .polygonsTransitionDuration(250);
+    g.globeMaterial().color.set('#0a1260');
+    g.pointOfView({ lat: 40, lng: 40, altitude: 1.7 });
+    new ResizeObserver(() => g.width(div.clientWidth)).observe(div);
+    mpTripsGlobe = { g, div };
+  }
+  const g = mpTripsGlobe.g;
+  const label = c => {
+    const k = lit.has(c) && by.get(c);
+    return k ? `<div style="background:#161b22;padding:4px 8px;border-radius:4px;font-size:13px">
+      ${mpEscapeHtml(mpTripCountryName(c))} · ${k.n} trip${k.n === 1 ? '' : 's'} · ${mpTripUsd(k.usd)}</div>` : '';
   };
-  const layout = {
-    height: 460, margin: { l: 0, r: 0, t: 0, b: 0 }, paper_bgcolor: 'rgba(0,0,0,0)', dragmode: 'pan',
-    geo: { projection: { type: 'orthographic', ...(open ? {} : { rotation: { lon: 30, lat: 30 }, scale: 1 }) },
-      fitbounds: open && cs.length ? 'locations' : false, resolution: 50, bgcolor: 'rgba(0,0,0,0)', showframe: false,
-      showocean: true, oceancolor: '#0a1260', showland: true, landcolor: '#05071a', showcountries: true, countrycolor: '#1b2150',
-      showcoastlines: true, coastlinecolor: '#1b2150', showlakes: false, lataxis: { showgrid: false }, lonaxis: { showgrid: false } },
+  const openLast = c => {
+    const last = by.get(c)?.last;
+    if (!last) return;
+    mpTripsOpen = last.id;
+    mpDrawTrips();
+    document.querySelector(`#mp_trips_list tr[data-trip="${last.id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
-  Plotly.react(div, [trace], layout, { displayModeBar: false, responsive: true });
-  if (!div.dataset.clicks) {
-    div.dataset.clicks = '1';
-    div.on('plotly_click', ev => {
-      const c = ev.points?.[0]?.customdata;
-      const last = c && mpTripsData.trips.filter(t => !t.hidden && mpTripCountries(t).includes(c))
-        .sort((a, b) => (a.start_day < b.start_day ? 1 : -1))[0];
-      if (!last) return;
-      mpTripsOpen = last.id;
-      mpDrawTrips();
-      document.querySelector(`#mp_trips_list tr[data-trip="${last.id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    });
+  const middles = features.filter(f => lit.has(f.code)).map(mpTripCountryMiddle);
+  g.pointsData(middles.filter(m => m.span < MP_TRIP_GLOBE_TINY))
+    .pointColor(() => (open ? '#ffffff' : '#c9d3ff')).pointAltitude(0.015).pointRadius(0.35)
+    .pointLabel(m => label(m.code)).onPointClick(m => openLast(m.code));
+  g.polygonCapColor(f => (lit.has(f.code) ? (open ? '#ffffff' : '#c9d3ff') : '#05071a'))
+    .polygonAltitude(f => (lit.has(f.code) ? 0.012 : 0.005))
+    .polygonLabel(f => label(f.code))
+    .onPolygonClick(f => openLast(f.code));
+  // a trip opened: its countries' middle, closer the smaller they are
+  if (open && middles.length) {
+    const span = Math.max(...middles.map(m => m.span));
+    g.pointOfView({ lat: middles.reduce((s, m) => s + m.lat, 0) / middles.length,
+      lng: middles.reduce((s, m) => s + m.lng, 0) / middles.length, altitude: Math.min(1.4, Math.max(0.35, span / 25)) }, 900);
   }
 }
 
