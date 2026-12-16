@@ -313,6 +313,20 @@ check('routes: the cities inside a longer one in turn, then back to it; a one-da
   const r9 = mpTripRoutes([t(89, 'LV', '2017-03-13', '2017-03-15', ['bus'])], [m(44, 89, 'Riga', 'LV', 56.95, 24.11, '2017-03-13', '2017-03-15')], [], []);
   assert.deepEqual(plain(r9.ground).map(x => `${x.mode} ${x.from.name} - ${x.to.name}`),
     ['train Nizhny Novgorod - Moscow', 'bus Moscow - Riga', 'bus Riga - Moscow', 'train Moscow - Nizhny Novgorod']);
+  // flown home the evening before the last day (New York until 7 Jan, JFK - LHR 6 Jan, LHR - SVO 7 Jan):
+  // no bus from New York to Moscow
+  const ny = mpTripRoutes([t(100, 'US', '2019-01-06', '2019-01-07', ['plane', 'bus'])], [{ ...m(99, 100, 'New York', 'US', 40.71, -74.01, '2019-01-06', '2019-01-07'), transport: ['bus', 'plane'] }],
+    [{ day: '2019-01-06', from: { code: 'JFK', name: 'JFK', lat: 40.64, lng: -73.78 }, to: { code: 'LHR', name: 'LHR', lat: 51.47, lng: -0.45 } },
+      { day: '2019-01-07', from: { code: 'LHR', name: 'LHR', lat: 51.47, lng: -0.45 }, to: { code: 'SVO', name: 'SVO', lat: 55.98, lng: 37.39 } }],
+    [{ place: 'Moscow', start_day: '2018-06-01', end_day: '2020-09-30' }]);
+  assert.deepEqual(plain(ny.ground).filter(x => x.to.name === 'Moscow'), []);
+  // a day in the country lived in on the last day of a trip abroad is home, not a day out (Larnaca,
+  // flown from Tirana)
+  const la = mpTripRoutes([t(161, 'AL', '2025-10-27', '2025-10-28', ['plane', 'bus']), t(204, 'CY', '2025-10-28', '2025-10-28', ['bus'])],
+    [m(1, 161, 'Tirana', 'AL', 41.33, 19.82, '2025-10-27', '2025-10-28'), m(2, 204, 'Larnaca', 'CY', 34.92, 33.63, '2025-10-28', '2025-10-28')],
+    [{ day: '2025-10-28', from: { code: 'TIA', name: 'TIA', lat: 41.41, lng: 19.72 }, to: { code: 'LCA', name: 'LCA', lat: 34.88, lng: 33.62 } }],
+    [{ place: 'Cyprus', start_day: '2025-06-16', end_day: '2026-10-18' }]);
+  assert.ok(!plain(la.ground).some(x => [x.from.name, x.to.name].includes('Tirana') && [x.from.name, x.to.name].includes('Larnaca')));
 });
 check('dates and flags', () => {
   assert.equal(mpTripDates({ start_day: '2026-10-05', end_day: '2026-10-16' }), '5 – 16 Oct');

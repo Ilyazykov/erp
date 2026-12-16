@@ -723,6 +723,7 @@ function mpTripsLivedCities(periods) {
 // from it; between two trips with days between them the way goes through home (the city lived in
 // then), as between two at home a day apart (North Nicosia, then Limassol)
 const MP_TRIP_ROUTE_NEAR = 400;  // km: an airport this near a city is the city's
+const MP_TRIP_ROUTE_LAND_MAX = 3000;  // km: a way by land guessed no longer (Irkutsk - Khabarovsk 2205; not New York - Moscow)
 const MP_TRIP_ROUTE_HOME_NEAR = 600;  // km: ... and this near home (Nizhny's Moscow, 420 km)
 const MP_TRIP_HOME_BEFORE_CITY = ['Nizhny Novgorod', 56.2965, 43.9361];
 // abroad by land from Nizhny: the train to Moscow, the bus on from there (Riga 2017)
@@ -791,18 +792,21 @@ function mpTripRoutes(trips, cities, flights, periods, tickets = []) {
   const way = (ms, last) => { const g = (ms || []).filter(m => m !== 'plane' && m !== 'walk'); return last ? g.at(-1) : g[0]; };
   const put = (a, b, mode, day, t) => {
     if (rode(a, b, n(day), n(day))) return;
-    if (mode && mpTripKm(a, b) >= 1) out.ground.push({ mode, from: { name: a.name, lat: a.lat, lng: a.lng }, to: { name: b.name, lat: b.lat, lng: b.lng }, day, trip: t.id });
+    if (mode && mpTripKm(a, b) >= 1 && mpTripKm(a, b) <= MP_TRIP_ROUTE_LAND_MAX) out.ground.push({ mode, from: { name: a.name, lat: a.lat, lng: a.lng }, to: { name: b.name, lat: b.lat, lng: b.lng }, day, trip: t.id });
   };
   // a day out: a one-day city inside a longer one's days, not on its first (Pisa on Florence's last
   // day, the Vatican from Rome); one on its first is on the way in (Strasbourg, then Paris)
   // ... but one on its last day reached and left by two ways is on the way out (Saint Petersburg, the
   // bus from Helsinki, the train home), a day out coming back as it went
   const twoWays = c => { const g = (c.transport || []).filter(m => m !== 'plane' && m !== 'walk'); return g.length > 1 && g[0] !== g.at(-1); };
+  // ... nor one in the country lived in then, another's than the longer one's: home (Larnaca, flown
+  // from Tirana)
   // ... and so is one on its last day starting a trip of its own that goes on (Essen, then Munich:
   // Amsterdam - Essen - Munich, not a day out from Amsterdam)
   const goesOn = (c, o) => o.trip_id !== c.trip_id && stops.some(x => x.trip_id === c.trip_id && n(x.start_day) > n(c.end_day));
   const holder = c => (c.start_day !== c.end_day ? null : stops.filter(o => o !== c && o.start_day !== o.end_day
-    && n(o.start_day) < n(c.start_day) && n(o.end_day) >= n(c.end_day) && !(o.end_day === c.end_day && (twoWays(c) || goesOn(c, o))))
+    && n(o.start_day) < n(c.start_day) && n(o.end_day) >= n(c.end_day) && !(o.end_day === c.end_day && (twoWays(c) || goesOn(c, o)))
+    && !(c.country && c.country !== o.country && c.country === mpTripHomeOn(periods, c.start_day)))
     .sort((a, b) => len(a) - len(b))[0] || null);
   const side = [], main = [];
   for (const c of stops) { const h = holder(c); if (h) side.push([c, h]); else main.push(c); }
@@ -827,13 +831,13 @@ function mpTripRoutes(trips, cities, flights, periods, tickets = []) {
   const gate = (h, c) => (c.country && c.country !== 'RU' && MP_TRIP_HOME_GATE[h.name]) || null;
   const back = a => {
     const h = mpTripHomeCity(periods, a.end_day);
-    if (!h || flew(a, h, n(a.end_day), n(a.end_day) + 1, MP_TRIP_ROUTE_HOME_NEAR)) return;
+    if (!h || flew(a, h, n(a.end_day) - 1, n(a.end_day) + 1, MP_TRIP_ROUTE_HOME_NEAR)) return;
     const m = leave(a), g = m && gate(h, a);
     if (g) { put(a, g, m, a.end_day, a.t); put(g, h, 'train', a.end_day, a.t); } else put(a, h, m, a.end_day, a.t);
   };
   const off = b => {
     const h = mpTripHomeCity(periods, b.start_day);
-    if (!h || flew(h, b, n(b.start_day) - 1, n(b.start_day), MP_TRIP_ROUTE_HOME_NEAR)) return;
+    if (!h || flew(h, b, n(b.start_day) - 1, n(b.start_day) + 1, MP_TRIP_ROUTE_HOME_NEAR)) return;
     const m = arrive(b), g = m && gate(h, b);
     if (g) { put(h, g, 'train', b.start_day, b.t); put(g, b, m, b.start_day, b.t); } else put(h, b, m, b.start_day, b.t);
   };
