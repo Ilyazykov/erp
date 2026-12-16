@@ -731,6 +731,7 @@ function mpTripsLivedCities(periods) {
 // from it; between two trips with days between them the way goes through home (the city lived in
 // then), as between two at home a day apart (North Nicosia, then Limassol)
 const MP_TRIP_ROUTE_NEAR = 400;  // km: an airport this near a city is the city's
+const MP_TRIP_SUBURB = 50;  // km: a one-day place this near a longer stay a day out from it, whatever the day
 const MP_TRIP_AIRPORT_OFF = 50;  // km: one this far off it a dot of its own, the way to it drawn (Kayseri - Goreme by taxi)
 const MP_TRIP_ROUTE_LAND_MAX = 3000;  // km: a way by land guessed no longer (Irkutsk - Khabarovsk 2205; not New York - Moscow)
 const MP_TRIP_ROUTE_HOME_NEAR = 600;  // km: ... and this near home (Nizhny's Moscow, 420 km)
@@ -818,6 +819,8 @@ function mpTripRoutes(trips, cities, flights, periods, tickets = []) {
   };
   // a day out: a one-day city inside a longer one's days, not on its first (Pisa on Florence's last
   // day, the Vatican from Rome); one on its first is on the way in (Strasbourg, then Paris)
+  // ... but one by the longer one (Pushkin by Petersburg, 50 km) a day out even on its first, if
+  // reached and left the same way (not Kazan, by train from Nizhny, by bus to Innopolis)
   // ... but one on its last day reached and left by two ways is on the way out (Saint Petersburg, the
   // bus from Helsinki, the train home), a day out coming back as it went
   const twoWays = c => { const g = (c.transport || []).filter(m => m !== 'plane' && m !== 'walk'); return g.length > 1 && g[0] !== g.at(-1); };
@@ -831,7 +834,7 @@ function mpTripRoutes(trips, cities, flights, periods, tickets = []) {
   const homeward = (c, o) => !stops.some(x => (x.trip_id === c.trip_id || x.trip_id === o.trip_id) && n(x.end_day) > n(c.end_day))
     && [mpTripHomeCity(periods, c.end_day)].some(h => h && mpTripKm(c, h) < mpTripKm(o, h));
   const holder = c => (c.start_day !== c.end_day ? null : stops.filter(o => o !== c && o.start_day !== o.end_day
-    && n(o.start_day) < n(c.start_day) && n(o.end_day) >= n(c.end_day) && !(o.end_day === c.end_day && (twoWays(c) || goesOn(c, o) || homeward(c, o)))
+    && (n(o.start_day) < n(c.start_day) || (mpTripKm(c, o) < MP_TRIP_SUBURB && !twoWays(c))) && n(o.end_day) >= n(c.end_day) && !(o.end_day === c.end_day && (twoWays(c) || goesOn(c, o) || homeward(c, o)))
     && !(c.country && c.country !== o.country && c.country === mpTripHomeOn(periods, c.start_day)))
     .sort((a, b) => len(a) - len(b))[0] || null);
   const side = [], main = [];
@@ -1964,8 +1967,8 @@ function mpTripsDrawRoutes(g, open, sky) {
 // the towns, villages and sights (no city of their own size: Trakai, Balakhna, Akademgorodok) a
 // smaller dot on the globe, the cities' over them; one lived in (Balakhna) green still, smaller
 const MP_TRIP_SMALL_PLACES = new Set(['Akademgorodok', 'Ayia Napa', 'Balakhna', 'Bar', 'Bethlehem', 'Bodrum', 'Borjomi', 'Brcko', 'Cambridge',
-  'Budva', 'Cappadocia', 'DMZ', 'Ephesus', 'Fethiye', 'Fussen', 'Herceg Novi', 'Innopolis', 'Jurmala', 'Kotor', 'La Rochelle', 'Listvyanka',
-  'Marmaris', 'Masada', 'Mir', 'Mont-Saint-Michel', 'Niksic', 'Obninsk', 'Omaha Beach', 'Oxford', 'Paphos', 'Petra', 'Platres', 'Rostov Veliky',
+  'Budva', 'Cappadocia', 'DMZ', 'Ephesus', 'Fethiye', 'Fussen', 'Gorodets', 'Herceg Novi', 'Innopolis', 'Jurmala', 'Kotor', 'Kronshtadt', 'La Rochelle', 'Listvyanka',
+  'Marmaris', 'Masada', 'Mendeleevo', 'Mir', 'Mont-Saint-Michel', 'Niksic', 'Obninsk', 'Omaha Beach', 'Oxford', 'Paphos', 'Petra', 'Platres', 'Pushkin', 'Rostov Veliky',
   'Salda Lake', 'Semyonov', 'Sergiev Posad', 'Stonehenge', 'Trakai', 'Troy', 'Turgutreis', 'Vatican City', 'Vyborg', 'Windsor', 'Zaandam', 'Zavidovo', 'Zelenogradsk']);
 
 // The globe's link for anyone (globe_shares, share.html): made once, shown to copy; a new one makes
