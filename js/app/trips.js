@@ -742,6 +742,9 @@ const MP_TRIP_HOME_GATE = {
   'Nizhny Novgorod': [{ abroad: 'RU', via: [{ name: 'Moscow', lat: 55.7558, lng: 37.6173 }] }],
   'Novi Sad': [{ to: 'ME', via: [{ name: 'Belgrade', lat: 44.8125, lng: 20.4612 }, { name: 'Podgorica', lat: 42.4304, lng: 19.2594 }], then: 'bus' }],
 };
+// ... and a home left by another city: from Balakhna (lived in 2020-22) only to Nizhny itself, every
+// other way from Nizhny
+const MP_TRIP_HOME_FROM = { 'Balakhna': { name: 'Nizhny Novgorod', lat: 56.2965, lng: 43.9361 } };
 function mpTripKm(a, b) {
   const r = Math.PI / 180, h = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lng - a.lng) * r / 2) ** 2;
   return 12742 * Math.asin(Math.min(1, Math.sqrt(h)));
@@ -877,8 +880,12 @@ function mpTripRoutes(trips, cities, flights, periods, tickets = []) {
     && (mpTripKm(x.from, c) < 60 || mpTripKm(x.to, c) < 60)) ? null : (tickets || []).find(x => n(x.day) >= d0 && n(x.day) <= d1
     && mpTripKm(out ? x.from : x.to, c) >= 60 && mpTripKm(out ? x.from : x.to, c) < MP_TRIP_ROUTE_NEAR
     && mpTripKm(out ? x.to : x.from, h) < MP_TRIP_ROUTE_HOME_NEAR) || null;
+  const homeFor = (c, day) => {
+    const h = mpTripHomeCity(periods, day), by = h && MP_TRIP_HOME_FROM[h.name];
+    return by && mpTripKm(c, by) > 20 ? by : h;
+  };
   const back = a => {
-    const h = mpTripHomeCity(periods, a.end_day);
+    const h = homeFor(a, a.end_day);
     if (!h) return;
     if (flew(a, h, n(a.end_day) - 1, n(a.end_day) + 1, MP_TRIP_ROUTE_HOME_NEAR)) { airports(a, h, n(a.end_day) - 1, n(a.end_day) + 1); return; }
     const m = leave(a), st = station(a, h, n(a.end_day), n(a.end_day) + 1, true);
@@ -886,7 +893,7 @@ function mpTripRoutes(trips, cities, flights, periods, tickets = []) {
     if (m) for (const [x, y, w] of chain(h, a, m).reverse()) put(y, x, w, a.end_day, a.t);
   };
   const off = b => {
-    const h = mpTripHomeCity(periods, b.start_day);
+    const h = homeFor(b, b.start_day);
     if (!h) return;
     if (flew(h, b, n(b.start_day) - 1, n(b.start_day) + 1, MP_TRIP_ROUTE_HOME_NEAR)) { airports(h, b, n(b.start_day) - 1, n(b.start_day) + 1); return; }
     const st = station(b, h, n(b.start_day) - 1, n(b.start_day), false);
@@ -1805,8 +1812,11 @@ async function mpDrawTripsMap(shown, byCity = false) {
     const point = d => {
       if (d === hov) return;
       hov = d;
-      // an airport up to 50 km off its city (Abu Dhabi)
-      const at = e => [d, ...(d.near || [])].some(c => mpTripKm(e, c) < 50), hl = x => at(x.from) || at(x.to);
+      // an airport up to 50 km off its city (Abu Dhabi) -- the nearest city's, not another's near it
+      // (Nizhny's ways not Balakhna's)
+      const mine = [d, ...(d.near || [])], all = [...pts, ...pts.flatMap(p => p.near || [])];
+      const at = e => { const c = all.reduce((m, q) => (mpTripKm(e, q) < mpTripKm(e, m) ? q : m), all[0]); return mine.includes(c) && mpTripKm(e, c) < 50; };
+      const hl = x => at(x.from) || at(x.to);
       linked = d ? new Set([d]) : null;
       g.pointColor(p => dotColour(p));
       routes?.hover?.(d ? hl : null);

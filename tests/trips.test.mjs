@@ -369,6 +369,13 @@ check('routes: the cities inside a longer one in turn, then back to it; a one-da
     [{ day: '2025-11-22', from: { code: 'LCA', name: 'Larnaca', lat: 34.88, lng: 33.62 }, to: { code: 'AUH', name: 'Abu Dhabi', lat: 24.43, lng: 54.65 } }],
     [{ place: 'Cyprus', start_day: '2025-06-16', end_day: '2026-10-18' }]);
   assert.ok(plain(du2.ground).some(x => x.mode === 'bus' && x.from.name === 'Abu Dhabi' && x.to.name === 'Dubai'));
+  // lived in Balakhna (2020-22): from it only to Nizhny, every other way from Nizhny
+  const rp = [{ place: 'Russia', start_day: '2020-10-01', end_day: '2022-03-03' }];
+  const ba = mpTripRoutes([t(301, 'RU', '2021-06-01', '2021-06-03', ['train']), t(302, 'RU', '2021-07-01', '2021-07-01', ['car'])],
+    [{ ...m(401, 301, 'Saint Petersburg', 'RU', 59.93, 30.34, '2021-06-01', '2021-06-03'), transport: ['train'] }, { ...m(402, 302, 'Nizhny Novgorod', 'RU', 56.30, 43.94, '2021-07-01', '2021-07-01'), transport: ['car'] }],
+    [], rp);
+  assert.deepEqual(plain(ba.ground).map(x => `${x.mode} ${x.from.name} - ${x.to.name}`),
+    ['train Nizhny Novgorod - Saint Petersburg', 'train Saint Petersburg - Nizhny Novgorod', 'car Balakhna - Nizhny Novgorod', 'car Nizhny Novgorod - Balakhna']);
   // ... an airport only 55 km off (Kayseri for Goreme, by taxi) the same
   const cap = mpTripRoutes([t(182, 'TR', '2023-03-19', '2023-03-22', ['plane'])], [{ ...m(180, 182, 'Cappadocia', 'TR', 38.6431, 34.8289, '2023-03-19', '2023-03-22'), transport: ['plane', 'car'] }],
     [{ day: '2023-03-19', from: { code: 'AYT', name: 'Antalya', lat: 36.90, lng: 30.80 }, to: { code: 'ASR', name: 'Kayseri', lat: 38.7704, lng: 35.4954 } }],
