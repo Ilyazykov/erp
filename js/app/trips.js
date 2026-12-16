@@ -844,14 +844,29 @@ function mpDrawTrips() {
         : pie()}
     </td></tr>`;
   };
-  const yearHtml = [...years].sort((a, b) => b[0] - a[0]).map(([y, xs]) => `
+  // a journey: trips (or cities) one running into the next, a day apart at most (London, then New
+  // York; Minsk, then Moscow on the way home); one of two or more marked by a faint bar on its left
+  const journeyBar = xs => {
+    const bar = new Map();
+    let run = [], n = 0;
+    // two such journeys one after the other told apart by the shade
+    const close = () => { if (run.length > 1) { const c = n++ % 2 ? '#5b4a7d' : '#3a4a6b'; for (const x of run) bar.set(x, c); } run = []; };
+    for (const x of xs) {
+      const prev = run.at(-1);
+      if (prev && mpTripNum(prev.t.start_day) > mpTripNum(x.t.end_day) + 1 && mpTripNum(x.t.start_day) > mpTripNum(prev.t.end_day) + 1) close();
+      run.push(x);
+    }
+    close();
+    return bar;
+  };
+  const yearHtml = [...years].sort((a, b) => b[0] - a[0]).map(([y, xs]) => { const bar = journeyBar(xs); return `
     <tr><th colspan="3" style="text-align:left;font-size:0.95rem">${y}</th><th colspan="2">${xs.every(x => noData(x.t)) ? '<span style="color:#8b949e;font-weight:normal">no data</span>' : mpTripUsd(xs.reduce((s, x) => s + partIn(x, y), 0))}</th></tr>
     ${xs.map(x => `<tr data-trip="${x.t.id}" data-year="${y}" style="cursor:pointer">
-      <td>${mpTripFlags(x.t)} <b>${mpEscapeHtml(x.t.title)}</b></td>
+      <td${bar.get(x) ? ` style="box-shadow:inset 3px 0 ${bar.get(x)}"` : ''}>${mpTripFlags(x.t)} <b>${mpEscapeHtml(x.t.title)}</b></td>
       <td>${mpTripTransport(x.t)} ${mpTripDates(x.t)}</td><td class="muted">${x.f.days ? x.f.days + ' d' : ''}</td>
       <td>${noData(x.t) ? '<span style="color:#8b949e;font-weight:normal">no data</span>' : `<b style="${dim(x)}">${money(x, x.f.usd)}${plus(x)}</b>`}</td><td style="${dim(x)}">${x.f.days && !noData(x.t) ? `${money(x, x.f.perDay)}${plus(x)}/day` : ''}</td>
 </tr>
-      ${mpTripsOpen === x.t.id && (mpTripsOpenYear || yearsOf(x.t).at(-1)) === y ? detail(x) : ''}`).join('')}`).join('');
+      ${mpTripsOpen === x.t.id && (mpTripsOpenYear || yearsOf(x.t).at(-1)) === y ? detail(x) : ''}`).join('')}`; }).join('');
   const hidden = trips.filter(t => t.hidden).length;
   const left = spend.visasLeft || [];
   const leftNote = left.length ? ` Visas with no trip: ${mpTripUsd(left.reduce((s, r) => s + (Number(r.usd) || 0), 0))} (${[...new Set(left.map(r => r.day.slice(0, 7)))].join(', ')}).` : '';
