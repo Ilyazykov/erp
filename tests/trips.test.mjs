@@ -11,8 +11,8 @@ const check = (name, f) => {
 };
 const ctx = vm.createContext({ Intl });
 vm.runInContext(readFileSync(new URL('../js/app/trips.js', import.meta.url), 'utf8')
-  + '\nObject.assign(globalThis, { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin });', ctx);
-const { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin } = ctx;
+  + '\nObject.assign(globalThis, { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit });', ctx);
+const { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit } = ctx;
 const plain = x => JSON.parse(JSON.stringify(x));
 const T = (day, currency, country = null) => ({ day, travel: true, currency, country });
 const P = (day, country, currency = 'GEL') => ({ day, travel: false, currency, country });
@@ -220,6 +220,18 @@ check("a trip's countries: its own, else its places' -- today's codes, not the o
   assert.deepEqual(plain(mpTripCountries({ title: 'Belgrade, Turkey', country: null })), ['RS', 'TR']);
   assert.deepEqual(plain(mpTripCountries({ title: 'Central Asia', country: null })), []);
   assert.deepEqual(plain(mpTripCountries({ title: 'Paris', country: 'FR' })), ['FR']);
+});
+check("a trip by its cities: a day the shortest city's, a day of two the later one's, one paid ahead by the days", () => {
+  const trip = { id: 1, start_day: '2026-10-05', end_day: '2026-10-15' };
+  const paris = { id: 1, city: 'Paris', start_day: '2026-10-05', end_day: '2026-10-11' }, lux = { id: 2, city: 'Luxembourg', start_day: '2026-10-09', end_day: '2026-10-09' },
+    rochelle = { id: 3, city: 'La Rochelle', start_day: '2026-10-11', end_day: '2026-10-15' };
+  const R = (id, day) => ({ id, day, usd: 11, amount: 11, currency: 'EUR' });
+  const split = mpTripCitySplit(trip, [R('a', '2026-10-06'), R('b', '2026-10-09'), R('c', '2026-10-11'), R('d', '2026-09-01')], [rochelle, lux, paris]);
+  const of = c => plain(split.find(x => x.stay === c).rows).map(r => [r.id, r.usd]);
+  // Paris 5-10 but the 9th: 5 days, Luxembourg 1, La Rochelle 11-15: 5
+  assert.deepEqual(of(paris), [['a', 11], ['d', 5]]);
+  assert.deepEqual(of(lux), [['b', 11], ['d', 1]]);
+  assert.deepEqual(of(rochelle), [['c', 11], ['d', 5]]);
 });
 console.log(failed ? `${failed} failed` : 'all ok');
 process.exit(failed ? 1 : 0);

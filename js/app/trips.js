@@ -506,7 +506,7 @@ async function mpLoadTrips() {
     });
     mpTripsGlobeData().catch(() => {});  // the globe's script and borders load meanwhile
     const fromCols = c => sb.from('expenses').select(c).eq('counted', true).eq('extrapolated', false);
-    const [periods, kept, first, placed, visas, movesRows, legPays, airports] = await Promise.all([
+    const [periods, kept, first, placed, visas, movesRows, legPays, airports, cities] = await Promise.all([
       mpFetchAll(() => sb.from('life_periods').select('start_day, end_day, place').order('start_day')),
       keptAll(),
       // the first expense in the base: a trip before it has no expenses to count
@@ -525,6 +525,8 @@ async function mpLoadTrips() {
         .eq('kind', 'payment').order('id'))
         .catch(() => []),
       mpFetchAll(() => sb.from('airports').select('iata, city, country').order('iata')).catch(() => []),
+      // a trip's cities (migration ...335); none while that's not in
+      mpFetchAll(() => sb.from('trip_cities').select('id, trip_id, city, country, lat, lng, start_day, end_day, note').order('start_day').order('id')).catch(() => []),
     ]);
     if (first.error) throw new Error(first.error.message);
     // the spending is searched for trips only after the last one put in by hand (mpTripsMerge): its
@@ -579,7 +581,7 @@ async function mpLoadTrips() {
     for (const ls of ticketsOf.values()) ls.sort((a, b) => ((a.departs_at || a.day) < (b.departs_at || b.day) ? -1 : 1));
     for (const r of byId.values()) r.placeCountry = placeOf.get(`${r.external_source}|${r.external_id}`) || null;
     mpTripsData = { trips, spend: mpTripsSpend(trips, [...byId.values()], periods,
-      new Map(movesRows.map(m => [`${m.external_source}|${m.external_id}`, m.trip_id])), legsOf), firstDay: first.data?.[0]?.day || '', ticketsOf,
+      new Map(movesRows.map(m => [`${m.external_source}|${m.external_id}`, m.trip_id])), legsOf), firstDay: first.data?.[0]?.day || '', ticketsOf, cities,
       hasTransport: extras[has].includes('transport'), hasPartial: extras[has].includes('spend_partial'), periods };
     mpDrawTrips();
   } catch (error) {
@@ -633,6 +635,36 @@ function mpTripTicketsHtml(legs) {
     ${notes.map(n => `<div class="muted" style="margin:-4px 0 8px">${e(n)}</div>`).join('')}`;
 }
 
+// A trip's expenses by its cities (trip_cities: {id, city, country, lat, lng, start_day, end_day}):
+// a day the shortest city's on it (a day out to Luxembourg in Paris's days is Luxembourg's; a day
+// of two, the one left and the one come to, the later one's); one paid before or after the trip
+// (a ticket, a hotel) shared by the cities by their days (part: "4 of 11 days"). [{stay, rows}]
+function mpTripCitySplit(trip, rows, stays) {
+  const ss = [...stays].sort((a, b) => (a.start_day < b.start_day ? -1 : a.start_day > b.start_day ? 1 : 0));
+  const len = c => mpTripNum(c.end_day) - mpTripNum(c.start_day);
+  const owner = day => ss.filter(c => c.start_day <= day && c.end_day >= day)
+    .sort((a, b) => len(a) - len(b) || (a.start_day > b.start_day ? -1 : 1))[0]
+    // a day no city's: the last one begun by then, else the first
+    || ss.filter(c => c.start_day <= day).at(-1) || ss[0];
+  const days = new Map(ss.map(c => [c, 0]));
+  for (let d = mpTripNum(trip.start_day); d <= mpTripNum(trip.end_day); d++) {
+    const o = owner(mpTripIso(d));
+    days.set(o, days.get(o) + 1);
+  }
+  const all = [...days.values()].reduce((n, d) => n + d, 0) || 1;
+  const out = new Map(ss.map(c => [c, []]));
+  for (const r of rows) {
+    if (r.day >= trip.start_day && r.day <= trip.end_day) { out.get(owner(r.day)).push(r); continue; }
+    for (const c of ss) {
+      const n = days.get(c);
+      if (!n) continue;
+      out.get(c).push(n === all ? r : { ...r, amount: Number(r.amount) * n / all, usd: (Number(r.usd) || 0) * n / all, part: `${n} of ${all} days`, partOf: 'the trip' });
+    }
+  }
+  return ss.map(c => ({ stay: c, rows: out.get(c) }));
+}
+const mpTripsByCity = () => { try { return localStorage.getItem('mp_trips_by_city') === '1'; } catch { return false; } };
+
 function mpDrawTrips() {
   // the globe stays across draws (dragged round, it keeps its turn); the list by it is drawn anew
   if (!document.getElementById('mp_trips_list')) {
@@ -641,7 +673,7 @@ function mpDrawTrips() {
   const el = document.getElementById('mp_trips_list');
   const { trips, spend, firstDay } = mpTripsData;
   // no expense data: before the records, or none on the trip's days (Hong Kong 2024, paid in cash)
-  const noData = t => !firstDay || t.end_day < firstDay || !(spend.get(t.id) || []).length;
+  const noData = t => !firstDay || t.end_day < firstDay || !(spend.get(t.parent ?? t.id) || []).length;
   // not all its cash written down: the sums are a floor
   // not all the cash recorded -- ticked in Edit, or so little paid there a day that the rest was
   // cash (Hong Kong, $5 in two days): the sums are floors ("$5+", "$2+/day")
@@ -660,7 +692,7 @@ function mpDrawTrips() {
   const way = r => r.category === 'Flights' || mpTripsData.ticketsOf?.has(`${r.external_source}|${r.external_id}`);
   const asTravel = r => (way(r) ? { ...r, category: MP_TRIP_WAY } : MP_TRIP_AS_HOME[r.category] ? { ...r, category: MP_TRIP_AS_HOME[r.category] } : r);
   // (off: the visas left out -- still listed, dimmed)
-  const shown = trips.filter(t => !t.hidden).map(t => ({ t, rows: (spend.get(t.id) || []).filter(r => !noVisas.has(t.id) || r.category !== 'Visas').map(asTravel),
+  const tripsShown = trips.filter(t => !t.hidden).map(t => ({ t, rows: (spend.get(t.id) || []).filter(r => !noVisas.has(t.id) || r.category !== 'Visas').map(asTravel),
     off: noVisas.has(t.id) ? (spend.get(t.id) || []).filter(r => r.category === 'Visas') : [] }))
     .map(x => ({ ...x, f: mpTripFigures(x.t, x.rows, mpTripsWithin(x.t, trips)) }))
     .map(x => {
@@ -672,6 +704,24 @@ function mpDrawTrips() {
       return { ...x, few, partial: !!x.t.spend_partial || few };
     })
     .sort((a, b) => (a.t.start_day < b.t.start_day ? 1 : -1));
+  // by city, when so: a trip with its cities known shows as them, each its days and expenses; the
+  // trip's own marks (not all recorded) on each
+  const byCity = mpTripsByCity();
+  const citiesOf = new Map();
+  for (const c of mpTripsData.cities || []) {
+    if (!citiesOf.has(c.trip_id)) citiesOf.set(c.trip_id, []);
+    citiesOf.get(c.trip_id).push(c);
+  }
+  const shown = !byCity ? tripsShown : tripsShown.flatMap(x => {
+    const cs = citiesOf.get(x.t.id);
+    if (!cs?.length) return [x];
+    return mpTripCitySplit(x.t, x.rows, cs).map(({ stay, rows }) => {
+      const t = { id: `c${stay.id}`, parent: x.t.id, title: stay.city, country: stay.country || x.t.country, start_day: stay.start_day, end_day: stay.end_day,
+        note: stay.note, transport: x.t.transport, spend_partial: x.t.spend_partial, lat: stay.lat, lng: stay.lng };
+      const inner = cs.filter(o => o !== stay && o.start_day >= stay.start_day && o.end_day <= stay.end_day && (o.start_day > stay.start_day || o.end_day < stay.end_day));
+      return { t, rows, off: [], f: mpTripFigures(t, rows, inner), few: false, partial: x.partial };
+    }).sort((a, b) => (a.t.start_day < b.t.start_day ? 1 : a.t.start_day > b.t.start_day ? -1 : 0));
+  });
   const years = new Map();
   // a trip over New Year (Georgia, 30 Dec 2023 - 10 Feb 2024) is in both years; a year's sum takes
   // of it what was paid on its days there (a ticket bought before the trip: the first year's)
@@ -694,7 +744,7 @@ function mpDrawTrips() {
     }
   }
   // countries: those of the trips and those lived in, the UN's members and the Vatican only
-  const countries = new Set([...shown.flatMap(x => mpTripGlobeCodes(x.t)), ...mpTripsLived(mpTripsData?.periods)]
+  const countries = new Set([...tripsShown.flatMap(x => mpTripGlobeCodes(x.t)), ...mpTripsLived(mpTripsData?.periods)]
     .filter(c => MP_TRIP_COUNTED.has(c)));
   const thisYearNow = new Date().toISOString().slice(0, 4);
   const thisYear = years.get(thisYearNow) || [];
@@ -712,7 +762,7 @@ function mpDrawTrips() {
     const tmark = r => (tickets(r) ? ` <span title="The ticket">${mpTripsOpenTickets.has(tkey(r)) ? '▾' : '▸'}🎫</span>` : '');
     const trow = (r, cols, hide) => (tickets(r) && mpTripsOpenTickets.has(tkey(r))
       ? `<tr${hide}><td colspan="${cols}" style="text-align:left;padding-left:28px">${mpTripTicketsHtml(tickets(r))}</td></tr>` : '');
-    const what = r => `${mpEscapeHtml(mpShortDesc(r.description || ''))}${r.part ? ` <span class="muted">· ${r.part} of the visa</span>` : r.share ? ` <span class="muted">· 1/${r.share} of ${r.shareOf || 'the visa'}</span>` : ''}${r.note ? ` <span class="muted">· ${mpEscapeHtml(r.note)}</span>` : ''}`;
+    const what = r => `${mpEscapeHtml(mpShortDesc(r.description || ''))}${r.part ? ` <span class="muted">· ${r.part} of ${r.partOf || 'the visa'}</span>` : r.share ? ` <span class="muted">· 1/${r.share} of ${r.shareOf || 'the visa'}</span>` : ''}${r.note ? ` <span class="muted">· ${mpEscapeHtml(r.note)}</span>` : ''}`;
     // an expense's row
     const row = r => `<tr${tickets(r) ? ` data-ticket="${mpEscapeHtml(tkey(r))}" style="cursor:pointer"` : ''}${x.off.includes(r) ? ' style="opacity:0.4" title="Left out of the sums"' : ''}>
       <td style="white-space:nowrap">${r.day}${at(r) ? ` <span class="muted">${at(r)}</span>` : ''}</td>
@@ -758,7 +808,7 @@ function mpDrawTrips() {
         <span style="color:#8b949e">${x.t.note ? mpEscapeHtml(x.t.note) : ''}</span>
         <span style="margin-left:auto;display:flex;gap:16px;align-items:center">
           ${(spend.get(x.t.id) || []).some(r => r.category === 'Visas') ? `<label style="cursor:pointer"><input type="checkbox" data-trip-no-visas="${x.t.id}"${noVisas.has(x.t.id) ? ' checked' : ''}> Without visas</label>` : ''}
-          <button class="btn" data-trip-edit="${x.t.id}">Edit</button></span>
+          <button class="btn" data-trip-edit="${x.t.parent ?? x.t.id}">Edit</button></span>
       </div>
       ${!x.rows.length ? `<table class="data-table"><tr><td>${x.t.end_day < firstDay ? `No expense data: the records start ${firstDay}` : 'No expense data for these days'}</td></tr></table>`
         : pie()}
@@ -777,10 +827,12 @@ function mpDrawTrips() {
   const leftNote = left.length ? ` Visas with no trip: ${mpTripUsd(left.reduce((s, r) => s + (Number(r.usd) || 0), 0))} (${[...new Set(left.map(r => r.day.slice(0, 7)))].join(', ')}).` : '';
   el.innerHTML = `
     <div style="display:flex;gap:28px;align-items:baseline;flex-wrap:wrap">
-      <span><b style="font-size:1.4rem">${shown.length}</b> trips</span>
+      <span><b style="font-size:1.4rem">${tripsShown.length}</b> trips</span>
+      ${byCity ? `<span><b style="font-size:1.4rem">${new Set((mpTripsData.cities || []).map(c => `${c.country}|${c.city}`)).size}</b> cities</span>` : ''}
       <span><b style="font-size:1.4rem">${countries.size}</b> countries</span>
       <span>this year <b style="font-size:1.4rem">${mpTripUsd(thisYear.reduce((s, x) => s + partIn(x, thisYearNow), 0))}</b></span>
       <span style="margin-left:auto;display:flex;gap:16px;align-items:center">
+        <label style="cursor:pointer"><input type="checkbox" id="mp_trips_by_city"${byCity ? ' checked' : ''}> By city</label>
         <label style="cursor:pointer"><input type="checkbox" id="mp_trips_in_local"${inLocal ? ' checked' : ''}> In local money</label>
         <button class="btn" id="mp_trip_add">+ Add trip</button></span>
     </div>
@@ -789,7 +841,7 @@ function mpDrawTrips() {
       <tbody>${yearHtml || '<tr><td colspan="5">No trips found yet</td></tr>'}</tbody></table>`;
   el.querySelectorAll('tr[data-trip]').forEach(tr => {
     tr.onclick = () => {
-      const id = Number(tr.dataset.trip), y = tr.dataset.year;
+      const id = /^c/.test(tr.dataset.trip) ? tr.dataset.trip : Number(tr.dataset.trip), y = tr.dataset.year;
       const again = mpTripsOpen === id && (mpTripsOpenYear || y) === y;
       mpTripsOpen = again ? null : id;
       mpTripsOpenYear = again ? null : y;
@@ -820,6 +872,11 @@ function mpDrawTrips() {
   });
   el.querySelectorAll('[data-trip-edit]').forEach(b => { b.onclick = () => mpEditTrip(trips.find(t => t.id === Number(b.dataset.tripEdit))); });
   document.getElementById('mp_trip_add').onclick = () => mpEditTrip(null);
+  document.getElementById('mp_trips_by_city').onchange = e => {
+    try { localStorage.setItem('mp_trips_by_city', e.target.checked ? '1' : '0'); } catch { /* private mode: stays as it is */ }
+    mpTripsOpen = null;
+    mpDrawTrips();
+  };
   document.getElementById('mp_trips_in_local').onchange = e => {
     try { localStorage.setItem('mp_trips_in_local', e.target.checked ? '1' : '0'); } catch { /* private mode: stays as it is */ }
     mpDrawTrips();
@@ -834,7 +891,7 @@ function mpDrawTrips() {
     };
   });
   for (const x of shown) x.noData = noData(x.t);
-  mpDrawTripsMap(shown);
+  mpDrawTripsMap(shown, byCity);
 }
 
 // The globe (globe.gl: WebGL, turns smoothly where Plotly's SVG globe redrew every country at each
@@ -895,7 +952,7 @@ const MP_TRIP_GLOBE_TINY = 1.5;  // a country smaller (degrees) gets a dot too: 
 
 // The globe: the countries been to lit, a country's trips and dollars on hover; a click opens
 // the last trip there. A trip opened: the globe turns and comes close to its countries.
-async function mpDrawTripsMap(shown) {
+async function mpDrawTripsMap(shown, byCity = false) {
   const div = document.getElementById('mp_trips_map');
   if (!div) return;
   let features;
@@ -920,7 +977,15 @@ async function mpDrawTripsMap(shown) {
   }
   const open = shown.find(x => x.t.id === mpTripsOpen)?.t;
   const lived = mpTripsLived(mpTripsData?.periods);
-  const lit = new Set(open ? mpTripGlobeCodes(open) : [...by.keys(), ...lived]);
+  // by city: the cities' dots, the countries dark (but the one lived in); a city opened, its dot
+  const dots = byCity ? [...shown.filter(x => x.t.lat != null).reduce((m, x) => {
+    const k = `${x.t.country}|${x.t.title}`, d = m.get(k) || { lat: x.t.lat, lng: x.t.lng, name: x.t.title, usd: 0, n: 0, last: null, data: false };
+    d.usd += x.f.usd; d.n++;
+    if (!x.noData) d.data = true;
+    if (!d.last || x.t.start_day > d.last.start_day) d.last = x.t;
+    return m.set(k, d);
+  }, new Map()).values()] : [];
+  const lit = new Set(byCity ? (open ? mpTripGlobeCodes(open) : [...lived]) : open ? mpTripGlobeCodes(open) : [...by.keys(), ...lived]);
   const colour = c => (open ? '#ffffff' : lived.has(c) ? '#9ad7a4' : '#c9d3ff');
   if (mpTripsGlobe?.div !== div) {
     div.innerHTML = '';
@@ -963,6 +1028,29 @@ async function mpDrawTripsMap(shown) {
     document.querySelector(`#mp_trips_list tr[data-trip="${last.id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
   const middles = features.filter(f => lit.has(f.code)).map(mpTripCountryMiddle);
+  if (byCity) {
+    const openDot = open && dots.find(d => d.name === open.title && d.lat === open.lat);
+    g.ringsData([]).pointsData(dots)
+      .pointColor(d => (open ? (d === openDot ? '#ffffff' : '#5b6bd8') : '#c9d3ff')).pointAltitude(0.01).pointRadius(d => (d === openDot ? 0.25 : 0.18))
+      .pointLabel(d => `<div style="background:#161b22;padding:4px 8px;border-radius:4px;font-size:13px">${mpEscapeHtml(d.name)} · ${d.n} time${d.n === 1 ? '' : 's'} · ${d.data ? mpTripUsd(d.usd) : 'no data'}</div>`)
+      .onPointClick(d => {
+        mpTripsOpen = d.last.id;
+        mpTripsOpenYear = null;
+        mpDrawTrips();
+        document.querySelector(`#mp_trips_list tr[data-trip="${d.last.id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    g.polygonCapColor(f => (lit.has(f.code) ? (open ? '#2a3170' : colour(f.code)) : '#05071a'))
+      .polygonAltitude(mpTripsGlobe.alt = f => {
+        const cam = g.pointOfView().altitude;
+        return lit.has(f.code) ? Math.min(0.012, Math.max(0.0012, cam * 0.007)) : Math.min(0.005, Math.max(0.0007, cam * 0.003));
+      })
+      .polygonLabel(() => '').onPolygonClick(() => {});
+    if (open && open.lat != null) {
+      g.pointOfView({ lat: open.lat, lng: open.lng, altitude: 0.25 }, 900);
+      setTimeout(() => { if (mpTripsGlobe?.g === g) g.polygonAltitude(mpTripsGlobe.alt); }, 950);
+    }
+    return;
+  }
   // a dot for a tiny country only on the whole globe; a trip opened comes close enough to see its shape
   g.pointsData(open ? [] : middles.filter(m => m.span < MP_TRIP_GLOBE_TINY))
   // ... but one too small to see even close (the Vatican): rings on the ground round it
