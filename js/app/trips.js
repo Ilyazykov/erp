@@ -840,17 +840,28 @@ function mpTripRoutes(trips, cities, flights, periods, tickets = []) {
     if (!g) return [[h, c, m]];
     const via = g.via.filter(v => mpTripKm(v, c) >= 30), pts = [h, ...via];
     const legs = pts.slice(1).map((v, i) => [pts[i], v, 'train']);
-    return via.length < g.via.length ? legs : [...legs, [pts.at(-1), c, g.then || m]];
+    return [...legs, [pts.at(-1), c, via.length < g.via.length ? 'train' : g.then || m]];
   };
+  // a ticket home from a station off the city (Rtishchevo, 200 km from Saratov; the train home from
+  // there): the city's way to the station, the ticket on -- not a way of its own from the city home;
+  // and one from home to a station off the city the same way in
+  // (not for a city a ticket goes to or from itself: Vladimir, by train from Moscow, on to Nizhny)
+  const station = (c, h, d0, d1, out) => (tickets || []).some(x => n(x.day) >= d0 - 1 && n(x.day) <= d1 + 1
+    && (mpTripKm(x.from, c) < 60 || mpTripKm(x.to, c) < 60)) ? null : (tickets || []).find(x => n(x.day) >= d0 && n(x.day) <= d1
+    && mpTripKm(out ? x.from : x.to, c) >= 60 && mpTripKm(out ? x.from : x.to, c) < MP_TRIP_ROUTE_NEAR
+    && mpTripKm(out ? x.to : x.from, h) < MP_TRIP_ROUTE_HOME_NEAR) || null;
   const back = a => {
     const h = mpTripHomeCity(periods, a.end_day);
     if (!h || flew(a, h, n(a.end_day) - 1, n(a.end_day) + 1, MP_TRIP_ROUTE_HOME_NEAR)) return;
-    const m = leave(a);
+    const m = leave(a), st = station(a, h, n(a.end_day), n(a.end_day) + 1, true);
+    if (st) { put(a, st.from, m, a.end_day, a.t); return; }
     if (m) for (const [x, y, w] of chain(h, a, m).reverse()) put(y, x, w, a.end_day, a.t);
   };
   const off = b => {
     const h = mpTripHomeCity(periods, b.start_day);
     if (!h || flew(h, b, n(b.start_day) - 1, n(b.start_day) + 1, MP_TRIP_ROUTE_HOME_NEAR)) return;
+    const st = station(b, h, n(b.start_day) - 1, n(b.start_day), false);
+    if (st) { put(st.to, b, arrive(b), b.start_day, b.t); return; }
     const m = arrive(b);
     if (m) for (const [x, y, w] of chain(h, b, m)) put(x, y, w, b.start_day, b.t);
   };

@@ -332,6 +332,19 @@ check('routes: the cities inside a longer one in turn, then back to it; a one-da
     [{ place: 'Novi Sad', start_day: '2023-05-01', end_day: '2025-05-31' }]);
   assert.deepEqual(plain(bu.ground).map(x => `${x.mode} ${x.from.name} - ${x.to.name}`),
     ['train Novi Sad - Belgrade', 'train Belgrade - Podgorica', 'bus Podgorica - Budva', 'bus Budva - Podgorica', 'train Podgorica - Belgrade', 'train Belgrade - Novi Sad']);
+  // the train home from Rtishchevo, 200 km off Saratov: Saratov - Rtishchevo by the trip's way, the
+  // ticket on, no way of its own from Saratov home
+  const sr = mpTripRoutes([t(179, 'RU', '2021-03-10', '2021-03-13', ['plane', 'train'])], [m(174, 179, 'Saratov', 'RU', 51.53, 46.03, '2021-03-10', '2021-03-12')],
+    [{ day: '2021-03-10', from: { code: 'GOJ', name: 'GOJ', lat: 56.23, lng: 43.78 }, to: { code: 'GSV', name: 'GSV', lat: 51.71, lng: 46.17 } }],
+    [{ place: 'Russia', start_day: '2020-10-01', end_day: '2022-03-03' }],
+    [{ day: '2021-03-13', mode: 'train', from: { name: 'Rtishchevo', lat: 52.26, lng: 43.79 }, to: { name: 'Nizhny Novgorod', lat: 56.30, lng: 43.94 }, trip_id: null }]);
+  assert.deepEqual(plain(sr.ground).map(x => `${x.mode} ${x.from.name} - ${x.to.name}${x.ticket ? ' (ticket)' : ''}`),
+    ['train Rtishchevo - Nizhny Novgorod (ticket)', 'train Saratov - Rtishchevo']);
+  // ... to Podgorica itself the trains alone (the night train 25-26 Dec 2023, flown on to Istanbul)
+  const pg = mpTripRoutes([t(132, 'ME', '2023-12-26', '2023-12-26', ['train', 'plane'])], [{ ...m(108, 132, 'Podgorica', 'ME', 42.43, 19.26, '2023-12-26', '2023-12-26'), transport: ['train', 'plane'] }],
+    [{ day: '2023-12-26', from: { code: 'TGD', name: 'TGD', lat: 42.36, lng: 19.25 }, to: { code: 'SAW', name: 'SAW', lat: 40.90, lng: 29.31 } }],
+    [{ place: 'Novi Sad', start_day: '2023-05-01', end_day: '2025-05-31' }]);
+  assert.deepEqual(plain(pg.ground).map(x => `${x.mode} ${x.from.name} - ${x.to.name}`).slice(0, 2), ['train Novi Sad - Belgrade', 'train Belgrade - Podgorica']);
 });
 check('dates and flags', () => {
   assert.equal(mpTripDates({ start_day: '2026-10-05', end_day: '2026-10-16' }), '5 – 16 Oct');
