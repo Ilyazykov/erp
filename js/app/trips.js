@@ -328,7 +328,7 @@ function mpTripDates(t) {
 const mpTripUsd = n => `$${Math.round(n).toLocaleString('en-US')}`;
 
 // How one got there and about (from the travel app): trips.transport (migration ...325)
-const MP_TRIP_TRANSPORT = [['plane', '✈️', 'Plane'], ['train', '🚆', 'Train'], ['bus', '🚌', 'Bus'], ['ship', '⛴️', 'Ferry'], ['boat', '⛵', 'Boat']];
+const MP_TRIP_TRANSPORT = [['plane', '✈️', 'Plane'], ['train', '🚆', 'Train'], ['bus', '🚌', 'Bus'], ['ship', '⛴️', 'Ferry'], ['boat', '⛵', 'Boat'], ['walk', '🚶', 'On foot']];
 const mpTripTransport = t => MP_TRIP_TRANSPORT.filter(([k]) => (t.transport || []).includes(k))
   .map(([, icon, name]) => `<span title="${name}">${icon}</span>`).join('');
 const MP_TRIP_EXPENSE_COLS = 'id, day, description, category, amount, currency, usd, account, note';
