@@ -501,6 +501,7 @@ function mpDrawTrips() {
   });
   el.querySelectorAll('[data-trip-edit]').forEach(b => { b.onclick = () => mpEditTrip(trips.find(t => t.id === Number(b.dataset.tripEdit))); });
   document.getElementById('mp_trip_add').onclick = () => mpEditTrip(null);
+  for (const x of shown) x.noData = noData(x.t);
   mpDrawTripsMap(shown);
 }
 
@@ -559,9 +560,10 @@ async function mpDrawTripsMap(shown) {
   for (const x of shown) {
     const cs = mpTripGlobeCodes(x.t);
     for (const c of cs) {
-      const k = by.get(c) || { usd: 0, n: 0, last: null };
+      const k = by.get(c) || { usd: 0, n: 0, last: null, data: false };
       k.usd += x.f.usd / cs.length;
       k.n++;
+      if (!x.noData) k.data = true;
       if (!k.last || x.t.start_day > k.last.start_day) k.last = x.t;
       by.set(c, k);
     }
@@ -596,7 +598,7 @@ async function mpDrawTripsMap(shown) {
     if (!lit.has(c)) return '';
     const k = by.get(c);
     const name = c === MP_TRIP_NORTH_CYPRUS ? 'Northern Cyprus' : mpTripCountryName(c);
-    const bits = [lived.has(c) ? 'lived here' : '', k ? `${k.n} trip${k.n === 1 ? '' : 's'} · ${mpTripUsd(k.usd)}` : ''].filter(Boolean);
+    const bits = [lived.has(c) ? 'lived here' : '', k ? `${k.n} trip${k.n === 1 ? '' : 's'} · ${k.data ? mpTripUsd(k.usd) : 'no data'}` : ''].filter(Boolean);
     return `<div style="background:#161b22;padding:4px 8px;border-radius:4px;font-size:13px">${mpEscapeHtml(name)} · ${bits.join(' · ')}</div>`;
   };
   const openLast = c => {
