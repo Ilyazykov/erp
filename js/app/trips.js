@@ -1847,8 +1847,8 @@ async function mpDrawTripsMap(shown, byCity = false) {
       g.pointColor(p => dotColour(p));
       routes?.hover?.(d ? hl : null);
     };
-    const dotAlt = d => (d.home ? 0.014 : MP_TRIP_TINY_PLACES.has(d.name) && d !== openDot ? 0.004 : d.transit || (MP_TRIP_SMALL_PLACES.has(d.name) && d !== openDot) ? 0.006 : 0.01);
-    const dotRadius = d => (d.home ? (MP_TRIP_SMALL_PLACES.has(d.name) ? 0.12 : 0.24) : d === openDot ? 0.25 : MP_TRIP_TINY_PLACES.has(d.name) ? 0.05 : d.transit ? 0.07 : MP_TRIP_SMALL_PLACES.has(d.name) ? 0.09 : 0.18);
+    const dotAlt = d => (d.home ? 0.014 : MP_TRIP_TINY_PLACES.has(d.name) ? 0.004 : d.transit || MP_TRIP_SMALL_PLACES.has(d.name) ? 0.006 : 0.01);
+    const dotRadius = d => (d.home ? (MP_TRIP_SMALL_PLACES.has(d.name) ? 0.12 : 0.24) : d === openDot ? (MP_TRIP_TINY_PLACES.has(d.name) ? 0.07 : MP_TRIP_SMALL_PLACES.has(d.name) ? 0.13 : 0.25) : MP_TRIP_TINY_PLACES.has(d.name) ? 0.05 : d.transit ? 0.07 : MP_TRIP_SMALL_PLACES.has(d.name) ? 0.09 : 0.18);
     // a city's dot before a flight or a way over it: the cursor on a dot's pillar (foot to top, on
     // the screen), the arcs and the lines let through to it
     const onDot = () => {
