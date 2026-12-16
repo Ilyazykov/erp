@@ -949,10 +949,12 @@ const MP_TRIP_RAIL_VIA = [
 // ... and a bus or a car between these two through these, the router's own way the wrong one: Novi
 // Sad - Banja Luka through Bijeljina and Derventa, not Croatia's motorway (2024; the towns a guess);
 // Kyiv - Moscow on the M3 through Hlukhiv and Sevsk, the border today's map has shut (2016; the
-// stretch across it the straight line)
+// stretch across it the straight line); Fethiye - Antalya along the sea through Kas, Finike and Kemer,
+// not over the mountains (2022)
 const MP_TRIP_ROAD_VIA = [
   [{ lat: 45.2671, lng: 19.8335 }, { lat: 44.7722, lng: 17.1910 }, [{ lat: 44.7569, lng: 19.2144 }, { lat: 44.9770, lng: 17.9090 }]],
   [{ lat: 50.4501, lng: 30.5234 }, { lat: 55.7558, lng: 37.6173 }, [{ lat: 51.6780, lng: 33.9130 }, { lat: 52.1486, lng: 34.4946 }]],
+  [{ lat: 36.6216, lng: 29.1164 }, { lat: 36.8969, lng: 30.7133 }, [{ lat: 36.2018, lng: 29.6377 }, { lat: 36.2953, lng: 30.1460 }, { lat: 36.6027, lng: 30.5596 }]],
 ];
 // ... and any way between Russia and Finland the way it went: a train through Kouvola and Vyborg, a
 // road through Hamina and Vyborg, then on through Petersburg (Helsinki - Moscow); today's map has the
@@ -1625,7 +1627,8 @@ async function mpDrawTripsMap(shown, byCity = false) {
     const livedThen = d => d.home && (!routes?.span || mpTripLivedIn(mpTripsData.periods, d.name, ...routes.span));
     const touched = d => !routes?.touches || livedThen(d) || [d, ...(d.near || [])].some(e => (e.stays || []).some(routes.touches))
       || ends.some(e => mpTripKm(e, d) < 30);
-    // a city pointed at: it and the cities its ways go to as they are, the rest faint, and its ways
+    // a city pointed at: it and its ways as they are, every other city faint (the ways' ends too: the
+    // ways are what's looked at, a dot over them hides them)
     let hov = null, linked = null;
     const dotColour = d => {
       const c = livedThen(d) ? '#22c55e' : open ? (d === openDot ? '#ffffff' : '#5b6bd8') : '#c9d3ff';
@@ -1637,8 +1640,7 @@ async function mpDrawTripsMap(shown, byCity = false) {
       hov = d;
       // an airport up to 50 km off its city (Abu Dhabi)
       const at = e => [d, ...(d.near || [])].some(c => mpTripKm(e, c) < 50), hl = x => at(x.from) || at(x.to);
-      const ways = d ? [...(routes?.flights || []), ...(routes?.ground || [])].filter(hl) : [];
-      linked = d ? new Set(pts.filter(p => p === d || ways.some(x => [x.from, x.to].some(e => mpTripKm(e, p) < 50)))) : null;
+      linked = d ? new Set([d]) : null;
       g.pointColor(p => dotColour(p));
       routes?.hover?.(d ? hl : null);
     };
