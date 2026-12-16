@@ -779,7 +779,11 @@ function mpTripRoutes(trips, cities, flights, periods, tickets = []) {
   const n = mpTripNum, len = c => n(c.end_day) - n(c.start_day);
   const fl = (flights || []).map(f => ({ ...f, trip: f.trip_id ?? trips.find(t => !t.hidden && t.start_day <= f.day && t.end_day >= f.day)?.id ?? null }));
   const tripAt = (id, day) => id ?? trips.find(t => !t.hidden && t.start_day <= day && t.end_day >= day)?.id ?? null;
-  const out = { flights: fl, ground: (tickets || []).map(x => ({ mode: x.mode, from: x.from, to: x.to, day: x.day, trip: tripAt(x.trip_id, x.day), ticket: true })) };
+  // a ticket of no trip of mine (none a day near) far from home then isn't my way (Nizhny - Saint
+  // Petersburg in May 2023, living in Novi Sad: bought for someone else)
+  tickets = (tickets || []).filter(x => x.trip_id || trips.some(t => !t.hidden && n(t.start_day) - 1 <= n(x.day) && n(t.end_day) + 1 >= n(x.day))
+    || [mpTripHomeCity(periods, x.day)].some(h => h && (mpTripKm(h, x.from) < MP_TRIP_ROUTE_HOME_NEAR || mpTripKm(h, x.to) < MP_TRIP_ROUTE_HOME_NEAR)));
+  const out = { flights: fl, ground: tickets.map(x => ({ mode: x.mode, from: x.from, to: x.to, day: x.day, trip: tripAt(x.trip_id, x.day), ticket: true })) };
   const rode = (a, b, d0, d1) => (tickets || []).some(x => n(x.day) >= d0 - 1 && n(x.day) <= d1 + 1 && mpTripKm(x.from, a) < 60 && mpTripKm(x.to, b) < 60);
   // flown between them on those days: a flight off near the first and one in near the second (the
   // same, or a change between: Antalya - Grozny - Moscow); one from Hong Kong to Shanghai isn't a way
