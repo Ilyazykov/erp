@@ -1078,11 +1078,14 @@ const MP_TRIP_RAIL_VIA = [
 // region (2017, in the Schengen area); Jerusalem - Masada down to the Dead Sea and along it past Ein
 // Gedi to Masada's east gate, as the Egged buses go (486/487), not through Arad (2022; the ends within
 // 15 km, not Bethlehem); Sarajevo - Belgrade (FlixBus, Feb 2023) through Visegrad and Uzice, not Zvornik
+// Prague - Warsaw, the night bus (FlixBus, Oct 2016, its line a guess) through Liberec, Zawidow,
+// Wroclaw and Lodz, not Ostrava and Katowice
 const MP_TRIP_ROAD_VIA = [
   [{ lat: 45.2671, lng: 19.8335 }, { lat: 44.7722, lng: 17.1910 }, [{ lat: 44.7569, lng: 19.2144 }, { lat: 44.9770, lng: 17.9090 }]],
   [{ lat: 50.4501, lng: 30.5234 }, { lat: 55.7558, lng: 37.6173 }, [{ lat: 51.4982, lng: 31.2893 }, { lat: 52.1063, lng: 31.7814 }, { lat: 52.1803, lng: 31.9201 }, { lat: 52.3769, lng: 32.1899 }]],
   [{ lat: 36.6216, lng: 29.1164 }, { lat: 36.8969, lng: 30.7133 }, [{ lat: 36.2018, lng: 29.6377 }, { lat: 36.2953, lng: 30.1460 }, { lat: 36.6027, lng: 30.5596 }]],
   [{ lat: 54.6872, lng: 25.2797 }, { lat: 54.3520, lng: 18.6466 }, [{ lat: 54.1115, lng: 22.9302 }, { lat: 53.7784, lng: 20.4942 }]],
+  [{ lat: 50.0755, lng: 14.4378 }, { lat: 52.2297, lng: 21.0122 }, [{ lat: 50.7671, lng: 15.0562 }, { lat: 51.0253, lng: 15.0614 }, { lat: 51.1079, lng: 17.0385 }, { lat: 51.7592, lng: 19.4560 }]],
   [{ lat: 43.8563, lng: 18.4131 }, { lat: 44.7866, lng: 20.4489 }, [{ lat: 43.7826, lng: 19.2925 }, { lat: 43.8586, lng: 19.8488 }]],
   [{ lat: 31.7683, lng: 35.2137 }, { lat: 31.3156, lng: 35.3536 }, [{ lat: 31.7905, lng: 35.4580 }, { lat: 31.4616, lng: 35.3878 }, { lat: 31.3150, lng: 35.3880 }], 15],
 ];
