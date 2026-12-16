@@ -796,8 +796,11 @@ function mpTripRoutes(trips, cities, flights, periods, tickets = []) {
   // ... but one on its last day reached and left by two ways is on the way out (Saint Petersburg, the
   // bus from Helsinki, the train home), a day out coming back as it went
   const twoWays = c => { const g = (c.transport || []).filter(m => m !== 'plane' && m !== 'walk'); return g.length > 1 && g[0] !== g.at(-1); };
+  // ... and so is one on its last day starting a trip of its own that goes on (Essen, then Munich:
+  // Amsterdam - Essen - Munich, not a day out from Amsterdam)
+  const goesOn = (c, o) => o.trip_id !== c.trip_id && stops.some(x => x.trip_id === c.trip_id && n(x.start_day) > n(c.end_day));
   const holder = c => (c.start_day !== c.end_day ? null : stops.filter(o => o !== c && o.start_day !== o.end_day
-    && n(o.start_day) < n(c.start_day) && n(o.end_day) >= n(c.end_day) && !(o.end_day === c.end_day && twoWays(c)))
+    && n(o.start_day) < n(c.start_day) && n(o.end_day) >= n(c.end_day) && !(o.end_day === c.end_day && (twoWays(c) || goesOn(c, o))))
     .sort((a, b) => len(a) - len(b))[0] || null);
   const side = [], main = [];
   for (const c of stops) { const h = holder(c); if (h) side.push([c, h]); else main.push(c); }
