@@ -1820,13 +1820,17 @@ async function mpDrawTripsMap(shown, byCity = false) {
       const a = linked ? (linked.has(d) ? 1 : 0.1) : touched(d) ? 1 : 0.18;
       return a === 1 ? c : `rgba(${[1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)).join(',')},${a})`;
     };
-    // a way's end: the city it belongs to, the nearest within 50 km (kept: the dots don't move)
+    // a way's end: the city it belongs to, the nearest within 50 km (kept: the dots don't move); a
+    // small place only its own (Sheremetyevo Moscow's, not Mendeleevo's 13 km off)
     const allDots = [...pts, ...pts.flatMap(p => p.near || [])], dotOf = new Map();
     const nearestDot = e => {
       const k = `${e.lat},${e.lng}`;
       if (!dotOf.has(k)) {
         let c = null, km = 50;
-        for (const q of allDots) { const x = mpTripKm(e, q); if (x < km) { km = x; c = q; } }
+        for (const q of allDots) {
+          const x = mpTripKm(e, q);
+          if (x < km && (x < 3 || !(MP_TRIP_SMALL_PLACES.has(q.name) || MP_TRIP_TINY_PLACES.has(q.name)))) { km = x; c = q; }
+        }
         dotOf.set(k, c);
       }
       return dotOf.get(k);
@@ -1843,8 +1847,8 @@ async function mpDrawTripsMap(shown, byCity = false) {
       g.pointColor(p => dotColour(p));
       routes?.hover?.(d ? hl : null);
     };
-    const dotAlt = d => (d.home ? 0.014 : d.transit || (MP_TRIP_SMALL_PLACES.has(d.name) && d !== openDot) ? 0.006 : 0.01);
-    const dotRadius = d => (d.home ? (MP_TRIP_SMALL_PLACES.has(d.name) ? 0.12 : 0.24) : d === openDot ? 0.25 : d.transit ? 0.07 : MP_TRIP_SMALL_PLACES.has(d.name) ? 0.09 : 0.18);
+    const dotAlt = d => (d.home ? 0.014 : MP_TRIP_TINY_PLACES.has(d.name) && d !== openDot ? 0.004 : d.transit || (MP_TRIP_SMALL_PLACES.has(d.name) && d !== openDot) ? 0.006 : 0.01);
+    const dotRadius = d => (d.home ? (MP_TRIP_SMALL_PLACES.has(d.name) ? 0.12 : 0.24) : d === openDot ? 0.25 : MP_TRIP_TINY_PLACES.has(d.name) ? 0.05 : d.transit ? 0.07 : MP_TRIP_SMALL_PLACES.has(d.name) ? 0.09 : 0.18);
     // a city's dot before a flight or a way over it: the cursor on a dot's pillar (foot to top, on
     // the screen), the arcs and the lines let through to it
     const onDot = () => {
@@ -1985,10 +1989,13 @@ function mpTripsDrawRoutes(g, open, sky) {
 
 // the towns, villages and sights (no city of their own size: Trakai, Balakhna, Akademgorodok) a
 // smaller dot on the globe, the cities' over them; one lived in (Balakhna) green still, smaller
-const MP_TRIP_SMALL_PLACES = new Set(['Akademgorodok', 'Ananye', 'Ayia Napa', 'Balakhna', 'Bar', 'Bethlehem', 'Bodrum', 'Borjomi', 'Brcko', 'Cambridge', 'Chkalovsk',
-  'Budva', 'Cappadocia', 'Diveevo', 'DMZ', 'Ephesus', 'Fethiye', 'Fussen', 'Gorodets', 'Herceg Novi', 'Innopolis', 'Jurmala', 'Knyaginino', 'Kotor', 'Kronshtadt', 'Kstovo', 'La Rochelle', 'Listvyanka', 'Lyskovo',
-  'Marmaris', 'Masada', 'Mendeleevo', 'Mir', 'Mont-Saint-Michel', 'Niksic', 'Obninsk', 'Omaha Beach', 'Oxford', 'Paphos', 'Petra', 'Platres', 'Pushkin', 'Rostov Veliky',
-  'Salda Lake', 'Semyonov', 'Sergiev Posad', 'Stonehenge', 'Trakai', 'Troy', 'Vagharshapat', 'Turgutreis', 'Vatican City', 'Vyborg', 'Windsor', 'Yug camp', 'Zaandam', 'Zavidovo', 'Zavolzhye', 'Zelenogradsk']);
+const MP_TRIP_SMALL_PLACES = new Set(['Akademgorodok', 'Ananye', 'Arzamas', 'Ayia Napa', 'Balakhna', 'Bar', 'Bethlehem', 'Bodrum', 'Borjomi', 'Brcko', 'Cambridge', 'Chkalovsk',
+  'Budva', 'Cappadocia', 'Diveevo', 'DMZ', 'Dzerzhinsk', 'Ephesus', 'Fethiye', 'Fussen', 'Gorodets', 'Herceg Novi', 'Innopolis', 'Jurmala', 'Knyaginino', 'Kotor', 'Kronshtadt', 'Kstovo', 'La Rochelle', 'Listvyanka', 'Lyskovo',
+  'Marmaris', 'Masada', 'Mir', 'Mont-Saint-Michel', 'Niksic', 'Obninsk', 'Omaha Beach', 'Oxford', 'Paphos', 'Petra', 'Platres', 'Pushkin', 'Rostov Veliky',
+  'Salda Lake', 'Semyonov', 'Sergiev Posad', 'Stonehenge', 'Trakai', 'Troy', 'Vagharshapat', 'Turgutreis', 'Vatican City', 'Vyborg', 'Windsor', 'Yug camp', 'Zaandam', 'Zavidovo', 'Zavolzhye', 'Zhujiajiao', 'Zelenogradsk']);
+
+// ... and smaller still: a place not even a village (the summer camp, the hotel of the summer school)
+const MP_TRIP_TINY_PLACES = new Set(['Yug camp', 'Mendeleevo']);
 
 // The globe's link for anyone (globe_shares, share.html): made once, shown to copy; a new one makes
 // the old one dead, as does taking it back
