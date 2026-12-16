@@ -421,6 +421,13 @@ check('routes: the cities inside a longer one in turn, then back to it; a one-da
     [{ day: '2025-05-20', from: { code: 'BEG', name: 'Belgrade', lat: 44.82, lng: 20.29 }, to: { code: 'DME', name: 'Moscow', lat: 55.4088, lng: 37.9063 } }],
     [{ place: 'Novi Sad', start_day: '2023-05-01', end_day: '2025-05-31' }]);
   assert.ok(!mo.ground.some(x => x.day === '2025-05-20'));
+  // San Francisco on Sunnyvale's last day, flown from: on the way out, not a day out and back
+  const sv = mpTripRoutes([t(104, 'US', '2019-10-25', '2019-10-31', ['plane'])],
+    [{ ...m(60, 104, 'Las Vegas', 'US', 36.1699, -115.1398, '2019-10-23', '2019-10-25'), transport: ['bus', 'plane'] }, { ...m(61, 104, 'Sunnyvale', 'US', 37.3688, -122.0363, '2019-10-25', '2019-10-31'), transport: ['plane', 'car'] }, { ...m(310, 104, 'San Francisco', 'US', 37.7749, -122.4194, '2019-10-31', '2019-10-31'), transport: ['car', 'plane'] }],
+    [{ day: '2019-10-25', from: { code: 'LAS', name: 'Las Vegas', lat: 36.08, lng: -115.15 }, to: { code: 'SFO', name: 'San Francisco', lat: 37.6198, lng: -122.3748 } },
+      { day: '2019-10-31', from: { code: 'SFO', name: 'San Francisco', lat: 37.6198, lng: -122.3748 }, to: { code: 'IAH', name: 'Houston', lat: 29.98, lng: -95.34 } }],
+    [{ place: 'Nizhny Novgorod', start_day: '2019-01-01', end_day: '2019-12-31' }]);
+  assert.deepEqual(plain(sv.ground).filter(x => x.day >= '2019-10-25').map(x => `${x.day} ${x.from.name} - ${x.to.name}`), ['2019-10-25 San Francisco - Sunnyvale', '2019-10-31 Sunnyvale - San Francisco']);
   // Alanya, then Side on the way home by car (nearer home, left the way Alanya was reached), not a day out from Alanya
   const si = mpTripRoutes([t(209, 'TR', '2022-07-24', '2022-07-24', ['car'])],
     [m(229, 209, 'Alanya', 'TR', 36.5444, 31.9954, '2022-07-24', '2022-07-24'), { ...m(307, 209, 'Side', 'TR', 36.7643, 31.3868, '2022-07-24', '2022-07-24'), transport: ['car'] }],

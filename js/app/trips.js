@@ -843,12 +843,13 @@ function mpTripRoutes(trips, cities, flights, periods, tickets = []) {
   // ... and so is one on its last day starting a trip of its own that goes on (Essen, then Munich:
   // Amsterdam - Essen - Munich, not a day out from Amsterdam)
   const goesOn = (c, o) => o.trip_id !== c.trip_id && stops.some(x => x.trip_id === c.trip_id && n(x.start_day) > n(c.end_day));
+  // ... and so is one flown from (San Francisco, a walk from Sunnyvale, then the plane to Houston)
   // ... and so is the trip's last one, on the longer one's last day, nearer home than it: on the way
   // home (Banja Luka, then Brcko, then Novi Sad)
   const homeward = (c, o) => !stops.some(x => (x.trip_id === c.trip_id || x.trip_id === o.trip_id) && n(x.end_day) > n(c.end_day))
     && [mpTripHomeCity(periods, c.end_day)].some(h => h && mpTripKm(c, h) < mpTripKm(o, h));
   const holder = c => (c.start_day !== c.end_day ? null : stops.filter(o => o !== c && o.start_day !== o.end_day
-    && (n(o.start_day) < n(c.start_day) || (o.start_day === c.start_day && mpTripKm(c, o) < MP_TRIP_SUBURB && !twoWays(c))) && n(o.end_day) >= n(c.end_day) && !(o.end_day === c.end_day && (twoWays(c) || goesOn(c, o) || homeward(c, o)))
+    && (n(o.start_day) < n(c.start_day) || (o.start_day === c.start_day && mpTripKm(c, o) < MP_TRIP_SUBURB && !twoWays(c))) && n(o.end_day) >= n(c.end_day) && !(o.end_day === c.end_day && (twoWays(c) || goesOn(c, o) || homeward(c, o) || (c.transport || []).at(-1) === 'plane'))
     && !(c.country && c.country !== o.country && c.country === mpTripHomeOn(periods, c.start_day)))
     .sort((a, b) => len(a) - len(b))[0] || null);
   const side = [], main = [];
@@ -865,7 +866,7 @@ function mpTripRoutes(trips, cities, flights, periods, tickets = []) {
   for (let i = main.length - 1; i > 0; i--) {
     const b = main[i], a = main[i - 1], next = main[i + 1];
     if (b.start_day === b.end_day && a.trip_id === b.trip_id && a.end_day === b.start_day && (!next || next.trip_id !== b.trip_id)
-      && mpTripKm(a, b) < 60 && !twoWays(b)
+      && mpTripKm(a, b) < 60 && !twoWays(b) && (b.transport || []).at(-1) !== 'plane'
       && !(leave(b) === arrive(a) && [mpTripHomeCity(periods, b.end_day)].some(h => h && mpTripKm(b, h) < mpTripKm(a, h)))) {
       side.push([b, a]);
       main.splice(i, 1);
@@ -2025,15 +2026,16 @@ function mpTripsDrawRoutes(g, open, sky) {
 // smaller dot on the globe, the cities' over them; one lived in (Balakhna) green still, smaller
 const MP_TRIP_SMALL_PLACES = new Set([
   'Akademgorodok', 'Arzamas', 'Aydin', 'Ayia Napa', 'Balakhna', 'Bar', 'Bethlehem', 'Bodrum', 'Borjomi', 'Brcko',
-  'Budva', 'Cambridge', 'Chkalovsk', 'Dzerzhinsk', 'Fethiye', 'Fussen', 'Gorodets', 'Herceg Novi', 'Innopolis',
+  'Budva', 'Cambridge', 'Carmel', 'Chkalovsk', 'Dzerzhinsk', 'Fethiye', 'Fussen', 'Gorodets', 'Herceg Novi', 'Innopolis',
   'Jurmala', 'Kemer', 'Knyaginino', 'Kotor', 'Kronshtadt', 'Kstovo', 'La Rochelle', 'Lyskovo', 'Marmaris', 'Mir', 'Niksic',
-  'Obninsk', 'Oxford', 'Paphos', 'Pushkin', 'Rostov Veliky', 'Semyonov', 'Sergiev Posad', 'Side', 'Trakai', 'Turgutreis',
+  'Obninsk', 'Oxford', 'Paphos', 'Pushkin', 'Rostov Veliky', 'Santa Cruz', 'Semyonov', 'Sergiev Posad', 'Side', 'Trakai', 'Turgutreis',
   'Vagharshapat', 'Vatican City', 'Vyborg', 'Windsor', 'Zaandam', 'Zavolzhye', 'Zelenogradsk', 'Zhujiajiao']);
 
 // ... and smaller still: what's no town -- a sight, a beach, a village, the summer camp
 const MP_TRIP_TINY_PLACES = new Set([
   'Baptism Site', 'Dead Sea', 'Masada', 'Petra', 'Stonehenge', 'DMZ', 'Great Wall', 'Salda Lake', 'Ephesus', 'Troy',
-  'Cappadocia', 'Omaha Beach', 'Mont-Saint-Michel', 'Yug camp', 'Mendeleevo', 'Listvyanka', 'Zavidovo', 'Ananye', 'Diveevo', 'Platres', 'Tahtali', 'Grand Canyon']);
+  'Cappadocia', 'Omaha Beach', 'Mont-Saint-Michel', 'Yug camp', 'Mendeleevo', 'Listvyanka', 'Zavidovo', 'Ananye', 'Diveevo', 'Platres', 'Tahtali', 'Grand Canyon',
+  'Bixby Bridge', 'Googleplex', 'Apple Park', 'Stanford']);
 
 // The globe's link for anyone (globe_shares, share.html): made once, shown to copy; a new one makes
 // the old one dead, as does taking it back
