@@ -921,6 +921,7 @@ async function mpDrawTripsMap(shown) {
       .polygonsData(features)
       .polygonSideColor(() => 'rgba(10,18,96,0.6)')
       .polygonStrokeColor(() => '#1b2150')
+      .polygonCapCurvatureResolution(2)
       .polygonsTransitionDuration(250);
     g.globeMaterial().color.set('#0a1260');
     g.pointOfView({ lat: 40, lng: 40, altitude: 1.7 });
@@ -954,7 +955,9 @@ async function mpDrawTripsMap(shown) {
   g.polygonCapColor(f => (lit.has(f.code) ? colour(f.code) : '#05071a'))
     // raised on the whole globe; a trip opened, the camera close: flat, or the raised country floats
     // off the map (0.012 is 76 km up, the Vatican a pillar in the sky)
-    .polygonAltitude(f => (open ? (lit.has(f.code) ? 0.0006 : 0.0003) : lit.has(f.code) ? 0.012 : 0.005))
+    // ... yet over the globe: a cap's flat triangles sag under its curve between their corners
+    // (1 - cos 1°: 0.00015 at 2° apart), so lower than that the globe shows through in spots
+    .polygonAltitude(f => (open ? (lit.has(f.code) ? 0.0012 : 0.0007) : lit.has(f.code) ? 0.012 : 0.005))
     .polygonLabel(f => label(f.code))
     .onPolygonClick(f => openLast(f.code));
   // a trip opened: its countries' middle, closer the smaller they are
