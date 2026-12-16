@@ -1091,13 +1091,18 @@ async function mpDrawTripsMap(shown, byCity = false) {
     // the cities lived in green, not their countries
     const home = mpTripsLivedCities(mpTripsData?.periods).filter(h => !dots.some(d => d.name === h.name)).map(h => ({ ...h, home: true }));
     for (const d of dots) if (mpTripsLivedCities(mpTripsData?.periods).some(h => h.name === d.name)) d.home = true;
-    // a city lived in with another dot on it (Nicosia, North Nicosia 2 km off): at one height the two
-    // flicker through each other, so the green one goes under it, wider, a ring round it
-    for (const h of home) h.under = dots.some(d => Math.hypot(d.lat - h.lat, d.lng - h.lng) < 0.4);
-    g.ringsData([]).pointsData([...dots, ...home])
-      .pointColor(d => (d.home && !open ? '#22c55e' : open ? (d === openDot ? '#ffffff' : '#5b6bd8') : '#c9d3ff'))
-      .pointAltitude(d => (d.under ? 0.005 : 0.01)).pointRadius(d => (d === openDot ? 0.25 : d.under ? 0.28 : 0.18))
-      .pointLabel(d => `<div style="background:#161b22;padding:4px 8px;border-radius:4px;font-size:13px">${mpEscapeHtml(d.name)}${d.home ? ' · lived here' : ''}${d.n ? ` · ${d.n} time${d.n === 1 ? '' : 's'} · ${d.data ? mpTripUsd(d.usd) : 'no data'}` : ''}</div>`)
+    // a city's dot on a city lived in (North Nicosia, 2 km off Nicosia) flickers through it at one
+    // height: the green one alone, the other's trips in its label and click; the cities lived in
+    // rule: green always (a trip opened too), wider, above the rest
+    const near = (a, b) => Math.hypot(a.lat - b.lat, a.lng - b.lng) < 0.4;
+    for (const h of home) h.near = dots.filter(d => near(d, h));
+    const pts = [...dots.filter(d => !home.some(h => h.near.includes(d))), ...home];
+    for (const h of home) h.last = h.near.map(d => d.last).sort((a, b) => (a.start_day < b.start_day ? 1 : -1))[0] || null;
+    const times = d => `${d.n} time${d.n === 1 ? '' : 's'} · ${d.data ? mpTripUsd(d.usd) : 'no data'}`;
+    g.ringsData([]).pointsData(pts)
+      .pointColor(d => (d.home ? '#22c55e' : open ? (d === openDot ? '#ffffff' : '#5b6bd8') : '#c9d3ff'))
+      .pointAltitude(d => (d.home ? 0.014 : 0.01)).pointRadius(d => (d.home ? 0.24 : d === openDot ? 0.25 : 0.18))
+      .pointLabel(d => `<div style="background:#161b22;padding:4px 8px;border-radius:4px;font-size:13px">${mpEscapeHtml(d.name)}${d.home ? ' · lived here' : ''}${d.n ? ` · ${times(d)}` : ''}${(d.near || []).map(x => ` · ${mpEscapeHtml(x.name)} ${times(x)}`).join('')}</div>`)
       .onPointClick(d => {
         if (!d.last) return;
         mpTripsOpen = d.last.id;
