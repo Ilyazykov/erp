@@ -16,18 +16,41 @@ const MP_TRIP_CCY_COUNTRY = { GBP: 'GB', AED: 'AE', HUF: 'HU', MKD: 'MK', ALL: '
   VND: 'VN', KHR: 'KH', MYR: 'MY', SGD: 'SG', IDR: 'ID', HKD: 'HK', MOP: 'MO', JOD: 'JO', EGP: 'EG', KZT: 'KZ', KGS: 'KG',
   UZS: 'UZ', TJS: 'TJ', AZN: 'AZ', BAM: 'BA', CHF: 'CH', CZK: 'CZ', PLN: 'PL', JPY: 'JP', KRW: 'KR', ILS: 'IL', BGN: 'BG',
   RON: 'RO', SEK: 'SE', NOK: 'NO', DKK: 'DK', ISK: 'IS', CAD: 'CA', AUD: 'AU', MXN: 'MX', BRL: 'BR' };
+// The country codes a card statement writes (ISO 3166 alpha-3) and their two-letter ones: 'MNEME' is MNE, ME
+const MP_TRIP_ISO3 = new Map(`ABWAW AFGAF AGOAO AIAAI ALBAL ANDAD AREAE ARGAR ARMAM ASMAS ATAAQ ATFTF ATGAG AUSAU AUTAT AZEAZ BDIBI BELBE
+BENBJ BESBQ BFABF BGDBD BGRBG BHRBH BHSBS BIHBA BLMBL BLRBY BLZBZ BMUBM BOLBO BRABR BRBBB BRNBN BTNBT BVTBV
+BWABW CAFCF CANCA CCKCC CHECH CHLCL CHNCN CIVCI CMRCM CODCD COGCG COKCK COLCO COMKM CPVCV CRICR CUBCU CUWCW
+CXRCX CYMKY CYPCY CZECZ DEUDE DJIDJ DMADM DNKDK DOMDO DZADZ ECUEC EGYEG ERIER ESHEH ESPES ESTEE ETHET FINFI
+FJIFJ FLKFK FRAFR FROFO GABGA GBRGB GEOGE GGYGG GHAGH GIBGI GINGN GLPGP GMBGM GNBGW GNQGQ GRCGR GRDGD GRLGL
+GTMGT GUFGF GUMGU GUYGY HKGHK HMDHM HNDHN HRVHR HTIHT HUNHU IDNID IMNIM INDIN IOTIO IRLIE IRNIR IRQIQ ISLIS
+ISRIL ITAIT JAMJM JEYJE JORJO JPNJP KAZKZ KENKE KGZKG KHMKH KIRKI KNAKN KORKR KWTKW LAOLA LBNLB LBRLR LBYLY
+LCALC LIELI LKALK LSOLS LTULT LUXLU LVALV MACMO MARMA MCOMC MDAMD MDGMG MDVMV MEXMX MHLMH MKDMK MLIML MLTMT
+MMRMM MNEME MNGMN MNPMP MOZMZ MRTMR MSRMS MTQMQ MUSMU MWIMW MYSMY MYTYT NAMNA NCLNC NERNE NFKNF NGANG NICNI
+NIUNU NLDNL NORNO NPLNP NRUNR NZLNZ OMNOM PAKPK PANPA PCNPN PERPE PHLPH PLWPW PNGPG POLPL PRIPR PRKKP PRTPT
+PRYPY PSEPS PYFPF QATQA REURE ROURO RUSRU RWARW SAUSA SDNSD SENSN SGPSG SGSGS SHNSH SJMSJ SLBSB SLESL SLVSV
+SMRSM SOMSO SPMPM SRBRS SSDSS STPST SURSR SVKSK SVNSI SWESE SWZSZ SXMSX SYCSC SYRSY TCATC TCDTD TGOTG THATH
+TJKTJ TKLTK TKMTM TLSTL TONTO TTOTT TUNTN TURTR TUVTV TWNTW TZATZ UGAUG UKRUA URYUY USAUS UZBUZ VATVA VCTVC
+VENVE VGBVG VIRVI VNMVN VUTVU WLFWF WSMWS YEMYE ZAFZA ZMBZM ZWEZW`.split(/\s+/).map(w => [w.slice(0, 3), w.slice(3)]));
+// A row's country by its description's code: the last one that is a country's (POS, OOO, DOO aren't)
+const mpTripCode = s => (s.codes || []).map(c => MP_TRIP_ISO3.get(c)).filter(Boolean).at(-1) ?? null;
 const mpTripNum = d => Date.parse(d + 'T00:00:00Z') / 864e5;
 const mpTripIso = n => new Date(n * 864e5).toISOString().slice(0, 10);
 
-// The trips in the spending. signals: trip_signals' rows ({day, travel, currency, country}:
-// a Travel * expense, or one with a place); periods: life_periods ({start_day, end_day, place}).
-// A day is a trip's when it has a Travel * expense or a place abroad -- abroad: not the country
-// of the places on the days with no Travel * within 90 days (home). Days up to 3 apart are one
-// journey with at least 3 such expenses (a ticket bought ahead alone is none); it's cut into
-// trips where the country changes: the places' country, else the currency's
-// (MP_TRIP_CCY_COUNTRY), else a life period of up to 60 days around the day (the years before
-// places: "Sarajevo, Belgrade"). A single expense elsewhere (an airport on the way) stays in the
-// trip before it. [{start_day, end_day, country, place}], country or place null when not known.
+// The trips in the spending. signals: trip_signals' rows ({day, travel, currency, country, codes}:
+// a Travel * expense, one with a place, one with a country code in its description); periods:
+// life_periods ({start_day, end_day, place}). Home: the country most places and codes are of
+// within 90 days, the days with a Travel * expense or in a life period of up to 60 days left out.
+// A code seen at home in 5 months or more is an online shop's (Airalo SGP) and tells nothing.
+// A day is a trip's when it has a Travel * expense or a place abroad, or -- next to such a day in
+// one life period -- a code abroad (a code alone makes none: the museum in Mostar after the bus
+// tickets out of Budva does). Days up to 3 apart, or in one life period, are one journey with at
+// least 3 such expenses (a ticket bought ahead alone is none); it's cut into trips where the
+// country changes: the one most of the day's expenses are of -- by place, code, else the currency
+// (MP_TRIP_CCY_COUNTRY) --, home not counted, a tie the new one. A journey with countries: a day
+// with none is its life period's country ("Russia") or the trip around it ("Budva, Mostar,
+// Sarajevo" is Montenegro and Bosnia); one with none at all is named by its life period ("Central
+// Asia"). A single expense elsewhere (an airport on the way) stays in the trip before it.
+// [{start_day, end_day, country, place}], country or place null when not known.
 function mpTripsFind(signals, periods) {
   const byDay = new Map();
   for (const s of signals) {
@@ -35,7 +58,10 @@ function mpTripsFind(signals, periods) {
     byDay.get(s.day).push(s);
   }
   const travelDays = new Set(signals.filter(s => s.travel).map(s => s.day));
-  const homeSeen = signals.filter(s => s.country && !travelDays.has(s.day)).map(s => [mpTripNum(s.day), s.country]);
+  const short = (periods || []).filter(p => p.end_day && mpTripNum(p.end_day) - mpTripNum(p.start_day) < 60);
+  const len = p => mpTripNum(p.end_day) - mpTripNum(p.start_day);
+  const periodOf = d => short.filter(p => p.start_day <= d && p.end_day >= d).sort((a, b) => len(a) - len(b))[0] || null;
+  const homeSeen = signals.filter(s => !travelDays.has(s.day) && !periodOf(s.day)).map(s => [mpTripNum(s.day), s.country || mpTripCode(s)]).filter(([, c]) => c);
   const homeOf = n => {
     const votes = {};
     let best = null;
@@ -46,22 +72,39 @@ function mpTripsFind(signals, periods) {
     }
     return best;
   };
-  const short = (periods || []).filter(p => p.end_day && mpTripNum(p.end_day) - mpTripNum(p.start_day) < 60);
-  const len = p => mpTripNum(p.end_day) - mpTripNum(p.start_day);
-  const periodOf = d => short.filter(p => p.start_day <= d && p.end_day >= d).sort((a, b) => len(a) - len(b))[0] || null;
+  // a code seen at home in 5 months or more is an online shop's (Airalo SGP, Uber USA): it tells
+  // nothing. Montenegro next door is seen often, but not as often.
+  const abroadMonths = {};
+  for (const s of signals) {
+    const c = mpTripCode(s);
+    if (!c || travelDays.has(s.day) || periodOf(s.day) || c === homeOf(mpTripNum(s.day))) continue;
+    (abroadMonths[c] ||= new Set()).add(s.day.slice(0, 7));
+  }
+  const online = new Set(Object.keys(abroadMonths).filter(c => abroadMonths[c].size >= 5));
+  const codeOf = s => { const c = mpTripCode(s); return c && !online.has(c) ? c : null; };
   const days = [];
+  let prevCountry = null;
   for (const d of [...byDay.keys()].sort()) {
-    const n = mpTripNum(d), home = homeOf(n);
-    const away = byDay.get(d).filter(s => s.travel || (s.country && home && s.country !== home));
-    if (!away.length) continue;
-    const votes = {};
-    for (const s of away) {
-      const c = s.country || (s.travel ? MP_TRIP_CCY_COUNTRY[s.currency] : null);
-      if (c && c !== home) votes[c] = (votes[c] || 0) + 1;
+    const n = mpTripNum(d), home = homeOf(n), rows = byDay.get(d);
+    // strong: a place's or a Travel * expense's; a code alone on, say, a bus ticket bought online is weak
+    const votes = {}, strong = {};
+    for (const s of rows) {
+      const c = s.country || codeOf(s) || (s.travel ? MP_TRIP_CCY_COUNTRY[s.currency] : null);
+      if (!c || c === home) continue;
+      votes[c] = (votes[c] || 0) + 1;
+      if (s.country || s.travel) strong[c] = (strong[c] || 0) + 1;
     }
-    const country = Object.keys(votes).sort((a, b) => votes[b] - votes[a])[0] || null;
+    // a tie is a day of moving on: the new country (a bus out of Budva, a museum in Mostar)
+    const country = Object.keys(votes).sort((a, b) => votes[b] - votes[a] || (a === prevCountry) - (b === prevCountry))[0] || null;
+    const away = rows.filter(s => s.travel || (s.country && home && s.country !== home));
     const period = periodOf(d)?.place ?? null;
-    days.push({ n, rows: away.length, period, key: country ? 'c:' + country : period ? 'p:' + period : null });
+    // a day with only codes abroad is a trip's in the trip's life period (Mostar after the Budva tickets)
+    const near = !away.length && country && period && days.at(-1)?.period === period;
+    if (!away.length && !near) continue;
+    if (country) prevCountry = country;
+    days.push({ n, rows: away.length || rows.filter(s => codeOf(s)).length, votes: country ? votes[country] : 0,
+      weak: country && !strong[country] && votes[country] <= 2, period,
+      key: country ? 'c:' + country : period ? 'p:' + period : null });
   }
   // a life period holds its days together across a longer gap (the older trips, fewer expenses a day)
   const runs = [];
@@ -73,7 +116,12 @@ function mpTripsFind(signals, periods) {
   const trips = [];
   for (const run of runs) {
     if (run.reduce((s, x) => s + x.rows, 0) < 3) continue;
-    // a day that tells nothing: the trip around it
+    // a journey with countries: a day that tells none is its life period's country, else the trip's around it
+    if (run.some(x => x.key?.startsWith('c:'))) for (const x of run) {
+      if (!x.key?.startsWith('p:')) continue;
+      const c = mpTripPlaceCountry(x.key.slice(2));
+      x.key = c ? 'c:' + c : null;
+    }
     let last = run.find(x => x.key)?.key ?? null;
     for (const x of run) { if (x.key) last = x.key; else x.key = last; }
     let segs = [];
@@ -81,8 +129,12 @@ function mpTripsFind(signals, periods) {
       const s = segs.at(-1);
       if (s && s.key === x.key) s.days.push(x); else segs.push({ key: x.key, days: [x] });
     }
+    const votesOf = seg => seg.days.reduce((s, x) => s + x.votes, 0);
     for (let i = 0; segs.length > 1 && i < segs.length; i++) {
-      if (rowsOf(segs[i]) > 1) continue;
+      // one expense, or one day of a code or two alone (12GO CYP, Bolt EST), or of one expense and
+      // its fee between days of one country (the Indian visa paid in Georgia): the trip around it
+      const one = segs[i].days.length === 1 && segs[i].days[0], around = segs[i - 1] && segs[i - 1].key === segs[i + 1]?.key;
+      if (rowsOf(segs[i]) > 1 && !(one && (one.weak || (around && votesOf(segs[i]) <= 2)))) continue;
       (segs[i - 1] || segs[i + 1]).days.push(...segs[i].days);
       segs.splice(i, 1);
       i--;
@@ -108,8 +160,11 @@ function mpTripsFind(signals, periods) {
 // A life period's place that is one country: its code, for the flag and the count ("India",
 // "Montenegro", "USA", "Batumi"); several places or a region: null
 const MP_TRIP_PLACE_ALIASES = { USA: 'US', Emirates: 'AE', Dubai: 'AE', Bali: 'ID', Batumi: 'GE', Tbilisi: 'GE', Yerevan: 'AM',
-  Baku: 'AZ', Istanbul: 'TR', Antalya: 'TR', Nis: 'RS', Belgrade: 'RS', Budva: 'ME', Bosnia: 'BA', Moscow: 'RU', 'Novi Sad': 'RS' };
+  Baku: 'AZ', Istanbul: 'TR', Antalya: 'TR', Turkey: 'TR', Nis: 'RS', Belgrade: 'RS', Budva: 'ME', Becici: 'ME', Bosnia: 'BA',
+  Sarajevo: 'BA', Mostar: 'BA', Moscow: 'RU', 'Novi Sad': 'RS', 'Hong Kong': 'HK', Macau: 'MO' };
 let mpTripCountryByName = null;
+// Codes no longer in use that Intl still names as today's countries (SU "Russia", VD "Vietnam", DD "Germany")
+const MP_TRIP_OLD_CODES = new Set(['AN', 'BU', 'CS', 'DD', 'DY', 'FX', 'HV', 'NH', 'RH', 'SU', 'TP', 'UK', 'VD', 'YD', 'YU', 'ZR']);
 function mpTripPlaceCountry(place) {
   if (!place) return null;
   if (MP_TRIP_PLACE_ALIASES[place]) return MP_TRIP_PLACE_ALIASES[place];
@@ -118,7 +173,7 @@ function mpTripPlaceCountry(place) {
     const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
     for (const a of A) for (const b of A) {
       const name = mpTripCountryName(a + b);
-      if (name && name !== a + b) mpTripCountryByName.set(name, a + b);
+      if (name && name !== a + b && !MP_TRIP_OLD_CODES.has(a + b)) mpTripCountryByName.set(name, a + b);
     }
   }
   return mpTripCountryByName.get(place) ?? null;
@@ -128,23 +183,29 @@ function mpTripCountryName(c) {
 }
 const mpTripTitle = t => t.place || (t.country ? mpTripCountryName(t.country) : 'Trip');
 const mpTripFlag = c => (/^[A-Z]{2}$/.test(c || '') ? String.fromCodePoint(...[...c].map(ch => 0x1f1a5 + ch.charCodeAt(0))) : '🧳');
+// A trip's countries: its own, else those of its name's places ("Vietnam, Cambodia": VN, KH)
+function mpTripCountries(t) {
+  if (t.country) return [t.country];
+  return [...new Set((t.title || '').split(/,\s*/).map(mpTripPlaceCountry).filter(Boolean))];
+}
+const mpTripFlags = t => { const cs = mpTripCountries(t); return cs.length ? cs.map(mpTripFlag).join('') : mpTripFlag(null); };
 
-// The trips found set against the ones kept: {insert, update}. A trip found that touches no
-// kept one (a day apart is touching) is new; one the tab put in, not edited nor hidden, takes
-// the days found now when they reach further (a trip still going on when it was found).
+// The trips found set against the ones kept: {insert, remove (ids)}. The tab's own trips (found,
+// not edited nor hidden) are what it finds now: one found again stays, the rest go and the new
+// ones come (a trip still going on grows, a better rule cuts it anew). A trip edited, hidden or
+// put in by hand stays as it is, and nothing found on its days comes in.
 function mpTripsMerge(found, kept) {
-  const insert = [], update = [];
+  const own = kept.filter(t => t.found && !t.edited && !t.hidden);
+  const fixed = kept.filter(t => !own.includes(t));
+  const stays = new Set(), insert = [];
   for (const f of found) {
-    const near = kept.filter(t => mpTripNum(t.start_day) <= mpTripNum(f.end_day) + 1 && mpTripNum(t.end_day) >= mpTripNum(f.start_day) - 1);
+    if (fixed.some(t => t.start_day <= f.end_day && t.end_day >= f.start_day)) continue;
     const title = mpTripTitle(f);
-    if (!near.length) { insert.push({ title, country: f.country, start_day: f.start_day, end_day: f.end_day, found: true }); continue; }
-    const t = near.length === 1 ? near[0] : null;
-    if (!t || !t.found || t.edited || t.hidden || t.title !== title || (t.country || null) !== f.country) continue;
-    const start_day = f.start_day < t.start_day ? f.start_day : t.start_day;
-    const end_day = f.end_day > t.end_day ? f.end_day : t.end_day;
-    if (start_day !== t.start_day || end_day !== t.end_day) update.push({ id: t.id, start_day, end_day });
+    const same = own.find(t => t.start_day === f.start_day && t.end_day === f.end_day && t.title === title && (t.country || null) === f.country);
+    if (same) stays.add(same.id);
+    else insert.push({ title, country: f.country, start_day: f.start_day, end_day: f.end_day, found: true });
   }
-  return { insert, update };
+  return { insert, remove: own.filter(t => !stays.has(t.id)).map(t => t.id) };
 }
 
 // Each shown trip's expenses: Map id -> rows. rows: expenses ({day, category, ...}). A day two
@@ -206,20 +267,22 @@ async function mpLoadTrips() {
   try {
     const keptQuery = () => sb.from('trips').select('id, title, country, start_day, end_day, note, found, edited, hidden').order('start_day').order('id');
     const [signals, periods, kept] = await Promise.all([
-      mpFetchAll(() => sb.from('trip_signals').select('day, travel, currency, country').order('day')),
+      // with the codes column (migration ...324); without it while that's not in
+      mpFetchAll(() => sb.from('trip_signals').select('day, travel, currency, country, codes').order('day'))
+        .catch(() => mpFetchAll(() => sb.from('trip_signals').select('day, travel, currency, country').order('day'))),
       mpFetchAll(() => sb.from('life_periods').select('start_day, end_day, place').order('start_day')),
       mpFetchAll(keptQuery),
     ]);
-    const { insert, update } = mpTripsMerge(mpTripsFind(signals, periods), kept);
+    const { insert, remove } = mpTripsMerge(mpTripsFind(signals, periods), kept);
+    if (remove.length) {
+      const { error } = await sb.from('trips').delete().in('id', remove);
+      if (error) throw new Error(error.message);
+    }
     if (insert.length) {
       const { error } = await sb.from('trips').insert(insert);
       if (error) throw new Error(error.message);
     }
-    for (const u of update) {
-      const { error } = await sb.from('trips').update({ start_day: u.start_day, end_day: u.end_day }).eq('id', u.id);
-      if (error) throw new Error(error.message);
-    }
-    const trips = insert.length || update.length ? await mpFetchAll(keptQuery) : kept;
+    const trips = insert.length || remove.length ? await mpFetchAll(keptQuery) : kept;
     const shown = trips.filter(t => !t.hidden);
     // the expenses of the trips' days and of the days tickets were bought ahead, 20 trips a query
     const ranges = shown.map(t => `and(day.gte.${mpTripIso(mpTripNum(t.start_day) - MP_TRIP_AHEAD_DAYS)},day.lte.${t.end_day})`);
@@ -237,7 +300,11 @@ async function mpLoadTrips() {
 }
 
 function mpDrawTrips() {
-  const el = document.getElementById('mp_trips_panel');
+  // the globe stays across draws (dragged round, it keeps its turn); the list under it is drawn anew
+  if (!document.getElementById('mp_trips_list')) {
+    document.getElementById('mp_trips_panel').innerHTML = '<div id="mp_trips_map" style="height:460px"></div><div id="mp_trips_list"></div>';
+  }
+  const el = document.getElementById('mp_trips_list');
   const { trips, spend } = mpTripsData;
   const shown = trips.filter(t => !t.hidden).map(t => ({ t, rows: spend.get(t.id) || [] }))
     .map(x => ({ ...x, f: mpTripFigures(x.t, x.rows) }))
@@ -248,7 +315,7 @@ function mpDrawTrips() {
     if (!years.has(y)) years.set(y, []);
     years.get(y).push(x);
   }
-  const countries = new Set(shown.map(x => x.t.country).filter(Boolean));
+  const countries = new Set(shown.flatMap(x => mpTripCountries(x.t)));
   const thisYear = years.get(new Date().toISOString().slice(0, 4)) || [];
   const detail = x => {
     const total = x.f.usd || 1;
@@ -278,7 +345,7 @@ function mpDrawTrips() {
   const yearHtml = [...years].map(([y, xs]) => `
     <tr><th colspan="4" style="text-align:left;font-size:0.95rem">${y}</th><th colspan="2">${mpTripUsd(xs.reduce((s, x) => s + x.f.usd, 0))}</th></tr>
     ${xs.map(x => `<tr data-trip="${x.t.id}" style="cursor:pointer">
-      <td>${mpTripFlag(x.t.country)} <b>${mpEscapeHtml(x.t.title)}</b></td>
+      <td>${mpTripFlags(x.t)} <b>${mpEscapeHtml(x.t.title)}</b></td>
       <td>${mpTripDates(x.t)}</td><td class="muted">${x.f.days} d</td>
       <td><b>${mpTripUsd(x.f.usd)}</b></td><td>${mpTripUsd(x.f.perDay)}/day</td>
       <td class="muted">${x.f.local ? mpExpAmount(x.f.local.amount, x.f.local.ccy) : ''}</td></tr>
@@ -299,6 +366,60 @@ function mpDrawTrips() {
   });
   el.querySelectorAll('[data-trip-edit]').forEach(b => { b.onclick = () => mpEditTrip(trips.find(t => t.id === Number(b.dataset.tripEdit))); });
   document.getElementById('mp_trip_add').onclick = () => mpEditTrip(null);
+  mpDrawTripsMap(shown);
+}
+
+// Plotly knows the countries by their English names, two of them by their older ones
+const MP_TRIP_PLOTLY_NAMES = { TR: 'Turkey', SZ: 'Swaziland' };
+// The globe: the countries been to lit, a country's trips and dollars on hover; a click opens
+// the last trip there. A trip opened: the globe turns and comes close to its countries.
+function mpDrawTripsMap(shown) {
+  const div = document.getElementById('mp_trips_map');
+  if (!div || typeof Plotly === 'undefined') return;
+  const by = new Map();
+  for (const x of shown) {
+    const cs = mpTripCountries(x.t);
+    for (const c of cs) {
+      const k = by.get(c) || { usd: 0, n: 0, last: null };
+      k.usd += x.f.usd / cs.length;
+      k.n++;
+      if (!k.last || x.t.start_day > k.last.start_day) k.last = x.t;
+      by.set(c, k);
+    }
+  }
+  const open = shown.find(x => x.t.id === mpTripsOpen)?.t;
+  const cs = open ? mpTripCountries(open) : [...by.keys()];
+  const name = c => MP_TRIP_PLOTLY_NAMES[c] || mpTripCountryName(c);
+  const trace = {
+    type: 'choropleth', locationmode: 'country names', locations: cs.map(name), z: cs.map(() => 1),
+    colorscale: [[0, open ? '#ffffff' : '#c9d3ff'], [1, open ? '#ffffff' : '#c9d3ff']], showscale: false,
+    marker: { line: { color: '#0a1260', width: 0.5 } },
+    customdata: cs, text: cs.map(c => {
+      const k = by.get(c) || { n: 0, usd: 0 };
+      return `${mpTripCountryName(c)} · ${k.n} trip${k.n === 1 ? '' : 's'} · ${mpTripUsd(k.usd)}`;
+    }),
+    hovertemplate: '%{text}<extra></extra>',
+  };
+  const layout = {
+    height: 460, margin: { l: 0, r: 0, t: 0, b: 0 }, paper_bgcolor: 'rgba(0,0,0,0)', dragmode: 'pan',
+    geo: { projection: { type: 'orthographic', ...(open ? {} : { rotation: { lon: 30, lat: 30 }, scale: 1 }) },
+      fitbounds: open && cs.length ? 'locations' : false, resolution: 50, bgcolor: 'rgba(0,0,0,0)', showframe: false,
+      showocean: true, oceancolor: '#0a1260', showland: true, landcolor: '#05071a', showcountries: true, countrycolor: '#1b2150',
+      showcoastlines: true, coastlinecolor: '#1b2150', showlakes: false, lataxis: { showgrid: false }, lonaxis: { showgrid: false } },
+  };
+  Plotly.react(div, [trace], layout, { displayModeBar: false, responsive: true });
+  if (!div.dataset.clicks) {
+    div.dataset.clicks = '1';
+    div.on('plotly_click', ev => {
+      const c = ev.points?.[0]?.customdata;
+      const last = c && mpTripsData.trips.filter(t => !t.hidden && mpTripCountries(t).includes(c))
+        .sort((a, b) => (a.start_day < b.start_day ? 1 : -1))[0];
+      if (!last) return;
+      mpTripsOpen = last.id;
+      mpDrawTrips();
+      document.querySelector(`#mp_trips_list tr[data-trip="${last.id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  }
 }
 
 // A trip's name, country, dates and note, or a new trip (t null); a kept trip can be hidden

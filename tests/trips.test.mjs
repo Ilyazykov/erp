@@ -11,8 +11,8 @@ const check = (name, f) => {
 };
 const ctx = vm.createContext({ Intl });
 vm.runInContext(readFileSync(new URL('../js/app/trips.js', import.meta.url), 'utf8')
-  + '\nObject.assign(globalThis, { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag });', ctx);
-const { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag } = ctx;
+  + '\nObject.assign(globalThis, { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries });', ctx);
+const { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries } = ctx;
 const plain = x => JSON.parse(JSON.stringify(x));
 const T = (day, currency, country = null) => ({ day, travel: true, currency, country });
 const P = (day, country, currency = 'GEL') => ({ day, travel: false, currency, country });
@@ -34,27 +34,43 @@ check('the years before places: a life period names the trip and holds it across
     { start_day: '2024-02-13', end_day: '2024-02-22', place: 'India' }, { start_day: '2024-07-14', end_day: '2024-07-21', place: 'Bosnia' }];
   const s = [T('2024-02-13', 'EUR'), T('2024-02-15', 'EUR'), T('2024-02-20', 'INR'), T('2024-02-22', 'EUR'),
     T('2024-07-15', 'EUR'), T('2024-07-15', 'EUR'), T('2024-07-19', 'EUR'), T('2024-07-19', 'EUR')];
-  assert.deepEqual(short(mpTripsFind(s, periods)), ['2024-02-13 2024-02-22 IN India', '2024-07-15 2024-07-19 BA Bosnia']);
+  assert.deepEqual(short(mpTripsFind(s, periods)), ['2024-02-13 2024-02-22 IN -', '2024-07-15 2024-07-19 BA Bosnia']);
 });
 check('a single expense elsewhere stays in the trip around it', () => {
   const s = [T('2025-10-25', 'GBP'), T('2025-10-25', 'GBP'), T('2025-10-26', 'TRY', 'TR'), T('2025-10-27', 'GBP'), T('2025-10-27', 'GBP')];
   assert.deepEqual(short(mpTripsFind(s, [])), ['2025-10-25 2025-10-27 GB -']);
 });
-check('found against kept: new ones go in, a found one grows, an edited or hidden one stays', () => {
+check('found against kept: a found one rebuilt, the same one kept, an edited or hidden one stays', () => {
   const kept = [
-    { id: 1, title: 'United Kingdom', country: 'GB', start_day: '2026-04-04', end_day: '2026-04-10', found: true, edited: false, hidden: false },
+    { id: 1, title: 'Budva, Mostar, Sarajevo', country: null, start_day: '2023-12-05', end_day: '2023-12-10', found: true, edited: false, hidden: false },
     { id: 2, title: 'France', country: 'FR', start_day: '2026-10-05', end_day: '2026-10-12', found: true, edited: true, hidden: false },
     { id: 3, title: 'Hungary', country: 'HU', start_day: '2026-05-01', end_day: '2026-05-04', found: true, edited: false, hidden: true },
+    { id: 4, title: 'United Kingdom', country: 'GB', start_day: '2026-04-04', end_day: '2026-04-14', found: true, edited: false, hidden: false },
   ];
   const found = [
-    { start_day: '2026-04-04', end_day: '2026-04-14', country: 'GB', place: null },
+    { start_day: '2023-12-05', end_day: '2023-12-10', country: 'ME', place: null },
+    { start_day: '2023-12-11', end_day: '2023-12-11', country: 'BA', place: null },
     { start_day: '2026-10-05', end_day: '2026-10-15', country: 'FR', place: null },
     { start_day: '2026-05-01', end_day: '2026-05-05', country: 'HU', place: null },
-    { start_day: '2025-11-22', end_day: '2025-11-30', country: 'AE', place: null },
+    { start_day: '2026-04-04', end_day: '2026-04-14', country: 'GB', place: null },
   ];
-  const { insert, update } = plain(mpTripsMerge(found, kept));
-  assert.deepEqual(update, [{ id: 1, start_day: '2026-04-04', end_day: '2026-04-14' }]);
-  assert.deepEqual(insert, [{ title: 'United Arab Emirates', country: 'AE', start_day: '2025-11-22', end_day: '2025-11-30', found: true }]);
+  const { insert, remove } = plain(mpTripsMerge(found, kept));
+  assert.deepEqual(remove, [1]);
+  assert.deepEqual(insert.map(t => `${t.title} ${t.country} ${t.start_day} ${t.end_day}`),
+    ['Montenegro ME 2023-12-05 2023-12-10', 'Bosnia & Herzegovina BA 2023-12-11 2023-12-11']);
+});
+const C = (day, code, travel = false) => ({ day, travel, currency: 'EUR', country: null, codes: [code] });
+check("the statement's country codes cut a life period of several countries", () => {
+  const periods = [{ start_day: '2023-12-04', end_day: '2023-12-13', place: 'Budva, Mostar, Sarajevo' }];
+  const s = [T('2023-12-05', 'EUR'), C('2023-12-06', 'MNE', true), C('2023-12-07', 'MNE', true), C('2023-12-08', 'MNE', true),
+    T('2023-12-10', 'EUR'), C('2023-12-11', 'MNE'), C('2023-12-11', 'BIH'), C('2023-12-11', 'BIH'), C('2023-12-11', 'BIH')];
+  assert.deepEqual(short(mpTripsFind(s, periods)), ['2023-12-05 2023-12-10 ME -', '2023-12-11 2023-12-11 BA -']);
+});
+check('a code alone makes no trip day, and one seen at home month after month is an online shop', () => {
+  const home = ['01', '02', '03', '04', '05', '06'].flatMap(m => [P(`2024-${m}-10`, 'RS', 'RSD'), P(`2024-${m}-11`, 'RS', 'RSD'), C(`2024-${m}-12`, 'SGP')]);
+  const s = [...home, C('2024-07-01', 'NLD'), T('2024-08-01', 'EUR', 'TR'), C('2024-08-02', 'SGP', true), C('2024-08-02', 'SGP', true),
+    C('2024-08-02', 'SGP', true), T('2024-08-03', 'TRY', 'TR')];
+  assert.deepEqual(short(mpTripsFind(s, [])), ['2024-08-01 2024-08-03 TR -']);
 });
 check("a trip's expenses: its days but home's, tickets bought up to 60 days ahead, a shared day the later trip's", () => {
   const trips = [{ id: 1, start_day: '2026-10-02', end_day: '2026-10-05' }, { id: 2, start_day: '2026-10-05', end_day: '2026-10-15' },
@@ -81,6 +97,13 @@ check('dates and flags', () => {
   assert.equal(mpTripDates({ start_day: '2025-12-29', end_day: '2026-01-10' }), '29 Dec – 10 Jan');
   assert.equal(mpTripFlag('GB'), '🇬🇧');
   assert.equal(mpTripFlag(null), '🧳');
+});
+check("a trip's countries: its own, else its places' -- today's codes, not the old ones Intl names alike", () => {
+  assert.deepEqual(plain(mpTripCountries({ title: 'Vietnam, Cambodia', country: null })), ['VN', 'KH']);
+  assert.deepEqual(plain(mpTripCountries({ title: 'Russia', country: null })), ['RU']);
+  assert.deepEqual(plain(mpTripCountries({ title: 'Belgrade, Turkey', country: null })), ['RS', 'TR']);
+  assert.deepEqual(plain(mpTripCountries({ title: 'Central Asia', country: null })), []);
+  assert.deepEqual(plain(mpTripCountries({ title: 'Paris', country: 'FR' })), ['FR']);
 });
 console.log(failed ? `${failed} failed` : 'all ok');
 process.exit(failed ? 1 : 0);
