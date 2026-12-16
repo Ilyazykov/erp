@@ -307,7 +307,8 @@ function mpTripsSpend(trips, rows, periods = [], moves = new Map(), legs = new M
   // when living there): no trip's, not the next one's by the tickets-ahead rule
   const ticketTrips = r => {
     const ls = legs.get(`${r.external_source}|${r.external_id}`);
-    return ls ? [...new Set(ls.map(legTrip).filter(Boolean))] : null;
+    // a leg two trips' by half (shared_trip_id: the Eurostar out of France into the UK) is both
+    return ls ? [...new Set(ls.flatMap(l => [legTrip(l), l.shared_trip_id && byStart.find(x => x.id === l.shared_trip_id)]).filter(Boolean))] : null;
   };
   // the visas' zones: by the words, then by a worded visa near it, then a centre's by its trip
   const visas = rows.filter(r => r.category === 'Visas' && !moved(r)).sort((a, b) => (a.day < b.day ? -1 : 1));
@@ -477,8 +478,12 @@ async function mpLoadTrips() {
       // the expenses put in a trip by hand (migration ...327); none while that's not in
       mpFetchAll(() => sb.from('trip_expense_moves').select('external_source, external_id, trip_id').order('created_at')).catch(() => []),
       // the tickets' legs (migration ...332) and the airports' countries; none while that's not in
-      mpFetchAll(() => sb.from('travel_leg_payments').select('tx_source, tx_external_id, kind, leg:travel_legs(day, trip_id, from_iata, to_iata)')
-        .eq('kind', 'payment').order('id')).catch(() => []),
+      // (shared_trip_id: migration ...334; without it while that's not in)
+      mpFetchAll(() => sb.from('travel_leg_payments').select('tx_source, tx_external_id, kind, leg:travel_legs(day, trip_id, shared_trip_id, from_iata, to_iata)')
+        .eq('kind', 'payment').order('id'))
+        .catch(() => mpFetchAll(() => sb.from('travel_leg_payments').select('tx_source, tx_external_id, kind, leg:travel_legs(day, trip_id, from_iata, to_iata)')
+          .eq('kind', 'payment').order('id')))
+        .catch(() => []),
       mpFetchAll(() => sb.from('airports').select('iata, country').order('iata')).catch(() => []),
     ]);
     if (first.error) throw new Error(first.error.message);
@@ -526,7 +531,7 @@ async function mpLoadTrips() {
     for (const p of legPays.filter(p => p.leg)) {
       const k = `${p.tx_source}|${p.tx_external_id}`;
       if (!legsOf.has(k)) legsOf.set(k, []);
-      legsOf.get(k).push({ day: p.leg.day, trip_id: p.leg.trip_id, from: countryOf.get(p.leg.from_iata) || null, to: countryOf.get(p.leg.to_iata) || null });
+      legsOf.get(k).push({ day: p.leg.day, trip_id: p.leg.trip_id, shared_trip_id: p.leg.shared_trip_id || null, from: countryOf.get(p.leg.from_iata) || null, to: countryOf.get(p.leg.to_iata) || null });
     }
     for (const r of byId.values()) r.placeCountry = placeOf.get(`${r.external_source}|${r.external_id}`) || null;
     mpTripsData = { trips, spend: mpTripsSpend(trips, [...byId.values()], periods,
