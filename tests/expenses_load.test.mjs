@@ -84,5 +84,28 @@ await check('lookups that failed are asked for again with the next span', async 
   assert.equal(ctx.getCache().receiptOf.size, 1);
   assert.equal(ctx.getCache().refs.failed, false);
 });
+await check('a span begun before an upload is dropped, not merged with the old lookups', async () => {
+  const { ctx } = setup();
+  const statementKeys = () => {
+    DATA.bank_transactions = DATA.bank_transactions.map(b => ({ ...b, external_id: 'n' + b.external_id }));
+    DATA.receipts_active = [{ id: 5, tx_source: 'tbc', tx_external_id: 'ne2' }];
+    DATA.expenses = DATA.expenses.map(e => ({ ...e, external_id: 'n' + e.external_id }));
+  };
+  const saved = { ...DATA };
+  try {
+    ctx.setCache(await ctx.mpExpLoad(MONTH));
+    const coming = ctx.mpExpLoadFresh(OLD);
+    // the statement comes: the rows the receipts made get the statement's keys, the tab re-loads
+    statementKeys();
+    ctx.setCache(null);
+    ctx.setCache(await ctx.mpExpLoad(MONTH));
+    // the old tab's span is dropped, the new tab reads its own
+    assert.equal(await coming, null);
+    ctx.mpMergeExpCache(await ctx.mpExpLoadFresh(OLD));
+    const r = ctx.getCache().spent.find(x => x.id === 2);
+    assert.equal(r.xid, 'ne2'); assert.equal(r.place.name, 'Spar'); assert.equal(r.note, 'note 2');
+    assert.equal(ctx.getCache().receiptOf.get('tbc|ne2').lines.length, 1);
+  } finally { Object.assign(DATA, saved); }
+});
 console.log(failed ? `${failed} failed` : 'all ok');
 process.exit(failed ? 1 : 0);

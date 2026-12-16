@@ -255,6 +255,7 @@ function showTab(id) {
   if (id === 'creditint' && mpIsSignedIn) mpRenderCreditInterest();
   if (id === 'expenses' && mpIsSignedIn) mpRenderExpenses();
   if (id === 'products' && mpIsSignedIn) { mpRenderProductList(); mpRenderApplePurchases(); }
+  if (id === 'trips' && mpIsSignedIn) mpRenderTrips();
   if (DATA && !rendered[id]) {
     rendered[id] = true;
     renderChart(id);

@@ -1,0 +1,86 @@
+// Checks the Trips tab's logic (js/app/trips.js): the trips found from the spending,
+// set against the ones kept, and each trip's expenses and figures.
+// Run: node tests/trips.test.mjs
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+
+let failed = 0;
+const check = (name, f) => {
+  try { f(); console.log('ok  ', name); } catch (e) { failed++; console.log('FAIL', name, '\n', e.message); }
+};
+const ctx = vm.createContext({ Intl });
+vm.runInContext(readFileSync(new URL('../js/app/trips.js', import.meta.url), 'utf8')
+  + '\nObject.assign(globalThis, { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag });', ctx);
+const { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag } = ctx;
+const plain = x => JSON.parse(JSON.stringify(x));
+const T = (day, currency, country = null) => ({ day, travel: true, currency, country });
+const P = (day, country, currency = 'GEL') => ({ day, travel: false, currency, country });
+const short = ts => plain(ts).map(t => `${t.start_day} ${t.end_day} ${t.country ?? '-'} ${t.place ?? '-'}`);
+
+check('a journey is cut where the country changes; a ticket bought ahead alone is no trip', () => {
+  const s = [T('2026-03-01', 'RUB'),
+    T('2026-05-01', 'HUF'), T('2026-05-01', 'HUF'), T('2026-05-02', 'EUR', 'HU'), T('2026-05-04', 'HUF'),
+    T('2026-05-05', 'EUR', 'AT'), T('2026-05-05', 'EUR', 'AT'), T('2026-05-06', 'EUR')];
+  assert.deepEqual(short(mpTripsFind(s, [])), ['2026-05-01 2026-05-04 HU -', '2026-05-05 2026-05-06 AT -']);
+});
+check('a place abroad makes a trip day without a travel category; the places at home do not', () => {
+  const home = ['2026-11-01', '2026-11-02', '2026-11-03', '2026-11-05', '2026-11-06'].map(d => P(d, 'GE'));
+  const s = [...home, P('2026-10-16', 'GB', 'GBP'), P('2026-10-16', 'GB', 'GBP'), P('2026-10-19', 'GB', 'GBP')];
+  assert.deepEqual(short(mpTripsFind(s, [])), ['2026-10-16 2026-10-19 GB -']);
+});
+check('the years before places: a life period names the trip and holds it across a gap', () => {
+  const periods = [{ start_day: '2023-05-01', end_day: '2025-05-31', place: 'Novi Sad' },
+    { start_day: '2024-02-13', end_day: '2024-02-22', place: 'India' }, { start_day: '2024-07-14', end_day: '2024-07-21', place: 'Bosnia' }];
+  const s = [T('2024-02-13', 'EUR'), T('2024-02-15', 'EUR'), T('2024-02-20', 'INR'), T('2024-02-22', 'EUR'),
+    T('2024-07-15', 'EUR'), T('2024-07-15', 'EUR'), T('2024-07-19', 'EUR'), T('2024-07-19', 'EUR')];
+  assert.deepEqual(short(mpTripsFind(s, periods)), ['2024-02-13 2024-02-22 IN India', '2024-07-15 2024-07-19 BA Bosnia']);
+});
+check('a single expense elsewhere stays in the trip around it', () => {
+  const s = [T('2025-10-25', 'GBP'), T('2025-10-25', 'GBP'), T('2025-10-26', 'TRY', 'TR'), T('2025-10-27', 'GBP'), T('2025-10-27', 'GBP')];
+  assert.deepEqual(short(mpTripsFind(s, [])), ['2025-10-25 2025-10-27 GB -']);
+});
+check('found against kept: new ones go in, a found one grows, an edited or hidden one stays', () => {
+  const kept = [
+    { id: 1, title: 'United Kingdom', country: 'GB', start_day: '2026-04-04', end_day: '2026-04-10', found: true, edited: false, hidden: false },
+    { id: 2, title: 'France', country: 'FR', start_day: '2026-10-05', end_day: '2026-10-12', found: true, edited: true, hidden: false },
+    { id: 3, title: 'Hungary', country: 'HU', start_day: '2026-05-01', end_day: '2026-05-04', found: true, edited: false, hidden: true },
+  ];
+  const found = [
+    { start_day: '2026-04-04', end_day: '2026-04-14', country: 'GB', place: null },
+    { start_day: '2026-10-05', end_day: '2026-10-15', country: 'FR', place: null },
+    { start_day: '2026-05-01', end_day: '2026-05-05', country: 'HU', place: null },
+    { start_day: '2025-11-22', end_day: '2025-11-30', country: 'AE', place: null },
+  ];
+  const { insert, update } = plain(mpTripsMerge(found, kept));
+  assert.deepEqual(update, [{ id: 1, start_day: '2026-04-04', end_day: '2026-04-14' }]);
+  assert.deepEqual(insert, [{ title: 'United Arab Emirates', country: 'AE', start_day: '2025-11-22', end_day: '2025-11-30', found: true }]);
+});
+check("a trip's expenses: its days but home's, tickets bought up to 60 days ahead, a shared day the later trip's", () => {
+  const trips = [{ id: 1, start_day: '2026-10-02', end_day: '2026-10-05' }, { id: 2, start_day: '2026-10-05', end_day: '2026-10-15' },
+    { id: 3, start_day: '2026-12-01', end_day: '2026-12-03', hidden: true }];
+  const r = (id, day, category) => ({ id, day, category, usd: 10, amount: 9, currency: 'EUR' });
+  const rows = [r(1, '2026-10-03', 'Travel restaurants'), r(2, '2026-10-05', 'Travel taxi'), r(3, '2026-10-06', 'Rent & housing'),
+    r(4, '2026-08-20', 'Flights'), r(5, '2026-07-01', 'Flights'), r(6, '2026-09-20', 'Groceries'), r(7, '2026-10-10', 'Groceries')];
+  const out = mpTripsSpend(trips, rows);
+  assert.deepEqual(plain(out.get(1)).map(x => x.id), [1, 4]);
+  assert.deepEqual(plain(out.get(2)).map(x => x.id), [2, 7]);
+  assert.equal(out.has(3), false);
+});
+check("a trip's figures: in all, a day, by category, the local currency", () => {
+  const f = plain(mpTripFigures({ start_day: '2026-05-01', end_day: '2026-05-04' }, [
+    { category: 'Travel restaurants', usd: 30, amount: 10000, currency: 'HUF' },
+    { category: 'Travel restaurants', usd: 20, amount: 7000, currency: 'HUF' },
+    { category: 'Flights', usd: 150, amount: 140, currency: 'EUR' }]));
+  assert.equal(f.days, 4); assert.equal(f.usd, 200); assert.equal(f.perDay, 50);
+  assert.deepEqual(f.byCat.map(c => [c.category, c.usd, c.n]), [['Flights', 150, 1], ['Travel restaurants', 50, 2]]);
+  assert.deepEqual(f.local, { ccy: 'HUF', amount: 17000 });
+});
+check('dates and flags', () => {
+  assert.equal(mpTripDates({ start_day: '2026-10-05', end_day: '2026-10-16' }), '5 – 16 Oct');
+  assert.equal(mpTripDates({ start_day: '2025-12-29', end_day: '2026-01-10' }), '29 Dec – 10 Jan');
+  assert.equal(mpTripFlag('GB'), '🇬🇧');
+  assert.equal(mpTripFlag(null), '🧳');
+});
+console.log(failed ? `${failed} failed` : 'all ok');
+process.exit(failed ? 1 : 0);

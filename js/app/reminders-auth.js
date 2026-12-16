@@ -372,7 +372,7 @@ async function mpDepositEndReminders() {
 
 let mpStartTabCounted = false;
 // Every tab's two panes: the one for the signed in, the one asking to sign in
-const MP_AUTH_PANES = ['mp', 'auto', 'crypto', 'lookthrough', 'charts', 'capital', 'capitalbrokers', 'invested', 'ci', 'expenses', 'products'];
+const MP_AUTH_PANES = ['mp', 'auto', 'crypto', 'lookthrough', 'charts', 'capital', 'capitalbrokers', 'invested', 'ci', 'expenses', 'products', 'trips'];
 function mpShowSignedIn(signedIn) {
   for (const p of MP_AUTH_PANES) {
     document.getElementById(`${p}_signed_out`).style.display = signedIn ? 'none' : '';
@@ -414,11 +414,13 @@ function mpUpdateAuthUi(session) {
     if (document.getElementById('capitalbrokers').classList.contains('active')) mpRenderCapitalBrokers();
     if (document.getElementById('invested').classList.contains('active')) mpRenderInvested();
     if (document.getElementById('creditint').classList.contains('active')) mpRenderCreditInterest();
+    if (document.getElementById('trips').classList.contains('active')) mpRenderTrips();
   } else {
     btn.textContent = 'Sign in with Google';
     document.getElementById('card_reminders').innerHTML = '';
     mpShowSignedIn(false);
     mpExpCache = null;
+    mpTripsData = null;
     mpCapitalBrokerRows = null;
     mpAccountSeries.clear();
     mpExactMask = null;

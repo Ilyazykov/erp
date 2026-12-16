@@ -26,7 +26,12 @@ async function mpExpEnsureRows(status) {
   const want = { from: document.getElementById('exp_from').value, to: document.getElementById('exp_to').value };
   if (!mpExpFull && !mpExpCovers(want)) {
     status.textContent = 'Loading…';
-    try { mpMergeExpCache(await mpExpLoadFresh(want)); } catch (error) { status.textContent = error.message; return false; }
+    try {
+      const part = await mpExpLoadFresh(want);
+      // the tab re-loaded meanwhile (an upload): the render that re-load began draws it
+      if (!part) return false;
+      mpMergeExpCache(part);
+    } catch (error) { status.textContent = error.message; return false; }
   }
   return true;
 }
