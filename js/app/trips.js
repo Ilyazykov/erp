@@ -1106,7 +1106,7 @@ function mpDrawTrips() {
   const left = spend.visasLeft || [];
   const leftNote = left.length ? ` Visas with no trip: ${mpTripUsd(left.reduce((s, r) => s + (Number(r.usd) || 0), 0))} (${[...new Set(left.map(r => r.day.slice(0, 7)))].join(', ')}).` : '';
   el.innerHTML = `
-    <div style="display:flex;gap:28px;align-items:baseline;flex-wrap:wrap">
+    <div class="mp-trips-controls"><div style="display:flex;gap:28px;align-items:baseline;flex-wrap:wrap">
       <span><b style="font-size:1.4rem">${tripsShown.length}</b> trips</span>
       ${byCity ? `<span><b style="font-size:1.4rem">${new Set((mpTripsData.cities || []).map(c => `${c.country}|${c.city}`)).size}</b> cities</span>` : ''}
       <span><b style="font-size:1.4rem">${countries.size}</b> countries</span>
@@ -1124,7 +1124,7 @@ function mpDrawTrips() {
       <span style="margin-left:auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap" class="muted">
         <span><span style="display:inline-block;width:18px;border-top:2px solid rgba(255,255,255,0.8);border-radius:6px 6px 0 0;height:6px;vertical-align:middle"></span> ✈️ plane</span>
         ${['train', 'bus', 'car', 'ship'].map(m => `<span><span style="display:inline-block;width:18px;border-top:3px ${m === 'train' ? 'solid' : m === 'ship' ? 'dotted' : 'dashed'} ${MP_TRIP_ROUTE_LOOK[m][0]};vertical-align:middle"></span> ${MP_TRIP_TRANSPORT.find(x => x[0] === m)[1]} ${MP_TRIP_TRANSPORT.find(x => x[0] === m)[2].toLowerCase()}</span>`).join('')}
-      </span></div>` : ''}
+      </span></div>` : ''}</div>
     <p class="note">Found by the spending: rent, bills and subscriptions aren't counted, tickets bought up to ${MP_TRIP_AHEAD_DAYS} days ahead are; a visa is shared by the trips it was for.${leftNote}${hidden ? ` ${hidden} hidden.` : ''}</p>
     <table class="data-table"><thead><tr><th>Trip</th><th>Dates</th><th>Days</th><th>Spent</th><th>A day</th></tr></thead>
       <tbody>${yearHtml || '<tr><td colspan="5">No trips found yet</td></tr>'}</tbody></table>`;
@@ -1329,19 +1329,20 @@ async function mpDrawTripsMap(shown, byCity = false) {
     });
   }
   const g = mpTripsGlobe.g;
-  // the globe on the whole screen and back (Esc too): the button kept over it; it takes the screen's size
-  // by the ResizeObserver
+  // the globe on the whole page and back (Esc too), the switches kept over it (.mp-trips-wide in
+  // style.css); it takes the page's size by the ResizeObserver
   if (!div.querySelector('.mp-globe-full')) {
     const b = document.createElement('button');
     b.className = 'btn mp-globe-full';
-    b.title = 'The whole screen';
+    b.title = 'The whole page';
     b.textContent = '⛶';
     b.style.cssText = 'position:absolute;top:8px;right:8px;z-index:5;padding:2px 8px;font-size:18px;line-height:1';
-    b.onclick = () => {
-      const full = document.fullscreenElement || document.webkitFullscreenElement;
-      if (full) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-      else (div.requestFullscreen || div.webkitRequestFullscreen).call(div);
+    const wide = on => {
+      div.closest('.mp-trips').classList.toggle('mp-trips-wide', on);
+      document.body.style.overflow = on ? 'hidden' : '';
     };
+    b.onclick = () => wide(!div.closest('.mp-trips').classList.contains('mp-trips-wide'));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && div.closest('.mp-trips')?.classList.contains('mp-trips-wide')) wide(false); });
     div.append(b);
   }
   const routes = mpTripsDrawRoutes(g, open);
