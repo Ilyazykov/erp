@@ -607,15 +607,8 @@ async function mpLoadTrips() {
     }
     for (const ls of ticketsOf.values()) ls.sort((a, b) => ((a.departs_at || a.day) < (b.departs_at || b.day) ? -1 : 1));
     for (const r of byId.values()) r.placeCountry = placeOf.get(`${r.external_source}|${r.external_id}`) || null;
-    // every flight, for the globe's routes: from and to the airports' places
-    const at = new Map(airports.filter(a => a.lat != null).map(a => [a.iata, { name: a.city || a.iata, lat: a.lat, lng: a.lon }]));
-    // ... and every ticket by land (RZD, Eurostar, a bus): its stations' cities' places
     const legs = await mpFetchAll(() => sb.from('travel_legs').select('id, day, mode, from_iata, to_iata, from_place, to_place, trip_id, passenger').order('day').order('id')).catch(() => []);
-    const flights = legs.filter(f => f.mode === 'plane' && at.has(f.from_iata) && at.has(f.to_iata) && f.from_iata !== f.to_iata)
-      .map(f => ({ day: f.day, trip_id: f.trip_id, from: { ...at.get(f.from_iata), code: f.from_iata }, to: { ...at.get(f.to_iata), code: f.to_iata } }));
-    const tickets = legs.filter(f => f.mode !== 'plane' && mpTripStation(f.from_place) && mpTripStation(f.to_place))
-      .map(f => ({ day: f.day, mode: f.mode, trip_id: f.trip_id, passenger: f.passenger || null, from: mpTripStation(f.from_place), to: mpTripStation(f.to_place) }))
-      .filter(f => mpTripKm(f.from, f.to) >= 1);
+    const { flights, tickets } = mpTripLegRoutes(legs, airports);
     // the ways along the roads and the rails found so far (none yet: the table not there, none asked)
     const groundRows = await mpFetchAll(() => sb.from('ground_routes').select('key, path, km, source')).catch(() => null);
     const groundRoutes = { rows: new Map((groundRows || []).map(w => [w.key, w])), off: !groundRows };
@@ -672,6 +665,18 @@ function mpTripTicketsHtml(legs) {
   return `<table class="data-table" style="margin:4px 0 8px;background:#161b22"><thead><tr>${cols.map(k => `<th style="text-align:left">${k}</th>`).join('')}</tr></thead>
     <tbody>${rows.map(r => `<tr>${cols.map(k => `<td style="text-align:left;white-space:nowrap">${r[k] || ''}</td>`).join('')}</tr>`).join('')}</tbody></table>
     ${notes.map(n => `<div class="muted" style="margin:-4px 0 8px">${e(n)}</div>`).join('')}`;
+}
+
+// The tickets' legs for the globe's routes: every flight from and to the airports' places, every
+// ticket by land (RZD, Eurostar, a bus) its stations' cities' places
+function mpTripLegRoutes(legs, airports) {
+  const at = new Map(airports.filter(a => a.lat != null).map(a => [a.iata, { name: a.city || a.iata, lat: a.lat, lng: a.lon }]));
+  const flights = legs.filter(f => f.mode === 'plane' && at.has(f.from_iata) && at.has(f.to_iata) && f.from_iata !== f.to_iata)
+    .map(f => ({ day: f.day, trip_id: f.trip_id, from: { ...at.get(f.from_iata), code: f.from_iata }, to: { ...at.get(f.to_iata), code: f.to_iata } }));
+  const tickets = legs.filter(f => f.mode !== 'plane' && mpTripStation(f.from_place) && mpTripStation(f.to_place))
+    .map(f => ({ day: f.day, mode: f.mode, trip_id: f.trip_id, passenger: f.passenger || (f.other ? 'other' : null), from: mpTripStation(f.from_place), to: mpTripStation(f.to_place) }))
+    .filter(f => mpTripKm(f.from, f.to) >= 1);
+  return { flights, tickets };
 }
 
 // A trip's expenses by its cities (trip_cities: {id, city, country, lat, lng, start_day, end_day}):
@@ -1071,7 +1076,7 @@ async function mpTripRouteWay(kind, ps) {
 let mpTripsGroundAsking = false;
 async function mpTripsGroundAsk(ground, redraw) {
   const gr = mpTripsData?.groundRoutes;
-  if (!gr || gr.off || mpTripsGroundAsking) return;
+  if (!gr || gr.off || mpTripsGroundAsking || mpTripsPublic) return;
   const todo = new Map();
   for (const x of ground) {
     const k = mpTripGroundKey(x);
@@ -1153,8 +1158,14 @@ function mpTripGroundPoints(a, b) {
 const MP_TRIP_ROUTE_LOOK = { train: ['#f59e0b', 60, 10], bus: ['#34d399', 22, 18], car: ['#f472b6', 50, 25],
   ship: ['#38bdf8', 5, 12], boat: ['#38bdf8', 5, 12] };
 const MP_TRIP_ROUTE_ANY = ['#9ca3af', 20, 20];
-const mpTripsRoutesOn = () => { try { return localStorage.getItem('mp_trips_routes') === '1'; } catch { return false; } };
-const mpTripsRoutesMode = () => { try { return localStorage.getItem('mp_trips_routes_mode') || 'all'; } catch { return 'all'; } };
+// the globe shared by a link (share.html): the routes always on, no trip to open, no money anywhere
+let mpTripsPublic = false;
+const mpTripsRoutesOn = () => { try { return mpTripsPublic || localStorage.getItem('mp_trips_routes') === '1'; } catch { return mpTripsPublic; } };
+const mpTripsRoutesMode = () => {
+  let m;
+  try { m = localStorage.getItem('mp_trips_routes_mode') || 'all'; } catch { m = 'all'; }
+  return mpTripsPublic && m === 'trip' ? 'all' : m;
+};
 const mpTripsRoutesYear = () => { try { return localStorage.getItem('mp_trips_routes_year') || ''; } catch { return ''; } };
 const mpTripsByCity = () => { try { return localStorage.getItem('mp_trips_by_city') === '1'; } catch { return false; } };
 
@@ -1384,7 +1395,8 @@ function mpDrawTrips() {
         <label style="cursor:pointer"><input type="checkbox" id="mp_trips_by_city"${byCity ? ' checked' : ''}> By city</label>
         <label style="cursor:pointer"><input type="checkbox" id="mp_trips_in_local"${inLocal ? ' checked' : ''}> In local money</label>
         <label style="cursor:pointer"><input type="checkbox" id="mp_trips_routes"${routesOn ? ' checked' : ''}> Routes</label>
-        <button class="btn" id="mp_trip_add">+ Add trip</button></span>
+        <button class="btn" id="mp_trip_add">+ Add trip</button>
+        <button class="btn" id="mp_trips_share" title="A link to the globe for anyone, no money in it">Share globe</button></span>
     </div>
     ${routesOn ? `<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:8px">
       ${[['all', 'All'], ['year', 'A year'], ['trip', 'A trip']].map(([v, l]) => `<label style="cursor:pointer"><input type="radio" name="mp_trips_routes_mode" value="${v}"${routesMode === v ? ' checked' : ''}> ${l}</label>`).join('')}
@@ -1430,6 +1442,7 @@ function mpDrawTrips() {
   });
   el.querySelectorAll('[data-trip-edit]').forEach(b => { b.onclick = () => mpEditTrip(trips.find(t => t.id === Number(b.dataset.tripEdit))); });
   document.getElementById('mp_trip_add').onclick = () => mpEditTrip(null);
+  document.getElementById('mp_trips_share').onclick = () => mpTripsShare();
   document.getElementById('mp_trips_by_city').onchange = e => {
     try { localStorage.setItem('mp_trips_by_city', e.target.checked ? '1' : '0'); } catch { /* private mode: stays as it is */ }
     mpTripsOpen = null;
@@ -1599,8 +1612,8 @@ async function mpDrawTripsMap(shown, byCity = false) {
   }
   const g = mpTripsGlobe.g;
   // the globe on the whole page and back (Esc too), the switches kept over it (.mp-trips-wide in
-  // style.css); it takes the page's size by the ResizeObserver
-  if (!div.querySelector('.mp-globe-full')) {
+  // style.css); it takes the page's size by the ResizeObserver (the shared globe: the whole page always)
+  if (!div.querySelector('.mp-globe-full') && !mpTripsPublic) {
     const b = document.createElement('button');
     b.className = 'btn mp-globe-full';
     b.title = 'The whole page';
@@ -1619,12 +1632,12 @@ async function mpDrawTripsMap(shown, byCity = false) {
     if (!lit.has(c)) return '';
     const k = by.get(c);
     const name = c === MP_TRIP_NORTH_CYPRUS ? 'Northern Cyprus' : mpTripCountryName(c);
-    const bits = [lived.has(c) ? 'lived here' : '', k ? `${k.n} trip${k.n === 1 ? '' : 's'} · ${k.data ? mpTripUsd(k.usd) : 'no data'}` : ''].filter(Boolean);
+    const bits = [lived.has(c) ? 'lived here' : '', k ? `${k.n} trip${k.n === 1 ? '' : 's'}${mpTripsPublic ? '' : ` · ${k.data ? mpTripUsd(k.usd) : 'no data'}`}` : ''].filter(Boolean);
     return `<div style="background:#161b22;padding:4px 8px;border-radius:4px;font-size:13px">${mpEscapeHtml(name)} · ${bits.join(' · ')}</div>`;
   };
   const openLast = c => {
     const last = by.get(c)?.last;
-    if (!last) return;
+    if (!last || mpTripsPublic) return;
     mpTripsOpen = last.id;
     mpTripsOpenYear = null;
     mpDrawTrips();
@@ -1643,7 +1656,7 @@ async function mpDrawTripsMap(shown, byCity = false) {
     for (const h of home) h.near = dots.filter(d => near(d, h));
     const pts = [...dots.filter(d => !home.some(h => h.near.includes(d))), ...home];
     for (const h of home) h.last = h.near.map(d => d.last).sort((a, b) => (a.start_day < b.start_day ? 1 : -1))[0] || null;
-    const times = d => `${d.n} time${d.n === 1 ? '' : 's'} · ${d.data ? mpTripUsd(d.usd) : 'no data'}`;
+    const times = d => `${d.n} time${d.n === 1 ? '' : 's'}${mpTripsPublic ? '' : ` · ${d.data ? mpTripUsd(d.usd) : 'no data'}`}`;
     // the routes of a year or a trip: a city they don't touch (no stay then, no way from or to it) faint
     const ends = routes?.touches ? [...routes.flights, ...routes.ground].flatMap(x => [x.from, x.to]) : [];
     // a city lived in green only if lived in then (Moscow in 2016: not yet), else as any other city:
@@ -1674,7 +1687,7 @@ async function mpDrawTripsMap(shown, byCity = false) {
       .pointRadius(d => (d.home ? 0.24 : d === openDot ? 0.25 : MP_TRIP_SMALL_PLACES.has(d.name) ? 0.09 : 0.18))
       .pointLabel(d => `<div style="background:#161b22;padding:4px 8px;border-radius:4px;font-size:13px">${mpEscapeHtml(d.name)}${d.home ? ' · lived here' : ''}${d.n ? ` · ${times(d)}` : ''}${(d.near || []).map(x => ` · ${mpEscapeHtml(x.name)} ${times(x)}`).join('')}</div>`)
       .onPointClick(d => {
-        if (!d.last) return;
+        if (!d.last || mpTripsPublic) return;
         mpTripsOpen = d.last.id;
         mpTripsOpenYear = null;
         mpDrawTrips();
@@ -1782,6 +1795,39 @@ const MP_TRIP_SMALL_PLACES = new Set(['Akademgorodok', 'Ayia Napa', 'Balakhna', 
   'Budva', 'Cappadocia', 'Ephesus', 'Fethiye', 'Fussen', 'Herceg Novi', 'Innopolis', 'Jurmala', 'Kotor', 'La Rochelle', 'Listvyanka',
   'Marmaris', 'Masada', 'Mir', 'Mont-Saint-Michel', 'Niksic', 'Obninsk', 'Omaha Beach', 'Paphos', 'Petra', 'Platres', 'Rostov Veliky',
   'Salda Lake', 'Sergiev Posad', 'Trakai', 'Troy', 'Turgutreis', 'Vatican City', 'Zaandam', 'Zelenogradsk']);
+
+// The globe's link for anyone (globe_shares, share.html): made once, shown to copy; a new one makes
+// the old one dead, as does taking it back
+async function mpTripsShare() {
+  const url = t => new URL(`share.html?t=${t}`, location.href.replace(/[?#].*$/, '')).href;
+  const got = await sb.from('globe_shares').select('token').limit(1);
+  if (got.error) { alert(got.error.message); return; }
+  let token = got.data[0]?.token;
+  if (!token) {
+    const { data, error } = await sb.from('globe_shares').insert({}).select('token').single();
+    if (error) { alert(error.message); return; }
+    token = data.token;
+  }
+  const form = mpDialog('Share the globe', `
+    <p class="muted" style="font-size:13px">Anyone with the link sees the globe: the cities, the routes, where you lived. No money, no notes.</p>
+    <input readonly value="${mpEscapeHtml(url(token))}" style="${MP_FIELD}" onfocus="this.select()">
+    <div style="display:flex;gap:8px"><button type="button" data-act="copy">Copy</button><button type="button" data-act="new">New link</button>
+      <button type="button" data-act="stop">Stop sharing</button></div>`);
+  const save = form.querySelector('[data-act=save]');
+  save.textContent = 'Done';
+  form.querySelector('[data-act=copy]').onclick = () => navigator.clipboard?.writeText(url(token));
+  form.querySelector('[data-act=new]').onclick = async () => {
+    const d = await sb.from('globe_shares').delete().eq('token', token);
+    if (d.error) { alert(d.error.message); return; }
+    form.closest('dialog').close();
+    mpTripsShare();
+  };
+  form.querySelector('[data-act=stop]').onclick = async () => {
+    const d = await sb.from('globe_shares').delete().eq('token', token);
+    if (d.error) { alert(d.error.message); return; }
+    form.closest('dialog').close();
+  };
+}
 
 // A trip's name, country, dates and note, or a new trip (t null); a kept trip can be hidden
 function mpEditTrip(t) {
