@@ -468,6 +468,15 @@ check('a train Nizhny - Saint Petersburg drawn through Moscow, either way; a bus
   assert.deepEqual(plain(mpTripVia({ mode: 'train', from: { lat: 58.0105, lng: 56.2502 }, to: { lat: 54.9885, lng: 73.3242 } })).map(p => p.lng), [60.6057, 65.5272, 69.49]);
   assert.deepEqual(plain(mpTripVia({ mode: 'train', from: nn, to: ekb })).map(p => p.lng), [49.6412, 56.1866]);
   assert.deepEqual(plain(mpTripVia({ mode: 'train', from: ekb, to: nn })).map(p => p.lng), [56.1866, 49.6412]);
+  // Nizhny - Volgograd through Penza, Rtishchevo, Saratov and Petrov Val, not Povorino
+  const vol = { lat: 48.708, lng: 44.513 };
+  assert.deepEqual(plain(mpTripVia({ mode: 'train', from: nn, to: vol })).map(p => p.lng), [45.0323, 43.7868, 45.9982, 45.1798]);
+  assert.deepEqual(plain(mpTripVia({ mode: 'train', from: vol, to: nn })).map(p => p.lng), [45.1798, 45.9982, 43.7868, 45.0323]);
+  // Saratov - Rtishchevo from the main line's point, the rails and not the road
+  const sar = { lat: 51.533, lng: 46.034 }, rti = { lat: 52.2611, lng: 43.7868 };
+  assert.deepEqual(plain(mpTripVia({ mode: 'train', from: sar, to: rti })).map(p => p.lng), [45.9982]);
+  assert.deepEqual(plain(mpTripVia({ mode: 'train', from: rti, to: sar })).map(p => p.lng), [45.9982]);
+  assert.equal(mpTripVia({ mode: 'train', from: rti, to: nn }).length, 0);
   assert.deepEqual(plain(mpTripVia({ mode: 'bus', from: sp, to: hel })).map(p => p.lng), [28.7299, 27.1979]);
   assert.deepEqual(plain(mpTripVia({ mode: 'bus', from: hel, to: sp })).map(p => p.lng), [27.1979, 28.7299]);
   const msk = { lat: 55.76, lng: 37.62 };

@@ -1090,12 +1090,17 @@ function mpTripFlightPoints(a, via, b) {
 // through train too; Minsk - Saint Petersburg through Vitebsk, not Lithuania; Nizhny - Yekaterinburg
 // over the Volga at Bor, through Kirov and Perm, not Kazan; Perm - Omsk on the Trans-Siberian through
 // Yekaterinburg, Tyumen and Ishim, not Kazakhstan -- the rails' router stops at the Urals, the roads
-// beyond take Kurgan and Petropavlovsk): its line drawn so
+// beyond take Kurgan and Petropavlovsk; Nizhny - Volgograd, Oct 2013, through Saransk, Penza, Rtishchevo,
+// Saratov and Petrov Val, as train 937 goes, not Povorino -- the points on the main line: Saratov's
+// centre is by a track joined to nothing; Saratov - Rtishchevo, Mar 2021, from the same point): its
+// line drawn so
 const MP_TRIP_RAIL_VIA = [
   [{ lat: 56.2965, lng: 43.9361 }, { lat: 59.9343, lng: 30.3351 }, { lat: 55.7558, lng: 37.6173 }],
   [{ lat: 53.9045, lng: 27.5615 }, { lat: 59.9343, lng: 30.3351 }, { lat: 55.1904, lng: 30.2049 }],
   [{ lat: 56.2965, lng: 43.9361 }, { lat: 56.8389, lng: 60.6057 }, [{ lat: 58.5837, lng: 49.6412 }, { lat: 58.0083, lng: 56.1866 }]],
   [{ lat: 58.0105, lng: 56.2502 }, { lat: 54.9885, lng: 73.3242 }, [{ lat: 56.8389, lng: 60.6057 }, { lat: 57.1522, lng: 65.5272 }, { lat: 56.1124, lng: 69.4900 }]],
+  [{ lat: 56.2965, lng: 43.9361 }, { lat: 48.7080, lng: 44.5130 }, [{ lat: 53.1951, lng: 45.0323 }, { lat: 52.2611, lng: 43.7868 }, { lat: 51.5419, lng: 45.9982 }, { lat: 50.1450, lng: 45.1798 }]],
+  [{ lat: 51.5336, lng: 46.0343 }, { lat: 52.2611, lng: 43.7868 }, { lat: 51.5419, lng: 45.9982 }],
 ];
 // ... and a bus or a car between these two through these, the router's own way the wrong one: Novi
 // Sad - Banja Luka through Bijeljina and Derventa, not Croatia's motorway (2024; the towns a guess);
