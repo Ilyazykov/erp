@@ -107,5 +107,16 @@ await check('a span begun before an upload is dropped, not merged with the old l
     assert.equal(ctx.getCache().receiptOf.get('tbc|ne2').lines.length, 1);
   } finally { Object.assign(DATA, saved); }
 });
+await check('the chart over time starts at the first statement month, not at an old ticket known by its receipt', async () => {
+  const row = (kind, month) => ({ kind, month });
+  const totals = [row('expense', '2015-07-01'), row('expense', '2016-03-01'), row('expense', '2017-05-01'), row('income', '2017-04-01'), row('expense', '2017-06-01')];
+  let excluded;
+  const q = { select: () => q, order: () => q, neq: (c, v) => { excluded = [c, v]; return q; }, limit: async () => ({ data: [{ day: '2017-05-22' }], error: null }) };
+  const ctx = vm.createContext({ sb: { from: () => q }, mpFetchAll: async () => totals });
+  vm.runInContext(pick('expenses-edit.js', ['mpExpLoadTotals']) + '\nglobalThis.load = mpExpLoadTotals;', ctx);
+  const got = (await ctx.load()).map(r => r.kind + ' ' + r.month);
+  assert.deepEqual([...got], ['expense 2017-05-01', 'income 2017-04-01', 'expense 2017-06-01']);
+  assert.deepEqual([...excluded], ['account', '<unknown>']);
+});
 console.log(failed ? `${failed} failed` : 'all ok');
 process.exit(failed ? 1 : 0);

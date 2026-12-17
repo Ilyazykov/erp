@@ -796,10 +796,17 @@ async function mpExpLoadRest() {
 // thousand rows. Expenses by month of day ('day') and of paid_day ('paid'), the
 // income by month as mpExpIncomeDays spreads it, in dollars, euros and roubles
 // (each row at its own day's rate), each group's first day.
+// The expenses from the statements' first month on: the few tickets of 2015-2016, known by
+// their receipts only ('<unknown>'), drew two empty years before it (17.12.2026).
 async function mpExpLoadTotals() {
-  return mpFetchAll(() => sb.from('month_totals')
-    .select('kind, basis, month, category, account, counted, extrapolated, usd, eur, rub, first_day')
-    .order('kind').order('basis').order('month').order('category').order('account').order('counted').order('extrapolated'));
+  const [rows, { data, error }] = await Promise.all([
+    mpFetchAll(() => sb.from('month_totals')
+      .select('kind, basis, month, category, account, counted, extrapolated, usd, eur, rub, first_day')
+      .order('kind').order('basis').order('month').order('category').order('account').order('counted').order('extrapolated')),
+    sb.from('expenses').select('day').neq('account', '<unknown>').order('day').limit(1)]);
+  if (error) throw new Error(error.message);
+  const start = (data?.[0]?.day || '').slice(0, 7);
+  return rows.filter(r => r.kind !== 'expense' || r.month >= start);
 }
 // adds one span's rows to the cache: rows already there (the period on screen) are kept once
 // The periods re-read after an upload. refresh_expenses rebuilds the expenses table, so its
