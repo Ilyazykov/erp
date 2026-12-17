@@ -1149,6 +1149,15 @@ const MP_TRIP_SEA_VIA = [
   [{ lat: 59.3293, lng: 18.0686 }, { lat: 60.4518, lng: 22.2666 }, [{ lat: 59.37, lng: 18.30 }, { lat: 59.45, lng: 18.75 }, { lat: 59.72, lng: 19.35 },
     { lat: 60.05, lng: 19.90 }, { lat: 60.12, lng: 20.45 }, { lat: 60.18, lng: 21.05 }, { lat: 60.28, lng: 21.60 }, { lat: 60.38, lng: 22.05 }]],
 ];
+// a change on a way between two cities with no ticket kept to tell it: a small dot on it (Metz, the
+// train back from Luxembourg to Paris, Oct 2026)
+const MP_TRIP_CHANGES = [
+  { name: 'Metz', lat: 49.1098, lng: 6.1773, mode: 'train', ends: [{ lat: 49.6116, lng: 6.1319 }, { lat: 48.8566, lng: 2.3522 }] },
+];
+function mpTripChanges(x) {
+  const near = (p, q) => mpTripKm(p, q) < 30;
+  return MP_TRIP_CHANGES.filter(c => c.mode === x.mode && ((near(x.from, c.ends[0]) && near(x.to, c.ends[1])) || (near(x.from, c.ends[1]) && near(x.to, c.ends[0]))));
+}
 function mpTripVia(x) {
   const near = (p, q, km = 60) => mpTripKm(p, q) < km;
   const fi = p => p.lng < 27.3 && p.lat > 59.8 && near(p, { lat: 60.1699, lng: 24.9384 }, 450);
@@ -1869,11 +1878,15 @@ async function mpDrawTripsMap(shown, byCity = false) {
           if (!pts.some(p => mpTripKm(p, e) < MP_TRIP_AIRPORT_OFF)) pts.push({ name: e.name, lat: e.lat, lng: e.lng, n: 0, transit: x.mode, stays: [] });
         }
       }
+      // ... and a change put in by hand on a way drawn (Metz)
+      for (const c of new Set((routes?.ground || []).flatMap(mpTripChanges))) {
+        if (!pts.some(p => mpTripKm(p, c) < 10)) pts.push({ name: c.name, lat: c.lat, lng: c.lng, n: 0, transit: c.mode, stays: [] });
+      }
     }
     for (const h of home) h.last = h.near.map(d => d.last).sort((a, b) => (a.start_day < b.start_day ? 1 : -1))[0] || null;
     const times = d => `${d.n} time${d.n === 1 ? '' : 's'}${mpTripsPublic ? '' : ` · ${d.data ? mpTripUsd(d.usd) : 'no data'}`}`;
     // the routes of a year or a trip: a city they don't touch (no stay then, no way from or to it) faint
-    const ends = routes?.touches ? [...routes.flights, ...routes.ground].flatMap(x => [x.from, x.to]) : [];
+    const ends = routes?.touches ? [...routes.flights, ...routes.ground].flatMap(x => [x.from, x.to, ...mpTripChanges(x)]) : [];
     // a city lived in green only if lived in then (Moscow in 2016: not yet), else as any other city:
     // bright if been in then (through Moscow by train), faint if not
     const livedThen = d => d.home && (!routes?.span || mpTripLivedIn(mpTripsData.periods, d.name, ...routes.span));
@@ -1910,7 +1923,7 @@ async function mpDrawTripsMap(shown, byCity = false) {
       linked = d ? new Set([d]) : null;
       const mine = d ? [d, ...(d.near || [])] : [];
       const at = e => { const c = nearestDot(e); return !!c && mine.includes(c); };
-      const hl = x => at(x.from) || at(x.to);
+      const hl = x => at(x.from) || at(x.to) || (!!d?.transit && mpTripChanges(x).some(c => c.name === d.name));
       g.pointColor(p => dotColour(p));
       routes?.hover?.(d ? hl : null);
     };

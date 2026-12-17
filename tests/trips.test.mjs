@@ -11,8 +11,8 @@ const check = (name, f) => {
 };
 const ctx = vm.createContext({ Intl });
 vm.runInContext(readFileSync(new URL('../js/app/trips.js', import.meta.url), 'utf8')
-  + '\nObject.assign(globalThis, { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripLegRoutes, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine, mpTripGroundFind, mpTripFlightVia, mpTripFlightPoints });', ctx);
-const { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripLegRoutes, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine, mpTripGroundFind, mpTripFlightVia, mpTripFlightPoints } = ctx;
+  + '\nObject.assign(globalThis, { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripLegRoutes, mpTripChanges, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine, mpTripGroundFind, mpTripFlightVia, mpTripFlightPoints });', ctx);
+const { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripLegRoutes, mpTripChanges, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine, mpTripGroundFind, mpTripFlightVia, mpTripFlightPoints } = ctx;
 const plain = x => JSON.parse(JSON.stringify(x));
 const T = (day, currency, country = null) => ({ day, travel: true, currency, country });
 const P = (day, country, currency = 'GEL') => ({ day, travel: false, currency, country });
@@ -321,14 +321,16 @@ check('routes: the cities inside a longer one in turn, then back to it; a one-da
     ['bus Amsterdam - Essen', 'bus Essen - Munich', 'train Essen - Zollverein', 'train Zollverein - Essen']);
   // the tickets and the ways between them: the train Arkhangelsk - Yaroslavl, the bus to Ivanovo the same
   // day, a lift home (BlaBlaCar, Apr 2016), no bus beside it
-  const rIv = mpTripRoutes([t(184, 'RU', '2016-03-27', '2016-04-03', ['train', 'bus', 'car'])],
-    [{ ...m(182, 184, 'Arkhangelsk', 'RU', 64.5401, 40.5433, '2016-03-27', '2016-04-02'), transport: ['train'] },
+  const rIv = mpTripRoutes([t(184, 'RU', '2016-03-26', '2016-04-03', ['train', 'bus', 'car'])],
+    [{ ...m(261, 184, 'Moscow', 'RU', 55.7558, 37.6173, '2016-03-26', '2016-03-26'), transport: ['train'] },
+      { ...m(182, 184, 'Arkhangelsk', 'RU', 64.5401, 40.5433, '2016-03-27', '2016-04-02'), transport: ['train'] },
       { ...m(184, 184, 'Yaroslavl', 'RU', 57.6261, 39.8845, '2016-04-03', '2016-04-03'), transport: ['train'] },
       { ...m(262, 184, 'Ivanovo', 'RU', 57.0004, 40.9739, '2016-04-03', '2016-04-03'), transport: ['bus', 'car'] }], [], [],
-    mpTripLegRoutes([{ day: '2016-04-02', mode: 'train', from_place: 'Архангельск Город', to_place: 'Ярославль-Главный', trip_id: 184 },
+    mpTripLegRoutes([{ day: '2016-03-26', mode: 'train', from_place: 'Москва Ярославская', to_place: 'Архангельск Город', trip_id: 184 },
+      { day: '2016-04-02', mode: 'train', from_place: 'Архангельск Город', to_place: 'Ярославль-Главный', trip_id: 184 },
       { day: '2016-04-03', mode: 'car', from_place: 'Иваново', to_place: 'Нижний Новгород', trip_id: 184 }], []).tickets);
   assert.deepEqual(plain(rIv.ground).map(x => `${x.mode} ${x.from.name} - ${x.to.name}`).sort(),
-    ['bus Yaroslavl - Ivanovo', 'car Ivanovo - Nizhny Novgorod', 'train Arkhangelsk - Yaroslavl', 'train Nizhny Novgorod - Arkhangelsk']);
+    ['bus Yaroslavl - Ivanovo', 'car Ivanovo - Nizhny Novgorod', 'train Arkhangelsk - Yaroslavl', 'train Moscow - Arkhangelsk', 'train Nizhny Novgorod - Moscow']);
   // abroad by bus from Nizhny: the train to Moscow, the bus from there (Riga 2017); flown back to
   // Moscow, nothing drawn home
   const r9 = mpTripRoutes([t(89, 'LV', '2017-03-13', '2017-03-15', ['bus'])], [m(44, 89, 'Riga', 'LV', 56.95, 24.11, '2017-03-13', '2017-03-15')], [], []);
@@ -498,6 +500,11 @@ check('a train Nizhny - Saint Petersburg drawn through Moscow, either way; a bus
   const par = { lat: 48.857, lng: 2.352 }, lux = { lat: 49.6116, lng: 6.1319 };
   assert.deepEqual(plain(mpTripVia({ mode: 'train', from: par, to: lux })).map(p => p.lng), [2.3591, 6.1773, 6.1342]);
   assert.deepEqual(plain(mpTripVia({ mode: 'train', from: lux, to: par })).map(p => p.lng), [6.1342, 6.1773, 2.3591]);
+  // ... a change at Metz on it, either way; none on a bus, nor on another train from Paris
+  assert.deepEqual(plain(mpTripChanges({ mode: 'train', from: lux, to: par })).map(c => c.name), ['Metz']);
+  assert.deepEqual(plain(mpTripChanges({ mode: 'train', from: par, to: lux })).map(c => c.name), ['Metz']);
+  assert.equal(mpTripChanges({ mode: 'bus', from: lux, to: par }).length, 0);
+  assert.equal(mpTripChanges({ mode: 'train', from: par, to: { lat: 51.5072, lng: -0.1276 } }).length, 0);
   assert.deepEqual(plain(mpTripVia({ mode: 'bus', from: sp, to: hel })).map(p => p.lng), [28.7299, 27.1979]);
   assert.deepEqual(plain(mpTripVia({ mode: 'bus', from: hel, to: sp })).map(p => p.lng), [27.1979, 28.7299]);
   const msk = { lat: 55.76, lng: 37.62 };
