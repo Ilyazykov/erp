@@ -632,7 +632,7 @@ async function mpLoadTrips() {
 // A ticket's leg as its ticket shows it. The times are kept in UTC: shown in the place's own time
 // (a Russian Railways ticket's in Moscow's; Paris, London, Helsinki by their names), else not shown
 const MP_TRIP_PLACE_TZ = [[/Париж|Paris/i, 'Europe/Paris'], [/Лондон|London/i, 'Europe/London'],
-  [/Хельсинки|Helsinki|Турку|Turku/i, 'Europe/Helsinki']];
+  [/Хельсинки|Helsinki|Турку|Turku/i, 'Europe/Helsinki'], [/Иваново/i, 'Europe/Moscow']];
 function mpTripLegTz(l, place) {
   const z = MP_TRIP_PLACE_TZ.find(([re]) => re.test(place || ''));
   return z ? z[1] : /^rzd/.test(l.source || '') ? 'Europe/Moscow' : null;
@@ -647,7 +647,7 @@ function mpTripLegTime(ts, tz) {
 // A payment's tickets as a table: a leg a row, the columns only those any of them has
 function mpTripTicketsHtml(legs) {
   const e = v => mpEscapeHtml(String(v));
-  const icon = { plane: '✈️', train: '🚆', bus: '🚌', ferry: '⛴️' };
+  const icon = { plane: '✈️', train: '🚆', bus: '🚌', ferry: '⛴️', car: '🚗' };
   const end = (iata, city, place) => (iata ? `${city ? `${e(city)} ` : ''}<b>${e(iata)}</b>` : e(place || '?'));
   const rows = legs.map(l => {
     const dep = mpTripLegTime(l.departs_at, mpTripLegTz(l, l.from_place)), arr = mpTripLegTime(l.arrives_at, mpTripLegTz(l, l.to_place));
@@ -790,7 +790,8 @@ const MP_TRIP_STATIONS = [['Москва', 'Moscow', 55.7558, 37.6173], ['Ниж
   ['Санкт-Петербург', 'Saint Petersburg', 59.9343, 30.3351], ['Владимир', 'Vladimir', 56.1290, 40.4066], ['Краснодар', 'Krasnodar', 45.0355, 38.9753],
   ['Ростов', 'Rostov-on-Don', 47.2357, 39.7015], ['Ртищево', 'Rtishchevo', 52.2611, 43.7868], ['Саранск', 'Saransk', 54.1838, 45.1749],
   ['Сочи', 'Sochi', 43.6028, 39.7342], ['Лондон', 'London', 51.5072, -0.1276], ['Париж', 'Paris', 48.8566, 2.3522],
-  ['Турку', 'Turku', 60.4518, 22.2666], ['Хельсинки', 'Helsinki', 60.1699, 24.9384]];
+  ['Иваново', 'Ivanovo', 57.0004, 40.9739], ['Архангельск', 'Arkhangelsk', 64.5401, 40.5433],
+  ['Ярославль', 'Yaroslavl', 57.6261, 39.8845], ['Турку', 'Turku', 60.4518, 22.2666], ['Хельсинки', 'Helsinki', 60.1699, 24.9384]];
 function mpTripStation(place) {
   const c = MP_TRIP_STATIONS.find(([ru]) => (place || '').startsWith(ru));
   return c ? { name: c[1], lat: c[2], lng: c[3] } : null;
@@ -868,6 +869,16 @@ function mpTripRoutes(trips, cities, flights, periods, tickets = []) {
     if (b.start_day === b.end_day && a.trip_id === b.trip_id && a.end_day === b.start_day && (!next || next.trip_id !== b.trip_id)
       && mpTripKm(a, b) < 60 && !twoWays(b) && (b.transport || []).at(-1) !== 'plane'
       && !(leave(b) === arrive(a) && [mpTripHomeCity(periods, b.end_day)].some(h => h && mpTripKm(b, h) < mpTripKm(a, h)))) {
+      side.push([b, a]);
+      main.splice(i, 1);
+    }
+  }
+  // ... and a sight by a one-day city, the same day (the Zollverein mine from Essen, off the bus to
+  // Munich): there and back, on from the city
+  for (let i = main.length - 1; i > 0; i--) {
+    const b = main[i], a = main[i - 1];
+    if (MP_TRIP_TINY_PLACES.has(b.name) && !MP_TRIP_TINY_PLACES.has(a.name) && a.trip_id === b.trip_id && a.start_day === b.end_day
+      && mpTripKm(a, b) < 10 && !twoWays(b)) {
       side.push([b, a]);
       main.splice(i, 1);
     }
@@ -1092,8 +1103,8 @@ function mpTripFlightPoints(a, via, b) {
 // Yekaterinburg, Tyumen and Ishim, not Kazakhstan -- the rails' router stops at the Urals, the roads
 // beyond take Kurgan and Petropavlovsk; Nizhny - Volgograd, Oct 2013, through Saransk, Penza, Rtishchevo,
 // Saratov and Petrov Val, as train 937 goes, not Povorino -- the points on the main line: Saratov's
-// centre is by a track joined to nothing; Saratov - Rtishchevo, Mar 2021, from the same point): its
-// line drawn so
+// centre is by a track joined to nothing; Saratov - Rtishchevo, Mar 2021, from the same point;
+// Paris - Luxembourg, Oct 2026, from the Gare de l'Est through Metz to the station): its line drawn so
 const MP_TRIP_RAIL_VIA = [
   [{ lat: 56.2965, lng: 43.9361 }, { lat: 59.9343, lng: 30.3351 }, { lat: 55.7558, lng: 37.6173 }],
   [{ lat: 53.9045, lng: 27.5615 }, { lat: 59.9343, lng: 30.3351 }, { lat: 55.1904, lng: 30.2049 }],
@@ -1101,6 +1112,7 @@ const MP_TRIP_RAIL_VIA = [
   [{ lat: 58.0105, lng: 56.2502 }, { lat: 54.9885, lng: 73.3242 }, [{ lat: 56.8389, lng: 60.6057 }, { lat: 57.1522, lng: 65.5272 }, { lat: 56.1124, lng: 69.4900 }]],
   [{ lat: 56.2965, lng: 43.9361 }, { lat: 48.7080, lng: 44.5130 }, [{ lat: 53.1951, lng: 45.0323 }, { lat: 52.2611, lng: 43.7868 }, { lat: 51.5419, lng: 45.9982 }, { lat: 50.1450, lng: 45.1798 }]],
   [{ lat: 51.5336, lng: 46.0343 }, { lat: 52.2611, lng: 43.7868 }, { lat: 51.5419, lng: 45.9982 }],
+  [{ lat: 48.8566, lng: 2.3522 }, { lat: 49.6116, lng: 6.1319 }, [{ lat: 48.8768, lng: 2.3591 }, { lat: 49.1098, lng: 6.1773 }, { lat: 49.5999, lng: 6.1342 }]],
 ];
 // ... and a bus or a car between these two through these, the router's own way the wrong one: Novi
 // Sad - Banja Luka through Bijeljina and Derventa, not Croatia's motorway (2024; the towns a guess);
@@ -2055,7 +2067,7 @@ const MP_TRIP_SMALL_PLACES = new Set([
 const MP_TRIP_TINY_PLACES = new Set([
   'Baptism Site', 'Dead Sea', 'Masada', 'Petra', 'Stonehenge', 'DMZ', 'Great Wall', 'Salda Lake', 'Ephesus', 'Troy',
   'Cappadocia', 'Omaha Beach', 'Mont-Saint-Michel', 'Yug camp', 'Mendeleevo', 'Listvyanka', 'Zavidovo', 'Ananye', 'Diveevo', 'Platres', 'Tahtali', 'Grand Canyon',
-  'Bixby Bridge', 'Googleplex', 'Apple Park', 'Stanford', 'Angkor Wat']);
+  'Bixby Bridge', 'Googleplex', 'Apple Park', 'Stanford', 'Angkor Wat', 'Zollverein']);
 
 // The globe's link for anyone (globe_shares, share.html): made once, shown to copy; a new one makes
 // the old one dead, as does taking it back
