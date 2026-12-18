@@ -11,8 +11,8 @@ const check = (name, f) => {
 };
 const ctx = vm.createContext({ Intl });
 vm.runInContext(readFileSync(new URL('../js/app/trips.js', import.meta.url), 'utf8')
-  + '\nObject.assign(globalThis, { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripLegRoutes, mpTripChanges, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine, mpTripGroundFind, mpTripFlightVia, mpTripFlightPoints, mpTripFoundWays, mpTripUnrecorded, mpTripsByTickets });', ctx);
-const { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripLegRoutes, mpTripChanges, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine, mpTripGroundFind, mpTripFlightVia, mpTripFlightPoints, mpTripFoundWays, mpTripUnrecorded, mpTripsByTickets } = ctx;
+  + '\nObject.assign(globalThis, { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripLegRoutes, mpTripChanges, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine, mpTripGroundFind, mpTripFlightVia, mpTripFlightPoints, mpTripFoundWays, mpTripUnrecorded, mpTripsByTickets, mpTripTicketCities });', ctx);
+const { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripLegRoutes, mpTripChanges, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine, mpTripGroundFind, mpTripFlightVia, mpTripFlightPoints, mpTripFoundWays, mpTripUnrecorded, mpTripsByTickets, mpTripTicketCities } = ctx;
 const plain = x => JSON.parse(JSON.stringify(x));
 const T = (day, currency, country = null) => ({ day, travel: true, currency, country });
 const P = (day, country, currency = 'GEL') => ({ day, travel: false, currency, country });
@@ -644,6 +644,20 @@ check('a found trip\'s days by its tickets: the flight in, the flight out (Londo
   // no ticket: the days found from the spending
   const [f] = mpTripsByTickets([{ country: 'FR', start_day: '2026-12-17', end_day: '2026-12-18' }], legs, countryOf);
   assert.equal(f.end_day, '2026-12-18');
+});
+check('a trip with no cities put in: its cities by its tickets (London 17-30 Dec 2026; Nizhny, not Moscow changed in)', () => {
+  const p = (name, country) => ({ name, country, lat: 1, lng: 2 });
+  const flights = [{ day: '2026-12-17', from: p('Tbilisi', 'GE'), to: p('London', 'GB') }, { day: '2026-12-30', from: p('London', 'GB'), to: p('Istanbul', 'TR') },
+    { day: '2026-12-31', from: p('Istanbul', 'TR'), to: p('Moscow', 'RU') }];
+  const tickets = [{ day: '2026-12-31', mode: 'train', from: p('Moscow'), to: p('Nizhny Novgorod') }];
+  const show = cs => JSON.parse(JSON.stringify(cs.map(c => `${c.city} ${c.start_day} ${c.end_day}`)));
+  assert.deepEqual(show(mpTripTicketCities({ id: 243, country: 'GB', start_day: '2026-12-17', end_day: '2026-12-30' }, flights, tickets)), ['London 2026-12-17 2026-12-30']);
+  assert.deepEqual(show(mpTripTicketCities({ id: 244, country: 'RU', start_day: '2026-12-31', end_day: '2026-12-31' }, flights, tickets)), ['Nizhny Novgorod 2026-12-31 2026-12-31']);
+});
+check('a trip not begun yet: all its days, none "so far"', () => {
+  const f = mpTripFigures({ start_day: '2026-12-31', end_day: '2027-01-10' }, [{ usd: 20, category: 'Flights' }], [], '2026-12-19');
+  assert.equal(f.days, 11);
+  assert.equal(f.of, null);
 });
 check('a trip still going: a day is reckoned over its days so far', () => {
   const t = { start_day: '2026-12-17', end_day: '2026-12-30' };

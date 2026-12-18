@@ -457,7 +457,8 @@ const MP_TRIP_WHOLE_CATS = ['Visas', 'Flights', 'Tickets', 'Hotels', 'Phone & in
 function mpTripFigures(t, rows, within = [], today = mpTripToday()) {
   const off = new Set();
   // a trip still going: its days so far (its end is the ticket home, days ahead)
-  const last = Math.min(mpTripNum(t.end_day), mpTripNum(today));
+  // (one not begun yet: all its days, as one over)
+  const last = mpTripNum(today) < mpTripNum(t.start_day) ? mpTripNum(t.end_day) : Math.min(mpTripNum(t.end_day), mpTripNum(today));
   for (const w of within) for (let n = mpTripNum(w.start_day); n <= Math.min(mpTripNum(w.end_day), last); n++) off.add(n);
   const days = mpTripMonthOnly(t) ? null : Math.max(1, last - mpTripNum(t.start_day) + 1 - off.size);
   // ... and all its days, to show beside them ("2 of 14 d")
@@ -725,6 +726,9 @@ async function mpLoadTrips() {
     // a trip found from the spending has no ways of its own: the flights there and back show them
     for (const t of trips) if (t.found && !(t.transport || []).length) t.transport = mpTripFoundWays(t, legs, countryOf);
     // the ways along the roads and the rails found so far (none yet: the table not there, none asked)
+    // a trip with no cities put in: its cities by its tickets
+    const withCities = new Set(cities.map(c => c.trip_id));
+    for (const t of trips) if (!withCities.has(t.id) && !t.hidden) cities.push(...mpTripTicketCities(t, flights, tickets));
     const groundRows = await mpFetchAll(() => sb.from('ground_routes').select('key, path, km, source')).catch(() => null);
     const groundRoutes = { rows: new Map((groundRows || []).map(w => [w.key, w])), off: !groundRows };
     mpTripsData = { trips, spend: mpTripsSpend(trips, [...byId.values()], periods,
@@ -815,13 +819,42 @@ function mpTripsShowLeg(key) {
 // The tickets' legs for the globe's routes: every flight from and to the airports' places, every
 // ticket by land (RZD, Eurostar, a bus) its stations' cities' places
 function mpTripLegRoutes(legs, airports) {
-  const at = new Map(airports.filter(a => a.lat != null).map(a => [a.iata, { name: a.city || a.iata, lat: a.lat, lng: a.lon }]));
+  const at = new Map(airports.filter(a => a.lat != null).map(a => [a.iata, { name: a.city || a.iata, lat: a.lat, lng: a.lon, country: a.country || null }]));
   const flights = legs.filter(f => f.mode === 'plane' && at.has(f.from_iata) && at.has(f.to_iata) && f.from_iata !== f.to_iata)
     .map(f => ({ day: f.day, trip_id: f.trip_id, from: { ...at.get(f.from_iata), code: f.from_iata }, to: { ...at.get(f.to_iata), code: f.to_iata } }));
   const tickets = legs.filter(f => f.mode !== 'plane' && mpTripStation(f.from_place) && mpTripStation(f.to_place))
     .map(f => ({ day: f.day, mode: f.mode, trip_id: f.trip_id, passenger: f.passenger || (f.other ? 'other' : null), from: mpTripStation(f.from_place), to: mpTripStation(f.to_place) }))
     .filter(f => mpTripKm(f.from, f.to) >= 1);
   return { flights, tickets };
+}
+
+// A trip with no cities put in: its cities by its tickets (flights from mpTripLegRoutes, tickets by
+// land), each from the day it's come to to the day it's left -- London 17-30 Dec 2026 by the easyJet
+// in and the flight out; one only changed in, left the day it's come to (Moscow, VKO to the train
+// to Nizhny), isn't one; nor one out of the trip's country (Istanbul, on the way out of London)
+function mpTripTicketCities(t, flights = [], tickets = []) {
+  const legs = [...flights.map(f => ({ ...f, mode: 'plane' })), ...tickets]
+    .filter(l => l.day >= mpTripIso(mpTripNum(t.start_day) - 2) && l.day <= t.end_day && l.from && l.to);
+  // a day's legs one after another: the one leaving where the last came to next
+  const days = [...new Set(legs.map(l => l.day))].sort(), order = [];
+  for (const d of days) {
+    const left = legs.filter(l => l.day === d);
+    while (left.length) {
+      const at = order.at(-1)?.to.name, i = Math.max(0, left.findIndex(l => l.from.name === at));
+      order.push(...left.splice(i, 1));
+    }
+  }
+  const out = [];
+  order.forEach((l, i) => {
+    const next = order[i + 1], country = l.to.country || (l.mode === 'plane' ? null : t.country);
+    if (t.country && country && country !== t.country) return;
+    if (next && next.day === l.day) return;
+    const start = l.day < t.start_day ? t.start_day : l.day, end = next ? next.day : t.end_day;
+    if (start > t.end_day || out.at(-1)?.city === l.to.name) return;
+    out.push({ id: -(t.id * 100 + i + 1), trip_id: t.id, city: l.to.name, country: t.country, lat: l.to.lat, lng: l.to.lng,
+      start_day: start, end_day: end < start ? start : end, auto: true });
+  });
+  return out;
 }
 
 // A trip's expenses by its cities (trip_cities: {id, city, country, lat, lng, start_day, end_day}):
