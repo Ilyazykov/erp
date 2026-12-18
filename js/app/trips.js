@@ -494,6 +494,19 @@ const mpTripUsd = n => `$${Math.round(n).toLocaleString('en-US')}`;
 const MP_TRIP_TRANSPORT = [['plane', '✈️', 'Plane'], ['train', '🚆', 'Train'], ['bus', '🚌', 'Bus'], ['ship', '⛴️', 'Ferry'], ['boat', '⛵', 'Boat'], ['walk', '🚶', 'On foot'], ['car', '🚗', 'Car']];
 const mpTripTransport = t => MP_TRIP_TRANSPORT.filter(([k]) => (t.transport || []).includes(k))
   .map(([, icon, name]) => `<span title="${name}">${icon}</span>`).join('');
+// The ways to a trip found from the spending (it has none of its own: trips.transport is put in
+// with the trips by hand): the planes landing in or leaving its country from the day before it
+// to the day after, or the legs put in that trip.
+function mpTripFoundWays(t, legs, countryOf) {
+  const from = mpTripIso(mpTripNum(t.start_day) - 1), to = mpTripIso(mpTripNum(t.end_day) + 1);
+  const ways = new Set();
+  for (const l of legs) {
+    if (l.trip_id === t.id) ways.add(l.mode);
+    else if (l.mode === 'plane' && l.day >= from && l.day <= to && t.country
+      && (countryOf.get(l.to_iata) === t.country || countryOf.get(l.from_iata) === t.country)) ways.add('plane');
+  }
+  return MP_TRIP_TRANSPORT.map(([k]) => k).filter(k => ways.has(k));
+}
 const MP_TRIP_SIGNALS_BEFORE = 180;
 const MP_TRIP_EXPENSE_COLS = 'id, day, paid_at, description, category, amount, currency, usd, account, note, external_source, external_id';
 let mpTripsOpen = null;     // the trip opened onto its expenses
@@ -617,6 +630,8 @@ async function mpLoadTrips() {
     for (const r of byId.values()) r.placeCountry = placeOf.get(`${r.external_source}|${r.external_id}`) || null;
     const legs = await mpFetchAll(() => sb.from('travel_legs').select('id, day, mode, from_iata, to_iata, from_place, to_place, trip_id, passenger').order('day').order('id')).catch(() => []);
     const { flights, tickets } = mpTripLegRoutes(legs, airports);
+    // a trip found from the spending has no ways of its own: the flights there and back show them
+    for (const t of trips) if (t.found && !(t.transport || []).length) t.transport = mpTripFoundWays(t, legs, countryOf);
     // the ways along the roads and the rails found so far (none yet: the table not there, none asked)
     const groundRows = await mpFetchAll(() => sb.from('ground_routes').select('key, path, km, source')).catch(() => null);
     const groundRoutes = { rows: new Map((groundRows || []).map(w => [w.key, w])), off: !groundRows };

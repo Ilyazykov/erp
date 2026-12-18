@@ -11,8 +11,8 @@ const check = (name, f) => {
 };
 const ctx = vm.createContext({ Intl });
 vm.runInContext(readFileSync(new URL('../js/app/trips.js', import.meta.url), 'utf8')
-  + '\nObject.assign(globalThis, { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripLegRoutes, mpTripChanges, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine, mpTripGroundFind, mpTripFlightVia, mpTripFlightPoints });', ctx);
-const { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripLegRoutes, mpTripChanges, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine, mpTripGroundFind, mpTripFlightVia, mpTripFlightPoints } = ctx;
+  + '\nObject.assign(globalThis, { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripLegRoutes, mpTripChanges, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine, mpTripGroundFind, mpTripFlightVia, mpTripFlightPoints, mpTripFoundWays });', ctx);
+const { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripLegRoutes, mpTripChanges, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine, mpTripGroundFind, mpTripFlightVia, mpTripFlightPoints, mpTripFoundWays } = ctx;
 const plain = x => JSON.parse(JSON.stringify(x));
 const T = (day, currency, country = null) => ({ day, travel: true, currency, country });
 const P = (day, country, currency = 'GEL') => ({ day, travel: false, currency, country });
@@ -604,6 +604,15 @@ check("a trip by its cities: a day the shortest city's, a day of two the later o
   assert.deepEqual(of(paris), [['a', 11], ['d', 5]]);
   assert.deepEqual(of(lux), [['b', 11], ['d', 1]]);
   assert.deepEqual(of(rochelle), [['c', 11], ['d', 5]]);
+});
+check('a trip found from the spending: the plane that landed there the day it began (London, 17.12.2026)', () => {
+  const countryOf = new Map([['TBS', 'GE'], ['LTN', 'GB'], ['STN', 'GB'], ['SAW', 'TR']]);
+  const legs = [{ day: '2026-12-17', mode: 'plane', from_iata: 'TBS', to_iata: 'LTN' },
+    { day: '2026-12-30', mode: 'plane', from_iata: 'STN', to_iata: 'SAW' },
+    { day: '2026-10-16', mode: 'plane', from_iata: 'TBS', to_iata: 'LTN' }];
+  assert.deepEqual([...mpTripFoundWays({ id: 1, country: 'GB', start_day: '2026-12-17', end_day: '2026-12-18' }, legs, countryOf)], ['plane']);
+  assert.deepEqual([...mpTripFoundWays({ id: 2, country: 'FR', start_day: '2026-12-17', end_day: '2026-12-18' }, legs, countryOf)], []);
+  assert.deepEqual([...mpTripFoundWays({ id: 3, country: 'GB', start_day: '2026-11-01', end_day: '2026-11-05' }, legs, countryOf)], []);
 });
 console.log(failed ? `${failed} failed` : 'all ok');
 process.exit(failed ? 1 : 0);
