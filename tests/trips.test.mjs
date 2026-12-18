@@ -11,8 +11,8 @@ const check = (name, f) => {
 };
 const ctx = vm.createContext({ Intl });
 vm.runInContext(readFileSync(new URL('../js/app/trips.js', import.meta.url), 'utf8')
-  + '\nObject.assign(globalThis, { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripLegRoutes, mpTripChanges, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine, mpTripGroundFind, mpTripFlightVia, mpTripFlightPoints, mpTripFoundWays });', ctx);
-const { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripLegRoutes, mpTripChanges, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine, mpTripGroundFind, mpTripFlightVia, mpTripFlightPoints, mpTripFoundWays } = ctx;
+  + '\nObject.assign(globalThis, { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripLegRoutes, mpTripChanges, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine, mpTripGroundFind, mpTripFlightVia, mpTripFlightPoints, mpTripFoundWays, mpTripUnrecorded });', ctx);
+const { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripLegRoutes, mpTripChanges, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine, mpTripGroundFind, mpTripFlightVia, mpTripFlightPoints, mpTripFoundWays, mpTripUnrecorded } = ctx;
 const plain = x => JSON.parse(JSON.stringify(x));
 const T = (day, currency, country = null) => ({ day, travel: true, currency, country });
 const P = (day, country, currency = 'GEL') => ({ day, travel: false, currency, country });
@@ -613,6 +613,19 @@ check('a trip found from the spending: the plane that landed there the day it be
   assert.deepEqual([...mpTripFoundWays({ id: 1, country: 'GB', start_day: '2026-12-17', end_day: '2026-12-18' }, legs, countryOf)], ['plane']);
   assert.deepEqual([...mpTripFoundWays({ id: 2, country: 'FR', start_day: '2026-12-17', end_day: '2026-12-18' }, legs, countryOf)], []);
   assert.deepEqual([...mpTripFoundWays({ id: 3, country: 'GB', start_day: '2026-11-01', end_day: '2026-11-05' }, legs, countryOf)], []);
+});
+check('not all recorded: cash taken out before a trip gone unidentified, or a card with no statements', () => {
+  const t = { start_day: '2022-08-03', end_day: '2022-08-10' };
+  const cashIn = [{ day: '2022-08-02', currency: 'TRY' }];
+  // lira taken out in Antalya the day before Israel, gone unidentified during it: marked (the user, 18.12.2026)
+  assert.match(mpTripUnrecorded(t, { cashIn, unidentified: [{ day: '2022-08-07', currency: 'TRY' }] }), /TRY/);
+  // the unidentified spending in another currency than the cash taken out: nothing lost on the trip
+  assert.equal(mpTripUnrecorded(t, { cashIn, unidentified: [{ day: '2022-08-07', currency: 'USD' }] }), '');
+  // cash taken out long before: not for this trip
+  assert.equal(mpTripUnrecorded(t, { cashIn: [{ day: '2022-07-01', currency: 'TRY' }], unidentified: [{ day: '2022-08-07', currency: 'TRY' }] }), '');
+  // no cash gone unidentified, however little was paid (London, 18.12.2026)
+  assert.equal(mpTripUnrecorded({ start_day: '2026-12-17', end_day: '2026-12-18' }, { cashIn: [{ day: '2026-12-17', currency: 'USD' }] }), '');
+  assert.match(mpTripUnrecorded({ start_day: '2024-02-13', end_day: '2024-02-23' }, { noStatements: [{ day: '2024-02-15', account: 'UniCredit' }] }), /UniCredit/);
 });
 console.log(failed ? `${failed} failed` : 'all ok');
 process.exit(failed ? 1 : 0);

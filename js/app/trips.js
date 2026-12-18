@@ -10,8 +10,21 @@ const MP_TRIP_HOME_CATS = ['Rent & housing', 'Nizhny flat bills', 'Bills & utili
 // within MP_TRIP_AHEAD_DAYS after (one bought on another trip stays that trip's)
 const MP_TRIP_AHEAD_CATS = ['Flights', 'Hotels', 'Visas', 'Other travel', 'Travel public transport', 'Travel entertainment'];
 const MP_TRIP_AHEAD_DAYS = 60;
-// less than this a day paid on a trip, past its tickets and hotels: the rest was cash, not recorded
-const MP_TRIP_FEW_A_DAY = 20;
+// A trip is marked as not all recorded (the user, 18.12.2026) when cash taken out before it went
+// somewhere unknown -- cash in (an ATM, a transfer collected) within MP_TRIP_CASH_BEFORE days before
+// it or on it, then "Unidentified cash spending" in that currency from its start to a week after (the
+// unidentified spending is put in weekly) -- or when a card with no statements was paid with on its
+// days (UniCredit, January - April 2024: its payments extrapolated, "no statements").
+const MP_TRIP_CASH_BEFORE = 14;
+function mpTripUnrecorded(t, { cashIn = [], unidentified = [], noStatements = [] }) {
+  const n = mpTripNum, start = n(t.start_day), end = n(t.end_day);
+  const card = noStatements.find(r => n(r.day) >= start && n(r.day) <= end);
+  if (card) return `paid with ${card.account}, a card with no statements then`;
+  const lost = unidentified.find(u => n(u.day) >= start && n(u.day) <= end + 7
+    && cashIn.some(c => c.currency === u.currency && n(c.day) >= start - MP_TRIP_CASH_BEFORE && n(c.day) <= Math.min(end, n(u.day))));
+  if (lost) return `cash taken out before it (${lost.currency}) went unrecorded`;
+  return '';
+}
 // The currency paid in, when it tells the country. A card's own currency doesn't: dollars,
 // euros, roubles, lira, dinars, lari, yuan were paid on trips anywhere.
 const MP_TRIP_CCY_COUNTRY = { GBP: 'GB', AED: 'AE', HUF: 'HU', MKD: 'MK', ALL: 'AL', AMD: 'AM', INR: 'IN', THB: 'TH',
@@ -630,6 +643,15 @@ async function mpLoadTrips() {
     for (const r of byId.values()) r.placeCountry = placeOf.get(`${r.external_source}|${r.external_id}`) || null;
     const legs = await mpFetchAll(() => sb.from('travel_legs').select('id, day, mode, from_iata, to_iata, from_place, to_place, trip_id, passenger').order('day').order('id')).catch(() => []);
     const { flights, tickets } = mpTripLegRoutes(legs, airports);
+    // what wasn't recorded (mpTripUnrecorded): the cash taken out, the cash gone unidentified, the
+    // payments of a card with no statements
+    const [cashInRows, unidentifiedRows, noStatementRows] = await Promise.all([
+      mpFetchAll(() => sb.from('bank_transactions').select('tx_date, currency').eq('account', 'cash').gt('amount', 0).order('tx_date').order('id')).catch(() => []),
+      mpFetchAll(() => sb.from('expenses').select('day, currency').like('description', 'Unidentified cash spending%').order('day').order('id')).catch(() => []),
+      mpFetchAll(() => sb.from('expenses').select('day, account').ilike('description', '%no statements%').order('day').order('id')).catch(() => []),
+    ]);
+    const unrec = { cashIn: cashInRows.map(r => ({ day: String(r.tx_date).slice(0, 10), currency: r.currency })), unidentified: unidentifiedRows, noStatements: noStatementRows };
+    for (const t of trips) t.unrecorded = mpTripUnrecorded(t, unrec);
     // a trip found from the spending has no ways of its own: the flights there and back show them
     for (const t of trips) if (t.found && !(t.transport || []).length) t.transport = mpTripFoundWays(t, legs, countryOf);
     // the ways along the roads and the rails found so far (none yet: the table not there, none asked)
@@ -1413,12 +1435,8 @@ function mpDrawTrips() {
     off: (spend.get(t.id) || []).filter(r => isOut(t, r)) }))
     .map(x => ({ ...x, f: mpTripFigures(x.t, x.rows, mpTripsWithin(x.t, trips)) }))
     .map(x => {
-      // paid there: all paid on the trip's days, tickets too (SNCF to Luxembourg bought that morning);
-      // a ticket, a hotel paid before it isn't
-      const there = x.rows.filter(r => !(MP_TRIP_AHEAD_CATS.includes(r.category) || r.category === MP_TRIP_WAY) || (r.day >= x.t.start_day && r.day <= x.t.end_day))
-        .reduce((s, r) => s + (Number(r.usd) || 0), 0);
-      const few = !noData(x.t) && x.f.days > 0 && there / x.f.days < MP_TRIP_FEW_A_DAY;
-      return { ...x, few, partial: !!x.t.spend_partial || few };
+      const few = !noData(x.t) ? x.t.unrecorded || '' : '';
+      return { ...x, few, partial: !!x.t.spend_partial || !!few };
     })
     .sort((a, b) => (a.t.start_day < b.t.start_day ? 1 : -1));
   // by city, when so: a trip with its cities known shows as them, each its days and expenses; the
@@ -1535,7 +1553,7 @@ function mpDrawTrips() {
     return `<tr class="trip-detail"><td colspan="5" style="text-align:left;background:#0d1117">
       <div style="display:flex;gap:24px;align-items:baseline;flex-wrap:wrap;margin:6px 0 10px">
         ${x.t.spend_partial ? '<span style="color:#d29922">Not all is recorded (cash, a card with no statements): it was more</span>'
-          : x.few ? `<span style="color:#d29922">Under ${mpTripUsd(MP_TRIP_FEW_A_DAY)} a day paid there: the rest was cash, not recorded</span>` : ''}
+          : x.few ? `<span style="color:#d29922">Not all is recorded: ${mpEscapeHtml(x.few)}</span>` : ''}
         <span style="color:#8b949e">${x.t.note ? mpEscapeHtml(x.t.note) : ''}</span>
         <span style="margin-left:auto;display:flex;gap:16px;align-items:center">
           ${MP_TRIP_LEAVE_OUT.filter(([cat]) => (spend.get(x.t.parent ?? x.t.id) || []).some(r => r.category === cat)).map(([cat, , words]) =>
