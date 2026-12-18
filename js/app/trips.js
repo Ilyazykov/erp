@@ -1998,6 +1998,8 @@ function mpDrawTrips() {
       mpDrawTrips();
     };
   });
+  // the leg shown on the globe no longer listed (another trip opened, its ticket shut): gone from the globe
+  if (mpTripsFocusLeg && !el.querySelector(`tr[data-leg="${CSS.escape(mpTripsFocusLeg.key)}"]`)) mpTripsFocusLeg = null;
   el.querySelectorAll('tr[data-leg]').forEach(tr => {
     tr.onclick = e => { e.stopPropagation(); mpTripsShowLeg(tr.dataset.leg); };
   });
