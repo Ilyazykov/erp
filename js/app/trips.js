@@ -938,7 +938,7 @@ function mpTripsRide(g, mode) {
     obj.position.set(at.x, at.y, at.z);
     obj.up.set(at.x, at.y, at.z).normalize();
     if (back) { const b = g.getCoords(back.lat, back.lng, back.alt); obj.lookAt(2 * at.x - b.x, 2 * at.y - b.y, 2 * at.z - b.z); } else obj.lookAt(to.x, to.y, to.z);
-    obj.scale.setScalar(Math.max(0.05, g.pointOfView().altitude * (mode === 'plane' ? 3 : 1.8)));
+    obj.scale.setScalar(Math.max(0.05, g.pointOfView().altitude * (mode === 'plane' ? 1 : 1.8)));
   };
   // the emoji over the globe, put each frame where it is on the screen; gone behind the globe
   const placeEmoji = (el, now) => {
