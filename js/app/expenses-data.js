@@ -124,7 +124,7 @@ async function mpExpLoadRefs() {
   let failed = false;
   const none = v => () => { failed = true; return v; };
   const bank = cols => sb.from('bank_transactions').select(cols);
-  const [eur, rub, { data: periods }, notes, placed, timed, ownAcc, placeList, receiptsList, receiptLineRows, chains, incomeExpect, tripRows, tripCityRows, tripMoves, legPays, airports] = await Promise.all([
+  const [eur, rub, { data: periods }, notes, placed, timed, ownAcc, placeList, receiptsList, receiptLineRows, chains, incomeExpect, tripRows, tripCityRows, tripMoves, legPays, airports, allLegs] = await Promise.all([
     // for showing in euros or roubles
     ...['EUR', 'RUB'].map(c => page(() => sb.from('fx_history').select('day, usd_per_unit').eq('currency', c).order('day'))),
     // where one was, with whom (migration 128); none yet or no table: no bands
@@ -162,6 +162,7 @@ async function mpExpLoadRefs() {
     page(() => sb.from('trip_expense_moves').select('external_source, external_id, trip_id').order('created_at')).catch(() => []),
     page(() => sb.from('travel_leg_payments').select('tx_source, tx_external_id, kind, leg:travel_legs(day, trip_id, shared_trip_id, from_iata, to_iata)').eq('kind', 'payment').order('id')).catch(() => []),
     page(() => sb.from('airports').select('iata, country').order('iata')).catch(() => []),
+    page(() => sb.from('travel_legs').select('day, mode, from_iata, to_iata').order('day').order('id')).catch(() => []),
   ]);
   const rates = { EUR: eur.map(r => [r.day, Number(r.usd_per_unit)]), RUB: rub.map(r => [r.day, Number(r.usd_per_unit)]) };
   const usdPer = (c, day) => {
@@ -188,11 +189,23 @@ async function mpExpLoadRefs() {
     legs.get(k).push({ day: lp.leg.day, trip_id: lp.leg.trip_id, shared_trip_id: lp.leg.shared_trip_id || null,
       from: countryOf.get(lp.leg.from_iata) || null, to: countryOf.get(lp.leg.to_iata) || null });
   }
-  const tripInputs = { trips: tripRows || [], cities: tripCityRows || [], legs,
+  const tripInputs = { trips: mpExpTripsNow(tripRows || [], allLegs || [], countryOf, periods || []), cities: tripCityRows || [], legs,
     moves: new Map((tripMoves || []).map(m => [`${m.external_source}|${m.external_id}`, m.trip_id])) };
   return { failed, usdPer, placeList, receiptOf, periods: periods || [], incomeExpect, tripInputs,
     noteOf: keyed(notes, n => n.expense_note), placeOf: keyed(placed, p => p), timeOf: keyed(timed, t => t),
     ownAccOf: new Map(ownAcc.map(t => [t.external_id, t.account])), chainOf: keyed(chains, c => c.chain) };
+}
+// The trips as the Trips tab would keep them now, without waiting for it to be opened: the ones found
+// from the spending set by their tickets, and a trip by a ticket alone (mpTripsByTickets) -- the
+// Trips tab writes them, here they're only worked out (a new one with an id of its own, below 0)
+function mpExpTripsNow(kept, legs, countryOf, periods) {
+  if (typeof mpTripsByTickets !== 'function' || typeof mpTripsMerge !== 'function') return kept;
+  const found = kept.filter(t => t.found && !t.edited && !t.hidden).map(t => ({ country: t.country, start_day: t.start_day, end_day: t.end_day }));
+  const { insert, remove } = mpTripsMerge(mpTripsByTickets(found, legs, countryOf, periods), kept);
+  // a trip only reset by its tickets keeps its id (its cities, the expenses put in it by hand)
+  const gone = kept.filter(t => remove.includes(t.id));
+  const was = t => gone.find(g => g.country === t.country && g.start_day <= t.end_day && g.end_day >= t.start_day);
+  return [...kept.filter(t => !remove.includes(t.id)), ...insert.map((t, i) => ({ ...was(t), ...t, id: was(t)?.id ?? -1 - i }))];
 }
 // A row's note, place, time or account (which: noteOf, placeOf, timeOf, ownAccOf) set by hand,
 // for the spans of the history still to come

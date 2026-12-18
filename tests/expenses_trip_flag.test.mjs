@@ -33,5 +33,15 @@ check('a hotel paid a month ahead: the trip\'s too, "paid ahead" on hover', () =
 });
 check('put in the trip by hand, months before: the trip\'s', () => assert.equal(ctx.mpExpTripsOf('revolut|moved')[0].id, 7));
 check('at home: no flag', () => assert.equal(ctx.mpExpTripHtml(row('home', '2026-12-10', 'Groceries')), ''));
+check('the trips by their tickets, without the Trips tab opened: London to the flight out, Moscow by the flight in', () => {
+  const data = readFileSync(new URL('../js/app/expenses-data.js', import.meta.url), 'utf8');
+  vm.runInContext(`${data.match(/^function mpExpTripsNow\([^]*?\n}\n/m)[0]}\nglobalThis.mpExpTripsNow = mpExpTripsNow;`, ctx);
+  const kept = [{ id: 243, title: 'United Kingdom', country: 'GB', start_day: '2026-12-17', end_day: '2026-12-18', found: true }];
+  const legs = [{ day: '2026-12-17', mode: 'plane', from_iata: 'TBS', to_iata: 'LTN' }, { day: '2026-12-30', mode: 'plane', from_iata: 'STN', to_iata: 'SAW' },
+    { day: '2026-12-31', mode: 'plane', from_iata: 'SAW', to_iata: 'VKO' }];
+  const countryOf = new Map([['TBS', 'GE'], ['LTN', 'GB'], ['STN', 'GB'], ['SAW', 'TR'], ['VKO', 'RU']]);
+  const now = ctx.mpExpTripsNow(kept, legs, countryOf, [{ start_day: '2026-10-19', end_day: null, place: 'Georgia' }]);
+  assert.deepEqual(JSON.parse(JSON.stringify(now.map(t => [t.id, t.country, t.start_day, t.end_day]))), [[243, 'GB', '2026-12-17', '2026-12-30'], [-2, 'RU', '2026-12-31', '2026-12-31']]);
+});
 if (failed) { console.log(`${failed} failed`); process.exit(1); }
 console.log('all ok');
