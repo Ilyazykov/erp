@@ -852,8 +852,11 @@ function mpTripArcPoint(from, to, t) {
 const MP_TRIP_THREE_JS = 'https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js';
 let mpTripsThree = null;
 const mpTripsThreeLoad = () => (mpTripsThree ||= import(MP_TRIP_THREE_JS).catch(e => { mpTripsThree = null; throw e; }));
+// {parts: [Group], len: a part's length, gap: from one part's middle to the next's}: a train's engine
+// and carriages each a part of its own, to follow the rails round a bend; the rest one part
 function mpTripModel(T, mode) {
-  const group = new T.Group();
+  let group = new T.Group();
+  const parts = [group];
   const mat = c => new T.MeshPhongMaterial({ color: c, shininess: 60 });
   const box = (w, h, l, c, x = 0, y = 0, z = 0) => {
     const m = new T.Mesh(new T.BoxGeometry(w, h, l), mat(c));
@@ -870,13 +873,15 @@ function mpTripModel(T, mode) {
   };
   if (mode === 'train') {
     // the engine in front (+z), its windscreen dark; the carriages behind, a window band each
-    box(0.5, 0.55, 1.5, 0xc62828, 0, 0, 1.7);
-    box(0.46, 0.2, 0.05, 0x1b263b, 0, 0.3, 2.46);
-    for (const z of [0, -1.7]) {
-      box(0.5, 0.55, 1.5, 0xd5d9de, 0, 0, z);
-      box(0.51, 0.12, 1.3, 0x1b263b, 0, 0.3, z);
-      box(0.51, 0.05, 1.5, 0xc62828, 0, 0.12, z);
+    box(0.5, 0.55, 1.5, 0xc62828);
+    box(0.46, 0.2, 0.05, 0x1b263b, 0, 0.3, 0.76);
+    for (let i = 0; i < 2; i++) {
+      parts.push(group = new T.Group());
+      box(0.5, 0.55, 1.5, 0xd5d9de);
+      box(0.51, 0.12, 1.3, 0x1b263b, 0, 0.3);
+      box(0.51, 0.05, 1.5, 0xc62828, 0, 0.12);
     }
+    return { parts, len: 1.5, gap: 1.65 };
   } else if (mode === 'plane') {
     cyl(0.22, 0.22, 2.6, 0xf2f4f7, 0, 0.25, 0);
     cyl(0, 0.22, 0.5, 0xf2f4f7, 0, 0.25, 1.55).rotation.x = Math.PI / 2;
@@ -898,13 +903,13 @@ function mpTripModel(T, mode) {
     box(0.7, 0.4, 1.4, 0xf5f5f5, 0, 0.35, -0.2);
     cyl(0.12, 0.12, 0.4, 0xc62828, 0, 0.95, -0.6).rotation.x = 0;
   }
-  return group;
+  return { parts, len: { plane: 3, bus: 2.2, car: 1.1 }[mode] || 2.6, gap: 0 };
 }
 function mpTripsRide(g, mode) {
   const was = mpTripsGlobe?.ride;
-  if (was) { cancelAnimationFrame(was.raf); was.el?.remove(); if (was.obj) g.scene().remove(was.obj); mpTripsGlobe.ride = null; }
+  if (was) { cancelAnimationFrame(was.raf); was.el?.remove(); for (const o of was.objs || []) g.scene().remove(o); mpTripsGlobe.ride = null; }
   if (!mode || !mpTripsGlobe) return;
-  const ride = mpTripsGlobe.ride = { el: null, obj: null, raf: 0 };
+  const ride = mpTripsGlobe.ride = { el: null, objs: null, raf: 0 };
   let line = null, along = null;
   // where it is at t (0..1): a plane on its arc, the rest along their way as drawn now (along the
   // rails once they're come)
@@ -913,32 +918,56 @@ function mpTripsRide(g, mode) {
       const f = mpTripsFocusLeg;
       return f ? mpTripArcPoint(f.from, f.to, t) : null;
     }
+    return lineLoaded() ? atKm(Math.min(1, Math.max(0, t)) * along.at(-1)) : null;
+  };
+  const lineLoaded = () => {
     const x = g.pathsData().find(p => p.focus && !p.sleepers);
-    if (!x) return null;
+    if (!x) return false;
     if (x.pts !== line) {
       line = x.pts;
       along = [0];
       for (let i = 1; i < line.length; i++) along.push(along[i - 1] + mpTripKm({ lat: line[i - 1][0], lng: line[i - 1][1] }, { lat: line[i][0], lng: line[i][1] }));
     }
-    const at = Math.min(1, Math.max(0, t)) * (along.at(-1) || 1);
+    return true;
+  };
+  // the point km along the way (clamped to its ends)
+  const atKm = km => {
+    const at = Math.min(along.at(-1), Math.max(0, km));
     let i = 1;
     while (i < along.length - 1 && along[i] < at) i++;
     const f = along[i] > along[i - 1] ? (at - along[i - 1]) / (along[i] - along[i - 1]) : 0;
     return { lat: line[i - 1][0] + (line[i][0] - line[i - 1][0]) * f, lng: line[i - 1][1] + (line[i][1] - line[i - 1][1]) * f, alt: mpTripsGlobe.pathAlt ? mpTripsGlobe.pathAlt() : 0.002 };  // on the way's line, over the countries raised
   };
   const tOf = now => (now % MP_TRIP_RIDE_MS) / MP_TRIP_RIDE_MS;
-  // the model: put where it is, its roof away from the globe's middle, its nose to where it goes;
-  // its size by the camera's height, to stay as big on the screen
-  const place3d = (T, obj, now) => {
-    const t = tOf(now), p = pointAt(t);
-    obj.visible = !!p;
-    if (!p) return;
-    const q = pointAt(t < 0.995 ? t + 0.005 : t), back = t < 0.995 ? null : pointAt(t - 0.005);
-    const at = g.getCoords(p.lat, p.lng, p.alt), to = g.getCoords(q.lat, q.lng, q.alt);
-    obj.position.set(at.x, at.y, at.z);
-    obj.up.set(at.x, at.y, at.z).normalize();
-    if (back) { const b = g.getCoords(back.lat, back.lng, back.alt); obj.lookAt(2 * at.x - b.x, 2 * at.y - b.y, 2 * at.z - b.z); } else obj.lookAt(to.x, to.y, to.z);
-    obj.scale.setScalar(Math.max(0.05, g.pointOfView().altitude * (mode === 'plane' ? 1 : 1.8)));
+  const KM = 6371 / 100;  // the globe's radius is 100 of the scene's units
+  const put = (obj, p, q, scale) => {
+    const a = g.getCoords(p.lat, p.lng, p.alt), b = g.getCoords(q.lat, q.lng, q.alt);
+    const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: (a.z + b.z) / 2 };
+    obj.visible = true;
+    obj.position.set(m.x, m.y, m.z);
+    obj.up.set(m.x, m.y, m.z).normalize();
+    obj.lookAt(m.x + b.x - a.x, m.y + b.y - a.y, m.z + b.z - a.z);
+    obj.scale.setScalar(scale);
+  };
+  // the model: its roof away from the globe's middle, its nose to where it goes; its size by the
+  // camera's height, to stay as big on the screen. By land each part sits on the way from its back
+  // to its front (a carriage on the rails round a bend, not turning at each kink of them); the train
+  // starts whole on its way and ends there
+  const place3d = (model, now) => {
+    const t = tOf(now), scale = Math.max(0.05, g.pointOfView().altitude * (mode === 'plane' ? 1 : 1.8));
+    if (mode === 'plane') {
+      const p = pointAt(t), q = pointAt(Math.min(1, t + 0.005)), b = pointAt(Math.max(0, t - 0.005));
+      if (!p) { model.parts[0].visible = false; return; }
+      put(model.parts[0], b, q, scale);
+      return;
+    }
+    if (!lineLoaded()) { for (const o of model.parts) o.visible = false; return; }
+    const total = along.at(-1), half = (model.len / 2) * scale * KM, gap = model.gap * scale * KM;
+    const long = half * 2 + gap * (model.parts.length - 1), head = long + t * Math.max(0, total - long);
+    model.parts.forEach((o, i) => {
+      const mid = head - half - i * gap;
+      put(o, atKm(mid - half), atKm(mid + half), scale);
+    });
   };
   // the emoji over the globe, put each frame where it is on the screen; gone behind the globe
   const placeEmoji = (el, now) => {
@@ -952,7 +981,7 @@ function mpTripsRide(g, mode) {
   };
   const run = place => {
     const frame = now => {
-      if (mpTripsGlobe?.ride !== ride || !mpTripsGlobe.div.isConnected) { ride.el?.remove(); if (ride.obj) g.scene().remove(ride.obj); return; }
+      if (mpTripsGlobe?.ride !== ride || !mpTripsGlobe.div.isConnected) { ride.el?.remove(); for (const o of ride.objs || []) g.scene().remove(o); return; }
       ride.raf = requestAnimationFrame(frame);
       place(now);
     };
@@ -960,9 +989,10 @@ function mpTripsRide(g, mode) {
   };
   mpTripsThreeLoad().then(T => {
     if (mpTripsGlobe?.ride !== ride) return;
-    ride.obj = mpTripModel(T, mode);
-    g.scene().add(ride.obj);
-    run(now => place3d(T, ride.obj, now));
+    const model = mpTripModel(T, mode);
+    ride.objs = model.parts;
+    for (const o of ride.objs) g.scene().add(o);
+    run(now => place3d(model, now));
   }, () => {
     if (mpTripsGlobe?.ride !== ride) return;
     const el = ride.el = document.createElement('div');
