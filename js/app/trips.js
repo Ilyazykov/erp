@@ -447,10 +447,12 @@ function mpTripsSpend(trips, rows, periods = [], moves = new Map(), legs = new M
 // of its expenses were paid in, with their sum, when it's not dollars
 // within: the trips made out of this one (Belarus for 3 days in the middle of Russia): their days,
 // and so their expenses (mpTripsSpend), aren't this one's
-function mpTripFigures(t, rows, within = []) {
+function mpTripFigures(t, rows, within = [], today = mpTripToday()) {
   const off = new Set();
-  for (const w of within) for (let n = mpTripNum(w.start_day); n <= mpTripNum(w.end_day); n++) off.add(n);
-  const days = mpTripMonthOnly(t) ? null : mpTripNum(t.end_day) - mpTripNum(t.start_day) + 1 - off.size;
+  // a trip still going: its days so far (its end is the ticket home, days ahead)
+  const last = Math.min(mpTripNum(t.end_day), mpTripNum(today));
+  for (const w of within) for (let n = mpTripNum(w.start_day); n <= Math.min(mpTripNum(w.end_day), last); n++) off.add(n);
+  const days = mpTripMonthOnly(t) ? null : Math.max(1, last - mpTripNum(t.start_day) + 1 - off.size);
   const usd = rows.reduce((s, r) => s + (Number(r.usd) || 0), 0);
   const cats = new Map();
   for (const r of rows) {
@@ -519,6 +521,37 @@ function mpTripFoundWays(t, legs, countryOf) {
       && (countryOf.get(l.to_iata) === t.country || countryOf.get(l.from_iata) === t.country)) ways.add('plane');
   }
   return MP_TRIP_TRANSPORT.map(([k]) => k).filter(k => ways.has(k));
+}
+// A found trip's days by its tickets (the user, 18.12.2026): a plane landing in its country the day it
+// begins or the two before begins it; the first plane leaving that country on its last day or within
+// MP_TRIP_AHEAD_DAYS after ends it -- the spending found so far ends on the day it's looked at.
+const mpTripToday = () => mpTripIso(Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5));
+function mpTripsByTickets(found, legs, countryOf, periods = []) {
+  const planes = legs.filter(l => l.mode === 'plane').map(l => ({ day: l.day, from: countryOf.get(l.from_iata), to: countryOf.get(l.to_iata) }));
+  const byTickets = found.map((f, i) => {
+    if (!f.country) return f;
+    const n = mpTripNum, next = found[i + 1];
+    const inn = planes.filter(p => p.to === f.country && p.from !== f.country && n(p.day) >= n(f.start_day) - 2 && n(p.day) <= n(f.start_day)).at(0);
+    const out = planes.find(p => p.from === f.country && p.to !== f.country && n(p.day) >= n(f.end_day) && n(p.day) <= n(f.end_day) + MP_TRIP_AHEAD_DAYS
+      && (!next || p.day <= next.start_day));
+    return { ...f, start_day: inn ? inn.day : f.start_day, end_day: out ? out.day : f.end_day };
+  });
+  // ... and a trip by a ticket alone, nothing paid there yet (Moscow from 31 Dec 2026, by the flight
+  // London - Istanbul - Moscow): a plane landing in a country not lived in then, not a change of
+  // planes (another flight out of there that day or the next), in no trip found there: a trip from
+  // that day to the flight out of it, else that day alone -- the spending there extends it later
+  const homes = (periods || []).filter(p => mpTripNum(p.end_day || '9999-12-31') - mpTripNum(p.start_day) + 1 >= MP_TRIP_LIVED_DAYS)
+    .map(p => ({ from: p.start_day, to: p.end_day || '9999-12-31', c: mpTripPlaceCountry(p.place) })).filter(p => p.c);
+  const homeOn = day => homes.find(h => h.from <= day && h.to >= day)?.c || null;
+  for (const p of planes) {
+    const c = p.to, n = mpTripNum;
+    if (!c || c === p.from || c === homeOn(p.day)) continue;
+    if (planes.some(q => q !== p && q.from === c && n(q.day) - n(p.day) >= 0 && n(q.day) - n(p.day) <= 1)) continue;
+    if (byTickets.some(f => f.country === c && n(f.start_day) <= n(p.day) + 1 && n(f.end_day) >= n(p.day))) continue;
+    const out = planes.find(q => q.from === c && q.to !== c && q.day > p.day);
+    byTickets.push({ country: c, start_day: p.day, end_day: out && n(out.day) - n(p.day) <= MP_TRIP_AHEAD_DAYS ? out.day : p.day });
+  }
+  return byTickets.sort((a, b) => (a.start_day < b.start_day ? -1 : a.start_day > b.start_day ? 1 : 0));
 }
 const MP_TRIP_SIGNALS_BEFORE = 180;
 const MP_TRIP_EXPENSE_COLS = 'id, day, paid_at, description, category, amount, currency, usd, account, note, external_source, external_id';
@@ -597,7 +630,11 @@ async function mpLoadTrips() {
     // with the codes column (migration ...324); without it while that's not in
     const signals = await mpFetchAll(() => since(sb.from('trip_signals').select('day, travel, currency, country, codes')).order('day'))
       .catch(() => mpFetchAll(() => since(sb.from('trip_signals').select('day, travel, currency, country')).order('day')));
-    const { insert, remove } = mpTripsMerge(mpTripsFind(signals, periods), kept);
+    // the tickets set a found trip's days: the flight in begins it, the flight out ends it (London
+    // 17 - 30 Dec 2026, by the easyJet in and the flight to Istanbul out)
+    const legs = await mpFetchAll(() => sb.from('travel_legs').select('id, day, mode, from_iata, to_iata, from_place, to_place, trip_id, passenger').order('day').order('id')).catch(() => []);
+    const countryOf = new Map(airports.map(a => [a.iata, a.country]));
+    const { insert, remove } = mpTripsMerge(mpTripsByTickets(mpTripsFind(signals, periods), legs, countryOf, periods), kept);
     if (remove.length) {
       const { error } = await sb.from('trips').delete().in('id', remove);
       if (error) throw new Error(error.message);
@@ -629,7 +666,6 @@ async function mpLoadTrips() {
     for (let i = 0; i < away.length; i += 50) {
       for (const r of await mpFetchAll(() => fromCols(MP_TRIP_EXPENSE_COLS).in('external_id', away.slice(i, i + 50)).order('id'))) byId.set(r.id, r);
     }
-    const countryOf = new Map(airports.map(a => [a.iata, a.country]));
     const legsOf = new Map(), ticketsOf = new Map();
     const cityOf = new Map(airports.map(a => [a.iata, a.city]));
     for (const p of legPays.filter(p => p.leg)) {
@@ -641,7 +677,6 @@ async function mpLoadTrips() {
     }
     for (const ls of ticketsOf.values()) ls.sort((a, b) => ((a.departs_at || a.day) < (b.departs_at || b.day) ? -1 : 1));
     for (const r of byId.values()) r.placeCountry = placeOf.get(`${r.external_source}|${r.external_id}`) || null;
-    const legs = await mpFetchAll(() => sb.from('travel_legs').select('id, day, mode, from_iata, to_iata, from_place, to_place, trip_id, passenger').order('day').order('id')).catch(() => []);
     const { flights, tickets } = mpTripLegRoutes(legs, airports);
     // what wasn't recorded (mpTripUnrecorded): the cash taken out, the cash gone unidentified, the
     // payments of a card with no statements

@@ -11,8 +11,8 @@ const check = (name, f) => {
 };
 const ctx = vm.createContext({ Intl });
 vm.runInContext(readFileSync(new URL('../js/app/trips.js', import.meta.url), 'utf8')
-  + '\nObject.assign(globalThis, { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripLegRoutes, mpTripChanges, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine, mpTripGroundFind, mpTripFlightVia, mpTripFlightPoints, mpTripFoundWays, mpTripUnrecorded });', ctx);
-const { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripLegRoutes, mpTripChanges, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine, mpTripGroundFind, mpTripFlightVia, mpTripFlightPoints, mpTripFoundWays, mpTripUnrecorded } = ctx;
+  + '\nObject.assign(globalThis, { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripLegRoutes, mpTripChanges, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine, mpTripGroundFind, mpTripFlightVia, mpTripFlightPoints, mpTripFoundWays, mpTripUnrecorded, mpTripsByTickets });', ctx);
+const { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripLegRoutes, mpTripChanges, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine, mpTripGroundFind, mpTripFlightVia, mpTripFlightPoints, mpTripFoundWays, mpTripUnrecorded, mpTripsByTickets } = ctx;
 const plain = x => JSON.parse(JSON.stringify(x));
 const T = (day, currency, country = null) => ({ day, travel: true, currency, country });
 const P = (day, country, currency = 'GEL') => ({ day, travel: false, currency, country });
@@ -626,6 +626,40 @@ check('not all recorded: cash taken out before a trip gone unidentified, or a ca
   // no cash gone unidentified, however little was paid (London, 18.12.2026)
   assert.equal(mpTripUnrecorded({ start_day: '2026-12-17', end_day: '2026-12-18' }, { cashIn: [{ day: '2026-12-17', currency: 'USD' }] }), '');
   assert.match(mpTripUnrecorded({ start_day: '2024-02-13', end_day: '2024-02-23' }, { noStatements: [{ day: '2024-02-15', account: 'UniCredit' }] }), /UniCredit/);
+});
+check('a found trip\'s days by its tickets: the flight in, the flight out (London, 17 - 30 Dec 2026)', () => {
+  const countryOf = new Map([['TBS', 'GE'], ['LTN', 'GB'], ['STN', 'GB'], ['SAW', 'TR'], ['VKO', 'RU']]);
+  const legs = [{ day: '2026-12-17', mode: 'plane', from_iata: 'TBS', to_iata: 'LTN' }, { day: '2026-12-30', mode: 'plane', from_iata: 'STN', to_iata: 'SAW' },
+    { day: '2026-12-31', mode: 'plane', from_iata: 'SAW', to_iata: 'VKO' }];
+  const [t] = mpTripsByTickets([{ country: 'GB', start_day: '2026-12-17', end_day: '2026-12-18' }], legs, countryOf);
+  assert.equal(t.start_day, '2026-12-17');
+  assert.equal(t.end_day, '2026-12-30');
+  // no ticket: the days found from the spending
+  const [f] = mpTripsByTickets([{ country: 'FR', start_day: '2026-12-17', end_day: '2026-12-18' }], legs, countryOf);
+  assert.equal(f.end_day, '2026-12-18');
+});
+check('a trip still going: a day is reckoned over its days so far', () => {
+  const t = { start_day: '2026-12-17', end_day: '2026-12-30' };
+  assert.equal(mpTripFigures(t, [{ usd: 20, category: 'Food' }], [], '2026-12-18').days, 2);
+  assert.equal(mpTripFigures(t, [{ usd: 20, category: 'Food' }], [], '2027-01-05').days, 14);
+});
+check('a trip by a ticket alone, its ticket shared with the trip it leaves (London - Istanbul - Moscow, 30-31 Dec 2026)', () => {
+  const countryOf = new Map([['TBS', 'GE'], ['LTN', 'GB'], ['STN', 'GB'], ['SAW', 'TR'], ['VKO', 'RU']]);
+  const legs = [{ day: '2026-12-17', mode: 'plane', from_iata: 'TBS', to_iata: 'LTN' }, { day: '2026-12-30', mode: 'plane', from_iata: 'STN', to_iata: 'SAW' },
+    { day: '2026-12-31', mode: 'plane', from_iata: 'SAW', to_iata: 'VKO' }];
+  const periods = [{ start_day: '2026-10-19', end_day: null, place: 'Georgia' }];
+  const home = mpTripsByTickets([], [{ day: '2026-10-19', mode: 'plane', from_iata: 'LTN', to_iata: 'TBS' }], countryOf, periods);
+  assert.equal(home.length, 0);
+  const found = mpTripsByTickets([{ country: 'GB', start_day: '2026-12-17', end_day: '2026-12-18' }], legs, countryOf, periods);
+  // Istanbul is a change of planes: no trip; Tbilisi is home: none
+  assert.deepEqual(found.map(f => [f.country, f.start_day, f.end_day]), [['GB', '2026-12-17', '2026-12-30'], ['RU', '2026-12-31', '2026-12-31']]);
+  const trips = found.map((f, i) => ({ ...f, id: i + 1, title: f.country }));
+  const ticket = { id: 9, day: '2026-12-07', category: 'Flights', amount: -246.94, currency: 'USD', usd: 246.94, external_source: 'revolut', external_id: 'wingie' };
+  const legsOf = new Map([['revolut|wingie', [{ day: '2026-12-30', from: 'GB', to: 'TR' }, { day: '2026-12-31', from: 'TR', to: 'RU' }]]]);
+  const spend = mpTripsSpend(trips, [ticket], periods, new Map(), legsOf);
+  assert.equal(spend.get(1).length, 1);
+  assert.equal(spend.get(2).length, 1);
+  assert.equal(Math.round(spend.get(1)[0].usd * 100), 12347);
 });
 console.log(failed ? `${failed} failed` : 'all ok');
 process.exit(failed ? 1 : 0);
