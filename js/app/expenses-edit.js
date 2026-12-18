@@ -379,33 +379,77 @@ async function mpResolveProduct(receiptId, lineNo, namePrinted, nameEn, chain, o
 // products found to be the same point one at the other (merged_into), never
 // rewriting their lines, so undoing it (merged_into back to null) restores
 // the history exactly as it was.
+// A pack's size as the number of comparison units in it: 100 g for weight, 1 l for liquids;
+// null when the size is missing or counted in pieces.
+function mpPerSize(value, unit) {
+  const v = Number(value);
+  if (!(v > 0)) return null;
+  if (unit === 'g') return { per: v / 100, label: '100 g', kind: 'mass' };
+  if (unit === 'kg') return { per: v * 10, label: '100 g', kind: 'mass' };
+  if (unit === 'ml') return { per: v / 1000, label: '1 l', kind: 'volume' };
+  if (unit === 'l') return { per: v, label: '1 l', kind: 'volume' };
+  return null;
+}
+// One purchase's price per 100 g / per litre: a line sold by weight or volume (kg, g, l, ml) is
+// already priced per that unit; a line in pieces is priced per pack of the product's size.
+function mpPricePerSize(price, lineUnit, sizeValue, sizeUnit) {
+  const s = mpPerSize(lineUnit === 'pcs' || !lineUnit ? sizeValue : 1, lineUnit === 'pcs' || !lineUnit ? sizeUnit : lineUnit);
+  return s && Number.isFinite(price) ? price / s.per : null;
+}
 async function mpOpenProductView(productId) {
   const baseCols = 'day, place_id, chain, currency, qty, unit, unit_price_paid, unit_price_usd';
   const priceQ = cols => sb.from('product_prices').select(cols).eq('product_id', productId).order('day');
-  const [{ data: product }, priced, cmp] = await Promise.all([
-    sb.from('products').select('id, name_en, brand, size_value, size_unit, note, category, merged_into').eq('id', productId).single(),
+  const prodCols = 'id, name_en, brand, size_value, size_unit, note, category, merged_into';
+  const prodQ = cols => sb.from('products').select(cols).eq('id', productId).single();
+  const [prod, priced, cmp] = await Promise.all([
+    prodQ(`${prodCols}, group_name`),
     priceQ(`${baseCols}, country, city, store`),
     sb.from('product_price_compare').select('country, city, store, purchases, min_usd, max_usd, last_usd, last_day').eq('product_id', productId).order('last_usd'),
   ]);
+  // migration ...342 (group_name) not applied yet: the product without its group
+  const product = prod.error ? (await prodQ(prodCols)).data : prod.data;
   // migration ...180 (country, city, store, the comparison view) not applied yet: the older columns alone
   const rows = priced.error ? ((await priceQ(baseCols)).data || []) : (priced.data || []);
   const compare = cmp.error ? [] : (cmp.data || []);
+  // the product's group (migration ...342): the other products in it and their purchases, for
+  // the prices per 100 g / per litre; this product's own rows are the ones above
+  let groupProducts = [], groupRows = [];
+  if (product?.group_name) {
+    const { data: gp } = await sb.from('products').select('id, name_en, size_value, size_unit')
+      .eq('group_name', product.group_name).is('merged_into', null).order('id');
+    groupProducts = gp || [];
+    const others = groupProducts.filter(p => p.id !== productId).map(p => p.id);
+    if (others.length) {
+      const { data: gr } = await sb.from('product_prices').select(`product_id, ${baseCols}, country, city, store`).in('product_id', others).order('day');
+      groupRows = gr || [];
+    }
+  }
+  const allRows = [...rows.map(r => ({ ...r, product_id: productId })), ...groupRows];
+  const perKind = mpPerSize(1, product?.size_unit)?.kind;
+  const sized = groupProducts.filter(p => p.size_value != null && mpPerSize(p.size_value, p.size_unit)?.kind === perKind);
+  const hasGroupView = perKind && sized.length > 1;
   const dlg = document.createElement('dialog');
   dlg.style.cssText = 'background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:8px;padding:16px 18px;min-width:320px;max-width:min(92vw,720px)';
-  const currencies = [...new Set(rows.map(r => r.currency).filter(Boolean))];
+  const currencies = [...new Set(allRows.map(r => r.currency).filter(Boolean))];
   // every price in one currency, picked: dollars or one of the product's own currencies. Opens in
   // the currency it was paid in; dollars only when it was bought in several (13.12.2026)
   const ccyChoices = ['USD', ...currencies.filter(c => c !== 'USD')];
   const ccyDefault = currencies.length === 1 ? currencies[0] : 'USD';
-  const usdToggle = `<div style="display:flex;gap:16px;align-items:center"><label>Prices in <select id="mp_prod_ccy" style="${MP_FIELD};width:auto">${ccyChoices.map(c => `<option${c === ccyDefault ? ' selected' : ''}>${c}</option>`).join('')}</select></label>
+  const unitLabel = mpPerSize(1, product?.size_unit)?.label;
+  // the view: this product per pack, or (a group of several sized products) the whole group per
+  // 100 g / per litre, which it opens on (the user, 18.12.2026)
+  const viewToggle = hasGroupView ? `<label>Show <select id="mp_prod_view" style="${MP_FIELD};width:auto">
+      <option value="group" selected>${mpEscapeHtml(product.group_name)}: per ${unitLabel}</option><option value="pack">this product: per pack</option></select></label>` : '';
+  const usdToggle = `<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">${viewToggle}<label>Prices in <select id="mp_prod_ccy" style="${MP_FIELD};width:auto">${ccyChoices.map(c => `<option${c === ccyDefault ? ' selected' : ''}>${c}</option>`).join('')}</select></label>
     <label><input type="checkbox" id="mp_prod_byplace"> by place</label></div>`;
   // USD per unit of each currency on the purchases' days (the last rate on or before a day)
   const fxCcys = currencies.filter(c => c !== 'USD');
   const fx = new Map(fxCcys.map(c => [c, []]));
-  if (fxCcys.length && rows.length) {
-    const from = new Date(new Date(rows[0].day).getTime() - 14 * 864e5).toISOString().slice(0, 10);
+  if (fxCcys.length && allRows.length) {
+    const days = allRows.map(r => r.day).sort();
+    const from = new Date(new Date(days[0]).getTime() - 14 * 864e5).toISOString().slice(0, 10);
     const { data: fxRows } = await sb.from('fx_history').select('currency, day, usd_per_unit')
-      .in('currency', fxCcys).gte('day', from).lte('day', rows[rows.length - 1].day).order('day').limit(10000);
+      .in('currency', fxCcys).gte('day', from).lte('day', days[days.length - 1]).order('day').limit(10000);
     (fxRows || []).forEach(f => fx.get(f.currency).push([f.day, Number(f.usd_per_unit)]));
   }
   const usdPer = (ccy, day) => {
@@ -428,10 +472,12 @@ async function mpOpenProductView(productId) {
         <select name="sunit" style="${MP_FIELD};width:auto"><option value="">—</option>${sizeUnits.map(u => `<option${u === product?.size_unit ? ' selected' : ''}>${u}</option>`).join('')}</select></span></label>
     </div>
     <label>Category <select name="category" style="${MP_FIELD}"><option value="">—</option>${MP_EXP_CATS.map(([name]) => `<option${name === product?.category ? ' selected' : ''}>${mpEscapeHtml(name)}</option>`).join('')}</select></label>
+    <label>Group <input name="group" value="${mpEscapeHtml(product?.group_name || '')}" placeholder="the same thing in other packs, e.g. Cheetos cheese snacks" style="${MP_FIELD}"></label>
     <label>Description <textarea name="note" rows="2" style="${MP_FIELD}">${mpEscapeHtml(product?.note || '')}</textarea></label>
     <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" data-act="details">Save details</button></div>
     ${usdToggle}
     <div id="mp_prod_chart" style="height:280px"></div>
+    <p class="note" id="mp_prod_chart_note" style="margin:0"></p>
     <p class="note" style="margin:0">Compared in dollars at each day's rate: the last price paid in each shop, by country and city.</p>
     <table class="data-table"><thead><tr><th style="text-align:left">Country</th><th style="text-align:left">City</th><th style="text-align:left">Shop</th><th>Last</th><th>Lowest</th><th>Highest</th><th>Purchases</th></tr></thead>
       <tbody>${compare.map(c => `<tr><td style="text-align:left">${mpEscapeHtml(c.country || '—')}</td><td style="text-align:left">${mpEscapeHtml(c.city || '—')}</td><td style="text-align:left">${mpEscapeHtml(c.store || '—')}</td>
@@ -450,17 +496,30 @@ async function mpOpenProductView(productId) {
   // One line, every price in the picked currency; "by place" ticked: a line per city, each its
   // own colour -- one city's price joined to another's draws a trend that was never there. The
   // shops of a city share its line (the user: not split by shop or street).
+  // The group view: a line per product and city, each price over its pack's size (per 100 g or
+  // per litre; a line sold by weight or volume is already per kg / per litre)
+  const sizeOf = new Map(sized.map(p => [p.id, p]));
   const draw = () => {
     const ccy = dlg.querySelector('#mp_prod_ccy').value;
-    const byPlace = dlg.querySelector('#mp_prod_byplace').checked;
+    const groupView = dlg.querySelector('#mp_prod_view')?.value === 'group';
+    const placeBox = dlg.querySelector('#mp_prod_byplace');
+    placeBox.disabled = groupView;
+    const byPlace = !groupView && placeBox.checked;
     const cityKey = r => [r.country || '', r.city || ''].join('|');
     const groups = new Map();
-    for (const r of rows) {
-      const y = priceIn(r, ccy);
+    let skipped = 0;
+    for (const r of groupView ? allRows : rows) {
+      let y = priceIn(r, ccy);
       if (y == null) continue;
-      const key = byPlace ? cityKey(r) : '';
+      if (groupView) {
+        const p = sizeOf.get(r.product_id);
+        y = p ? mpPricePerSize(y, r.unit, p.size_value, p.size_unit) : null;
+        if (y == null) { skipped++; continue; }
+      }
+      const key = groupView ? `${r.product_id}|${cityKey(r)}` : byPlace ? cityKey(r) : '';
       if (!groups.has(key)) {
-        const name = byPlace ? (r.city || r.country || '—') : ccy;
+        const name = groupView ? `${sizeOf.get(r.product_id).name_en} · ${r.city || r.country || '—'}`
+          : byPlace ? (r.city || r.country || '—') : ccy;
         groups.set(key, { x: [], y: [], name, mode: 'lines+markers', type: 'scatter' });
       }
       const g = groups.get(key);
@@ -478,8 +537,14 @@ async function mpOpenProductView(productId) {
       paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: { color: '#c9d1d9' },
       margin: { l: 45, r: 10, t: 10, b: traces.length > 1 ? 70 : 30 },
       showlegend: traces.length > 1, legend: { orientation: 'h', y: -0.3 },
+      ...(groupView ? { yaxis: { title: { text: `${ccy} per ${unitLabel}` } } } : {}),
     }, { ...CONFIG, displayModeBar: false });
+    const others = groupProducts.length - sized.length;
+    dlg.querySelector('#mp_prod_chart_note').textContent = groupView
+      ? `${ccy} per ${unitLabel}, a line per product and city.${others ? ` ${others} product(s) of the group without a size left out.` : ''}${skipped ? ` ${skipped} purchase(s) without a size left out.` : ''}`
+      : '';
   };
+  dlg.querySelector('#mp_prod_view')?.addEventListener('change', draw);
   dlg.querySelector('#mp_prod_ccy').addEventListener('change', draw);
   dlg.querySelector('#mp_prod_byplace').addEventListener('change', draw);
   draw();
@@ -498,6 +563,7 @@ async function mpOpenProductView(productId) {
       size_value: size, size_unit: size === null ? null : unit,
       category: dlg.querySelector('[name=category]').value || null,
       note: dlg.querySelector('[name=note]').value.trim() || null,
+      ...(prod.error ? {} : { group_name: dlg.querySelector('[name=group]').value.trim() || null }),
     }).eq('id', productId);
     detailsBtn.disabled = false;
     if (error) { alert(error.message); return; }

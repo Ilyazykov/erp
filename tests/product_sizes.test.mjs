@@ -1,0 +1,28 @@
+// Checks the prices per 100 g / per litre of a product group (mpPerSize, mpPricePerSize).
+// Run: node tests/product_sizes.test.mjs
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+
+const src = readFileSync(new URL('../js/app/expenses-edit.js', import.meta.url), 'utf8');
+const code = ['mpPerSize', 'mpPricePerSize'].map(n => src.match(new RegExp(`^function ${n}\\([^]*?\\n}\\n`, 'm'))[0]).join('\n');
+const ctx = {};
+vm.runInNewContext(`${code}\nthis.mpPerSize = mpPerSize; this.mpPricePerSize = mpPricePerSize;`, ctx);
+const { mpPerSize, mpPricePerSize } = ctx;
+
+let failed = 0;
+const check = (name, f) => { try { f(); console.log('ok  ', name); } catch (e) { failed++; console.log('FAIL', name, '\n', e.message); } };
+const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
+
+check('a pack in grams: the price per 100 g (Cheetos 6 x 13 g for 1.92 $)', () => near(mpPricePerSize(1.92, 'pcs', 78, 'g'), 1.92 / 0.78));
+check('kg and g come to the same unit', () => near(mpPricePerSize(3, 'pcs', 1, 'kg'), mpPricePerSize(0.3, 'pcs', 100, 'g')));
+check('liquids per litre: 330 ml for 0.85', () => near(mpPricePerSize(0.85, 'pcs', 330, 'ml'), 0.85 / 0.33));
+check('a line sold by weight is already per kg', () => near(mpPricePerSize(12, 'kg', 500, 'g'), 1.2));
+check('no size or pieces: nothing to compare', () => {
+  assert.equal(mpPricePerSize(2, 'pcs', null, null), null);
+  assert.equal(mpPricePerSize(2, 'pcs', 6, 'pcs'), null);
+  assert.equal(mpPerSize(0, 'g'), null);
+});
+check('weight and volume are different kinds', () => assert.notEqual(mpPerSize(1, 'g').kind, mpPerSize(1, 'l').kind));
+
+if (failed) { console.log(`${failed} failed`); process.exit(1); }
