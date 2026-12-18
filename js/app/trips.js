@@ -1018,15 +1018,18 @@ function mpTripLegRoutes(legs, airports) {
   const flights = legs.filter(f => f.mode === 'plane' && at.has(f.from_iata) && at.has(f.to_iata) && f.from_iata !== f.to_iata)
     .map(f => ({ day: f.day, trip_id: f.trip_id, from: { ...at.get(f.from_iata), code: f.from_iata }, to: { ...at.get(f.to_iata), code: f.to_iata } }));
   const tickets = legs.filter(f => f.mode !== 'plane' && mpTripStation(f.from_place) && mpTripStation(f.to_place))
-    .map(f => ({ day: f.day, mode: f.mode, trip_id: f.trip_id, passenger: f.passenger || (f.other ? 'other' : null), from: mpTripStation(f.from_place), to: mpTripStation(f.to_place) }))
+    .map(f => ({ day: f.day, mode: f.mode, trip_id: f.trip_id, passenger: f.passenger || (f.other ? 'other' : null),
+      from: { ...mpTripStation(f.from_place), code: f.from_place }, to: { ...mpTripStation(f.to_place), code: f.to_place } }))
     .filter(f => mpTripKm(f.from, f.to) >= 1);
   return { flights, tickets };
 }
 
 // A trip with no cities put in: its cities by its tickets (flights from mpTripLegRoutes, tickets by
 // land), each from the day it's come to to the day it's left -- London 17-30 Dec 2026 by the easyJet
-// in and the flight out; one only changed in, left the day it's come to (Moscow, VKO to the train
-// to Nizhny), isn't one; nor one out of the trip's country (Istanbul, on the way out of London)
+// in and the flight out; one only changed in, left the same day from where it's come to (a plane to
+// a plane at one airport), isn't one -- but crossed, from the airport to a station, it is (Moscow,
+// VKO to the train to Nizhny, 31 Dec 2026); nor one out of the trip's country (Istanbul, on the way
+// out of London)
 function mpTripTicketCities(t, flights = [], tickets = []) {
   const legs = [...flights.map(f => ({ ...f, mode: 'plane' })), ...tickets]
     .filter(l => l.day >= mpTripIso(mpTripNum(t.start_day) - 2) && l.day <= t.end_day && l.from && l.to);
@@ -1043,7 +1046,7 @@ function mpTripTicketCities(t, flights = [], tickets = []) {
   order.forEach((l, i) => {
     const next = order[i + 1], country = l.to.country || (l.mode === 'plane' ? null : t.country);
     if (t.country && country && country !== t.country) return;
-    if (next && next.day === l.day) return;
+    if (next && next.day === l.day && next.from.code && next.from.code === l.to.code) return;
     const start = l.day < t.start_day ? t.start_day : l.day, end = next ? next.day : t.end_day;
     if (start > t.end_day || out.at(-1)?.city === l.to.name) return;
     out.push({ id: -(t.id * 100 + i + 1), trip_id: t.id, city: l.to.name, country: t.country, lat: l.to.lat, lng: l.to.lng,
@@ -2197,6 +2200,15 @@ async function mpDrawTripsMap(shown, byCity = false) {
     });
   }
   const g = mpTripsGlobe.g;
+  // a trip opened: the camera as it was kept, to go back to once it's shut (it comes close to the trip below)
+  const openKey = open ? open.id : null;
+  if (openKey != null && mpTripsGlobe.openKey == null) mpTripsGlobe.before = g.pointOfView();
+  if (openKey == null && mpTripsGlobe.openKey != null) {
+    g.pointOfView(mpTripsGlobe.before || { altitude: 1.7 }, 900);
+    setTimeout(() => { if (mpTripsGlobe?.g === g) g.polygonAltitude(mpTripsGlobe.alt); }, 950);
+    mpTripsGlobe.before = null;
+  }
+  mpTripsGlobe.openKey = openKey;
   // the globe on the whole page and back (Esc too), the switches kept over it (.mp-trips-wide in
   // style.css); it takes the page's size by the ResizeObserver (the shared globe: the whole page always)
   if (!div.querySelector('.mp-globe-full') && !mpTripsPublic) {
