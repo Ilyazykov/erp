@@ -201,11 +201,10 @@ async function mpExpLoadRefs() {
 function mpExpTripsNow(kept, legs, countryOf, periods) {
   if (typeof mpTripsByTickets !== 'function' || typeof mpTripsMerge !== 'function') return kept;
   const found = kept.filter(t => t.found && !t.edited && !t.hidden).map(t => ({ country: t.country, start_day: t.start_day, end_day: t.end_day }));
-  const { insert, remove } = mpTripsMerge(mpTripsByTickets(found, legs, countryOf, periods), kept);
-  // a trip only reset by its tickets keeps its id (its cities, the expenses put in it by hand)
-  const gone = kept.filter(t => remove.includes(t.id));
-  const was = t => gone.find(g => g.country === t.country && g.start_day <= t.end_day && g.end_day >= t.start_day);
-  return [...kept.filter(t => !remove.includes(t.id)), ...insert.map((t, i) => ({ ...was(t), ...t, id: was(t)?.id ?? -1 - i }))];
+  const { insert, update = [], remove } = mpTripsMerge(mpTripsByTickets(found, legs, countryOf, periods), kept);
+  const moved = new Map(update.map(u => [u.id, u]));
+  return [...kept.filter(t => !remove.includes(t.id)).map(t => ({ ...t, ...moved.get(t.id) })),
+    ...insert.map((t, i) => ({ ...t, id: -1 - i }))];
 }
 // A row's note, place, time or account (which: noteOf, placeOf, timeOf, ownAccOf) set by hand,
 // for the spans of the history still to come

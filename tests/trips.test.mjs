@@ -59,6 +59,13 @@ check('found against kept: a found one rebuilt, the same one kept, an edited or 
   assert.deepEqual(insert.map(t => `${t.title} ${t.country} ${t.start_day} ${t.end_day}`),
     ['Montenegro ME 2023-12-05 2023-12-10', 'Bosnia & Herzegovina BA 2023-12-11 2023-12-11']);
 });
+check('a found trip whose days its tickets move keeps its id (the expenses put in it by hand stay)', () => {
+  const kept = [{ id: 7, title: 'Russia', country: 'RU', start_day: '2026-12-31', end_day: '2026-12-31', found: true, edited: false, hidden: false }];
+  const found = [{ start_day: '2026-12-31', end_day: '2027-01-10', country: 'RU', place: null }];
+  const { insert, update, remove } = plain(mpTripsMerge(found, kept));
+  assert.deepEqual([insert, remove], [[], []]);
+  assert.deepEqual(update.map(u => `${u.id} ${u.start_day} ${u.end_day}`), ['7 2026-12-31 2027-01-10']);
+});
 check('nothing is found before the last trip put in by hand: the list up to it is the own one', () => {
   const kept = [{ id: 9, title: 'United Kingdom', country: 'GB', start_day: '2026-10-16', end_day: '2026-10-18', found: false, edited: true, hidden: false }];
   const found = [{ start_day: '2026-01-11', end_day: '2026-01-11', country: 'AM', place: null },

@@ -41,7 +41,7 @@ check('the trips by their tickets, without the Trips tab opened: London to the f
     { day: '2026-12-31', mode: 'plane', from_iata: 'SAW', to_iata: 'VKO' }];
   const countryOf = new Map([['TBS', 'GE'], ['LTN', 'GB'], ['STN', 'GB'], ['SAW', 'TR'], ['VKO', 'RU']]);
   const now = ctx.mpExpTripsNow(kept, legs, countryOf, [{ start_day: '2026-10-19', end_day: null, place: 'Georgia' }]);
-  assert.deepEqual(JSON.parse(JSON.stringify(now.map(t => [t.id, t.country, t.start_day, t.end_day]))), [[243, 'GB', '2026-12-17', '2026-12-30'], [-2, 'RU', '2026-12-31', '2026-12-31']]);
+  assert.deepEqual(JSON.parse(JSON.stringify(now.map(t => [t.id, t.country, t.start_day, t.end_day]))), [[243, 'GB', '2026-12-17', '2026-12-30'], [-1, 'RU', '2026-12-31', '2026-12-31']]);
 });
 if (failed) { console.log(`${failed} failed`); process.exit(1); }
 console.log('all ok');

@@ -218,15 +218,20 @@ function mpTripsMerge(found, kept) {
   const own = kept.filter(t => t.found && !t.edited && !t.hidden);
   const fixed = kept.filter(t => !own.includes(t));
   const listed = fixed.filter(t => !t.found).reduce((m, t) => (t.end_day > m ? t.end_day : m), '');
-  const stays = new Set(), insert = [];
+  const stays = new Set(), insert = [], update = [];
   for (const f of found) {
     if (f.start_day <= listed || fixed.some(t => t.start_day <= f.end_day && t.end_day >= f.start_day)) continue;
     const title = mpTripTitle(f);
     const same = own.find(t => t.start_day === f.start_day && t.end_day === f.end_day && t.title === title && (t.country || null) === f.country);
+    // the same country's trip on overlapping days, only its days moved (a return ticket bought):
+    // it keeps its id, and with it its cities and the expenses put in it by hand
+    const moved = !same && own.find(t => !stays.has(t.id) && f.country && t.country === f.country
+      && t.start_day <= f.end_day && t.end_day >= f.start_day);
     if (same) stays.add(same.id);
+    else if (moved) { stays.add(moved.id); update.push({ id: moved.id, title, start_day: f.start_day, end_day: f.end_day }); }
     else insert.push({ title, country: f.country, start_day: f.start_day, end_day: f.end_day, found: true });
   }
-  return { insert, remove: own.filter(t => !stays.has(t.id)).map(t => t.id) };
+  return { insert, update, remove: own.filter(t => !stays.has(t.id)).map(t => t.id) };
 }
 
 // Visas: one paid for a country (the UK) or for Schengen is shared by all the trips there from its
@@ -634,7 +639,11 @@ async function mpLoadTrips() {
     // 17 - 30 Dec 2026, by the easyJet in and the flight to Istanbul out)
     const legs = await mpFetchAll(() => sb.from('travel_legs').select('id, day, mode, from_iata, to_iata, from_place, to_place, trip_id, passenger').order('day').order('id')).catch(() => []);
     const countryOf = new Map(airports.map(a => [a.iata, a.country]));
-    const { insert, remove } = mpTripsMerge(mpTripsByTickets(mpTripsFind(signals, periods), legs, countryOf, periods), kept);
+    const { insert, update, remove } = mpTripsMerge(mpTripsByTickets(mpTripsFind(signals, periods), legs, countryOf, periods), kept);
+    for (const { id, ...days } of update) {
+      const { error } = await sb.from('trips').update(days).eq('id', id);
+      if (error) throw new Error(error.message);
+    }
     if (remove.length) {
       const { error } = await sb.from('trips').delete().in('id', remove);
       if (error) throw new Error(error.message);
@@ -643,7 +652,7 @@ async function mpLoadTrips() {
       const { error } = await sb.from('trips').insert(insert);
       if (error) throw new Error(error.message);
     }
-    const trips = insert.length || remove.length ? await keptAll() : kept;
+    const trips = insert.length || update.length || remove.length ? await keptAll() : kept;
     const shown = trips.filter(t => !t.hidden);
     // the expenses of the trips' days and of the days tickets were bought ahead: the spans joined
     // where they overlap, 20 spans a query, the queries at once
