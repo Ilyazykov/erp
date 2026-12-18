@@ -758,7 +758,7 @@ function mpTripLegTime(ts, tz) {
 // A payment's tickets as a table: a leg a row, the columns only those any of them has
 function mpTripTicketsHtml(legs) {
   const e = v => mpEscapeHtml(String(v));
-  const icon = { plane: '✈️', train: '🚆', bus: '🚌', ferry: '⛴️', car: '🚗' };
+  const icon = { plane: '✈️', train: '🚆', bus: '🚌', ferry: '⛴️', ship: '⛴️', boat: '⛵', car: '🚗' };
   const end = (iata, city, place) => (iata ? `${city ? `${e(city)} ` : ''}<b>${e(iata)}</b>` : e(place || '?'));
   const rows = legs.map(l => {
     mpTripsLegs.set(mpTripLegKey(l), l);
@@ -824,9 +824,11 @@ const MP_TRIP_FOCUS_LOOK = {
   train: { way: ['#111111', 3.2, 1, 0], marks: ['#ffffff', 1.6, 4, 4] },
   bus: { way: ['#6e6e6e', 3.6, 1, 0], marks: ['#ffffff', 0.7, 2, 3] },
   car: { way: ['#6e6e6e', 3.6, 1, 0], marks: ['#ffffff', 0.7, 2, 3] },
-  ferry: { way: ['#3fa7ff', 2.2, 6, 4] },
+  ship: { way: ['#5aa9ff', 2.4, 8, 6] },
+  boat: { way: ['#5aa9ff', 2.4, 8, 6] },
 };
-const MP_TRIP_RIDE_ICON = { train: '🚆', bus: '🚌', ferry: '⛴️', car: '🚗' };
+MP_TRIP_FOCUS_LOOK.ferry = MP_TRIP_FOCUS_LOOK.ship;  // (a ticket's mode, the trips' is ship)
+const MP_TRIP_RIDE_ICON = { train: '🚆', bus: '🚌', ferry: '⛴️', ship: '⛴️', boat: '⛵', car: '🚗' };
 const MP_TRIP_RIDE_MS = 7000;
 function mpTripsRide(g, mode) {
   const was = mpTripsGlobe?.ride;
