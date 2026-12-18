@@ -1,18 +1,18 @@
 {
-  "date": "2026-12-17",
-  "updated": "2026-12-17 17:58:54 UTC",
+  "date": "2026-12-18",
+  "updated": "2026-12-18 17:46:37 UTC",
   "z_threshold": 1.5,
   "key_rate_midpoint": 10.322,
   "key_rate_slope": 2.531,
   "key_rate": 14.0,
-  "key_rate_date": "2026-12-17",
+  "key_rate_date": "2026-12-18",
   "composite_z_date": "2026-12",
   "base_stocks": 18.9513,
   "base_bonds": 81.0487,
-  "z": 1.8406,
+  "z": 1.9006,
   "signal": "buy",
-  "stocks_adjustment": 1.6519,
-  "bonds_adjustment": -1.6518850861043433,
-  "target_stocks": 20.6031,
-  "target_bonds": 79.3969
+  "stocks_adjustment": 2.0498,
+  "bonds_adjustment": -2.049844640902691,
+  "target_stocks": 21.0011,
+  "target_bonds": 78.9989
 }

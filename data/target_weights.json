@@ -1,39 +1,39 @@
 {
-  "date": "2026-12-17",
-  "updated": "2026-12-17 17:58:54 UTC",
+  "date": "2026-12-18",
+  "updated": "2026-12-18 17:46:37 UTC",
   "z_threshold": 1.5,
   "weights": [
     {
       "ticker": "SBER",
       "base": 39.8,
-      "z": 2.2727,
+      "z": 2.3324,
       "signal": "buy",
-      "adjustment": 2.6371,
-      "target": 37.0951
+      "adjustment": 2.7371,
+      "target": 37.0999
     },
     {
       "ticker": "YDEX",
       "base": 23.9,
-      "z": 2.3313,
+      "z": 2.3622,
       "signal": "buy",
-      "adjustment": 2.7353,
-      "target": 23.2824
+      "adjustment": 2.7856,
+      "target": 23.2746
     },
     {
       "ticker": "T",
       "base": 13.9,
-      "z": 1.8508,
+      "z": 1.9795,
       "signal": "buy",
-      "adjustment": 1.7769,
-      "target": 13.7034
+      "adjustment": 2.0774,
+      "target": 13.9351
     },
     {
       "ticker": "DOMRF",
       "base": 6.9,
-      "z": 1.2248,
+      "z": 1.3277,
       "signal": "neutral",
       "adjustment": 0.0,
-      "target": 6.0314
+      "target": 6.018
     },
     {
       "ticker": "TRND",
@@ -41,15 +41,15 @@
       "z": null,
       "signal": "n/a",
       "adjustment": null,
-      "target": 4.3706
+      "target": 4.3609
     },
     {
       "ticker": "OZON",
       "base": 2,
-      "z": 1.5925,
+      "z": 1.536,
       "signal": "buy",
-      "adjustment": 0.9124,
-      "target": 2.5458
+      "adjustment": 0.5692,
+      "target": 2.2408
     },
     {
       "ticker": "AKME",
@@ -57,7 +57,7 @@
       "z": null,
       "signal": "n/a",
       "adjustment": null,
-      "target": 1.7482
+      "target": 1.7444
     },
     {
       "ticker": "AKFN",
@@ -65,55 +65,55 @@
       "z": null,
       "signal": "n/a",
       "adjustment": null,
-      "target": 0.8741
+      "target": 0.8722
     },
     {
       "ticker": "ROSN",
       "base": 1,
-      "z": -0.5994,
+      "z": -0.6443,
       "signal": "neutral",
       "adjustment": 0,
-      "target": 0.8741
+      "target": 0.8722
     },
     {
       "ticker": "VTBR",
       "base": 1,
-      "z": 2.2542,
+      "z": 2.3188,
       "signal": "buy",
-      "adjustment": 2.6053,
-      "target": 3.1515
+      "adjustment": 2.7146,
+      "target": 3.2398
     },
     {
       "ticker": "GMKN",
       "base": 1,
-      "z": 0.9515,
+      "z": 0.9615,
       "signal": "neutral",
       "adjustment": 0,
-      "target": 0.8741
+      "target": 0.8722
     },
     {
       "ticker": "PLZL",
       "base": 1,
-      "z": 3.0491,
+      "z": 3.0806,
       "signal": "buy",
-      "adjustment": 3.7339,
-      "target": 4.138
+      "adjustment": 3.7717,
+      "target": 4.1617
     },
     {
       "ticker": "IRAO",
       "base": 1,
-      "z": 1.4274,
+      "z": 1.3486,
       "signal": "neutral",
       "adjustment": 0,
-      "target": 0.8741
+      "target": 0.8722
     },
     {
       "ticker": "VKCO",
       "base": 0.5,
-      "z": -0.148,
+      "z": -0.3222,
       "signal": "neutral",
       "adjustment": 0.0,
-      "target": 0.4371
+      "target": 0.4361
     }
   ]
 }
