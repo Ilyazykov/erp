@@ -452,12 +452,17 @@ function mpTripsSpend(trips, rows, periods = [], moves = new Map(), legs = new M
 // of its expenses were paid in, with their sum, when it's not dollars
 // within: the trips made out of this one (Belarus for 3 days in the middle of Russia): their days,
 // and so their expenses (mpTripsSpend), aren't this one's
+const MP_TRIP_WHOLE_CATS = ['Visas', 'Flights', 'Hotels'];
 function mpTripFigures(t, rows, within = [], today = mpTripToday()) {
   const off = new Set();
   // a trip still going: its days so far (its end is the ticket home, days ahead)
   const last = Math.min(mpTripNum(t.end_day), mpTripNum(today));
   for (const w of within) for (let n = mpTripNum(w.start_day); n <= Math.min(mpTripNum(w.end_day), last); n++) off.add(n);
   const days = mpTripMonthOnly(t) ? null : Math.max(1, last - mpTripNum(t.start_day) + 1 - off.size);
+  // ... and all its days, to show beside them ("2 of 14 d")
+  let offAll = 0;
+  for (const w of within) offAll += Math.max(0, Math.min(mpTripNum(w.end_day), mpTripNum(t.end_day)) - Math.max(mpTripNum(w.start_day), mpTripNum(t.start_day)) + 1);
+  const of = days && mpTripNum(t.end_day) > last ? Math.max(1, mpTripNum(t.end_day) - mpTripNum(t.start_day) + 1 - offAll) : null;
   const usd = rows.reduce((s, r) => s + (Number(r.usd) || 0), 0);
   const cats = new Map();
   for (const r of rows) {
@@ -475,7 +480,12 @@ function mpTripFigures(t, rows, within = [], today = mpTripToday()) {
   const paidUsd = paid.reduce((s, r) => s + Number(r.usd), 0);
   const local = ccy === 'USD' ? { ccy, amount: usd }
     : paidUsd ? { ccy, amount: usd * paid.reduce((s, r) => s + Number(r.amount), 0) / paidUsd } : null;
-  return { days, usd, perDay: days ? usd / days : null, byCat: [...cats.values()].sort((a, b) => b.usd - a.usd), local };
+  // a trip still going: what's bought for all of it (paid ahead, the visa, the flights, the hotel)
+  // is spread over all its days, the rest over its days so far
+  const whole = r => r.day < t.start_day || MP_TRIP_WHOLE_CATS.includes(r.category);
+  const wholeUsd = rows.filter(whole).reduce((s, r) => s + (Number(r.usd) || 0), 0);
+  const perDay = !days ? null : of ? wholeUsd / of + (usd - wholeUsd) / days : usd / days;
+  return { days, of, usd, perDay, byCat: [...cats.values()].sort((a, b) => b.usd - a.usd), local };
 }
 
 // A trip known only by its months (the years before the statements): note MP_TRIP_MONTH_ONLY,
@@ -1648,7 +1658,7 @@ function mpDrawTrips() {
     <tr><th colspan="3" style="text-align:left;font-size:0.95rem">${y}</th><th colspan="2">${inYear.every(x => noData(x.t)) ? '<span style="color:#8b949e;font-weight:normal">no data</span>' : mpTripUsd(inYear.reduce((s, x) => s + partIn(x, y), 0))}</th></tr>
     ${xs.map((x, i) => `${bar.gap.has(x) ? '<tr><td colspan="5" style="height:10px;padding:0;border:0"></td></tr>' : ''}<tr data-trip="${x.t.id}" data-year="${y}" style="cursor:pointer">
       <td${bar.get(x) ? ` style="box-shadow:inset 3px 0 ${bar.get(x)}"` : ''}>${mpTripFlags(x.t)} <b>${mpEscapeHtml(x.t.title)}</b></td>
-      <td>${mpTripTransport(x.t)} ${mpTripDates(x.t)}</td><td class="muted">${x.f.days ? x.f.days + ' d' : ''}</td>
+      <td>${mpTripTransport(x.t)} ${mpTripDates(x.t)}</td><td class="muted">${x.f.days ? `${x.f.days}${x.f.of ? ` of ${x.f.of}` : ''} d` : ''}</td>
       <td>${noData(x.t) ? '<span style="color:#8b949e;font-weight:normal">no data</span>' : `<b style="${dim(x)}">${money(x, x.f.usd)}${plus(x)}</b>`}</td><td style="${dim(x)}">${x.f.days && !noData(x.t) ? `${money(x, x.f.perDay)}${plus(x)}/day` : ''}</td>
 </tr>
       ${mpTripsOpen === x.t.id ? detail(x) : ''}`).join('')}`; }).join('');

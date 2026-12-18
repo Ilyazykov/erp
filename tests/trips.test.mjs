@@ -649,6 +649,14 @@ check('a trip still going: a day is reckoned over its days so far', () => {
   const t = { start_day: '2026-12-17', end_day: '2026-12-30' };
   assert.equal(mpTripFigures(t, [{ usd: 20, category: 'Food' }], [], '2026-12-18').days, 2);
   assert.equal(mpTripFigures(t, [{ usd: 20, category: 'Food' }], [], '2027-01-05').days, 14);
+  // shown beside all its days: "2 of 14 d"; none once it's over
+  assert.equal(mpTripFigures(t, [{ usd: 20, category: 'Food' }], [], '2026-12-18').of, 14);
+  assert.equal(mpTripFigures(t, [{ usd: 20, category: 'Food' }], [], '2027-01-05').of, null);
+  // the ticket paid ahead and the hotel over all 14 days, the food over the 2 so far
+  const rows = [{ day: '2026-12-07', usd: 140, category: 'Flights' }, { day: '2026-12-17', usd: 280, category: 'Hotels' },
+    { day: '2026-12-18', usd: 20, category: 'Food' }];
+  assert.equal(mpTripFigures(t, rows, [], '2026-12-18').perDay, 10 + 20 + 10);
+  assert.equal(mpTripFigures(t, rows, [], '2027-01-05').perDay, 440 / 14);
 });
 check('a trip by a ticket alone, its ticket shared with the trip it leaves (London - Istanbul - Moscow, 30-31 Dec 2026)', () => {
   const countryOf = new Map([['TBS', 'GE'], ['LTN', 'GB'], ['STN', 'GB'], ['SAW', 'TR'], ['VKO', 'RU']]);
