@@ -949,12 +949,14 @@ function mpTripsRide(g, mode) {
     obj.lookAt(m.x + b.x - a.x, m.y + b.y - a.y, m.z + b.z - a.z);
     obj.scale.setScalar(scale);
   };
-  // the model: its roof away from the globe's middle, its nose to where it goes; its size by the
-  // camera's height, to stay as big on the screen. By land each part sits on the way from its back
+  // the model: its roof away from the globe's middle, its nose to where it goes. By land each part sits on the way from its back
   // to its front (a carriage on the rails round a bend, not turning at each kink of them); the train
   // starts whole on its way and ends there
   const place3d = (model, now) => {
-    const t = tOf(now), scale = Math.max(0.05, g.pointOfView().altitude * (mode === 'plane' ? 1 : 1.8));
+    // its size between fixed and the camera's: by the root of the camera's height -- smaller on the
+    // screen as it goes up, bigger as it comes down, as a thing is, but never a speck nor all of it
+    // (as big as before at 0.3 up)
+    const t = tOf(now), scale = Math.sqrt(g.pointOfView().altitude) * (mode === 'plane' ? 0.55 : 1);
     if (mode === 'plane') {
       const p = pointAt(t), q = pointAt(Math.min(1, t + 0.005)), b = pointAt(Math.max(0, t - 0.005));
       if (!p) { model.parts[0].visible = false; return; }
