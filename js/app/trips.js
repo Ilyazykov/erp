@@ -857,7 +857,8 @@ const mpTripsThreeLoad = () => (mpTripsThree ||= import(MP_TRIP_THREE_JS).catch(
 function mpTripModel(T, mode) {
   let group = new T.Group();
   const parts = [group];
-  const mat = c => new T.MeshPhongMaterial({ color: c, shininess: 60 });
+  // lit from within a little: seen whatever side of the globe the sun is on
+  const mat = c => new T.MeshPhongMaterial({ color: c, shininess: 60, emissive: c, emissiveIntensity: 0.35 });
   const box = (w, h, l, c, x = 0, y = 0, z = 0) => {
     const m = new T.Mesh(new T.BoxGeometry(w, h, l), mat(c));
     m.position.set(x, y + h / 2, z);
@@ -874,15 +875,16 @@ function mpTripModel(T, mode) {
   if (mode === 'train') {
     // the engine in front (+z), its windscreen dark, a yellow front; the carriages behind, dark grey
     // (seen on a lit country, white) with a red band and a row of lit windows
-    box(0.7, 0.7, 1.5, 0xd32f2f);
-    box(0.62, 0.25, 0.05, 0x101820, 0, 0.38, 0.76);
-    box(0.72, 0.18, 0.04, 0xffc107, 0, 0.08, 0.77);
+    // (wide for a train: from above, as the globe's seen, its width is what shows)
+    box(1.1, 0.8, 1.5, 0xd32f2f);
+    box(0.9, 0.3, 0.05, 0x101820, 0, 0.42, 0.76);
+    box(1.12, 0.2, 0.04, 0xffc107, 0, 0.08, 0.77);
     for (let i = 0; i < 2; i++) {
       parts.push(group = new T.Group());
-      box(0.7, 0.7, 1.5, 0x37474f);
-      box(0.72, 0.16, 1.3, 0xfff3c4, 0, 0.38);
-      box(0.72, 0.08, 1.5, 0xd32f2f, 0, 0.14);
-      box(0.6, 0.06, 1.4, 0x263238, 0, 0.7);
+      box(1.1, 0.8, 1.5, 0x37474f);
+      box(1.12, 0.18, 1.3, 0xfff3c4, 0, 0.42);
+      box(1.12, 0.1, 1.5, 0xd32f2f, 0, 0.16);
+      box(0.8, 0.06, 1.4, 0xd32f2f, 0, 0.8);  // a red roof line, seen from above
     }
     return { parts, len: 1.5, gap: 1.65 };
   } else if (mode === 'plane') {
@@ -963,7 +965,7 @@ function mpTripsRide(g, mode) {
     // screen as it goes up, bigger as it comes down, as a thing is, but never a speck nor all of it
     // (as big as before at 0.3 up)
     const t = tOf(now), up = g.pointOfView().altitude;
-    let scale = mode === 'plane' ? Math.sqrt(up) * 0.55 : up ** 0.7 * 0.8;
+    let scale = mode === 'plane' ? Math.sqrt(up) * 0.55 : up ** 0.7 * 1.4;
     if (mode === 'plane') {
       // over its arc by half its length: never into the ground, taking off and landing too
       const up = x => x && { ...x, alt: x.alt + (model.len / 2) * scale / 100 };
@@ -973,9 +975,9 @@ function mpTripsRide(g, mode) {
       return;
     }
     if (!lineLoaded()) { for (const o of model.parts) o.visible = false; return; }
-    // ... and never longer than a quarter of its way (Moscow - Nizhny, seen from afar)
+    // ... and never longer than a third of its way (Moscow - Nizhny, seen from afar)
     const total = along.at(-1), whole = (model.len + model.gap * (model.parts.length - 1)) * KM;
-    scale = Math.min(scale, total / 4 / whole);
+    scale = Math.min(scale, total / 3 / whole);
     const half = (model.len / 2) * scale * KM, gap = model.gap * scale * KM;
     const long = half * 2 + gap * (model.parts.length - 1), head = long + t * Math.max(0, total - long);
     model.parts.forEach((o, i) => {
