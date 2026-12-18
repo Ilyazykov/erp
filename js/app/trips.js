@@ -816,6 +816,48 @@ function mpTripsShowLeg(key) {
   }, 50);
 }
 
+// ... and on its way by land, the train (bus, ferry, car) riding along it, over and over: a sign
+// over the globe, put each frame where the way's point is on the screen; gone behind the globe
+const MP_TRIP_RIDE_ICON = { train: '🚆', bus: '🚌', ferry: '⛴️', car: '🚗' };
+const MP_TRIP_RIDE_MS = 7000;
+function mpTripsRide(g, mode) {
+  const was = mpTripsGlobe?.ride;
+  if (was) { cancelAnimationFrame(was.raf); was.el.remove(); mpTripsGlobe.ride = null; }
+  if (!mode || !mpTripsGlobe) return;
+  const el = document.createElement('div');
+  el.textContent = MP_TRIP_RIDE_ICON[mode] || '🚆';
+  el.style.cssText = 'position:fixed;z-index:51;pointer-events:none;font-size:22px;line-height:1;transform:translate(-50%,-60%);filter:drop-shadow(0 0 3px #000)';
+  document.body.append(el);
+  const ride = mpTripsGlobe.ride = { el, raf: 0 };
+  let line = null, along = null;
+  const frame = now => {
+    if (mpTripsGlobe?.ride !== ride || !mpTripsGlobe.div.isConnected) { el.remove(); return; }
+    ride.raf = requestAnimationFrame(frame);
+    // the way as drawn now (along the rails once they're come)
+    const x = g.pathsData().find(p => p.focus && !p.sleepers);
+    if (!x) { el.style.display = 'none'; return; }
+    if (x.pts !== line) {
+      line = x.pts;
+      along = [0];
+      for (let i = 1; i < line.length; i++) along.push(along[i - 1] + mpTripKm({ lat: line[i - 1][0], lng: line[i - 1][1] }, { lat: line[i][0], lng: line[i][1] }));
+    }
+    const all = along.at(-1) || 1, at = ((now % MP_TRIP_RIDE_MS) / MP_TRIP_RIDE_MS) * all;
+    let i = 1;
+    while (i < along.length - 1 && along[i] < at) i++;
+    const f = along[i] > along[i - 1] ? (at - along[i - 1]) / (along[i] - along[i - 1]) : 0;
+    const lat = line[i - 1][0] + (line[i][0] - line[i - 1][0]) * f, lng = line[i - 1][1] + (line[i][1] - line[i - 1][1]) * f;
+    // behind the globe: hidden
+    const pov = g.pointOfView();
+    if (mpTripKm(pov, { lat, lng }) > 9000) { el.style.display = 'none'; return; }
+    const c = g.getScreenCoords(lat, lng, 0.01), b = mpTripsGlobe.div.getBoundingClientRect();
+    const inside = c.x >= 0 && c.y >= 0 && c.x <= b.width && c.y <= b.height;
+    el.style.display = inside ? '' : 'none';
+    el.style.left = `${b.left + c.x}px`;
+    el.style.top = `${b.top + c.y}px`;
+  };
+  ride.raf = requestAnimationFrame(frame);
+}
+
 // The tickets' legs for the globe's routes: every flight from and to the airports' places, every
 // ticket by land (RZD, Eurostar, a bus) its stations' cities' places
 function mpTripLegRoutes(legs, airports) {
@@ -2217,7 +2259,9 @@ function mpTripsDrawRoutes(g, open, sky) {
   const flightTip = f => daysTip('plane', f);
   const round = [...pairs.values()].filter(f => f.via).map(f => ({ ...f, flight: true, pts: mpTripFlightPoints(f.from, f.via, f.to), km: 1 }));
   const gold = '#f5c542';
-  g.arcsData([...[...pairs.values()].filter(f => !f.via), ...(mpTripsFocusLeg ? [mpTripsFocusLeg] : [])])
+  // a leg clicked in its ticket (mpTripsShowLeg): a flight an arc, a way by land along the roads, rails, sea
+  const focus = mpTripsFocusLeg, focusAir = focus?.mode === 'plane' ? [focus] : [];
+  g.arcsData([...[...pairs.values()].filter(f => !f.via), ...focusAir])
     .arcStartLat(f => f.from.lat).arcStartLng(f => f.from.lng).arcEndLat(f => f.to.lat).arcEndLng(f => f.to.lng)
     .arcColor(f => (f.focus ? [gold, gold] : ['rgba(255,255,255,0.8)', 'rgba(255,255,255,0.8)'])).arcStroke(f => (f.focus ? 0.35 : null)).arcAltitudeAutoScale(0.35)
     .arcDashLength(f => (f.focus ? 0.3 : 1)).arcDashGap(f => (f.focus ? 0.1 : 0)).arcDashAnimateTime(f => (f.focus ? 1600 : 0))
@@ -2235,19 +2279,25 @@ function mpTripsDrawRoutes(g, open, sky) {
     if (!ways.has(k)) ways.set(k, { ...x, days: [] });
     ways.get(k).days.push(x.day);
   }
-  g.pathsData([...[...ways.values()].map(x => ({ ...x, ...mpTripGroundLine(x, rows) })), ...round])
+  // a train's: drawn as a railway on a map, gold, crossed by dark sleepers (a dashed line over it)
+  const focusLand = focus && focus.mode !== 'plane' ? [{ ...focus, ...mpTripGroundLine(focus, rows) }] : [];
+  if (focusLand[0]?.mode === 'train') focusLand.push({ ...focusLand[0], sleepers: true });
+  g.pathsData([...[...ways.values()].map(x => ({ ...x, ...mpTripGroundLine(x, rows) })), ...round, ...focusLand])
     .pathPoints('pts').pathPointLat(p => p[0]).pathPointLng(p => p[1]).pathPointAlt(p => p[2] ?? mpTripsGlobe.pathAlt())
-    .pathColor(x => (x.flight ? flightColour : look(x)[0])).pathStroke(x => (x.flight ? null : 1.6))
-    .pathDashLength(x => (x.flight ? 1 : Math.min(1, look(x)[1] / x.km))).pathDashGap(x => (x.flight || look(x)[1] >= x.km ? 0 : look(x)[2] / x.km)).pathDashAnimateTime(0)
+    .pathColor(x => (x.sleepers ? '#3b2f0b' : x.focus ? gold : x.flight ? flightColour : look(x)[0])).pathStroke(x => (x.sleepers ? 1.4 : x.focus ? 3 : x.flight ? null : 1.6))
+    .pathDashLength(x => (x.sleepers ? 2 / x.km : x.focus ? (x.mode === 'train' ? 1 : 0.1) : x.flight ? 1 : Math.min(1, look(x)[1] / x.km)))
+    .pathDashGap(x => (x.sleepers ? 6 / x.km : x.focus ? (x.mode === 'train' ? 0 : 0.04) : x.flight || look(x)[1] >= x.km ? 0 : look(x)[2] / x.km))
+    .pathDashAnimateTime(x => (x.focus && !x.sleepers && x.mode !== 'train' ? 2500 : 0))
     .pathLabel(x => (x.flight ? flightTip(x) : daysTip(x.mode, x))).pathTransitionDuration(0);
   // a city pointed at: its ways as they are, the rest faint (hl null: all as they are)
   const faint = (c, a) => `rgba(${[1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)).join(',')},${a})`;
   r.hover = hl => {
     g.arcColor(f => { const c = f.focus ? gold : !hl || hl(f) ? 'rgba(255,255,255,0.8)' : 'rgba(255,255,255,0.06)'; return [c, c]; });
-    g.pathColor(x => (x.flight ? (!hl || hl(x) ? flightColour : 'rgba(255,255,255,0.06)') : !hl || hl(x) ? look(x)[0] : faint(look(x)[0], 0.1)));
+    g.pathColor(x => (x.sleepers ? '#3b2f0b' : x.focus ? gold : x.flight ? (!hl || hl(x) ? flightColour : 'rgba(255,255,255,0.06)') : !hl || hl(x) ? look(x)[0] : faint(look(x)[0], 0.1)));
   };
   // the ways not yet along the roads and the rails asked for, the lines drawn again as they come
-  if (all) mpTripsGroundAsk(all.ground,
+  mpTripsRide(g, focus && focus.mode !== 'plane' ? focus.mode : null);
+  if (all || focusLand.length) mpTripsGroundAsk([...(all?.ground || []), ...focusLand],
     () => g.pathsData(g.pathsData().map(x => (x.flight ? x : { ...x, ...mpTripGroundLine(x, mpTripsData.groundRoutes.rows) }))));
   return r;
 }
