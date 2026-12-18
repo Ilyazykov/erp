@@ -956,15 +956,21 @@ function mpTripsRide(g, mode) {
     // its size between fixed and the camera's: by the root of the camera's height -- smaller on the
     // screen as it goes up, bigger as it comes down, as a thing is, but never a speck nor all of it
     // (as big as before at 0.3 up)
-    const t = tOf(now), scale = Math.sqrt(g.pointOfView().altitude) * (mode === 'plane' ? 0.55 : 1);
+    const t = tOf(now), up = g.pointOfView().altitude;
+    let scale = mode === 'plane' ? Math.sqrt(up) * 0.55 : up ** 0.7 * 0.35;
     if (mode === 'plane') {
-      const p = pointAt(t), q = pointAt(Math.min(1, t + 0.005)), b = pointAt(Math.max(0, t - 0.005));
+      // over its arc by half its length: never into the ground, taking off and landing too
+      const up = x => x && { ...x, alt: x.alt + (model.len / 2) * scale / 100 };
+      const p = up(pointAt(t)), q = up(pointAt(Math.min(1, t + 0.005))), b = up(pointAt(Math.max(0, t - 0.005)));
       if (!p) { model.parts[0].visible = false; return; }
       put(model.parts[0], b, q, scale);
       return;
     }
     if (!lineLoaded()) { for (const o of model.parts) o.visible = false; return; }
-    const total = along.at(-1), half = (model.len / 2) * scale * KM, gap = model.gap * scale * KM;
+    // ... and never longer than a fifth of its way (Moscow - Nizhny, seen from afar)
+    const total = along.at(-1), whole = (model.len + model.gap * (model.parts.length - 1)) * KM;
+    scale = Math.min(scale, total / 5 / whole);
+    const half = (model.len / 2) * scale * KM, gap = model.gap * scale * KM;
     const long = half * 2 + gap * (model.parts.length - 1), head = long + t * Math.max(0, total - long);
     model.parts.forEach((o, i) => {
       const mid = head - half - i * gap;
@@ -2410,7 +2416,7 @@ function mpTripsDrawRoutes(g, open, sky) {
   const focus = mpTripsFocusLeg, focusAir = focus?.mode === 'plane' ? [focus] : [];
   g.arcsData([...[...pairs.values()].filter(f => !f.via), ...focusAir])
     .arcStartLat(f => f.from.lat).arcStartLng(f => f.from.lng).arcEndLat(f => f.to.lat).arcEndLng(f => f.to.lng)
-    .arcColor(f => (f.focus ? [flown, flown] : ['rgba(255,255,255,0.8)', 'rgba(255,255,255,0.8)'])).arcStroke(f => (f.focus ? 0.25 : null)).arcAltitudeAutoScale(MP_TRIP_ARC_SCALE)
+    .arcColor(f => (f.focus ? [flown, flown] : ['rgba(255,255,255,0.8)', 'rgba(255,255,255,0.8)'])).arcStroke(f => (f.focus ? 0.07 : null)).arcAltitudeAutoScale(MP_TRIP_ARC_SCALE)
     .arcDashLength(f => (f.focus ? 0.025 : 1)).arcDashGap(f => (f.focus ? 0.015 : 0)).arcDashAnimateTime(0)
     .arcLabel(f => daysTip(f.focus ? f.mode : 'plane', f))
     .arcsTransitionDuration(0);
