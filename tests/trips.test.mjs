@@ -645,14 +645,18 @@ check('a found trip\'s days by its tickets: the flight in, the flight out (Londo
   const [f] = mpTripsByTickets([{ country: 'FR', start_day: '2026-12-17', end_day: '2026-12-18' }], legs, countryOf);
   assert.equal(f.end_day, '2026-12-18');
 });
-check('a trip with no cities put in: its cities by its tickets (London 17-30 Dec 2026; Nizhny, not Moscow changed in)', () => {
-  const p = (name, country) => ({ name, country, lat: 1, lng: 2 });
-  const flights = [{ day: '2026-12-17', from: p('Tbilisi', 'GE'), to: p('London', 'GB') }, { day: '2026-12-30', from: p('London', 'GB'), to: p('Istanbul', 'TR') },
-    { day: '2026-12-31', from: p('Istanbul', 'TR'), to: p('Moscow', 'RU') }];
-  const tickets = [{ day: '2026-12-31', mode: 'train', from: p('Moscow'), to: p('Nizhny Novgorod') }];
+check('a trip with no cities put in: its cities by its tickets (London 17-30 Dec 2026; Moscow crossed from VKO to the train, then Nizhny)', () => {
+  const p = (name, country, code) => ({ name, country, code, lat: 1, lng: 2 });
+  const flights = [{ day: '2026-12-17', from: p('Tbilisi', 'GE', 'TBS'), to: p('London', 'GB', 'LTN') }, { day: '2026-12-30', from: p('London', 'GB', 'STN'), to: p('Istanbul', 'TR', 'SAW') },
+    { day: '2026-12-31', from: p('Istanbul', 'TR', 'SAW'), to: p('Moscow', 'RU', 'VKO') }];
+  const tickets = [{ day: '2026-12-31', mode: 'train', from: p('Moscow', undefined, 'Москва Курская'), to: p('Nizhny Novgorod', undefined, 'Нижний Новгород Московский') }];
   const show = cs => JSON.parse(JSON.stringify(cs.map(c => `${c.city} ${c.start_day} ${c.end_day}`)));
   assert.deepEqual(show(mpTripTicketCities({ id: 243, country: 'GB', start_day: '2026-12-17', end_day: '2026-12-30' }, flights, tickets)), ['London 2026-12-17 2026-12-30']);
-  assert.deepEqual(show(mpTripTicketCities({ id: 244, country: 'RU', start_day: '2026-12-31', end_day: '2026-12-31' }, flights, tickets)), ['Nizhny Novgorod 2026-12-31 2026-12-31']);
+  assert.deepEqual(show(mpTripTicketCities({ id: 244, country: 'RU', start_day: '2026-12-31', end_day: '2026-12-31' }, flights, tickets)),
+    ['Moscow 2026-12-31 2026-12-31', 'Nizhny Novgorod 2026-12-31 2026-12-31']);
+  // a plane to a plane at one airport, the same day: only changed in
+  const changed = [{ day: '2027-01-02', from: p('Tbilisi', 'GE', 'TBS'), to: p('Moscow', 'RU', 'SVO') }, { day: '2027-01-02', from: p('Moscow', 'RU', 'SVO'), to: p('Kazan', 'RU', 'KZN') }];
+  assert.deepEqual(show(mpTripTicketCities({ id: 9, country: 'RU', start_day: '2027-01-02', end_day: '2027-01-05' }, changed, [])), ['Kazan 2027-01-02 2027-01-05']);
 });
 check('a plane flies along its arc: from the one airport, up, to the other', () => {
   const from = { lat: 41.7, lng: 44.8 }, to = { lat: 51.9, lng: -0.4 };

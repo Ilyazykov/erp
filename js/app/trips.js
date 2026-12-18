@@ -914,7 +914,7 @@ function mpTripsRide(g, mode) {
   // where it is at t (0..1): a plane on its arc, the rest along their way as drawn now (along the
   // rails once they're come)
   const pointAt = t => {
-    if (mode === 'plane') {
+    if (mode === 'plane' && !g.pathsData().some(p => p.focus)) {
       const f = mpTripsFocusLeg;
       return f ? mpTripArcPoint(f.from, f.to, t) : null;
     }
@@ -936,7 +936,10 @@ function mpTripsRide(g, mode) {
     let i = 1;
     while (i < along.length - 1 && along[i] < at) i++;
     const f = along[i] > along[i - 1] ? (at - along[i - 1]) / (along[i] - along[i - 1]) : 0;
-    return { lat: line[i - 1][0] + (line[i][0] - line[i - 1][0]) * f, lng: line[i - 1][1] + (line[i][1] - line[i - 1][1]) * f, alt: mpTripsGlobe.pathAlt ? mpTripsGlobe.pathAlt() : 0.002 };  // on the way's line, over the countries raised
+    // on the way's line, over the countries raised (a flight's: its own height there)
+    const a = line[i - 1], b = line[i];
+    return { lat: a[0] + (b[0] - a[0]) * f, lng: a[1] + (b[1] - a[1]) * f,
+      alt: a[2] != null ? a[2] + ((b[2] ?? a[2]) - a[2]) * f : mpTripsGlobe.pathAlt ? mpTripsGlobe.pathAlt() : 0.002 };
   };
   const tOf = now => (now % MP_TRIP_RIDE_MS) / MP_TRIP_RIDE_MS;
   const KM = 6371 / 100;  // the globe's radius is 100 of the scene's units
@@ -1397,7 +1400,10 @@ const mpTripCrosses = (a, b, fs) => mpTripGroundPoints(a, b).some(([lat, lng]) =
 // Sabiha - Vnukovo (AJet, Dec 2026) over the Black Sea to Anapa, then north clear of Ukraine, east
 // of Rostov and Voronezh (Turkish's Istanbul - Moscow 3 h in the air in Nov 2026, too short for the way
 // west; the points a guess)
+// Larnaca - Abu Dhabi (Wizz Air, Nov 2025) round Syria, Iraq and Israel: over Egypt's coast and
+// Sinai, the Red Sea's north, then across Saudi Arabia (the points a guess)
 const MP_TRIP_SKY_FLIGHTS = {
+  'AUH|LCA': [{ lat: 24.9, lng: 49.5 }, { lat: 26.5, lng: 42.0 }, { lat: 28.2, lng: 35.2 }, { lat: 30.6, lng: 32.6 }],
   'AUH|KUT': [{ lat: 26.3, lng: 51.6 }, { lat: 29.3, lng: 47.9 }, { lat: 33.3, lng: 44.4 }, { lat: 38.5, lng: 43.4 }],
   'AUH|LCA': [{ lat: 24.5, lng: 45.0 }, { lat: 27.0, lng: 35.0 }, { lat: 30.6, lng: 32.3 }],
   'AUH|ESB': [{ lat: 29.3, lng: 47.9 }, { lat: 33.3, lng: 44.4 }, { lat: 37.5, lng: 43.6 }, { lat: 38.3, lng: 40.5 }],
@@ -2425,7 +2431,10 @@ function mpTripsDrawRoutes(g, open, sky) {
   const round = [...pairs.values()].filter(f => f.via).map(f => ({ ...f, flight: true, pts: mpTripFlightPoints(f.from, f.via, f.to), km: 1 }));
   const flown = '#ff4b3a';  // the flight clicked: a dashed red line, as a flight's route on a map (white: lost on a trip's white land)
   // a leg clicked in its ticket (mpTripsShowLeg): a flight an arc, a way by land along the roads, rails, sea
-  const focus = mpTripsFocusLeg, focusAir = focus?.mode === 'plane' ? [focus] : [];
+  // (a flight not flown straight -- round Ukraine, round Syria and Iraq: along its way, as the routes' are)
+  const focus = mpTripsFocusLeg, focusVia = focus?.mode === 'plane' ? mpTripFlightVia({ ...focus, day: focus.days[0] }, sky) : null;
+  const focusAir = focus?.mode === 'plane' && !focusVia ? [focus] : [];
+  const focusSky = focusVia ? [{ ...focus, flight: true, pts: mpTripFlightPoints(focus.from, focusVia, focus.to), km: 1 }] : [];
   g.arcsData([...[...pairs.values()].filter(f => !f.via), ...focusAir])
     .arcStartLat(f => f.from.lat).arcStartLng(f => f.from.lng).arcEndLat(f => f.to.lat).arcEndLng(f => f.to.lng)
     .arcColor(f => (f.focus ? [flown, flown] : ['rgba(255,255,255,0.8)', 'rgba(255,255,255,0.8)'])).arcStroke(f => (f.focus ? 0.07 : null)).arcAltitudeAutoScale(MP_TRIP_ARC_SCALE)
@@ -2448,12 +2457,16 @@ function mpTripsDrawRoutes(g, open, sky) {
   const focusLand = focus && focus.mode !== 'plane' ? [{ ...focus, ...mpTripGroundLine(focus, rows) }] : [];
   if (focusLand[0] && MP_TRIP_FOCUS_LOOK[focusLand[0].mode]?.marks) focusLand.push({ ...focusLand[0], sleepers: true });
   // its look: the way, or the marks over it ([colour, stroke, dash km, gap km]; gap 0: solid)
-  const fl = x => { const k = MP_TRIP_FOCUS_LOOK[x.mode] || MP_TRIP_FOCUS_LOOK.ferry; return x.sleepers ? k.marks : k.way; };
-  g.pathsData([...[...ways.values()].map(x => ({ ...x, ...mpTripGroundLine(x, rows) })), ...round, ...focusLand])
+  const fl = x => {
+    if (x.flight) return [flown, 1.2, 0.025, 0.015];  // dash and gap a part of it, as the arc's
+    const k = MP_TRIP_FOCUS_LOOK[x.mode] || MP_TRIP_FOCUS_LOOK.ferry;
+    return x.sleepers ? k.marks : k.way;
+  };
+  g.pathsData([...[...ways.values()].map(x => ({ ...x, ...mpTripGroundLine(x, rows) })), ...round, ...focusLand, ...focusSky])
     .pathPoints('pts').pathPointLat(p => p[0]).pathPointLng(p => p[1]).pathPointAlt(p => p[2] ?? mpTripsGlobe.pathAlt())
     .pathColor(x => (x.focus ? fl(x)[0] : x.flight ? flightColour : look(x)[0])).pathStroke(x => (x.focus ? fl(x)[1] : x.flight ? null : 1.6))
-    .pathDashLength(x => (x.focus ? (fl(x)[3] ? Math.min(1, fl(x)[2] / x.km) : 1) : x.flight ? 1 : Math.min(1, look(x)[1] / x.km)))
-    .pathDashGap(x => (x.focus ? fl(x)[3] / x.km : x.flight || look(x)[1] >= x.km ? 0 : look(x)[2] / x.km))
+    .pathDashLength(x => (x.focus ? (x.flight ? fl(x)[2] : fl(x)[3] ? Math.min(1, fl(x)[2] / x.km) : 1) : x.flight ? 1 : Math.min(1, look(x)[1] / x.km)))
+    .pathDashGap(x => (x.focus ? (x.flight ? fl(x)[3] : fl(x)[3] / x.km) : x.flight || look(x)[1] >= x.km ? 0 : look(x)[2] / x.km))
     .pathDashAnimateTime(0)
     .pathLabel(x => (x.flight ? flightTip(x) : daysTip(x.mode, x))).pathTransitionDuration(0);
   // a city pointed at: its ways as they are, the rest faint (hl null: all as they are)
