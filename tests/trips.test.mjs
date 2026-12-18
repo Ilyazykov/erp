@@ -657,6 +657,10 @@ check('a trip still going: a day is reckoned over its days so far', () => {
     { day: '2026-12-18', usd: 20, category: 'Food' }];
   assert.equal(mpTripFigures(t, rows, [], '2026-12-18').perDay, 10 + 20 + 10);
   assert.equal(mpTripFigures(t, rows, [], '2027-01-05').perDay, 440 / 14);
+  // spent so far: the ticket and the hotel by 2 of 14 days, the food whole
+  const so = mpTripFigures(t, rows, [], '2026-12-18').soFar;
+  assert.equal(so.usd, 20 + 40 + 20);
+  assert.equal(mpTripFigures(t, rows, [], '2027-01-05').soFar, null);
 });
 check('a trip by a ticket alone, its ticket shared with the trip it leaves (London - Istanbul - Moscow, 30-31 Dec 2026)', () => {
   const countryOf = new Map([['TBS', 'GE'], ['LTN', 'GB'], ['STN', 'GB'], ['SAW', 'TR'], ['VKO', 'RU']]);

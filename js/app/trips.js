@@ -452,7 +452,8 @@ function mpTripsSpend(trips, rows, periods = [], moves = new Map(), legs = new M
 // of its expenses were paid in, with their sum, when it's not dollars
 // within: the trips made out of this one (Belarus for 3 days in the middle of Russia): their days,
 // and so their expenses (mpTripsSpend), aren't this one's
-const MP_TRIP_WHOLE_CATS = ['Visas', 'Flights', 'Hotels'];
+// (Tickets: the flights as the trip's list names them, MP_TRIP_WAY)
+const MP_TRIP_WHOLE_CATS = ['Visas', 'Flights', 'Tickets', 'Hotels'];
 function mpTripFigures(t, rows, within = [], today = mpTripToday()) {
   const off = new Set();
   // a trip still going: its days so far (its end is the ticket home, days ahead)
@@ -485,7 +486,20 @@ function mpTripFigures(t, rows, within = [], today = mpTripToday()) {
   const whole = r => r.day < t.start_day || MP_TRIP_WHOLE_CATS.includes(r.category);
   const wholeUsd = rows.filter(whole).reduce((s, r) => s + (Number(r.usd) || 0), 0);
   const perDay = !days ? null : of ? wholeUsd / of + (usd - wholeUsd) / days : usd / days;
-  return { days, of, usd, perDay, byCat: [...cats.values()].sort((a, b) => b.usd - a.usd), local };
+  // ... and what's spent so far: of those, the part of the days gone by (2 of 14 days of the visa)
+  let soFar = null;
+  if (of) {
+    const part = new Map();
+    for (const r of rows) {
+      const c = part.get(r.category) || { category: r.category, usd: 0, n: 0 };
+      c.usd += (Number(r.usd) || 0) * (whole(r) ? days / of : 1);
+      c.n++;
+      part.set(r.category, c);
+    }
+    const byCat = [...part.values()].sort((a, b) => b.usd - a.usd);
+    soFar = { usd: byCat.reduce((n, c) => n + c.usd, 0), byCat };
+  }
+  return { days, of, soFar, usd, perDay, byCat: [...cats.values()].sort((a, b) => b.usd - a.usd), local };
 }
 
 // A trip known only by its months (the years before the statements): note MP_TRIP_MONTH_ONLY,
@@ -588,6 +602,8 @@ const mpTripsInLocal = () => { try { return localStorage.getItem('mp_trips_in_lo
 // what can be left out of a trip's sums, ticked in it: its visas, its electronics (a laptop bought in
 // the US): [category, the ids' key, the tick's words]
 const MP_TRIP_LEAVE_OUT = [['Visas', 'mp_trips_no_visas_ids', 'Without visas'], ['Electronics', 'mp_trips_no_electronics_ids', 'Without electronics']];
+// the trips still going shown as spent so far (ticked in each): Set of ids
+const MP_TRIP_SO_FAR_KEY = 'mp_trips_so_far_ids';
 const mpTripsLeftOut = key => { try { return new Set(JSON.parse(localStorage.getItem(key) || '[]')); } catch { return new Set(); } };
 let mpTripsPieCat = null;  // the slice picked: a category's name
 const mpTripsListHidden = () => { try { return localStorage.getItem('mp_trips_list_hidden') === '1'; } catch { return false; } };
@@ -1552,7 +1568,11 @@ function mpDrawTrips() {
   const thisYearNow = new Date().toISOString().slice(0, 4);
   const thisYear = years.get(thisYearNow) || [];
   const listHidden = mpTripsListHidden();
-  const detail = x => {
+  const soFarIds = mpTripsLeftOut(MP_TRIP_SO_FAR_KEY);
+  const detail = x0 => {
+    // a trip still going, ticked: its pie as spent so far, the visa, flights, hotels by the days gone by
+    const soFar = x0.f.soFar && soFarIds.has(x0.t.parent ?? x0.t.id);
+    const x = soFar ? { ...x0, f: { ...x0.f, ...x0.f.soFar } } : x0;
     const total = x.f.usd || 1;
     // the time as the statement gives it (as the Expenses tab shows it); none for 00:00 -- no time there
     const at = r => { const t = (r.paid_at || '').slice(11, 16); return t && t !== '00:00' ? t : ''; };
@@ -1612,6 +1632,7 @@ function mpDrawTrips() {
         <span style="margin-left:auto;display:flex;gap:16px;align-items:center">
           ${MP_TRIP_LEAVE_OUT.filter(([cat]) => (spend.get(x.t.parent ?? x.t.id) || []).some(r => r.category === cat)).map(([cat, , words]) =>
             `<label style="cursor:pointer"><input type="checkbox" data-trip-leave-out="${cat}" data-trip-id="${x.t.parent ?? x.t.id}"${leftOut.get(cat).has(x.t.parent ?? x.t.id) ? ' checked' : ''}> ${words}</label>`).join('')}
+          ${x0.f.soFar ? `<label style="cursor:pointer" title="The visa, flights and hotels by the days gone by"><input type="checkbox" data-trip-so-far="${x.t.parent ?? x.t.id}"${soFar ? ' checked' : ''}> ${x.f.days} days so far</label>` : ''}
           <button class="btn" data-trip-edit="${x.t.parent ?? x.t.id}">Edit</button></span>
       </div>
       ${!x.rows.length ? `<table class="data-table"><tr><td>${x.t.end_day < firstDay ? `No expense data: the records start ${firstDay}` : 'No expense data for these days'}</td></tr></table>`
@@ -1758,6 +1779,15 @@ function mpDrawTrips() {
       const ids = mpTripsLeftOut(key), id = Number(b.dataset.tripId);
       if (b.checked) ids.add(id); else ids.delete(id);
       try { localStorage.setItem(key, JSON.stringify([...ids])); } catch { /* private mode: stays as it is */ }
+      mpDrawTrips();
+    };
+  });
+  el.querySelectorAll('[data-trip-so-far]').forEach(b => {
+    b.onclick = e => e.stopPropagation();
+    b.onchange = () => {
+      const ids = mpTripsLeftOut(MP_TRIP_SO_FAR_KEY), id = Number(b.dataset.tripSoFar);
+      if (b.checked) ids.add(id); else ids.delete(id);
+      try { localStorage.setItem(MP_TRIP_SO_FAR_KEY, JSON.stringify([...ids])); } catch { /* private mode: stays as it is */ }
       mpDrawTrips();
     };
   });
