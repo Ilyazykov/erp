@@ -66,6 +66,39 @@ function mpExpAmount(n, ccy) {
   // no sign (RSD, BTC, ...): the number and the code, a crypto amount to its satoshi
   return `${n.toLocaleString('en-US', { maximumFractionDigits: 8 })} ${ccy}`;
 }
+// A row's trips, as the Trips tab finds them (mpTripsSpend: paid on a trip's days, tickets and hotels
+// paid ahead, put in one by hand, a ticket shared by two): their flags; name, city and days on hover.
+// Worked out once for the rows loaded (again when more come in).
+let mpExpTripsMemo = null;
+function mpExpTripsOf(key) {
+  const c = mpExpCache, inp = c?.refs?.tripInputs;
+  if (!inp || typeof mpTripsSpend !== 'function') return [];
+  if (mpExpTripsMemo?.cache !== c || mpExpTripsMemo.spent !== c.spent || mpExpTripsMemo.n !== c.spent.length) {
+    const rows = c.spent.filter(r => r.src && r.xid).map(r => ({ external_source: r.src, external_id: r.xid, day: r.day,
+      category: r.cat, currency: r.ccy, account: r.account, description: r.description, note: r.note, amount: r.amt, usd: r.usd,
+      placeCountry: c.refs.placeOf?.get(`${r.src}|${r.xid}`)?.from?.country || null }));
+    const byTrip = mpTripsSpend(inp.trips, rows, c.periods || [], inp.moves, inp.legs);
+    const of = new Map();
+    for (const t of inp.trips) for (const r of byTrip.get(t.id) || []) {
+      const k = `${r.external_source}|${r.external_id}`;
+      if (!of.has(k)) of.set(k, []);
+      if (!of.get(k).includes(t)) of.get(k).push(t);
+    }
+    mpExpTripsMemo = { cache: c, spent: c.spent, n: c.spent.length, of };
+  }
+  return mpExpTripsMemo.of.get(key) || [];
+}
+function mpExpTripHtml(r) {
+  const trips = mpExpTripsOf(`${r.src}|${r.xid}`);
+  if (!trips.length) return '';
+  const cities = mpExpCache.refs.tripInputs.cities;
+  return ' ' + trips.map(t => {
+    const city = cities.find(x => x.trip_id === t.id && x.start_day <= r.day && x.end_day >= r.day)?.city;
+    const ahead = r.day < t.start_day ? 'paid ahead' : null;
+    const tip = ['Trip: ' + t.title, city, `${mpTripDates(t)} ${t.end_day.slice(0, 4)}`, ahead].filter(Boolean).join(' · ');
+    return `<span title="${mpEscapeHtml(tip)}" style="cursor:help">${mpTripFlag(t.country)}</span>`;
+  }).join('');
+}
 async function mpExpDrawSpent(c) {
   const { cats, ccy, conv, daysIn, esc, from, groupedTop, meta, money, perDay, perDayText, rowMoney, sym, to, total } = c;
   const donut = document.getElementById('plot_exp_donut');
@@ -89,7 +122,7 @@ async function mpExpDrawSpent(c) {
   const rowsTable = list => `<div class="exp-rows"><table class="data-table"><thead><tr><th>Date</th><th>Description</th><th style="text-align:left">Category</th><th>Note</th><th style="width:1%;text-align:left">Place</th><th style="width:1%;text-align:left">Items</th><th>Account</th><th>Amount</th><th>${ccy}</th></tr></thead><tbody>${
     // newest first, to the second -- rows with no time in their statement too,
     // by the importer's 00:00:SS (their order within the day)
-    list.slice().sort((a, b) => b.day.localeCompare(a.day) || String(b.ts).localeCompare(String(a.ts))).map(r => `<tr><td style="white-space:nowrap">${r.day}${mpTimeHtml(r)}</td><td style="text-align:left"${mpShortDesc(r.description) !== r.description ? ` title="${esc(r.description)}"` : ''}>${esc(mpShortDesc(r.description))} ${mpLinkHtml(r)}</td>
+    list.slice().sort((a, b) => b.day.localeCompare(a.day) || String(b.ts).localeCompare(String(a.ts))).map(r => `<tr><td style="white-space:nowrap">${r.day}${mpTimeHtml(r)}${mpExpTripHtml(r)}</td><td style="text-align:left"${mpShortDesc(r.description) !== r.description ? ` title="${esc(r.description)}"` : ''}>${esc(mpShortDesc(r.description))} ${mpLinkHtml(r)}</td>
       <td class="exp-cat-set" data-src="${esc(r.src || '')}" data-xid="${esc(r.xid || '')}"${r.split ? ' data-split="1" title="Set on the receipt\'s lines: click to open it"' : ' title="Click to change the category"'} style="text-align:left;cursor:pointer;color:#c9d1d9">${esc(r.cat || '—')}</td>
       <td class="exp-note" data-src="${esc(r.src || '')}" data-xid="${esc(r.xid || '')}" title="Click to write a note" style="text-align:left;cursor:pointer;color:#8b949e">${mpNoteHtml(r.note)}</td><td class="exp-place" data-src="${esc(r.src || '')}" data-xid="${esc(r.xid || '')}" title="Click to set the place" style="text-align:left;max-width:180px;cursor:pointer">${mpPlaceHtml(r.place, r.deliveredTo)}</td>
       <td class="exp-items" data-src="${esc(r.src || '')}" data-xid="${esc(r.xid || '')}" title="Click to see / add items" style="text-align:left;cursor:pointer">${mpItemsHtml(mpExpCache?.receiptOf?.get(`${r.src}|${r.xid}`))}</td>

@@ -124,7 +124,7 @@ async function mpExpLoadRefs() {
   let failed = false;
   const none = v => () => { failed = true; return v; };
   const bank = cols => sb.from('bank_transactions').select(cols);
-  const [eur, rub, { data: periods }, notes, placed, timed, ownAcc, placeList, receiptsList, receiptLineRows, chains, incomeExpect] = await Promise.all([
+  const [eur, rub, { data: periods }, notes, placed, timed, ownAcc, placeList, receiptsList, receiptLineRows, chains, incomeExpect, tripRows, tripCityRows, tripMoves, legPays, airports] = await Promise.all([
     // for showing in euros or roubles
     ...['EUR', 'RUB'].map(c => page(() => sb.from('fx_history').select('day, usd_per_unit').eq('currency', c).order('day'))),
     // where one was, with whom (migration 128); none yet or no table: no bands
@@ -134,7 +134,7 @@ async function mpExpLoadRefs() {
     page(() => bank('external_source, external_id, expense_note').not('expense_note', 'is', null).order('id')).catch(none([])),
     // where a payment was made (migration 163): no column yet -- no places
     // and, a delivery, where it was brought to (migration 165): no column yet -- the place alone
-    page(() => bank('external_source, external_id, place_id, delivery_place_id, from:places!place_id(name, url), to:places!delivery_place_id(name, url)').or('place_id.not.is.null,delivery_place_id.not.is.null').order('id'))
+    page(() => bank('external_source, external_id, place_id, delivery_place_id, from:places!place_id(name, url, country), to:places!delivery_place_id(name, url)').or('place_id.not.is.null,delivery_place_id.not.is.null').order('id'))
       .catch(() => page(() => bank('external_source, external_id, from:places!place_id(name, url)').not('place_id', 'is', null).order('id')).catch(none([]))),
     // a time set by hand -- the statement has the day only (migrations 166, 167)
     page(() => bank('external_source, external_id, authorized_at, authorized_approx').not('authorized_at', 'is', null).order('id')).catch(none([])),
@@ -155,6 +155,13 @@ async function mpExpLoadRefs() {
     page(() => sb.from('expense_chains').select('external_source, external_id, chain')).catch(none([])),
     // the income one expects (migration 161): none yet or no table -- the income bars unframed
     page(() => sb.from('income_expectations').select('category, amount, currency, from_day, to_day')).catch(none([])),
+    // a row's trip, as the Trips tab finds it (mpTripsSpend): its flag by the row (18.12.2026) -- the
+    // trips, their cities, the expenses put in one by hand, the tickets' legs and the airports' countries
+    page(() => sb.from('trips').select('*').order('start_day').order('id')).catch(none([])),
+    page(() => sb.from('trip_cities').select('trip_id, city, start_day, end_day').order('start_day').order('id')).catch(() => []),
+    page(() => sb.from('trip_expense_moves').select('external_source, external_id, trip_id').order('created_at')).catch(() => []),
+    page(() => sb.from('travel_leg_payments').select('tx_source, tx_external_id, kind, leg:travel_legs(day, trip_id, shared_trip_id, from_iata, to_iata)').eq('kind', 'payment').order('id')).catch(() => []),
+    page(() => sb.from('airports').select('iata, country').order('iata')).catch(() => []),
   ]);
   const rates = { EUR: eur.map(r => [r.day, Number(r.usd_per_unit)]), RUB: rub.map(r => [r.day, Number(r.usd_per_unit)]) };
   const usdPer = (c, day) => {
@@ -173,7 +180,17 @@ async function mpExpLoadRefs() {
   const receiptOf = new Map((receiptsList || []).map(r => [`${r.tx_source}|${r.tx_external_id}`,
     { id: r.id, source: r.source, chain: r.chain, store: r.store_printed, currency: r.currency, note: r.note, key: r.receipt_key, day: r.purchased_on, billTotal: r.bill_total ?? null, lines: linesByReceipt.get(r.id) || [] }]));
   const keyed = (rows, v) => new Map(rows.map(r => [`${r.external_source}|${r.external_id}`, v(r)]));
-  return { failed, usdPer, placeList, receiptOf, periods: periods || [], incomeExpect,
+  const countryOf = new Map((airports || []).map(a => [a.iata, a.country]));
+  const legs = new Map();
+  for (const lp of (legPays || []).filter(x => x.leg)) {
+    const k = `${lp.tx_source}|${lp.tx_external_id}`;
+    if (!legs.has(k)) legs.set(k, []);
+    legs.get(k).push({ day: lp.leg.day, trip_id: lp.leg.trip_id, shared_trip_id: lp.leg.shared_trip_id || null,
+      from: countryOf.get(lp.leg.from_iata) || null, to: countryOf.get(lp.leg.to_iata) || null });
+  }
+  const tripInputs = { trips: tripRows || [], cities: tripCityRows || [], legs,
+    moves: new Map((tripMoves || []).map(m => [`${m.external_source}|${m.external_id}`, m.trip_id])) };
+  return { failed, usdPer, placeList, receiptOf, periods: periods || [], incomeExpect, tripInputs,
     noteOf: keyed(notes, n => n.expense_note), placeOf: keyed(placed, p => p), timeOf: keyed(timed, t => t),
     ownAccOf: new Map(ownAcc.map(t => [t.external_id, t.account])), chainOf: keyed(chains, c => c.chain) };
 }
