@@ -818,6 +818,14 @@ function mpTripsShowLeg(key) {
 
 // ... and on its way by land, the train (bus, ferry, car) riding along it, over and over: a sign
 // over the globe, put each frame where the way's point is on the screen; gone behind the globe
+// ... drawn as on a map: a railway black with white dashes along it, a road grey with a white line
+// down its middle, a ferry's way a blue dashed line over the sea
+const MP_TRIP_FOCUS_LOOK = {
+  train: { way: ['#111111', 3.2, 1, 0], marks: ['#ffffff', 1.6, 4, 4] },
+  bus: { way: ['#6e6e6e', 3.6, 1, 0], marks: ['#ffffff', 0.7, 2, 3] },
+  car: { way: ['#6e6e6e', 3.6, 1, 0], marks: ['#ffffff', 0.7, 2, 3] },
+  ferry: { way: ['#3fa7ff', 2.2, 6, 4] },
+};
 const MP_TRIP_RIDE_ICON = { train: '🚆', bus: '🚌', ferry: '⛴️', car: '🚗' };
 const MP_TRIP_RIDE_MS = 7000;
 function mpTripsRide(g, mode) {
@@ -2281,19 +2289,21 @@ function mpTripsDrawRoutes(g, open, sky) {
   }
   // a train's: drawn as a railway on a map -- black, white dashes along it (a dashed line over it)
   const focusLand = focus && focus.mode !== 'plane' ? [{ ...focus, ...mpTripGroundLine(focus, rows) }] : [];
-  if (focusLand[0]?.mode === 'train') focusLand.push({ ...focusLand[0], sleepers: true });
+  if (focusLand[0] && MP_TRIP_FOCUS_LOOK[focusLand[0].mode]?.marks) focusLand.push({ ...focusLand[0], sleepers: true });
+  // its look: the way, or the marks over it ([colour, stroke, dash km, gap km]; gap 0: solid)
+  const fl = x => { const k = MP_TRIP_FOCUS_LOOK[x.mode] || MP_TRIP_FOCUS_LOOK.ferry; return x.sleepers ? k.marks : k.way; };
   g.pathsData([...[...ways.values()].map(x => ({ ...x, ...mpTripGroundLine(x, rows) })), ...round, ...focusLand])
     .pathPoints('pts').pathPointLat(p => p[0]).pathPointLng(p => p[1]).pathPointAlt(p => p[2] ?? mpTripsGlobe.pathAlt())
-    .pathColor(x => (x.sleepers ? '#ffffff' : x.focus ? (x.mode === 'train' ? '#111111' : gold) : x.flight ? flightColour : look(x)[0])).pathStroke(x => (x.sleepers ? 1.6 : x.focus ? 3.2 : x.flight ? null : 1.6))
-    .pathDashLength(x => (x.sleepers ? 4 / x.km : x.focus ? (x.mode === 'train' ? 1 : 0.1) : x.flight ? 1 : Math.min(1, look(x)[1] / x.km)))
-    .pathDashGap(x => (x.sleepers ? 4 / x.km : x.focus ? (x.mode === 'train' ? 0 : 0.04) : x.flight || look(x)[1] >= x.km ? 0 : look(x)[2] / x.km))
-    .pathDashAnimateTime(x => (x.focus && !x.sleepers && x.mode !== 'train' ? 2500 : 0))
+    .pathColor(x => (x.focus ? fl(x)[0] : x.flight ? flightColour : look(x)[0])).pathStroke(x => (x.focus ? fl(x)[1] : x.flight ? null : 1.6))
+    .pathDashLength(x => (x.focus ? (fl(x)[3] ? Math.min(1, fl(x)[2] / x.km) : 1) : x.flight ? 1 : Math.min(1, look(x)[1] / x.km)))
+    .pathDashGap(x => (x.focus ? fl(x)[3] / x.km : x.flight || look(x)[1] >= x.km ? 0 : look(x)[2] / x.km))
+    .pathDashAnimateTime(0)
     .pathLabel(x => (x.flight ? flightTip(x) : daysTip(x.mode, x))).pathTransitionDuration(0);
   // a city pointed at: its ways as they are, the rest faint (hl null: all as they are)
   const faint = (c, a) => `rgba(${[1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)).join(',')},${a})`;
   r.hover = hl => {
     g.arcColor(f => { const c = f.focus ? gold : !hl || hl(f) ? 'rgba(255,255,255,0.8)' : 'rgba(255,255,255,0.06)'; return [c, c]; });
-    g.pathColor(x => (x.sleepers ? '#ffffff' : x.focus ? (x.mode === 'train' ? '#111111' : gold) : x.flight ? (!hl || hl(x) ? flightColour : 'rgba(255,255,255,0.06)') : !hl || hl(x) ? look(x)[0] : faint(look(x)[0], 0.1)));
+    g.pathColor(x => (x.focus ? fl(x)[0] : x.flight ? (!hl || hl(x) ? flightColour : 'rgba(255,255,255,0.06)') : !hl || hl(x) ? look(x)[0] : faint(look(x)[0], 0.1)));
   };
   // the ways not yet along the roads and the rails asked for, the lines drawn again as they come
   mpTripsRide(g, focus && focus.mode !== 'plane' ? focus.mode : null);
