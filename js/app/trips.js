@@ -757,6 +757,7 @@ function mpTripTicketsHtml(legs) {
   const icon = { plane: '✈️', train: '🚆', bus: '🚌', ferry: '⛴️', car: '🚗' };
   const end = (iata, city, place) => (iata ? `${city ? `${e(city)} ` : ''}<b>${e(iata)}</b>` : e(place || '?'));
   const rows = legs.map(l => {
+    mpTripsLegs.set(mpTripLegKey(l), l);
     const dep = mpTripLegTime(l.departs_at, mpTripLegTz(l, l.from_place)), arr = mpTripLegTime(l.arrives_at, mpTripLegTz(l, l.to_place));
     return {
       Date: `${icon[l.mode] || ''} ${dep ? dep.day : `${l.day.slice(8)}.${l.day.slice(5, 7)}`}.${l.day.slice(0, 4)}`,
@@ -778,8 +779,37 @@ function mpTripTicketsHtml(legs) {
   const cols = [...new Set(rows.flatMap(Object.keys))].filter(k => rows.some(r => r[k]));
   const notes = [...new Set(legs.map(l => l.note).filter(Boolean))];
   return `<table class="data-table" style="margin:4px 0 8px;background:#161b22"><thead><tr>${cols.map(k => `<th style="text-align:left">${k}</th>`).join('')}</tr></thead>
-    <tbody>${rows.map(r => `<tr>${cols.map(k => `<td style="text-align:left;white-space:nowrap">${r[k] || ''}</td>`).join('')}</tr>`).join('')}</tbody></table>
+    <tbody>${rows.map((r, i) => `<tr data-leg="${e(mpTripLegKey(legs[i]))}" style="cursor:pointer${mpTripsFocusLeg?.key === mpTripLegKey(legs[i]) ? ';background:#2d2a1a' : ''}" title="On the globe">${cols.map(k => `<td style="text-align:left;white-space:nowrap">${r[k] || ''}</td>`).join('')}</tr>`).join('')}</tbody></table>
     ${notes.map(n => `<div class="muted" style="margin:-4px 0 8px">${e(n)}</div>`).join('')}`;
+}
+
+// A leg clicked in its ticket: on the globe, a gold arc flown along, the camera over it (again: gone)
+const mpTripsLegs = new Map();  // the legs listed: key -> leg
+let mpTripsFocusLeg = null;     // the leg shown: {key, focus, mode, days, from, to}
+const mpTripLegKey = l => String(l.id ?? `${l.day}|${l.from_iata || l.from_place}|${l.to_iata || l.to_place}`);
+function mpTripLegPoints(l) {
+  if (l.mode === 'plane') {
+    const f = (mpTripsData?.flights || []).find(x => x.day === l.day && x.from.code === l.from_iata && x.to.code === l.to_iata);
+    return f ? { from: f.from, to: f.to } : null;
+  }
+  const a = mpTripStation(l.from_place), b = mpTripStation(l.to_place);
+  return a && b ? { from: a, to: b } : null;
+}
+function mpTripsShowLeg(key) {
+  const l = mpTripsLegs.get(key), g = mpTripsGlobe?.g;
+  const pts = l && mpTripLegPoints(l);
+  mpTripsFocusLeg = !pts || mpTripsFocusLeg?.key === key ? null : { key, focus: true, mode: l.mode, days: [l.day], ...pts };
+  mpDrawTrips();
+  if (!g || !mpTripsFocusLeg) return;
+  const { from, to } = mpTripsFocusLeg;
+  const lng = Math.abs(from.lng - to.lng) > 180 ? ((from.lng + to.lng) / 2 + 360) % 360 - 180 : (from.lng + to.lng) / 2;
+  // after the redraw's own camera (the trip opened), over the leg: higher the longer it is
+  setTimeout(() => {
+    if (mpTripsGlobe?.g !== g) return;
+    g.pointOfView({ lat: (from.lat + to.lat) / 2, lng, altitude: Math.min(2.5, Math.max(0.3, mpTripKm(from, to) / 3500)) }, 900);
+    setTimeout(() => { if (mpTripsGlobe?.g === g) g.polygonAltitude(mpTripsGlobe.alt); }, 950);
+    mpTripsGlobe.div.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, 50);
 }
 
 // The tickets' legs for the globe's routes: every flight from and to the airports' places, every
@@ -1731,6 +1761,9 @@ function mpDrawTrips() {
       mpDrawTrips();
     };
   });
+  el.querySelectorAll('tr[data-leg]').forEach(tr => {
+    tr.onclick = e => { e.stopPropagation(); mpTripsShowLeg(tr.dataset.leg); };
+  });
   el.querySelectorAll('[data-trips-list]').forEach(b => {
     b.onclick = e => {
       e.stopPropagation();
@@ -2150,10 +2183,12 @@ function mpTripsDrawRoutes(g, open, sky) {
   const daysTip = (m, f) => `<div style="background:#161b22;padding:4px 8px;border-radius:4px;font-size:13px">${icon(m)} ${mpEscapeHtml(f.from.name)} - ${mpEscapeHtml(f.to.name)} · ${dates(f.days)}</div>`;
   const flightTip = f => daysTip('plane', f);
   const round = [...pairs.values()].filter(f => f.via).map(f => ({ ...f, flight: true, pts: mpTripFlightPoints(f.from, f.via, f.to), km: 1 }));
-  g.arcsData([...pairs.values()].filter(f => !f.via))
+  const gold = '#f5c542';
+  g.arcsData([...[...pairs.values()].filter(f => !f.via), ...(mpTripsFocusLeg ? [mpTripsFocusLeg] : [])])
     .arcStartLat(f => f.from.lat).arcStartLng(f => f.from.lng).arcEndLat(f => f.to.lat).arcEndLng(f => f.to.lng)
-    .arcColor(() => ['rgba(255,255,255,0.8)', 'rgba(255,255,255,0.8)']).arcStroke(null).arcAltitudeAutoScale(0.35)
-    .arcLabel(flightTip)
+    .arcColor(f => (f.focus ? [gold, gold] : ['rgba(255,255,255,0.8)', 'rgba(255,255,255,0.8)'])).arcStroke(f => (f.focus ? 0.35 : null)).arcAltitudeAutoScale(0.35)
+    .arcDashLength(f => (f.focus ? 0.3 : 1)).arcDashGap(f => (f.focus ? 0.1 : 0)).arcDashAnimateTime(f => (f.focus ? 1600 : 0))
+    .arcLabel(f => daysTip(f.focus ? f.mode : 'plane', f))
     .arcsTransitionDuration(0);
   mpTripsGlobe.pathAlt = () => Math.min(0.013, Math.max(0.0016, g.pointOfView().altitude * 0.0075));
   const look = x => (x.flight ? ['#ffffff', 1, 0] : MP_TRIP_ROUTE_LOOK[x.mode] || MP_TRIP_ROUTE_ANY);
@@ -2175,7 +2210,7 @@ function mpTripsDrawRoutes(g, open, sky) {
   // a city pointed at: its ways as they are, the rest faint (hl null: all as they are)
   const faint = (c, a) => `rgba(${[1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)).join(',')},${a})`;
   r.hover = hl => {
-    g.arcColor(f => { const c = !hl || hl(f) ? 'rgba(255,255,255,0.8)' : 'rgba(255,255,255,0.06)'; return [c, c]; });
+    g.arcColor(f => { const c = f.focus ? gold : !hl || hl(f) ? 'rgba(255,255,255,0.8)' : 'rgba(255,255,255,0.06)'; return [c, c]; });
     g.pathColor(x => (x.flight ? (!hl || hl(x) ? flightColour : 'rgba(255,255,255,0.06)') : !hl || hl(x) ? look(x)[0] : faint(look(x)[0], 0.1)));
   };
   // the ways not yet along the roads and the rails asked for, the lines drawn again as they come
