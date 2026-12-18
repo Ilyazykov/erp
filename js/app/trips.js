@@ -787,7 +787,7 @@ function mpTripTicketsHtml(legs) {
     ${notes.map(n => `<div class="muted" style="margin:-4px 0 8px">${e(n)}</div>`).join('')}`;
 }
 
-// A leg clicked in its ticket: on the globe, a gold arc flown along, the camera over it (again: gone)
+// A leg clicked in its ticket: on the globe, its way with its plane, train, bus or ferry on it, the camera over it (again: gone)
 const mpTripsLegs = new Map();  // the legs listed: key -> leg
 let mpTripsFocusLeg = null;     // the leg shown: {key, focus, mode, days, from, to}
 const mpTripLegKey = l => String(l.id ?? `${l.day}|${l.from_iata || l.from_place}|${l.to_iata || l.to_place}`);
@@ -828,44 +828,149 @@ const MP_TRIP_FOCUS_LOOK = {
   boat: { way: ['#5aa9ff', 2.4, 8, 6] },
 };
 MP_TRIP_FOCUS_LOOK.ferry = MP_TRIP_FOCUS_LOOK.ship;  // (a ticket's mode, the trips' is ship)
-const MP_TRIP_RIDE_ICON = { train: '🚆', bus: '🚌', ferry: '⛴️', ship: '⛴️', boat: '⛵', car: '🚗' };
+const MP_TRIP_RIDE_ICON = { plane: '✈️', train: '🚆', bus: '🚌', ferry: '⛴️', ship: '⛴️', boat: '⛵', car: '🚗' };
 const MP_TRIP_RIDE_MS = 7000;
+const MP_TRIP_ARC_SCALE = 0.35;  // the arcs' height (arcAltitudeAutoScale): the plane flies along it
+// a flight's arc as globe.gl draws it: a cubic Bezier from the one airport to the other, its middle
+// points a quarter and three quarters along the great circle, 1.5 times the arc's height up (half
+// the distance in radians times MP_TRIP_ARC_SCALE). t 0..1 -> {lat, lng, alt}
+function mpTripArcPoint(from, to, t) {
+  const r = Math.PI / 180;
+  const vec = (lat, lng, alt = 0) => [Math.cos(lat * r) * Math.cos(lng * r), Math.cos(lat * r) * Math.sin(lng * r), Math.sin(lat * r)].map(v => v * (1 + alt));
+  const a = vec(from.lat, from.lng), b = vec(to.lat, to.lng);
+  const ang = Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])));
+  const slerp = u => (ang ? a.map((v, i) => (v * Math.sin((1 - u) * ang) + b[i] * Math.sin(u * ang)) / Math.sin(ang)) : a);
+  const up = (ang / 2) * MP_TRIP_ARC_SCALE * 1.5;
+  const c1 = slerp(0.25).map(v => v * (1 + up)), c2 = slerp(0.75).map(v => v * (1 + up)), k = 1 - t;
+  const p = a.map((_, i) => k ** 3 * a[i] + 3 * k * k * t * c1[i] + 3 * k * t * t * c2[i] + t ** 3 * b[i]);
+  const len = Math.hypot(...p);
+  return { lat: Math.asin(p[2] / len) / r, lng: Math.atan2(p[1], p[0]) / r, alt: len - 1 };
+}
+// the vehicle a 3D model in the globe's scene (three.js, the version globe.gl is built with): a train
+// of a red engine and two silver carriages, a plane, a bus, a car, a ferry -- made of boxes and
+// cylinders, its length along z, its roof up y; failing three.js, the emoji over the globe
+const MP_TRIP_THREE_JS = 'https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js';
+let mpTripsThree = null;
+const mpTripsThreeLoad = () => (mpTripsThree ||= import(MP_TRIP_THREE_JS).catch(e => { mpTripsThree = null; throw e; }));
+function mpTripModel(T, mode) {
+  const group = new T.Group();
+  const mat = c => new T.MeshPhongMaterial({ color: c, shininess: 60 });
+  const box = (w, h, l, c, x = 0, y = 0, z = 0) => {
+    const m = new T.Mesh(new T.BoxGeometry(w, h, l), mat(c));
+    m.position.set(x, y + h / 2, z);
+    group.add(m);
+    return m;
+  };
+  const cyl = (r1, r2, l, c, x = 0, y = 0, z = 0) => {
+    const m = new T.Mesh(new T.CylinderGeometry(r1, r2, l, 16), mat(c));
+    m.rotation.x = Math.PI / 2;  // along z
+    m.position.set(x, y, z);
+    group.add(m);
+    return m;
+  };
+  if (mode === 'train') {
+    // the engine in front (+z), its windscreen dark; the carriages behind, a window band each
+    box(0.5, 0.55, 1.5, 0xc62828, 0, 0, 1.7);
+    box(0.46, 0.2, 0.05, 0x1b263b, 0, 0.3, 2.46);
+    for (const z of [0, -1.7]) {
+      box(0.5, 0.55, 1.5, 0xd5d9de, 0, 0, z);
+      box(0.51, 0.12, 1.3, 0x1b263b, 0, 0.3, z);
+      box(0.51, 0.05, 1.5, 0xc62828, 0, 0.12, z);
+    }
+  } else if (mode === 'plane') {
+    cyl(0.22, 0.22, 2.6, 0xf2f4f7, 0, 0.25, 0);
+    cyl(0, 0.22, 0.5, 0xf2f4f7, 0, 0.25, 1.55).rotation.x = Math.PI / 2;
+    cyl(0.22, 0.06, 0.6, 0xf2f4f7, 0, 0.25, -1.6);
+    box(3.0, 0.05, 0.6, 0xc9ced6, 0, 0.18, 0.1);    // the wings
+    box(1.1, 0.04, 0.35, 0xc9ced6, 0, 0.3, -1.65);  // the tail's wings
+    box(0.05, 0.6, 0.45, 0x1f4fa3, 0, 0.3, -1.65);  // the fin
+    box(0.45, 0.04, 2.0, 0x1f4fa3, 0, 0.1, 0);      // a stripe under it
+  } else if (mode === 'bus') {
+    box(0.6, 0.7, 2.2, 0xf2b705);
+    box(0.61, 0.22, 1.9, 0x1b263b, 0, 0.38, -0.05);
+    box(0.5, 0.28, 0.02, 0x1b263b, 0, 0.32, 1.1);
+  } else if (mode === 'car') {
+    box(0.55, 0.25, 1.1, 0xd32f2f);
+    box(0.5, 0.22, 0.6, 0x1b263b, 0, 0.25, -0.05);
+  } else {
+    // a ferry: the hull, a white deck house, a red funnel
+    box(0.8, 0.35, 2.6, 0x16325c);
+    box(0.7, 0.4, 1.4, 0xf5f5f5, 0, 0.35, -0.2);
+    cyl(0.12, 0.12, 0.4, 0xc62828, 0, 0.95, -0.6).rotation.x = 0;
+  }
+  return group;
+}
 function mpTripsRide(g, mode) {
   const was = mpTripsGlobe?.ride;
-  if (was) { cancelAnimationFrame(was.raf); was.el.remove(); mpTripsGlobe.ride = null; }
+  if (was) { cancelAnimationFrame(was.raf); was.el?.remove(); if (was.obj) g.scene().remove(was.obj); mpTripsGlobe.ride = null; }
   if (!mode || !mpTripsGlobe) return;
-  const el = document.createElement('div');
-  el.textContent = MP_TRIP_RIDE_ICON[mode] || '🚆';
-  el.style.cssText = 'position:fixed;z-index:51;pointer-events:none;font-size:22px;line-height:1;transform:translate(-50%,-60%);filter:drop-shadow(0 0 3px #000)';
-  document.body.append(el);
-  const ride = mpTripsGlobe.ride = { el, raf: 0 };
+  const ride = mpTripsGlobe.ride = { el: null, obj: null, raf: 0 };
   let line = null, along = null;
-  const frame = now => {
-    if (mpTripsGlobe?.ride !== ride || !mpTripsGlobe.div.isConnected) { el.remove(); return; }
-    ride.raf = requestAnimationFrame(frame);
-    // the way as drawn now (along the rails once they're come)
+  // where it is at t (0..1): a plane on its arc, the rest along their way as drawn now (along the
+  // rails once they're come)
+  const pointAt = t => {
+    if (mode === 'plane') {
+      const f = mpTripsFocusLeg;
+      return f ? mpTripArcPoint(f.from, f.to, t) : null;
+    }
     const x = g.pathsData().find(p => p.focus && !p.sleepers);
-    if (!x) { el.style.display = 'none'; return; }
+    if (!x) return null;
     if (x.pts !== line) {
       line = x.pts;
       along = [0];
       for (let i = 1; i < line.length; i++) along.push(along[i - 1] + mpTripKm({ lat: line[i - 1][0], lng: line[i - 1][1] }, { lat: line[i][0], lng: line[i][1] }));
     }
-    const all = along.at(-1) || 1, at = ((now % MP_TRIP_RIDE_MS) / MP_TRIP_RIDE_MS) * all;
+    const at = Math.min(1, Math.max(0, t)) * (along.at(-1) || 1);
     let i = 1;
     while (i < along.length - 1 && along[i] < at) i++;
     const f = along[i] > along[i - 1] ? (at - along[i - 1]) / (along[i] - along[i - 1]) : 0;
-    const lat = line[i - 1][0] + (line[i][0] - line[i - 1][0]) * f, lng = line[i - 1][1] + (line[i][1] - line[i - 1][1]) * f;
-    // behind the globe: hidden
-    const pov = g.pointOfView();
-    if (mpTripKm(pov, { lat, lng }) > 9000) { el.style.display = 'none'; return; }
-    const c = g.getScreenCoords(lat, lng, 0.01), b = mpTripsGlobe.div.getBoundingClientRect();
-    const inside = c.x >= 0 && c.y >= 0 && c.x <= b.width && c.y <= b.height;
-    el.style.display = inside ? '' : 'none';
+    return { lat: line[i - 1][0] + (line[i][0] - line[i - 1][0]) * f, lng: line[i - 1][1] + (line[i][1] - line[i - 1][1]) * f, alt: mpTripsGlobe.pathAlt ? mpTripsGlobe.pathAlt() : 0.002 };  // on the way's line, over the countries raised
+  };
+  const tOf = now => (now % MP_TRIP_RIDE_MS) / MP_TRIP_RIDE_MS;
+  // the model: put where it is, its roof away from the globe's middle, its nose to where it goes;
+  // its size by the camera's height, to stay as big on the screen
+  const place3d = (T, obj, now) => {
+    const t = tOf(now), p = pointAt(t);
+    obj.visible = !!p;
+    if (!p) return;
+    const q = pointAt(t < 0.995 ? t + 0.005 : t), back = t < 0.995 ? null : pointAt(t - 0.005);
+    const at = g.getCoords(p.lat, p.lng, p.alt), to = g.getCoords(q.lat, q.lng, q.alt);
+    obj.position.set(at.x, at.y, at.z);
+    obj.up.set(at.x, at.y, at.z).normalize();
+    if (back) { const b = g.getCoords(back.lat, back.lng, back.alt); obj.lookAt(2 * at.x - b.x, 2 * at.y - b.y, 2 * at.z - b.z); } else obj.lookAt(to.x, to.y, to.z);
+    obj.scale.setScalar(Math.max(0.05, g.pointOfView().altitude * (mode === 'plane' ? 3 : 1.8)));
+  };
+  // the emoji over the globe, put each frame where it is on the screen; gone behind the globe
+  const placeEmoji = (el, now) => {
+    const t = tOf(now), p = pointAt(t);
+    if (!p || mpTripKm(g.pointOfView(), p) > 9000) { el.style.display = 'none'; return; }
+    const c = g.getScreenCoords(p.lat, p.lng, p.alt), b = mpTripsGlobe.div.getBoundingClientRect();
+    el.style.display = c.x >= 0 && c.y >= 0 && c.x <= b.width && c.y <= b.height ? '' : 'none';
     el.style.left = `${b.left + c.x}px`;
     el.style.top = `${b.top + c.y}px`;
+    el.style.transform = 'translate(-50%,-50%)';
   };
-  ride.raf = requestAnimationFrame(frame);
+  const run = place => {
+    const frame = now => {
+      if (mpTripsGlobe?.ride !== ride || !mpTripsGlobe.div.isConnected) { ride.el?.remove(); if (ride.obj) g.scene().remove(ride.obj); return; }
+      ride.raf = requestAnimationFrame(frame);
+      place(now);
+    };
+    ride.raf = requestAnimationFrame(frame);
+  };
+  mpTripsThreeLoad().then(T => {
+    if (mpTripsGlobe?.ride !== ride) return;
+    ride.obj = mpTripModel(T, mode);
+    g.scene().add(ride.obj);
+    run(now => place3d(T, ride.obj, now));
+  }, () => {
+    if (mpTripsGlobe?.ride !== ride) return;
+    const el = ride.el = document.createElement('div');
+    el.textContent = MP_TRIP_RIDE_ICON[mode] || '🚆';
+    el.style.cssText = 'position:fixed;z-index:51;pointer-events:none;font-size:22px;line-height:1;filter:drop-shadow(0 0 3px #000)';
+    document.body.append(el);
+    run(now => placeEmoji(el, now));
+  });
 }
 
 // The tickets' legs for the globe's routes: every flight from and to the airports' places, every
@@ -2268,13 +2373,13 @@ function mpTripsDrawRoutes(g, open, sky) {
   const daysTip = (m, f) => `<div style="background:#161b22;padding:4px 8px;border-radius:4px;font-size:13px">${icon(m)} ${mpEscapeHtml(f.from.name)} - ${mpEscapeHtml(f.to.name)} · ${dates(f.days)}</div>`;
   const flightTip = f => daysTip('plane', f);
   const round = [...pairs.values()].filter(f => f.via).map(f => ({ ...f, flight: true, pts: mpTripFlightPoints(f.from, f.via, f.to), km: 1 }));
-  const gold = '#f5c542';
+  const flown = '#ff4b3a';  // the flight clicked: a dashed red line, as a flight's route on a map (white: lost on a trip's white land)
   // a leg clicked in its ticket (mpTripsShowLeg): a flight an arc, a way by land along the roads, rails, sea
   const focus = mpTripsFocusLeg, focusAir = focus?.mode === 'plane' ? [focus] : [];
   g.arcsData([...[...pairs.values()].filter(f => !f.via), ...focusAir])
     .arcStartLat(f => f.from.lat).arcStartLng(f => f.from.lng).arcEndLat(f => f.to.lat).arcEndLng(f => f.to.lng)
-    .arcColor(f => (f.focus ? [gold, gold] : ['rgba(255,255,255,0.8)', 'rgba(255,255,255,0.8)'])).arcStroke(f => (f.focus ? 0.35 : null)).arcAltitudeAutoScale(0.35)
-    .arcDashLength(f => (f.focus ? 0.3 : 1)).arcDashGap(f => (f.focus ? 0.1 : 0)).arcDashAnimateTime(f => (f.focus ? 1600 : 0))
+    .arcColor(f => (f.focus ? [flown, flown] : ['rgba(255,255,255,0.8)', 'rgba(255,255,255,0.8)'])).arcStroke(f => (f.focus ? 0.25 : null)).arcAltitudeAutoScale(MP_TRIP_ARC_SCALE)
+    .arcDashLength(f => (f.focus ? 0.025 : 1)).arcDashGap(f => (f.focus ? 0.015 : 0)).arcDashAnimateTime(0)
     .arcLabel(f => daysTip(f.focus ? f.mode : 'plane', f))
     .arcsTransitionDuration(0);
   mpTripsGlobe.pathAlt = () => Math.min(0.013, Math.max(0.0016, g.pointOfView().altitude * 0.0075));
@@ -2304,11 +2409,11 @@ function mpTripsDrawRoutes(g, open, sky) {
   // a city pointed at: its ways as they are, the rest faint (hl null: all as they are)
   const faint = (c, a) => `rgba(${[1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)).join(',')},${a})`;
   r.hover = hl => {
-    g.arcColor(f => { const c = f.focus ? gold : !hl || hl(f) ? 'rgba(255,255,255,0.8)' : 'rgba(255,255,255,0.06)'; return [c, c]; });
+    g.arcColor(f => { const c = f.focus ? flown : !hl || hl(f) ? 'rgba(255,255,255,0.8)' : 'rgba(255,255,255,0.06)'; return [c, c]; });
     g.pathColor(x => (x.focus ? fl(x)[0] : x.flight ? (!hl || hl(x) ? flightColour : 'rgba(255,255,255,0.06)') : !hl || hl(x) ? look(x)[0] : faint(look(x)[0], 0.1)));
   };
   // the ways not yet along the roads and the rails asked for, the lines drawn again as they come
-  mpTripsRide(g, focus && focus.mode !== 'plane' ? focus.mode : null);
+  mpTripsRide(g, focus ? focus.mode : null);
   if (all || focusLand.length) mpTripsGroundAsk([...(all?.ground || []), ...focusLand],
     () => g.pathsData(g.pathsData().map(x => (x.flight ? x : { ...x, ...mpTripGroundLine(x, mpTripsData.groundRoutes.rows) }))));
   return r;
