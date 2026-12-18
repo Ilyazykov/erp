@@ -452,8 +452,8 @@ function mpTripsSpend(trips, rows, periods = [], moves = new Map(), legs = new M
 // of its expenses were paid in, with their sum, when it's not dollars
 // within: the trips made out of this one (Belarus for 3 days in the middle of Russia): their days,
 // and so their expenses (mpTripsSpend), aren't this one's
-// (Tickets: the flights as the trip's list names them, MP_TRIP_WAY)
-const MP_TRIP_WHOLE_CATS = ['Visas', 'Flights', 'Tickets', 'Hotels'];
+// (Tickets: the flights as the trip's list names them, MP_TRIP_WAY; Phone & internet: the eSIM for the trip)
+const MP_TRIP_WHOLE_CATS = ['Visas', 'Flights', 'Tickets', 'Hotels', 'Phone & internet'];
 function mpTripFigures(t, rows, within = [], today = mpTripToday()) {
   const off = new Set();
   // a trip still going: its days so far (its end is the ticket home, days ahead)
@@ -1632,7 +1632,7 @@ function mpDrawTrips() {
         <span style="margin-left:auto;display:flex;gap:16px;align-items:center">
           ${MP_TRIP_LEAVE_OUT.filter(([cat]) => (spend.get(x.t.parent ?? x.t.id) || []).some(r => r.category === cat)).map(([cat, , words]) =>
             `<label style="cursor:pointer"><input type="checkbox" data-trip-leave-out="${cat}" data-trip-id="${x.t.parent ?? x.t.id}"${leftOut.get(cat).has(x.t.parent ?? x.t.id) ? ' checked' : ''}> ${words}</label>`).join('')}
-          ${x0.f.soFar ? `<label style="cursor:pointer" title="The visa, flights and hotels by the days gone by"><input type="checkbox" data-trip-so-far="${x.t.parent ?? x.t.id}"${soFar ? ' checked' : ''}> ${x.f.days} days so far</label>` : ''}
+          ${x0.f.soFar ? `<label style="cursor:pointer" title="The visa, flights, hotels and eSIM by the days gone by"><input type="checkbox" data-trip-so-far="${x.t.parent ?? x.t.id}"${soFar ? ' checked' : ''}> ${x.f.days} day${x.f.days === 1 ? "" : "s"} so far</label>` : ''}
           <button class="btn" data-trip-edit="${x.t.parent ?? x.t.id}">Edit</button></span>
       </div>
       ${!x.rows.length ? `<table class="data-table"><tr><td>${x.t.end_day < firstDay ? `No expense data: the records start ${firstDay}` : 'No expense data for these days'}</td></tr></table>`
