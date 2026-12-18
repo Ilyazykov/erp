@@ -440,8 +440,7 @@ async function mpOpenProductView(productId) {
   // 100 g / per litre, which it opens on (the user, 18.12.2026)
   const viewToggle = hasGroupView ? `<label>Show <select id="mp_prod_view" style="${MP_FIELD};width:auto">
       <option value="group" selected>${mpEscapeHtml(product.group_name)}: per ${unitLabel}</option><option value="pack">this product: per pack</option></select></label>` : '';
-  const usdToggle = `<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">${viewToggle}<label>Prices in <select id="mp_prod_ccy" style="${MP_FIELD};width:auto">${ccyChoices.map(c => `<option${c === ccyDefault ? ' selected' : ''}>${c}</option>`).join('')}</select></label>
-    <label><input type="checkbox" id="mp_prod_byplace"> by place</label></div>`;
+  const usdToggle = `<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">${viewToggle}<label>Prices in <select id="mp_prod_ccy" style="${MP_FIELD};width:auto">${ccyChoices.map(c => `<option${c === ccyDefault ? ' selected' : ''}>${c}</option>`).join('')}</select></label></div>`;
   // USD per unit of each currency on the purchases' days (the last rate on or before a day)
   const fxCcys = currencies.filter(c => c !== 'USD');
   const fx = new Map(fxCcys.map(c => [c, []]));
@@ -493,7 +492,7 @@ async function mpOpenProductView(productId) {
   dlg.addEventListener('close', () => dlg.remove());
   dlg.showModal();
   dlg.querySelector('[data-act=close]').onclick = () => dlg.close();
-  // One line, every price in the picked currency; "by place" ticked: a line per city, each its
+  // Every price in the picked currency, a line per city (no "by place" box: the user, 18.12.2026), each its
   // own colour -- one city's price joined to another's draws a trend that was never there. The
   // shops of a city share its line (the user: not split by shop or street).
   // The group view: a line per product and city, each price over its pack's size (per 100 g or
@@ -502,9 +501,6 @@ async function mpOpenProductView(productId) {
   const draw = () => {
     const ccy = dlg.querySelector('#mp_prod_ccy').value;
     const groupView = dlg.querySelector('#mp_prod_view')?.value === 'group';
-    const placeBox = dlg.querySelector('#mp_prod_byplace');
-    placeBox.disabled = groupView;
-    const byPlace = !groupView && placeBox.checked;
     const cityKey = r => [r.country || '', r.city || ''].join('|');
     const groups = new Map();
     let skipped = 0;
@@ -516,10 +512,10 @@ async function mpOpenProductView(productId) {
         y = p ? mpPricePerSize(y, r.unit, p.size_value, p.size_unit) : null;
         if (y == null) { skipped++; continue; }
       }
-      const key = groupView ? `${r.product_id}|${cityKey(r)}` : byPlace ? cityKey(r) : '';
+      const key = groupView ? `${r.product_id}|${cityKey(r)}` : cityKey(r);
       if (!groups.has(key)) {
-        const name = groupView ? `${sizeOf.get(r.product_id).name_en} · ${r.city || r.country || '—'}`
-          : byPlace ? (r.city || r.country || '—') : ccy;
+        const place = r.city || r.country || '—';
+        const name = groupView ? `${sizeOf.get(r.product_id).name_en} · ${place}` : place;
         groups.set(key, { x: [], y: [], name, mode: 'lines+markers', type: 'scatter' });
       }
       const g = groups.get(key);
@@ -537,7 +533,9 @@ async function mpOpenProductView(productId) {
       paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: { color: '#c9d1d9' },
       margin: { l: 45, r: 10, t: 10, b: traces.length > 1 ? 70 : 30 },
       showlegend: traces.length > 1, legend: { orientation: 'h', y: -0.3 },
-      ...(groupView ? { yaxis: { title: { text: `${ccy} per ${unitLabel}` } } } : {}),
+      // the group's prices per 100 g / per litre from zero, so the gap between packs reads at its
+      // true scale; the per-pack view keeps its own range (the user, 18.12.2026)
+      ...(groupView ? { yaxis: { rangemode: 'tozero', title: { text: `${ccy} per ${unitLabel}` } } } : {}),
     }, { ...CONFIG, displayModeBar: false });
     const others = groupProducts.length - sized.length;
     dlg.querySelector('#mp_prod_chart_note').textContent = groupView
@@ -546,7 +544,6 @@ async function mpOpenProductView(productId) {
   };
   dlg.querySelector('#mp_prod_view')?.addEventListener('change', draw);
   dlg.querySelector('#mp_prod_ccy').addEventListener('change', draw);
-  dlg.querySelector('#mp_prod_byplace').addEventListener('change', draw);
   draw();
   // brand, size (value + unit, both or neither) and description: any signed-in
   // user may edit the shared catalog (migration ...180's update policy)
