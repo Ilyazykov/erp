@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-19",
-  "updated": "2026-12-19 17:12:26 UTC",
+  "date": "2026-12-20",
+  "updated": "2026-12-20 17:25:59 UTC",
   "z_threshold": 1.5,
   "weights": [
     {
@@ -9,7 +9,7 @@
       "z": -0.2557,
       "signal": "neutral",
       "adjustment": 0,
-      "target": 5.5919
+      "target": 5.592
     },
     {
       "ticker": "NVDA",
@@ -17,7 +17,7 @@
       "z": 4.6176,
       "signal": "buy",
       "adjustment": 5.297,
-      "target": 9.5966
+      "target": 9.5968
     },
     {
       "ticker": "LLY",
@@ -25,7 +25,7 @@
       "z": 0.8633,
       "signal": "neutral",
       "adjustment": 0,
-      "target": 4.6599
+      "target": 4.66
     },
     {
       "ticker": "CAT",
@@ -33,7 +33,7 @@
       "z": -0.8099,
       "signal": "neutral",
       "adjustment": 0,
-      "target": 4.6599
+      "target": 4.66
     },
     {
       "ticker": "LIN",
@@ -41,7 +41,7 @@
       "z": -0.8118,
       "signal": "neutral",
       "adjustment": 0,
-      "target": 4.6599
+      "target": 4.66
     },
     {
       "ticker": "GE",
@@ -49,7 +49,7 @@
       "z": -0.0547,
       "signal": "neutral",
       "adjustment": 0,
-      "target": 3.7279
+      "target": 3.728
     },
     {
       "ticker": "AMZN",
@@ -57,7 +57,7 @@
       "z": null,
       "signal": "n/a",
       "adjustment": null,
-      "target": 3.7279
+      "target": 3.728
     },
     {
       "ticker": "WMT",
@@ -65,7 +65,7 @@
       "z": -1.3446,
       "signal": "neutral",
       "adjustment": 0,
-      "target": 3.7279
+      "target": 3.728
     },
     {
       "ticker": "XOM",
@@ -73,7 +73,7 @@
       "z": -1.0508,
       "signal": "neutral",
       "adjustment": 0,
-      "target": 3.7279
+      "target": 3.728
     },
     {
       "ticker": "NEE",
@@ -81,7 +81,7 @@
       "z": 0.1153,
       "signal": "neutral",
       "adjustment": 0,
-      "target": 3.7279
+      "target": 3.728
     },
     {
       "ticker": "PLD",
@@ -89,7 +89,7 @@
       "z": -0.5041,
       "signal": "neutral",
       "adjustment": 0,
-      "target": 3.7279
+      "target": 3.728
     },
     {
       "ticker": "JPM",
@@ -97,7 +97,7 @@
       "z": 0.2073,
       "signal": "neutral",
       "adjustment": 0,
-      "target": 2.7959
+      "target": 2.796
     },
     {
       "ticker": "BRK-B",
@@ -105,7 +105,7 @@
       "z": null,
       "signal": "n/a",
       "adjustment": null,
-      "target": 2.7959
+      "target": 2.796
     },
     {
       "ticker": "JNJ",
@@ -113,7 +113,7 @@
       "z": -1.0482,
       "signal": "neutral",
       "adjustment": 0,
-      "target": 2.7959
+      "target": 2.796
     },
     {
       "ticker": "META",
@@ -121,7 +121,7 @@
       "z": 0.1175,
       "signal": "neutral",
       "adjustment": 0,
-      "target": 2.7959
+      "target": 2.796
     },
     {
       "ticker": "V",
@@ -150,10 +150,10 @@
     {
       "ticker": "MSFT",
       "base": 2,
-      "z": 1.9468,
+      "z": 1.9456,
       "signal": "buy",
-      "adjustment": 2.0053,
-      "target": 3.7328
+      "adjustment": 2.0026,
+      "target": 3.7304
     },
     {
       "ticker": "AAPL",
