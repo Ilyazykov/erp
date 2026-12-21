@@ -271,6 +271,10 @@ const mpTripCurrency = c => (MP_TRIP_EURO.includes(c) ? 'EUR' : MP_TRIP_CURRENCY
 const mpTripIsAirport = name => /airport|аэропорт/i.test(name || '');
 const mpTripMoney = t => (/northern cyprus/i.test(t.title || '') ? 'TRY' : mpTripCurrency(t.country));
 
+// A hotel's stay (hotel_stays) as mpTripsSpend takes it, with the tickets' legs
+function mpTripStayLeg(h) {
+  return { stay: true, day: h.check_in, out: h.check_out, trip_id: h.trip_id || null, country: h.country || null, city: h.city || null };
+}
 // Each shown trip's expenses: Map id -> rows. rows: expenses ({day, category, note, ...}). A day two
 // trips share (the one left, the one arrived at) is the later trip's. A visa shared by n trips is
 // in each as a row with 1/n of the sum (share: n); out.visasLeft: the visas no trip went on.
@@ -279,7 +283,7 @@ const mpTripMoney = t => (/northern cyprus/i.test(t.title || '') ? 'TRY' : mpTri
 // legs: Map 'external_source|external_id' -> the travel legs that payment bought ({day, trip_id,
 // from, to}: from/to the airports' countries), from travel_leg_payments (migration ...332): a ticket is
 // the trip its leg goes to, else the one it leaves (the flight home from London), not the next trip
-// after the day it was bought
+// after the day it was bought. A hotel's stays (mpTripStayLeg, migration ...349) are among them
 function mpTripsSpend(trips, rows, periods = [], moves = new Map(), legs = new Map()) {
   const shown = trips.filter(t => !t.hidden);
   const moved = r => moves.has(`${r.external_source}|${r.external_id}`);
@@ -329,6 +333,11 @@ function mpTripsSpend(trips, rows, periods = [], moves = new Map(), legs = new M
   // both: the trip that starts on its day or the next, else the one ended on it or the day before
   // (the way home through Yerevan), else the one it's in
   const legTrip = l => {
+    // a hotel's stay: the trip in its country over its nights, else no trip's (Belgrade, living in Novi Sad)
+    if (l.stay) {
+      return byStart.find(x => x.id === l.trip_id)
+        || byStart.filter(x => l.country && x.country === l.country && x.start_day < l.out && x.end_day >= l.day)[0] || null;
+    }
     if (l.trip_id) return byStart.find(x => x.id === l.trip_id) || null;
     const next = mpTripIso(mpTripNum(l.day) + 1), prev = mpTripIso(mpTripNum(l.day) - 1);
     // a train's, a bus's (no countries): the trip it rides in, not the one starting the day after
@@ -345,7 +354,7 @@ function mpTripsSpend(trips, rows, periods = [], moves = new Map(), legs = new M
   // 26th, the UK 18-25 Oct) -- none from the country lived in then, nor for a leg put in a trip by hand
   const homeAt = day => homes.find(h => h.from <= day && h.to >= day)?.c;
   const leftTrip = l => {
-    if (l.trip_id || !l.from || l.from === homeAt(l.day)) return null;
+    if (l.stay || l.trip_id || !l.from || l.from === homeAt(l.day)) return null;
     const prev = mpTripIso(mpTripNum(l.day) - 1);
     return byStart.filter(x => x.country === l.from && x.start_day <= l.day && x.end_day >= prev).at(-1) || null;
   };
@@ -433,9 +442,11 @@ function mpTripsSpend(trips, rows, periods = [], moves = new Map(), legs = new M
     if (/^Lost on the exchange/.test(r.description || '') && homePaid.has(`${r.external_source}|${r.external_id}`)) continue;
     const tt = ticketTrips(r);
     if (tt) {
+      // a hotel's: its city's in the split by cities, whatever the day it was paid
+      const ls = legs.get(`${r.external_source}|${r.external_id}`), stay = ls.length === 1 && ls[0].stay ? { stayCity: ls[0].city, stayDay: ls[0].day } : {};
       for (const x of tt) {
         out.get(x.id).push(tt.length > 1 ? { ...r, amount: Number(r.amount) / tt.length, usd: (Number(r.usd) || 0) / tt.length, share: tt.length,
-          shareOf: `the booking with ${tt.filter(o => o !== x).map(o => o.title || o.country).join(', ')}` } : { ...r, ticket: true });
+          shareOf: `the booking with ${tt.filter(o => o !== x).map(o => o.title || o.country).join(', ')}` } : { ...r, ...stay, ticket: true });
       }
       continue;
     }
@@ -684,7 +695,7 @@ async function mpLoadTrips() {
     });
     mpTripsGlobeData().catch(() => {});  // the globe's script and borders load meanwhile
     const fromCols = c => sb.from('expenses').select(c).eq('counted', true).eq('extrapolated', false);
-    const [periods, kept, first, placed, visas, movesRows, legPays, airports, cities, refunds, receipts] = await Promise.all([
+    const [periods, kept, first, placed, visas, movesRows, legPays, airports, cities, refunds, receipts, stayPays] = await Promise.all([
       mpFetchAll(() => sb.from('life_periods').select('start_day, end_day, place').order('start_day')),
       keptAll(),
       // the first expense in the base: a trip before it has no expenses to count
@@ -708,6 +719,8 @@ async function mpLoadTrips() {
       mpFetchAll(() => sb.from('bank_transactions').select('external_source, external_id, refund_of').not('refund_of', 'is', null).order('id')).catch(() => []),
       mpFetchAll(() => sb.from('receipts_active').select('id, tx_source, tx_external_id, source, chain, store_printed, currency, note, receipt_key, purchased_on, bill_total')
         .not('tx_external_id', 'is', null).order('id')).catch(() => []),
+      // the hotels' stays (migration ...349); none while that's not in
+      mpFetchAll(() => sb.from('hotel_stay_payments').select('tx_source, tx_external_id, kind, stay:hotel_stays(*)').eq('kind', 'payment').order('id')).catch(() => []),
     ]);
     if (first.error) throw new Error(first.error.message);
     // the spending is searched for trips only after the last one put in by hand (mpTripsMerge): its
@@ -752,7 +765,7 @@ async function mpLoadTrips() {
     // an expense put by hand in a trip far from its day: fetched on its own
     const have = new Set([...byId.values()].map(r => `${r.external_source}|${r.external_id}`));
     // ... and a ticket bought more than MP_TRIP_AHEAD_DAYS before its trip
-    const away = [...movesRows, ...legPays.filter(p => p.leg && (p.leg.trip_id || p.leg.from_iata)).map(p => ({ external_source: p.tx_source, external_id: p.tx_external_id }))]
+    const away = [...movesRows, ...stayPays.filter(p => p.stay).map(p => ({ external_source: p.tx_source, external_id: p.tx_external_id })), ...legPays.filter(p => p.leg && (p.leg.trip_id || p.leg.from_iata)).map(p => ({ external_source: p.tx_source, external_id: p.tx_external_id }))]
       .filter(m => !have.has(`${m.external_source}|${m.external_id}`)).map(m => m.external_id);
     for (let i = 0; i < away.length; i += 50) {
       for (const r of await mpFetchAll(() => fromCols(MP_TRIP_EXPENSE_COLS).in('external_id', away.slice(i, i + 50)).order('id'))) byId.set(r.id, r);
@@ -768,6 +781,11 @@ async function mpLoadTrips() {
       ticketsOf.get(k).push({ ...p.leg, from_city: cityOf.get(p.leg.from_iata) || null, to_city: cityOf.get(p.leg.to_iata) || null });
     }
     for (const ls of ticketsOf.values()) ls.sort((a, b) => ((a.departs_at || a.day) < (b.departs_at || b.day) ? -1 : 1));
+    const staysOf = new Map();
+    for (const p of stayPays.filter(p => p.stay)) {
+      const k = `${p.tx_source}|${p.tx_external_id}`;
+      for (const [m, v] of [[legsOf, mpTripStayLeg(p.stay)], [staysOf, p.stay]]) m.set(k, [...(m.get(k) || []), v]);
+    }
     // the money back for a ticket: the ticket's too (the Moscow - Nizhny train's, 15.12.2026)
     for (const b of refunds) {
       const ls = ticketsOf.get(b.refund_of);
@@ -804,7 +822,7 @@ async function mpLoadTrips() {
     const groundRows = await mpFetchAll(() => sb.from('ground_routes').select('key, path, km, source')).catch(() => null);
     const groundRoutes = { rows: new Map((groundRows || []).map(w => [w.key, w])), off: !groundRows };
     mpTripsData = { trips, spend: mpTripsSpend(trips, [...byId.values()], periods,
-      new Map(movesRows.map(m => [`${m.external_source}|${m.external_id}`, m.trip_id])), legsOf), firstDay: first.data?.[0]?.day || '', ticketsOf, receiptOf, cities,
+      new Map(movesRows.map(m => [`${m.external_source}|${m.external_id}`, m.trip_id])), legsOf), firstDay: first.data?.[0]?.day || '', ticketsOf, staysOf, receiptOf, cities,
       hasTransport: extras[has].includes('transport'), hasPartial: extras[has].includes('spend_partial'), periods, flights, tickets, groundRoutes };
     mpDrawTrips();
   } catch (error) {
@@ -857,6 +875,17 @@ function mpTripTicketsHtml(legs) {
   return `<table class="data-table" style="margin:4px 0 8px;background:#161b22"><thead><tr>${cols.map(k => `<th style="text-align:left">${k}</th>`).join('')}</tr></thead>
     <tbody>${rows.map((r, i) => `<tr data-leg="${e(mpTripLegKey(legs[i]))}" style="cursor:pointer${mpTripsFocusLeg?.key === mpTripLegKey(legs[i]) ? ';background:#2d2a1a' : ''}" title="On the globe">${cols.map(k => `<td style="text-align:left;white-space:nowrap">${r[k] || ''}</td>`).join('')}</tr>`).join('')}</tbody></table>
     ${notes.map(n => `<div class="muted" style="margin:-4px 0 8px">${e(n)}</div>`).join('')}`;
+}
+
+// A payment's hotels as a table: a stay a row
+function mpTripStaysHtml(stays) {
+  const e = v => mpEscapeHtml(String(v));
+  const day = d => `${d.slice(8, 10)}.${d.slice(5, 7)}.${d.slice(0, 4)}`;
+  const td = v => `<td style="text-align:left">${v}</td>`;
+  return `<table class="data-table" style="margin:4px 0 8px;background:#161b22"><thead><tr>${['Hotel', 'City', 'Check-in', 'Check-out', 'Nights', 'Price']
+    .map(k => `<th style="text-align:left">${k}</th>`).join('')}</tr></thead><tbody>${stays.map(h => `<tr>${td(`🏨 ${e(h.name)}${h.cancelled_at ? ' <span style="color:#d29922">not stayed at</span>' : ''}`)}${td(e(h.city || ''))}
+      ${td(day(h.check_in))}${td(day(h.check_out))}${td(mpTripNum(h.check_out) - mpTripNum(h.check_in))}${td(h.price != null ? mpExpAmount(Number(h.price), h.currency) : '')}</tr>`).join('')}</tbody></table>
+    ${stays.filter(h => h.note).map(h => `<div class="muted" style="margin:-4px 0 8px">${e(h.note)}</div>`).join('')}`;
 }
 
 // A leg clicked in its ticket: on the globe, its way with its plane, train, bus or ferry on it, the camera over it (again: gone)
@@ -1153,6 +1182,12 @@ function mpTripCitySplit(trip, rows, stays) {
   const all = [...days.values()].reduce((n, d) => n + d, 0) || 1;
   const out = new Map(ss.map(c => [c, []]));
   for (const r of rows) {
+    // a hotel: its own city's, by its first night when the trip has no such city (Saint-Ouen)
+    if (r.stayDay) {
+      const own = ss.filter(c => c.city === r.stayCity);
+      out.get(own.find(c => c.start_day <= r.stayDay && c.end_day >= r.stayDay) || own[0] || owner(r.stayDay)).push(r);
+      continue;
+    }
     if (r.day >= trip.start_day && r.day <= trip.end_day) { out.get(owner(r.day)).push(r); continue; }
     for (const c of ss) {
       const n = days.get(c);
@@ -1924,14 +1959,17 @@ function mpDrawTrips() {
     // a ticket (its legs in travel_legs) opens onto them
     const tkey = r => `${r.external_source}|${r.external_id}`;
     const tickets = r => mpTripsData.ticketsOf?.get(tkey(r));
-    const tmark = r => (tickets(r) ? ` <span title="The ticket">${mpTripsOpenTickets.has(tkey(r)) ? '▾' : '▸'}🎫</span>` : '');
-    const trow = (r, cols, hide) => (tickets(r) && mpTripsOpenTickets.has(tkey(r))
-      ? `<tr${hide}><td colspan="${cols}" style="text-align:left;padding-left:28px">${mpTripTicketsHtml(tickets(r))}</td></tr>` : '');
+    // ... a hotel onto its stay (hotel_stays)
+    const hotels = r => mpTripsData.staysOf?.get(tkey(r));
+    const opens = r => tickets(r) || hotels(r);
+    const tmark = r => (opens(r) ? ` <span title="${tickets(r) ? 'The ticket' : 'The booking'}">${mpTripsOpenTickets.has(tkey(r)) ? '▾' : '▸'}${tickets(r) ? '🎫' : '🏨'}</span>` : '');
+    const trow = (r, cols, hide) => (opens(r) && mpTripsOpenTickets.has(tkey(r))
+      ? `<tr${hide}><td colspan="${cols}" style="text-align:left;padding-left:28px">${tickets(r) ? mpTripTicketsHtml(tickets(r)) : mpTripStaysHtml(hotels(r))}</td></tr>` : '');
     const what = r => `${mpEscapeHtml(mpShortDesc(r.description || ''))}${r.part ? ` <span class="muted">· ${r.part} of ${r.partOf || 'the visa'}</span>` : r.share ? ` <span class="muted">· 1/${r.share} of ${r.shareOf || 'the visa'}</span>` : ''}${r.note ? ` <span class="muted">· ${mpEscapeHtml(r.note)}</span>` : ''}`;
     // its receipt, as in Expenses: "🧾 2 items", a click opens it
     const bill = r => (mpTripsData.receiptOf?.has(tkey(r)) ? ` <span data-trip-receipt="${mpEscapeHtml(tkey(r))}" title="Click to see the receipt" style="cursor:pointer;color:#58a6ff;white-space:nowrap">${mpItemsHtml(mpTripsData.receiptOf.get(tkey(r)))}</span>` : '');
     // an expense's row
-    const row = r => `<tr${tickets(r) ? ` data-ticket="${mpEscapeHtml(tkey(r))}" style="cursor:pointer"` : ''}${x.off.includes(r) ? ' style="opacity:0.4" title="Left out of the sums"' : ''}>
+    const row = r => `<tr${opens(r) ? ` data-ticket="${mpEscapeHtml(tkey(r))}" style="cursor:pointer"` : ''}${x.off.includes(r) ? ' style="opacity:0.4" title="Left out of the sums"' : ''}>
       <td style="white-space:nowrap">${r.day}${at(r) ? ` <span class="muted">${at(r)}</span>` : ''}</td>
       <td style="text-align:left">${what(r)}${tmark(r)}${bill(r)}</td><td style="text-align:center;font-size:1.2rem" title="${mpEscapeHtml(mpTripCatName(r.category || ''))}">${r.category ? mpTripMeta(r.category).icon : ''}</td>
       <td>${mpExpAmount(Number(r.amount), r.currency)}</td><td>${mpTripUsd(Number(r.usd) || 0)}</td></tr>${trow(r, 5, '')}`;

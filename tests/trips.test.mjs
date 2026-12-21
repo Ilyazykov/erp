@@ -231,6 +231,19 @@ check('a ticket is the trip its flight lands in, else the one it takes off from 
   assert.deepEqual(plain(spend.get(6)).map(r => [r.external_id, r.usd]), [['macau', third]]);
   assert.deepEqual(plain(spend.get(7)).map(r => [r.external_id, r.usd]), [['macau', third]]);
 });
+check('a hotel is the trip of its country over its nights, not the next one after it was paid; of no trip, none\'s', () => {
+  const gr = { id: 1, country: 'GR', start_day: '2026-10-03', end_day: '2026-10-04' }, fr = { id: 2, country: 'FR', start_day: '2026-10-05', end_day: '2026-10-15' };
+  const R = (external_id, day = '2026-09-29') => ({ day, description: 'Booking.com', category: 'Hotels', usd: 50, amount: 50, currency: 'EUR', account: 'Revolut', external_source: 'r', external_id });
+  const stay = (check_in, check_out, country, city, trip_id = null) => [ctx.mpTripStayLeg({ check_in, check_out, country, city, trip_id })];
+  const legs = new Map([['r|athens', stay('2026-10-03', '2026-10-05', 'GR', 'Athens')], ['r|paris', stay('2026-10-06', '2026-10-11', 'FR', 'Paris')],
+    ['r|rochelle', stay('2026-10-11', '2026-10-12', 'FR', 'La Rochelle')], ['r|israel', stay('2026-10-01', '2026-10-04', 'IL', 'Jerusalem')], ['r|hand', stay('2026-08-01', '2026-08-02', 'IT', 'Rome', 1)]]);
+  const spend = mpTripsSpend([gr, fr], [R('athens'), R('paris'), R('rochelle'), R('israel'), R('hand'), R('unknown')], [], new Map(), legs);
+  assert.deepEqual(plain(spend.get(1)).map(r => r.external_id), ['athens', 'hand', 'unknown']);
+  assert.deepEqual(plain(spend.get(2)).map(r => r.external_id), ['paris', 'rochelle']);
+  // by cities: each its own city's, though paid before the trip
+  const cities = [{ city: 'Paris', start_day: '2026-10-05', end_day: '2026-10-11' }, { city: 'La Rochelle', start_day: '2026-10-11', end_day: '2026-10-12' }];
+  assert.deepEqual(plain(ctx.mpTripCitySplit(fr, spend.get(2), cities)).map(x => [x.stay.city, x.rows.map(r => r.external_id)]), [['Paris', ['paris']], ['La Rochelle', ['rochelle']]]);
+});
 check('a visa is shared by the trips there up to the next one, by their days; its photos go with it', () => {
   const trip = (id, country, start_day, end_day) => ({ id, country, start_day, end_day });
   const trips = [trip(1, 'GB', '2025-10-18', '2025-10-25'), trip(2, 'GB', '2025-12-23', '2025-12-28'),

@@ -124,7 +124,7 @@ async function mpExpLoadRefs() {
   let failed = false;
   const none = v => () => { failed = true; return v; };
   const bank = cols => sb.from('bank_transactions').select(cols);
-  const [eur, rub, { data: periods }, notes, placed, timed, ownAcc, placeList, receiptsList, receiptLineRows, chains, incomeExpect, tripRows, tripCityRows, tripMoves, legPays, airports, allLegs, rideLegs] = await Promise.all([
+  const [eur, rub, { data: periods }, notes, placed, timed, ownAcc, placeList, receiptsList, receiptLineRows, chains, incomeExpect, tripRows, tripCityRows, tripMoves, legPays, airports, allLegs, rideLegs, stayPays] = await Promise.all([
     // for showing in euros or roubles
     ...['EUR', 'RUB'].map(c => page(() => sb.from('fx_history').select('day, usd_per_unit').eq('currency', c).order('day'))),
     // where one was, with whom (migration 128); none yet or no table: no bands
@@ -165,6 +165,8 @@ async function mpExpLoadRefs() {
     page(() => sb.from('travel_legs').select('day, mode, from_iata, to_iata').order('day').order('id')).catch(() => []),
     // a ride's legs (migration ...348): none yet or no table -- its place and where it went alone
     page(() => sb.from('ride_legs').select('tx_source, tx_external_id, seq, mode, line, stops, path, departs_at, departs_approx, arrives_at, arrives_approx').order('id')).catch(() => []),
+    // the hotels' stays (migration ...349): a hotel's payment is its stay's trip's
+    page(() => sb.from('hotel_stay_payments').select('tx_source, tx_external_id, kind, stay:hotel_stays(check_in, check_out, trip_id, country, city)').eq('kind', 'payment').order('id')).catch(() => []),
   ]);
   const rates = { EUR: eur.map(r => [r.day, Number(r.usd_per_unit)]), RUB: rub.map(r => [r.day, Number(r.usd_per_unit)]) };
   const usdPer = (c, day) => {
@@ -190,6 +192,10 @@ async function mpExpLoadRefs() {
     if (!legs.has(k)) legs.set(k, []);
     legs.get(k).push({ day: lp.leg.day, trip_id: lp.leg.trip_id, shared_trip_id: lp.leg.shared_trip_id || null,
       from: countryOf.get(lp.leg.from_iata) || null, to: countryOf.get(lp.leg.to_iata) || null });
+  }
+  for (const p of (stayPays || []).filter(x => x.stay)) {
+    const k = `${p.tx_source}|${p.tx_external_id}`;
+    legs.set(k, [...(legs.get(k) || []), mpTripStayLeg(p.stay)]);
   }
   const tripInputs = { trips: mpExpTripsNow(tripRows || [], allLegs || [], countryOf, periods || []), cities: tripCityRows || [], legs,
     moves: new Map((tripMoves || []).map(m => [`${m.external_source}|${m.external_id}`, m.trip_id])) };

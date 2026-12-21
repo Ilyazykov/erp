@@ -50,7 +50,7 @@ function setup() {
   return { ctx, asked, broken };
 }
 const MONTH = { from: '2026-12-01', to: '2026-12-31' }, OLD = { from: '1900-01-01', to: '2026-11-30' };
-const LOOKUPS = ['fx_history', 'life_periods', 'bank_transactions', 'places', 'receipts_active', 'receipt_lines', 'expense_chains', 'income_expectations', 'trips', 'trip_cities', 'trip_expense_moves', 'travel_leg_payments', 'airports', 'travel_legs', 'ride_legs'];
+const LOOKUPS = ['fx_history', 'life_periods', 'bank_transactions', 'places', 'receipts_active', 'receipt_lines', 'expense_chains', 'income_expectations', 'trips', 'trip_cities', 'trip_expense_moves', 'travel_leg_payments', 'airports', 'travel_legs', 'ride_legs', 'hotel_stay_payments'];
 
 await check('a later span reads no lookups again, and its rows have them', async () => {
   const { ctx, asked } = setup();
