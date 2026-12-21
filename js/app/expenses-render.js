@@ -70,7 +70,8 @@ function mpExpAmount(n, ccy) {
 // paid ahead, put in one by hand, a ticket shared by two): their flags; name, city and days on hover.
 // Worked out once for the rows loaded (again when more come in).
 let mpExpTripsMemo = null;
-function mpExpTripsOf(key) {
+// By the row's category too: a payment's exchange loss (Fees) has the payment's own id.
+function mpExpTripsOf(key, cat) {
   const c = mpExpCache, inp = c?.refs?.tripInputs;
   if (!inp || typeof mpTripsSpend !== 'function') return [];
   if (mpExpTripsMemo?.cache !== c || mpExpTripsMemo.spent !== c.spent || mpExpTripsMemo.n !== c.spent.length) {
@@ -81,16 +82,16 @@ function mpExpTripsOf(key) {
     const byTrip = mpTripsSpend(inp.trips, rows, c.periods || [], inp.moves, inp.legs);
     const of = new Map();
     for (const t of inp.trips) for (const r of byTrip.get(t.id) || []) {
-      const k = `${r.external_source}|${r.external_id}`;
+      const k = `${r.external_source}|${r.external_id}|${r.category}`;
       if (!of.has(k)) of.set(k, []);
       if (!of.get(k).includes(t)) of.get(k).push(t);
     }
     mpExpTripsMemo = { cache: c, spent: c.spent, n: c.spent.length, of };
   }
-  return mpExpTripsMemo.of.get(key) || [];
+  return mpExpTripsMemo.of.get(`${key}|${cat}`) || [];
 }
 function mpExpTripHtml(r) {
-  const trips = mpExpTripsOf(`${r.src}|${r.xid}`);
+  const trips = mpExpTripsOf(`${r.src}|${r.xid}`, r.cat);
   if (!trips.length) return '';
   const cities = mpExpCache.refs.tripInputs.cities;
   return ' ' + trips.map(t => {

@@ -19,19 +19,25 @@ const row = (xid, day, cat, extra = {}) => ({ src: 'revolut', xid, day, cat, ccy
 const trips = [{ id: 7, title: 'United Kingdom', country: 'GB', start_day: '2026-12-17', end_day: '2026-12-30' }];
 ctx.setCache({
   spent: [row('jubilee', '2026-12-17', 'Groceries'), row('hotel', '2026-11-20', 'Hotels'), row('home', '2026-12-10', 'Groceries', { ccy: 'GEL' }),
-    row('moved', '2026-08-01', 'Other')],
+    row('moved', '2026-08-01', 'Other'),
+    row('claude', '2026-12-20', 'AI subscriptions'), row('claude', '2026-12-20', 'Fees', { description: 'Lost on the exchange: Claude -> 118.00 USD' }),
+    row('pret', '2026-12-20', 'Restaurants & cafés'), row('pret', '2026-12-20', 'Fees', { description: 'Lost on the exchange: Pret -> 5.00 USD' })],
   periods: [], refs: { placeOf: new Map(), tripInputs: { trips, cities: [{ trip_id: 7, city: 'London', start_day: '2026-12-17', end_day: '2026-12-30' }],
     legs: new Map(), moves: new Map([['revolut|moved', 7]]) } },
 });
 check('paid on the trip: its flag, the city on hover', () => {
-  assert.equal(ctx.mpExpTripsOf('revolut|jubilee')[0].id, 7);
+  assert.equal(ctx.mpExpTripsOf('revolut|jubilee', 'Groceries')[0].id, 7);
   assert.match(ctx.mpExpTripHtml(row('jubilee', '2026-12-17', 'Groceries')), /🇬🇧.*|London/);
 });
 check('a hotel paid a month ahead: the trip\'s too, "paid ahead" on hover', () => {
-  assert.equal(ctx.mpExpTripsOf('revolut|hotel')[0].id, 7);
+  assert.equal(ctx.mpExpTripsOf('revolut|hotel', 'Hotels')[0].id, 7);
   assert.match(ctx.mpExpTripHtml(row('hotel', '2026-11-20', 'Hotels')), /paid ahead/);
 });
-check('put in the trip by hand, months before: the trip\'s', () => assert.equal(ctx.mpExpTripsOf('revolut|moved')[0].id, 7));
+check('put in the trip by hand, months before: the trip\'s', () => assert.equal(ctx.mpExpTripsOf('revolut|moved', 'Other')[0].id, 7));
+check('a subscription paid on the trip, and what it lost on its exchange: no flag; a meal and its loss: the trip\'s', () => {
+  const n = (xid, cat) => ctx.mpExpTripsOf(`revolut|${xid}`, cat).length;
+  assert.deepEqual([n('claude', 'AI subscriptions'), n('claude', 'Fees'), n('pret', 'Restaurants & cafés'), n('pret', 'Fees')], [0, 0, 1, 1]);
+});
 check('at home: no flag', () => assert.equal(ctx.mpExpTripHtml(row('home', '2026-12-10', 'Groceries')), ''));
 check('the trips by their tickets, without the Trips tab opened: London to the flight out, Moscow by the flight in', () => {
   const data = readFileSync(new URL('../js/app/expenses-data.js', import.meta.url), 'utf8');

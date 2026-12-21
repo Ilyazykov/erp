@@ -275,6 +275,7 @@ const mpTripMoney = t => (/northern cyprus/i.test(t.title || '') ? 'TRY' : mpTri
 function mpTripsSpend(trips, rows, periods = [], moves = new Map(), legs = new Map()) {
   const shown = trips.filter(t => !t.hidden);
   const moved = r => moves.has(`${r.external_source}|${r.external_id}`);
+  const homePaid = new Set(rows.filter(r => MP_TRIP_HOME_CATS.includes(r.category)).map(r => `${r.external_source}|${r.external_id}`));
   // home on a day: the country of a life period of MP_TRIP_LIVED_DAYS or more then
   const homes = periods.filter(p => mpTripNum(p.end_day || '9999-12-31') - mpTripNum(p.start_day) + 1 >= MP_TRIP_LIVED_DAYS)
     .map(p => ({ from: p.start_day, to: p.end_day || '9999-12-31', c: mpTripPlaceCountry(p.place) })).filter(p => p.c);
@@ -420,6 +421,8 @@ function mpTripsSpend(trips, rows, periods = [], moves = new Map(), legs = new M
       continue;
     }
     if (MP_TRIP_HOME_CATS.includes(r.category) || zone.has(r) || out.visasLeft.includes(r)) continue;
+    // what a home expense lost on its exchange (a row of Fees, the payment's own id) is home's too
+    if (/^Lost on the exchange/.test(r.description || '') && homePaid.has(`${r.external_source}|${r.external_id}`)) continue;
     const tt = ticketTrips(r);
     if (tt) {
       for (const x of tt) {
