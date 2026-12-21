@@ -50,7 +50,8 @@ VENVE VGBVG VIRVI VNMVN VUTVU WLFWF WSMWS YEMYE ZAFZA ZMBZM ZWEZW`.split(/\s+/).
 const mpTripCode = s => (s.codes || []).map(c => MP_TRIP_ISO3.get(c)).filter(Boolean).at(-1) ?? null;
 // the country of an expense by the code in its description ("... NEW YORK USA"), as trip_signals
 // reads it (migration ...324); none for an online shop's
-const mpTripDescCountry = d => (/internet|www\.|\.com/i.test(d || '') ? null
+// (a TBC cash machine, "ATM TBC-162 (VERA 2)", stands in Georgia: cash taken out there before the flight)
+const mpTripDescCountry = d => (/\bATM TBC-\d/.test(d || '') ? 'GE' : /internet|www\.|\.com/i.test(d || '') ? null
   : [...(d || '').matchAll(/(?:^|[ (])(?<!VIET )([A-Z]{3})(?=[- ]+[A-Z]|$)/g)].map(m => MP_TRIP_ISO3.get(m[1])).filter(Boolean).at(-1) ?? null);
 const mpTripNum = d => Date.parse(d + 'T00:00:00Z') / 864e5;
 const mpTripIso = n => new Date(n * 864e5).toISOString().slice(0, 10);
@@ -432,6 +433,10 @@ function mpTripsSpend(trips, rows, periods = [], moves = new Map(), legs = new M
       continue;
     }
     const t = homeTripOf(r) || tripOf(r);
+    // lari exchanged at TBC, living in Georgia, into money that isn't the trip's (dollars taken out in cash
+    // before the flight to London): home's; into the trip's own, for a payment there, the trip's
+    const into = r.account === 'TBC Bank' && homeOn(r.day) === 'GE' && (r.description || '').match(/^Lost on the exchange.* -> [\d.]+ ([A-Z]{3})$/)?.[1];
+    if (into && t && !Array.isArray(t) && into !== mpTripMoney(t)) continue;
     if (Array.isArray(t)) {
       for (const x of t) out.get(x.id).push({ ...r, amount: Number(r.amount) / 2, usd: (Number(r.usd) || 0) / 2, share: 2, shareOf: 'the way there and back' });
     } else if (t) out.get(t.id).push(r);

@@ -159,6 +159,18 @@ check('the way to the airport at home: the trip that begins that day or the next
     [{ start_day: '2026-10-19', end_day: null, place: 'Georgia' }]);
   assert.deepEqual(plain(spend.get(1)).map(r => r.description).sort(), ['ride 2026-12-16 true', 'ride 2026-12-17 true']);
 });
+check("cash taken out at a TBC machine at home on the day of the flight: its fee and exchange are no trip's; pounds bought for a payment there are", () => {
+  const gb = { id: 1, title: 'United Kingdom', country: 'GB', start_day: '2026-12-17', end_day: '2026-12-30' };
+  const R = (day, description, currency, account = 'TBC Bank') => ({ day, description, category: 'Fees', usd: 1, amount: 1, currency, account });
+  const spend = mpTripsSpend([gb], [
+    R('2026-12-17', 'ATM CASH wallet (Cardless withdrawal commision) - ATM TBC-162 (VERA 2), Dec 17 2026 12:00AM, VISA', 'USD'),
+    R('2026-12-17', 'Lost on the exchange: Currency exchange (1 USD = 2.5895 GEL) -> 400 USD', 'GEL'),
+    R('2026-12-18', 'Lost on the exchange: Currency exchange -> 2.4 USD', 'GEL'),
+    R('2026-12-21', 'Lost on the exchange: Currency exchange -> 4.9 GBP', 'GEL'),
+    R('2026-12-21', 'Lost on the exchange: Exchanged to TRY -> 250.00 TRY', 'EUR', 'Revolut')],
+    [{ start_day: '2026-10-19', end_day: null, place: 'Georgia' }]);
+  assert.deepEqual(plain(spend.get(1)).map(r => r.description.split('-> ')[1]), ['4.9 GBP', '250.00 TRY']);
+});
 check("paid at home (the life period's country) on a trip's last day: no trip's", () => {
   const gb = { id: 1, country: 'GB', start_day: '2019-01-07', end_day: '2019-01-07' };
   const R = (description, category) => ({ day: '2019-01-07', description, category, usd: 10, amount: 10, currency: 'EUR', account: 'T-Bank' });
