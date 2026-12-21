@@ -11,7 +11,7 @@ const check = (name, f) => {
 };
 const ctx = vm.createContext({ Intl });
 vm.runInContext(readFileSync(new URL('../js/app/trips.js', import.meta.url), 'utf8')
-  + '\nObject.assign(globalThis, { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripLegRoutes, mpTripChanges, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine, mpTripGroundFind, mpTripFlightVia, mpTripFlightPoints, mpTripFoundWays, mpTripUnrecorded, mpTripsByTickets, mpTripTicketCities, mpTripArcPoint });', ctx);
+  + '\nObject.assign(globalThis, { mpTripIsWay, mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripLegRoutes, mpTripChanges, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine, mpTripGroundFind, mpTripFlightVia, mpTripFlightPoints, mpTripFoundWays, mpTripUnrecorded, mpTripsByTickets, mpTripTicketCities, mpTripArcPoint });', ctx);
 const { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripLegRoutes, mpTripChanges, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine, mpTripGroundFind, mpTripFlightVia, mpTripFlightPoints, mpTripFoundWays, mpTripUnrecorded, mpTripsByTickets, mpTripTicketCities, mpTripArcPoint } = ctx;
 const plain = x => JSON.parse(JSON.stringify(x));
 const T = (day, currency, country = null) => ({ day, travel: true, currency, country });
@@ -28,6 +28,13 @@ check('a place abroad makes a trip day without a travel category; the places at 
   const home = ['2026-11-01', '2026-11-02', '2026-11-03', '2026-11-05', '2026-11-06'].map(d => P(d, 'GE'));
   const s = [...home, P('2026-10-16', 'GB', 'GBP'), P('2026-10-16', 'GB', 'GBP'), P('2026-10-19', 'GB', 'GBP')];
   assert.deepEqual(short(mpTripsFind(s, [])), ['2026-10-16 2026-10-19 GB -']);
+});
+check('tickets bought at home and the refund of one, days before a trip, are no trip and no days of it', () => {
+  const home = ['2026-12-10', '2026-12-11', '2026-12-12', '2026-12-13', '2026-12-14', '2026-12-15'].map(d => P(d, 'GE'));
+  const uk = [P('2026-12-17', 'GB', 'GBP'), P('2026-12-18', 'GB', 'GBP'), P('2026-12-18', 'GB', 'GBP')];
+  const refund = { ...T('2026-12-15', 'RUB'), codes: ['RUS'] };
+  assert.deepEqual(short(mpTripsFind([...home, T('2026-12-13', 'RUB'), refund, ...uk], [])), ['2026-12-17 2026-12-18 GB -']);
+  assert.deepEqual(short(mpTripsFind([...home, refund, ...uk], [])), ['2026-12-17 2026-12-18 GB -']);
 });
 check('the years before places: a life period names the trip and holds it across a gap', () => {
   const periods = [{ start_day: '2023-05-01', end_day: '2025-05-31', place: 'Novi Sad' },
@@ -727,8 +734,8 @@ check('a trip by a ticket alone, its ticket shared with the trip it leaves (Lond
 check("the pie's colours are the Expenses groups': a hotel the housing's, cafés the food's, transport, fun, visas the travel's", () => {
   const src = readFileSync(new URL('../js/app/expenses-data.js', import.meta.url), 'utf8');
   const pick = re => src.match(re)[0];
-  vm.runInContext(`${pick(/^const MP_EXP_CATS = \[[^]*?\n\];\n/m)}${pick(/^const MP_EXP_GROUP_META = [^]*?\]\)\);\n/m)}${pick(/^const MP_EXP_META = .*\n/m)}${pick(/^const mpExpMeta = .*\n/m)}
-    Object.assign(globalThis, { mpTripMeta, mpExpMeta, mpTripCatsInOrder });`, ctx);
+  vm.runInContext(`${pick(/^const MP_EXP_CATS = \[[^]*?\n\];\n/m)}${pick(/^const MP_EXP_GROUP_META = [^]*?\]\)\);\n/m)}${pick(/^const MP_EXP_META = .*\n/m)}${pick(/^const mpExpMeta = .*\n/m)}${pick(/^const MP_EXP_GROUPS = [^]*?\};\n/m)}
+    Object.assign(globalThis, { mpTripMeta, mpExpMeta, mpTripCatsInOrder, mpTripCatsGrouped, mpTripGroupOf });`, ctx);
   const color = c => ctx.mpTripMeta(c).color, group = g => ctx.mpExpMeta(g).color;
   for (const [c, g] of [['Hotels', 'Housing'], ['Restaurants & cafés', 'Food'], ['Public transport', 'Transport'], ['Entertainment', 'Fun'], ['Visas', 'Travel']]) {
     assert.equal(color(c), group(g), c);
@@ -736,9 +743,27 @@ check("the pie's colours are the Expenses groups': a hotel the housing's, cafés
   const cats = ['Fees', 'Visas', 'Cinema', 'Phone & internet', 'Travel', 'Groceries', 'Entertainment', 'Hotels', 'Public transport', 'Restaurants & cafés'];
   assert.deepEqual(plain(ctx.mpTripCatsInOrder(cats.map((category, i) => ({ category, usd: 100 - i })))).map(c => c.category),
     ['Hotels', 'Phone & internet', 'Restaurants & cafés', 'Groceries', 'Public transport', 'Travel', 'Visas', 'Entertainment', 'Cinema', 'Fees']);
+  // "by group": the Expenses groups, in the same order, the sums whole
+  const grouped = plain(ctx.mpTripCatsGrouped(ctx.mpTripCatsInOrder(cats.map(category => ({ category, usd: 10, n: 1 })))));
+  assert.deepEqual(grouped.map(c => `${c.category} ${c.usd} ${c.n}`), ['Housing 20 2', 'Food 20 2', 'Transport 10 1', 'Travel 20 2', 'Fun 20 2', 'Fees 10 1']);
+  assert.equal(ctx.mpTripGroupOf('Other travel'), 'Travel');
   assert.equal(ctx.mpTripMeta('Hotels').icon, '🏨');
   assert.equal(ctx.mpTripMeta('Travel').icon, '✈️');
   assert.equal(new Set(['Hotels', 'Visas', 'Travel', 'Restaurants & cafés', 'Groceries', 'Entertainment', 'Cinema', 'Public transport', 'Phone & internet', 'Fees'].map(color)).size, 10);
+});
+check('the way into a country and out of it is Travel, the rides within it Public transport', () => {
+  const fr = { id: 1, title: 'France', country: 'FR', start_day: '2026-10-05', end_day: '2026-10-15' };
+  const lux = { id: 2, title: 'Luxembourg', country: 'LU', start_day: '2026-10-13', end_day: '2026-10-13' };
+  const pt = (day, description) => ({ day, description, category: 'Travel public transport', amount: 10, usd: 10, currency: 'EUR', external_source: 's', external_id: day + description });
+  const spend = mpTripsSpend([fr, lux], [pt('2026-10-13', 'SNCF'), pt('2026-10-12', 'Metro')]);
+  const { mpTripIsWay } = ctx, ways = t => spend.get(t.id).filter(r => mpTripIsWay(r, t)).map(r => r.description);
+  assert.deepEqual(plain(ways(lux)), ['SNCF']);
+  assert.deepEqual(plain(ways(fr)), ['SNCF']);
+  const mk = { start_day: '2025-10-26', end_day: '2025-10-26' };
+  assert.equal(mpTripIsWay(pt('2025-10-26', 'FlixBus'), mk), true);
+  assert.equal(mpTripIsWay(pt('2025-10-26', 'Transport for London'), mk), false);
+  assert.equal(mpTripIsWay(pt('2026-10-11', 'SNCF'), fr), false);
+  assert.equal(mpTripIsWay(pt('2026-12-15', 'Refund'), fr, true), true);
 });
 console.log(failed ? `${failed} failed` : 'all ok');
 process.exit(failed ? 1 : 0);
