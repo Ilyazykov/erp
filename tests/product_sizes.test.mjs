@@ -1,14 +1,15 @@
-// Checks the prices per 100 g / per litre of a product group (mpPerSize, mpPricePerSize).
+// Checks the prices per 100 g / per litre of a product group (mpPerSize, mpPricePerSize)
+// and the order of its shops in the comparison (mpCompareRows).
 // Run: node tests/product_sizes.test.mjs
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 
 const src = readFileSync(new URL('../js/app/expenses-edit.js', import.meta.url), 'utf8');
-const code = ['mpPerSize', 'mpPricePerSize'].map(n => src.match(new RegExp(`^function ${n}\\([^]*?\\n}\\n`, 'm'))[0]).join('\n');
+const code = ['mpPerSize', 'mpPricePerSize', 'mpCompareRows'].map(n => src.match(new RegExp(`^function ${n}\\([^]*?\\n}\\n`, 'm'))[0]).join('\n');
 const ctx = {};
-vm.runInNewContext(`${code}\nthis.mpPerSize = mpPerSize; this.mpPricePerSize = mpPricePerSize;`, ctx);
-const { mpPerSize, mpPricePerSize } = ctx;
+vm.runInNewContext(`${code}\nthis.mpPerSize = mpPerSize; this.mpPricePerSize = mpPricePerSize; this.mpCompareRows = mpCompareRows;`, ctx);
+const { mpPerSize, mpPricePerSize, mpCompareRows } = ctx;
 
 let failed = 0;
 const check = (name, f) => { try { f(); console.log('ok  ', name); } catch (e) { failed++; console.log('FAIL', name, '\n', e.message); } };
@@ -24,5 +25,10 @@ check('no size or pieces: nothing to compare', () => {
   assert.equal(mpPerSize(0, 'g'), null);
 });
 check('weight and volume are different kinds', () => assert.notEqual(mpPerSize(1, 'g').kind, mpPerSize(1, 'l').kind));
+check('a group without sizes: its shops together, the cheapest first', () => {
+  const own = [{ store: 'Zima', last_usd: '19.79' }], group = [{ store: 'Hurma', last_usd: '10.81' }, { store: 'Mu-Mu', last_usd: '3.98' }];
+  assert.equal(mpCompareRows(own, group).map(r => r.store).join(), 'Mu-Mu,Hurma,Zima');
+  assert.equal(mpCompareRows(own).length, 1);
+});
 
 if (failed) { console.log(`${failed} failed`); process.exit(1); }
