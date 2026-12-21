@@ -210,10 +210,16 @@ const DEPOSIT_PRODUCTS = new Set(['savings_account', 'term_deposit']);
 // the day it was made is in the description ("POS - SPAR, 29.78 GEL, Oct 30
 // 2026 12:00AM, ...") -- kept as authorized_on, which the capital and the
 // expenses count it from (as sync-openbanking does for Bank of Cyprus).
+// Rows booked from 18.12.2026 on are worded anew: "გადახდა - SPAR, ბარათი VISA Wallet,
+// ტრანზაქციის თანხა 14.19 GEL, 2026-12-15 00:00:00, , MCC: 5411, ..." (a payment;
+// "განაღდება - ATM ..." a cash withdrawal).
 const TBC_MADE_RE = /, (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{1,2}) (\d{4})\s+\d{1,2}:\d{2}[AP]M,/;
+const TBC_MADE_ISO_RE = /, ტრანზაქციის თანხა [\d.,]+ [A-Z]{3}, (\d{4}-\d{2}-\d{2}) \d{2}:\d{2}:\d{2}\b/;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 function madeOn(bank: string, description: string, date: string): string | null {
   if (bank !== 'TBC Bank') return null;
+  const iso = description.match(TBC_MADE_ISO_RE);
+  if (iso) return iso[1] < date ? iso[1] : null;
   const m = description.match(TBC_MADE_RE);
   if (!m) return null;
   const day = `${m[3]}-${String(MONTHS.indexOf(m[1]) + 1).padStart(2, '0')}-${m[2].padStart(2, '0')}`;

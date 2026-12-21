@@ -303,7 +303,8 @@ async function mpExpLoad(range, shared) {
 // A card payment's merchant alone, as Revolut shows it: TBC writes "POS - SPAR,
 // 29.78 GEL, Oct 30 2026 12:00AM, <its category>, MCC: 5411, VISA, 4315..." --
 // the row keeps it (the day it was made, the MCC come from it), the table shows
-// "SPAR", the whole text on hover.
+// "SPAR", the whole text on hover. Booked from 18.12.2026 on it reads "გადახდა - SPAR,
+// ბარათი VISA Wallet, ტრანზაქციის თანხა 14.19 GEL, 2026-12-15 00:00:00, ..." ("განაღდება - ATM ...": cash).
 // A forecast of a period not over yet, into expense_forecasts (migration ...154):
 // one row a day per period and currency, the day's last drawing kept --
 // written once a drawing, not again for the same numbers.
@@ -320,7 +321,8 @@ function mpExpKeepForecast(x) {
     .then(({ error }) => { if (error) console.warn('expense forecast not kept:', error.message); });
 }
 function mpShortDesc(d) {
-  const m = String(d || '').match(/^POS(?: wallet)? - (.+?), [\d.]+ [A-Z]{3}, [A-Z][a-z]{2}\s+\d{1,2} \d{4}\s+\d{1,2}:\d{2}[AP]M,/);
+  const m = String(d || '').match(/^POS(?: wallet)? - (.+?), [\d.]+ [A-Z]{3}, [A-Z][a-z]{2}\s+\d{1,2} \d{4}\s+\d{1,2}:\d{2}[AP]M,/)
+    || String(d || '').match(/^(?:გადახდა|განაღდება) - (.+?), ბარათი [^,]+, ტრანზაქციის თანხა [\d.,]+ [A-Z]{3}, \d{4}-\d{2}-\d{2} /);
   return m ? m[1] : d;
 }
 function mpExpIncomeDays(rows) {

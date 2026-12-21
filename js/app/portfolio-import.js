@@ -2989,6 +2989,7 @@ const TBC_ACCOUNTS = {
   19475897: { currency: 'EUR', product: 'current_account', iban: 'GE40TB7046445064400014' },
   19475906: { currency: 'GEL', product: 'savings_account', iban: 'GE82TB7046436515100073' },   // My Safe
   19526746: { currency: 'USD', product: 'current_account', iban: 'GE40TB7046445064400014' },
+  20533656: { currency: 'GBP', product: 'current_account', iban: 'GE40TB7046445064400014' },
 };
 // The account's kind from its rows: the savings account takes deposits in
 // ("დეპოზიტზე თანხის ჩარიცხვა") and pays interest ("დარიცხული პროცენტის
