@@ -1,0 +1,28 @@
+// A ride's legs in the Place column and for the map (js/app/rides.js): by row and in order, the line,
+// the names escaped, a leg's way from its path or, none, its stops.
+// Run: node tests/rides.test.mjs
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+const read = p => readFileSync(new URL(`../js/app/${p}`, import.meta.url), 'utf8');
+const ctx = vm.createContext({ mpEscapeHtml: s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;') });
+const trips = read('trips.js');
+const fn = n => trips.match(new RegExp(`^function ${n}\\([^]*?\\n}\\n`, 'm'))[0];
+vm.runInContext(`${fn('mpTripPolyline')}${fn('mpTripUnpolyline')}${read('rides.js')}
+Object.assign(globalThis, { mpRidesByRow, mpRideHtml, mpRidePoints, mpRideKm, mpRideClock, mpTripPolyline });`, ctx);
+const plain = v => JSON.parse(JSON.stringify(v));
+const S = (name, lat, lng) => ({ name, lat, lng });
+const bus = { tx_source: 'b', tx_external_id: '1', seq: 2, mode: 'bus', line: '337', stops: [S('B', 41.7, 44.8), S(null, 41.7, 44.85), S('Air <port>', 41.7, 44.9)], path: null };
+const metro = { tx_source: 'b', tx_external_id: '1', seq: 1, mode: 'metro', line: null, stops: [S('A', 41.7, 44.7), S('B', 41.7, 44.8)] };
+metro.path = ctx.mpTripPolyline([[41.7, 44.7], [41.71, 44.75], [41.7, 44.8]]);
+const by = ctx.mpRidesByRow([bus, metro, { ...metro, tx_external_id: '2' }]);
+assert.deepEqual(plain([...by.keys()].sort()), ['b|1', 'b|2']);
+assert.deepEqual(plain(by.get('b|1').map(l => l.mode)), ['metro', 'bus']);
+const html = ctx.mpRideHtml(by.get('b|1'), 'b', '1');
+assert.match(html, /🚇 A → B<\/div><div>🚌 337 → Air &lt;port>/);
+assert.match(html, /class="exp-ride" data-src="b" data-xid="1"/);
+assert.deepEqual(plain(ctx.mpRidePoints(metro)), [[41.7, 44.7], [41.71, 44.75], [41.7, 44.8]]);
+assert.equal(ctx.mpRidePoints(bus).length, 3);
+assert.ok(Math.abs(ctx.mpRideKm([[41.7, 44.7], [41.7, 44.8]]) - 8.3) < 0.05);
+assert.deepEqual([ctx.mpRideClock('2026-12-17T17:30:00+00:00', true), ctx.mpRideClock(null, true)], ['~17:30', '']);
+console.log('ok   rides');

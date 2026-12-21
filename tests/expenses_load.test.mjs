@@ -43,14 +43,14 @@ function setup() {
       }, 1)).then(ok, bad) };
     return q;
   } };
-  const ctx = vm.createContext({ sb, setTimeout, mpPlaceLabel: p => p.name, mpExpIncomeDays: () => [], MP_RECEIPT_LINE_COLS: '', MP_RECEIPT_LINE_COLS_BASE: '' });
+  const ctx = vm.createContext({ sb, setTimeout, mpPlaceLabel: p => p.name, mpRidesByRow: () => new Map(), mpExpIncomeDays: () => [], MP_RECEIPT_LINE_COLS: '', MP_RECEIPT_LINE_COLS_BASE: '' });
   vm.runInContext('let mpExpCache = null; const mpExpReloaded = [];\n' + pick('expenses-data.js', ['mpExpPages', 'mpExpTripsNow', 'mpExpLoadRefs', 'mpExpEdited', 'mpExpLoad'])
     + pick('expenses-edit.js', ['mpExpLoadFresh', 'mpMergeExpCache']) + '\nconst setCache = c => { mpExpCache = c; }; const getCache = () => mpExpCache;'
     + '\nObject.assign(globalThis, { mpExpLoad, mpExpLoadFresh, mpMergeExpCache, mpExpEdited, setCache, getCache });', ctx);
   return { ctx, asked, broken };
 }
 const MONTH = { from: '2026-12-01', to: '2026-12-31' }, OLD = { from: '1900-01-01', to: '2026-11-30' };
-const LOOKUPS = ['fx_history', 'life_periods', 'bank_transactions', 'places', 'receipts_active', 'receipt_lines', 'expense_chains', 'income_expectations', 'trips', 'trip_cities', 'trip_expense_moves', 'travel_leg_payments', 'airports', 'travel_legs'];
+const LOOKUPS = ['fx_history', 'life_periods', 'bank_transactions', 'places', 'receipts_active', 'receipt_lines', 'expense_chains', 'income_expectations', 'trips', 'trip_cities', 'trip_expense_moves', 'travel_leg_payments', 'airports', 'travel_legs', 'ride_legs'];
 
 await check('a later span reads no lookups again, and its rows have them', async () => {
   const { ctx, asked } = setup();

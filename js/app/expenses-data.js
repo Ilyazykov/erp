@@ -124,7 +124,7 @@ async function mpExpLoadRefs() {
   let failed = false;
   const none = v => () => { failed = true; return v; };
   const bank = cols => sb.from('bank_transactions').select(cols);
-  const [eur, rub, { data: periods }, notes, placed, timed, ownAcc, placeList, receiptsList, receiptLineRows, chains, incomeExpect, tripRows, tripCityRows, tripMoves, legPays, airports, allLegs] = await Promise.all([
+  const [eur, rub, { data: periods }, notes, placed, timed, ownAcc, placeList, receiptsList, receiptLineRows, chains, incomeExpect, tripRows, tripCityRows, tripMoves, legPays, airports, allLegs, rideLegs] = await Promise.all([
     // for showing in euros or roubles
     ...['EUR', 'RUB'].map(c => page(() => sb.from('fx_history').select('day, usd_per_unit').eq('currency', c).order('day'))),
     // where one was, with whom (migration 128); none yet or no table: no bands
@@ -163,6 +163,8 @@ async function mpExpLoadRefs() {
     page(() => sb.from('travel_leg_payments').select('tx_source, tx_external_id, kind, leg:travel_legs(day, trip_id, shared_trip_id, from_iata, to_iata)').eq('kind', 'payment').order('id')).catch(() => []),
     page(() => sb.from('airports').select('iata, country').order('iata')).catch(() => []),
     page(() => sb.from('travel_legs').select('day, mode, from_iata, to_iata').order('day').order('id')).catch(() => []),
+    // a ride's legs (migration ...348): none yet or no table -- its place and where it went alone
+    page(() => sb.from('ride_legs').select('tx_source, tx_external_id, seq, mode, line, stops, path, departs_at, departs_approx, arrives_at, arrives_approx').order('id')).catch(() => []),
   ]);
   const rates = { EUR: eur.map(r => [r.day, Number(r.usd_per_unit)]), RUB: rub.map(r => [r.day, Number(r.usd_per_unit)]) };
   const usdPer = (c, day) => {
@@ -192,7 +194,7 @@ async function mpExpLoadRefs() {
   const tripInputs = { trips: mpExpTripsNow(tripRows || [], allLegs || [], countryOf, periods || []), cities: tripCityRows || [], legs,
     moves: new Map((tripMoves || []).map(m => [`${m.external_source}|${m.external_id}`, m.trip_id])) };
   return { failed, usdPer, placeList, receiptOf, periods: periods || [], incomeExpect, tripInputs,
-    noteOf: keyed(notes, n => n.expense_note), placeOf: keyed(placed, p => p), timeOf: keyed(timed, t => t),
+    rideOf: mpRidesByRow(rideLegs || []), noteOf: keyed(notes, n => n.expense_note), placeOf: keyed(placed, p => p), timeOf: keyed(timed, t => t),
     ownAccOf: new Map(ownAcc.map(t => [t.external_id, t.account])), chainOf: keyed(chains, c => c.chain) };
 }
 // The trips as the Trips tab would keep them now, without waiting for it to be opened: the ones found
@@ -233,7 +235,7 @@ async function mpExpLoad(range, shared) {
   ]);
   // taken only now, nothing awaited after it: an edit made while the rows were coming is in them
   const refs = own || shared();
-  const { usdPer, placeList, receiptOf, periods, incomeExpect, noteOf, placeOf, timeOf, ownAccOf, chainOf } = refs;
+  const { usdPer, placeList, receiptOf, periods, incomeExpect, noteOf, placeOf, timeOf, ownAccOf, chainOf, rideOf } = refs;
   const spent = [], skipped = [];
   for (const r of rows) {
     // the time as the statement gives it (stored as UTC, shown as is); none for
@@ -254,6 +256,7 @@ async function mpExpLoad(range, shared) {
     r.deliveredTo = p?.to || null;
     r.placeId = p?.place_id ?? null;
     r.deliveredToId = p?.delivery_place_id ?? null;
+    r.ride = rideOf?.get(`${r.src}|${r.xid}`) || null;
   }
   // a time set by hand: it's the row's time, "~" before it when a guess; none yet -- the statement's
   for (const r of [...spent, ...skipped]) {
@@ -590,7 +593,9 @@ async function mpAddressAt(lat, lng, name) {
 // there's a link), under it what tells it from another of its name; a
 // delivery's also where it was brought to, on a line of its own ("→ 🏠 ...").
 // A row's place and where it went on to: a delivery's home, or a ride's last stop (by its name).
-function mpPlaceHtml(place, to) {
+// ride: the row, when its legs are known (r.ride) -- they're shown in place of the two ends.
+function mpPlaceHtml(place, to, ride) {
+  if (ride?.ride) return mpRideHtml(ride.ride, ride.src, ride.xid);
   const one = (p, icon, arrow) => {
     const [name, addr] = [p.name.split(' · ')[0], p.name.split(' · ').slice(1).join(' · ')];
     const text = `${icon} ${mpEscapeHtml(name)}${addr ? `<br><span style="font-size:0.85em;color:#8b949e">${mpEscapeHtml(addr)}</span>` : ''}`;
@@ -884,7 +889,7 @@ function mpEditPlace(src, xid) {
     rows.forEach(x => { x.placeId = from; x.deliveredToId = to; x.place = byId(from); x.deliveredTo = byId(to); });
     form.closest('dialog').close();
     document.querySelectorAll('#expenses .exp-place').forEach(c => {
-      if (c.dataset.src === src && c.dataset.xid === xid) c.innerHTML = mpPlaceHtml(r.place, r.deliveredTo);
+      if (c.dataset.src === src && c.dataset.xid === xid) c.innerHTML = mpPlaceHtml(r.place, r.deliveredTo, r);
     });
   });
 }

@@ -756,6 +756,14 @@ function mpEditIncomeType(src, xid) {
   });
 }
 document.getElementById('expenses').addEventListener('click', e => {
+  const ride = e.target.closest('.exp-ride');
+  if (ride) {
+    e.preventDefault();
+    e.stopPropagation();
+    const r = mpExpRowsOf(ride.dataset.src, ride.dataset.xid)[0];
+    if (r?.ride) mpOpenRide(r.ride, r.day);
+    return;
+  }
   if (!mpIsSignedIn || e.target.closest('a')) return;
   const catCell = e.target.closest('.exp-cat-set');
   if (catCell?.dataset.split) { e.stopPropagation(); mpEditItems(catCell.dataset.src, catCell.dataset.xid); return; }
@@ -820,7 +828,7 @@ document.getElementById('expenses').addEventListener('click', async e => {
   if (found) mpExpEdited('placeOf', `${src}|${xid}`, { ...mpExpCache?.refs?.placeOf.get(`${src}|${xid}`), place_id: patch.place_id, from: { name: found.name, url: found.url } });
   all.forEach(r => { r.note = note; if (found) r.place = { name: found.name, url: found.url }; });
   document.querySelectorAll('#expenses .exp-note, #expenses .exp-place').forEach(c => {
-    if (c.dataset.src === src && c.dataset.xid === xid) c.innerHTML = c.classList.contains('exp-place') ? mpPlaceHtml(all[0]?.place, all[0]?.deliveredTo) : mpNoteHtml(note);
+    if (c.dataset.src === src && c.dataset.xid === xid) c.innerHTML = c.classList.contains('exp-place') ? mpPlaceHtml(all[0]?.place, all[0]?.deliveredTo, all[0]) : mpNoteHtml(note);
   });
 });
 document.getElementById('exp_life').addEventListener('change', e => {
