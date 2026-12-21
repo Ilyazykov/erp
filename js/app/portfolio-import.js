@@ -564,7 +564,8 @@ async function mpTbankPdfCsvs(docs) {
 // current account, the savings accounts, the credit card (its contract number in place of the
 // account). A transaction starts at a row with its day and time, its document number, the start
 // of its description and its amount; the rows under it carry the rest of the number and the
-// description. The statement's in and out totals and its opening / closing balances must match
+// description. Since 21.12.2026 the row under it starts with the day and time it was processed, and
+// a column of balances pushed the amounts left. The statement's in and out totals and its opening / closing balances must match
 // the rows: a statement read wrong is left out, not loaded.
 function mpIsOzonPdf(rows) {
   const t = rows.slice(0, 25).map(r => r.cells.map(c => c.s).join(' ')).join('\n');
@@ -584,7 +585,7 @@ function mpOzonPdfParse({ rows }) {
   const inflow = figure('Итого зачислений за период|Total deposits for the period'), outflow = figure('Итого списаний за период|Total withdrawals for the period');
   if ([opening, closing, inflow, outflow].some(v => v == null)) return { error: 'Ozon Bank statement: its balances or in / out totals not found -- not loaded' };
   const txs = [];
-  let cur = null;
+  let cur = null, processed = null;   // processed: the transaction whose processing row was read
   for (const { cells: c } of rows) {
     const line = c.map(x => x.s).join(' ');
     if (/^(Итого зачислений|Total deposits)/.test(line)) break;
@@ -592,19 +593,27 @@ function mpOzonPdfParse({ rows }) {
     const at = (a, b) => c.filter(x => x.x >= a && x.x < b);
     const m = c[0] && c[0].x < 100 && c[0].s.match(/^(\d{2}\.\d{2}\.\d{4}) (\d{2}:\d{2}:\d{2})$/);
     if (m) {
-      const amount = num(at(340, 450)[0]?.s);
+      const amount = c.filter(x => x.x >= 290).map(x => num(x.s)).find(v => v != null);
+      if (amount == null && cur && processed !== cur) {
+        processed = cur;
+        cur.doc += at(140, 215).map(x => x.s).join('');
+        cur.desc.push(...at(215, 290).map(x => x.s));
+        continue;
+      }
       if (amount == null) return { error: `Ozon Bank statement: a row of ${m[1]} without its amount -- not loaded` };
-      cur = { date: iso(m[1]), time: m[2], amount, doc: at(140, 220).map(x => x.s).join(''), desc: at(220, 340).map(x => x.s) };
+      cur = { date: iso(m[1]), time: m[2], amount, doc: at(140, 215).map(x => x.s).join(''), desc: at(215, 290).map(x => x.s) };
       txs.push(cur);
       continue;
     }
     // the rest of the document number and of the description (a page's number, far right, isn't)
     if (cur && c.length && c.every(x => x.x >= 140 && x.x < 340)) {
-      cur.doc += at(140, 220).map(x => x.s).join('');
-      cur.desc.push(...at(220, 340).map(x => x.s));
+      cur.doc += at(140, 215).map(x => x.s).join('');
+      cur.desc.push(...at(215, 290).map(x => x.s));
     }
   }
-  for (const t of txs) t.desc = t.desc.join(' ').replace(/\s+/g, ' ').trim();
+  // the narrow column breaks the transfer's code, the account's number and "Отправитель:" apart
+  for (const t of txs) t.desc = t.desc.join(' ').replace(/\s+/g, ' ').trim().replace(/ :/g, ':').replace(/(\d{12}) (\d{8})(?!\d)/, '$1$2')
+    .replace(/^(Перевод )([A-Z][\dA-Z ]+)( через СБП)/, (m, a, code, z) => a + code.replace(/ /g, '') + z);
   const r2 = x => Math.round(x * 100) / 100;
   const ins = r2(txs.filter(t => t.amount > 0).reduce((a, t) => a + t.amount, 0)), outs = r2(-txs.filter(t => t.amount < 0).reduce((a, t) => a + t.amount, 0));
   if (Math.abs(ins - inflow) > 0.005 || Math.abs(outs - outflow) > 0.005) {

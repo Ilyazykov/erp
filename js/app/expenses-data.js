@@ -570,19 +570,25 @@ function mpCityName(a) {
   const city = a.city || a.town || a.village || '';
   return a.country_code === 'gb' && /^(City of Westminster|City of London|Greater London|(Royal |London )+Borough of .+)$/.test(city) ? 'London' : city;
 }
+// Nominatim sometimes never answers (21.12.2026: "Finding the address…" stayed on): 6 seconds, then once more
+const mpNominatim = async url => {
+  const get = () => fetch(url, { signal: AbortSignal.timeout(6000) });
+  const res = await get().catch(() => null);
+  return res?.ok ? res : get();
+};
 // A point's address, from OpenStreetMap (Nominatim): city, street, house.
 // The nearest object can have no street (07.12.2026: SPAR at Nyugati tér, Budapest -- the point
 // fell on a nameless square, so no street and no house). Then the place itself, by its name,
 // within ~100 m of the point (Spar, Nyugati tér 1-2), gives the address.
 async function mpAddressAt(lat, lng, name) {
   const pick = a => ({ city: mpCityName(a), street: a.road || a.pedestrian || a.square || '', house: a.house_number || '', country: (a.country_code || '').toUpperCase() });
-  const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&accept-language=en`);
+  const res = await mpNominatim(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&accept-language=en`);
   const near = res.ok ? pick((await res.json()).address || {}) : null;
   if (near?.street && near.house) return near;
   const word = (name || '').split(/\s+/)[0];
   if (!word) return near;
   const d = 0.001;
-  const s = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&accept-language=en&bounded=1&q=${encodeURIComponent(word)}`
+  const s = await mpNominatim(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&accept-language=en&bounded=1&q=${encodeURIComponent(word)}`
     + `&viewbox=${lng - d},${lat + d},${lng + d},${lat - d}`).catch(() => null);
   const hits = s?.ok ? await s.json() : [];
   const hit = hits.map(h => ({ h, dist: (h.lat - lat) ** 2 + (h.lon - lng) ** 2 })).sort((x, y) => x.dist - y.dist)[0]?.h;
