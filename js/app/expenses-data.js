@@ -589,6 +589,7 @@ async function mpAddressAt(lat, lng, name) {
 // A row's place, its own column: the name, a click opens the map (when
 // there's a link), under it what tells it from another of its name; a
 // delivery's also where it was brought to, on a line of its own ("→ 🏠 ...").
+// A row's place and where it went on to: a delivery's home, or a ride's last stop (by its name).
 function mpPlaceHtml(place, to) {
   const one = (p, icon, arrow) => {
     const [name, addr] = [p.name.split(' · ')[0], p.name.split(' · ').slice(1).join(' · ')];
@@ -598,7 +599,7 @@ function mpPlaceHtml(place, to) {
       ? `<a href="${mpEscapeHtml(p.url)}" target="_blank" rel="noopener" style="color:#58a6ff">${text}</a>`
       : `<span>${text}</span>`}</div>`;
   };
-  return [place && one(place, '📍'), to && one(to, '🏠', true)].filter(Boolean).join('');
+  return [place && one(place, '📍'), to && one(to, /airport|metro|station/i.test(to.name) ? '📍' : '🏠', true)].filter(Boolean).join('');
 }
 // A note's text with its links cut short: a Google Maps place shows as its
 // name ("📍 Mugsy's Burger"), any other link as its site; a click opens it.
