@@ -16,11 +16,12 @@ function mpStoreKey(chain, storePrinted) {
 // a small editable table to add items by hand (source 'manual',
 // match_state 'manual_link' -- tied to this row directly, never touched by
 // match_receipts). Editing a manual receipt again replaces all its lines.
-async function mpEditItems(src, xid) {
+// given {r, receipt}: the row and its receipt from another tab (Trips), this one's data maybe not loaded
+async function mpEditItems(src, xid, given = null) {
   const rows = mpExpRowsOf(src, xid);
-  const r = rows.find(x => !x.split) || rows[0];
+  const r = given?.r || rows.find(x => !x.split) || rows[0];
   if (!r) return;
-  const receipt = mpExpCache?.receiptOf?.get(`${src}|${xid}`);
+  const receipt = given?.receipt || mpExpCache?.receiptOf?.get(`${src}|${xid}`);
   // The lines come fresh from the database every time the dialog opens: the
   // tab's cache is behind a product just resolved (or merged), and a stale line
   // showed "resolve" again -- a second click made a second product. The row's
@@ -111,7 +112,7 @@ async function mpEditItems(src, xid) {
         // line shows its product and not "resolve". The tab behind it (a product's category can
         // split the purchase) is re-read in the background -- waiting for the whole tab's
         // reload first left no dialog on screen for seconds, as if Save had closed it.
-        await mpEditItems(src, xid);
+        await mpEditItems(src, xid, given);
         mpRenderProductList();
         mpReloadPeriodKeepingHistory();
       });
