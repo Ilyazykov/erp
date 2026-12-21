@@ -559,12 +559,18 @@ async function mpOpenShortMapLink(url) {
   if (!res.ok) throw new Error(r.error || res.statusText);
   return r;
 }
+// The city of a Nominatim address. London comes as its parts ("City of Westminster", "City of London",
+// "Greater London", a borough): all are London (the user, 21.12.2026)
+function mpCityName(a) {
+  const city = a.city || a.town || a.village || '';
+  return a.country_code === 'gb' && /^(City of Westminster|City of London|Greater London|(Royal |London )+Borough of .+)$/.test(city) ? 'London' : city;
+}
 // A point's address, from OpenStreetMap (Nominatim): city, street, house.
 // The nearest object can have no street (07.12.2026: SPAR at Nyugati tér, Budapest -- the point
 // fell on a nameless square, so no street and no house). Then the place itself, by its name,
 // within ~100 m of the point (Spar, Nyugati tér 1-2), gives the address.
 async function mpAddressAt(lat, lng, name) {
-  const pick = a => ({ city: a.city || a.town || a.village || '', street: a.road || a.pedestrian || a.square || '', house: a.house_number || '', country: (a.country_code || '').toUpperCase() });
+  const pick = a => ({ city: mpCityName(a), street: a.road || a.pedestrian || a.square || '', house: a.house_number || '', country: (a.country_code || '').toUpperCase() });
   const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&accept-language=en`);
   const near = res.ok ? pick((await res.json()).address || {}) : null;
   if (near?.street && near.house) return near;
