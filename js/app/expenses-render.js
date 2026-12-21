@@ -76,7 +76,8 @@ function mpExpTripsOf(key) {
   if (mpExpTripsMemo?.cache !== c || mpExpTripsMemo.spent !== c.spent || mpExpTripsMemo.n !== c.spent.length) {
     const rows = c.spent.filter(r => r.src && r.xid).map(r => ({ external_source: r.src, external_id: r.xid, day: r.day,
       category: r.cat, currency: r.ccy, account: r.account, description: r.description, note: r.note, amount: r.amt, usd: r.usd,
-      placeCountry: c.refs.placeOf?.get(`${r.src}|${r.xid}`)?.from?.country || null }));
+      placeCountry: c.refs.placeOf?.get(`${r.src}|${r.xid}`)?.from?.country || null,
+      toAirport: mpTripIsAirport(c.refs.placeOf?.get(`${r.src}|${r.xid}`)?.to?.name) }));
     const byTrip = mpTripsSpend(inp.trips, rows, c.periods || [], inp.moves, inp.legs);
     const of = new Map();
     for (const t of inp.trips) for (const r of byTrip.get(t.id) || []) {

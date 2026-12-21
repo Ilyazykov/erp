@@ -152,6 +152,13 @@ check("a day between two trips: what's paid in the other trip's currency is that
   assert.deepEqual(plain(spend.get(1)).map(r => r.description), ['Uber', 'Cafe', 'Bolt']);
   assert.deepEqual(plain(spend.get(2)).map(r => r.description), ['Pret', 'Tube', 'Raif card', 'Raif pub']);
 });
+check('the way to the airport at home: the trip that begins that day or the next; any other day or ride, no trip\'s', () => {
+  const gb = { id: 1, title: 'United Kingdom', country: 'GB', start_day: '2026-12-17', end_day: '2026-12-30' };
+  const R = (day, toAirport) => ({ day, description: `ride ${day} ${toAirport}`, category: 'Public transport', usd: 1, amount: 1, currency: 'GEL', placeCountry: 'GE', toAirport });
+  const spend = mpTripsSpend([gb], [R('2026-12-17', true), R('2026-12-17', false), R('2026-12-16', true), R('2026-12-15', true), R('2026-12-20', true)],
+    [{ start_day: '2026-10-19', end_day: null, place: 'Georgia' }]);
+  assert.deepEqual(plain(spend.get(1)).map(r => r.description).sort(), ['ride 2026-12-16 true', 'ride 2026-12-17 true']);
+});
 check("paid at home (the life period's country) on a trip's last day: no trip's", () => {
   const gb = { id: 1, country: 'GB', start_day: '2019-01-07', end_day: '2019-01-07' };
   const R = (description, category) => ({ day: '2019-01-07', description, category, usd: 10, amount: 10, currency: 'EUR', account: 'T-Bank' });

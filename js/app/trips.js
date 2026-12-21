@@ -259,6 +259,8 @@ const MP_TRIP_CURRENCY = { GB: 'GBP', US: 'USD', CH: 'CHF', TR: 'TRY', GE: 'GEL'
   ID: 'IDR', PH: 'PHP', HK: 'HKD', MO: 'MOP', CN: 'CNY', KR: 'KRW', JP: 'JPY' };
 const mpTripCurrency = c => (MP_TRIP_EURO.includes(c) ? 'EUR' : MP_TRIP_CURRENCY[c] || null);
 // a trip's: the north of Cyprus pays in lira, though its trips are CY (by the title, as on the globe)
+// a ride's last stop is an airport, by the place's name
+const mpTripIsAirport = name => /airport|аэропорт/i.test(name || '');
 const mpTripMoney = t => (/northern cyprus/i.test(t.title || '') ? 'TRY' : mpTripCurrency(t.country));
 
 // Each shown trip's expenses: Map id -> rows. rows: expenses ({day, category, note, ...}). A day two
@@ -290,7 +292,12 @@ function mpTripsSpend(trips, rows, periods = [], moves = new Map(), legs = new M
     // (the New York hotel paid on the day in London)
     const c = r.placeCountry || mpTripDescCountry(r.description);
     // paid at home (Yandex.Eda in Moscow the evening back from London): no trip's
-    if (c && c === homeOn(r.day) && !byStart.some(x => x.country === c && x.start_day <= r.day && x.end_day >= r.day)) return null;
+    if (c && c === homeOn(r.day) && !byStart.some(x => x.country === c && x.start_day <= r.day && x.end_day >= r.day)) {
+      // ... but the way to the airport (the ride's last stop) on the day a trip begins, or the evening before a
+      // flight landing there the next day, is that trip's (Rustaveli - Tbilisi's airport, 17.12.2026)
+      if (!r.toAirport) return null;
+      return byStart.find(x => x.start_day >= r.day && mpTripNum(x.start_day) - mpTripNum(r.day) <= 1) || null;
+    }
     if (c) {
       const ahead = MP_TRIP_AHEAD_CATS.includes(r.category) ? MP_TRIP_AHEAD_DAYS : 1;
       const there = byStart.filter(x => x.country === c && x.end_day >= r.day && mpTripNum(x.start_day) - mpTripNum(r.day) <= ahead);
@@ -638,7 +645,7 @@ async function mpLoadTrips() {
       // the first expense in the base: a trip before it has no expenses to count
       sb.from('expenses').select('day').eq('counted', true).order('day').limit(1),
       // the countries of the expenses' places: one paid in Luxembourg on a day out of France is Luxembourg's
-      mpFetchAll(() => sb.from('bank_transactions').select('external_source, external_id, place:places!place_id(country)')
+      mpFetchAll(() => sb.from('bank_transactions').select('external_source, external_id, place:places!place_id(country), to:places!delivery_place_id(name)')
         .not('place_id', 'is', null).order('id')).catch(() => []),
       // every visa: one is shared by the trips up to the next one there, months after it's paid
       mpFetchAll(() => fromCols(MP_TRIP_EXPENSE_COLS).eq('category', 'Visas').order('day').order('id')),
@@ -712,7 +719,11 @@ async function mpLoadTrips() {
       ticketsOf.get(k).push({ ...p.leg, from_city: cityOf.get(p.leg.from_iata) || null, to_city: cityOf.get(p.leg.to_iata) || null });
     }
     for (const ls of ticketsOf.values()) ls.sort((a, b) => ((a.departs_at || a.day) < (b.departs_at || b.day) ? -1 : 1));
-    for (const r of byId.values()) r.placeCountry = placeOf.get(`${r.external_source}|${r.external_id}`) || null;
+    const toAirport = new Set(placed.filter(p => mpTripIsAirport(p.to?.name)).map(p => `${p.external_source}|${p.external_id}`));
+    for (const r of byId.values()) {
+      r.placeCountry = placeOf.get(`${r.external_source}|${r.external_id}`) || null;
+      r.toAirport = toAirport.has(`${r.external_source}|${r.external_id}`);
+    }
     const { flights, tickets } = mpTripLegRoutes(legs, airports);
     // what wasn't recorded (mpTripUnrecorded): the cash taken out, the cash gone unidentified, the
     // payments of a card with no statements
