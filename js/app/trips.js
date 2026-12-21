@@ -467,8 +467,8 @@ function mpTripsSpend(trips, rows, periods = [], moves = new Map(), legs = new M
 // of its expenses were paid in, with their sum, when it's not dollars
 // within: the trips made out of this one (Belarus for 3 days in the middle of Russia): their days,
 // and so their expenses (mpTripsSpend), aren't this one's
-// (Tickets: the flights as the trip's list names them, MP_TRIP_WAY; Phone & internet: the eSIM for the trip)
-const MP_TRIP_WHOLE_CATS = ['Visas', 'Flights', 'Tickets', 'Hotels', 'Phone & internet'];
+// (Travel: the flights as the trip's list names them, MP_TRIP_WAY; Phone & internet: the eSIM for the trip)
+const MP_TRIP_WHOLE_CATS = ['Visas', 'Flights', 'Travel', 'Hotels', 'Phone & internet'];
 function mpTripFigures(t, rows, within = [], today = mpTripToday()) {
   const off = new Set();
   // a trip still going: its days so far (its end is the ticket home, days ahead)
@@ -610,11 +610,20 @@ const MP_TRIP_AS_HOME = { 'Travel restaurants': 'Restaurants & cafés', 'Travel 
   'Travel taxi': 'Taxi', 'Travel public transport': 'Public transport', 'Travel entertainment': 'Entertainment' };
 // ... and one with no home pair named without it (Travel souvenirs: Souvenirs; Other travel: Other)
 // the tickets into a country and out: the flights and every ticket put to a leg (the Eurostar, a bus)
-const MP_TRIP_WAY = 'Tickets';
+// (not "Tickets": a theatre's are tickets too -- the user, 21.12.2026)
+const MP_TRIP_WAY = 'Travel';
 // the pie's colours are the Expenses chart's (the user, 21.12.2026): a hotel is the trip's housing, the
 // souvenirs its shopping; the tickets and the visas stay Travel's purple. The icons are the category's own
 const MP_TRIP_COLOR_OF = { [MP_TRIP_WAY]: 'Flights', Hotels: 'Rent & housing', 'Travel souvenirs': 'Gifts' };
-const mpTripMeta = c => ({ icon: c === MP_TRIP_WAY ? '🎫' : mpExpMeta(c).icon, color: mpExpMeta(MP_TRIP_COLOR_OF[c] || MP_TRIP_AS_HOME[c] || c).color });
+const mpTripHomeCat = c => MP_TRIP_COLOR_OF[c] || MP_TRIP_AS_HOME[c] || c;
+const mpTripMeta = c => ({ icon: c === MP_TRIP_WAY ? '✈️' : mpExpMeta(c).icon, color: mpExpMeta(mpTripHomeCat(c)).color });
+// ... and in the Expenses chart's order, not by size: housing, food, transport, travel, fun, ... (one the page
+// doesn't know: before the transfers to people, the cash and the unsorted)
+const mpTripCatsInOrder = cats => {
+  const at = c => MP_EXP_CATS.findIndex(x => x[0] === c);
+  const rank = c => { const i = at(mpTripHomeCat(c)); return i >= 0 ? i : at('Transfers to people') - 0.5; };
+  return [...cats].sort((a, b) => rank(a.category) - rank(b.category) || b.usd - a.usd);
+};
 const mpTripCatName = c => (/^Travel /.test(c) ? c.slice(7, 8).toUpperCase() + c.slice(8) : c === 'Other travel' ? 'Other' : c);
 const mpTripsInLocal = () => { try { return localStorage.getItem('mp_trips_in_local') === '1'; } catch { return false; } };
 // the trips shown without their visas (ticked in each): Set of ids
@@ -1890,7 +1899,8 @@ function mpDrawTrips() {
       const picked = x.f.byCat.some(c => c.category === mpTripsPieCat) ? mpTripsPieCat : null;
       const R = 70, C = 2 * Math.PI * R;
       let from = 0;
-      const slices = x.f.byCat.map(c => {
+      const inOrder = mpTripCatsInOrder(x.f.byCat);
+      const slices = inOrder.map(c => {
         const f = c.usd / total, m = mpTripMeta(c.category), on = c.category === picked;
         const arc = `<circle cx="100" cy="100" r="${R}" fill="none" stroke="${m.color}" stroke-width="${on ? 46 : 34}"
           stroke-dasharray="${Math.max(0, f * C - (x.f.byCat.length > 1 ? 1 : 0))} ${C}" stroke-dashoffset="${-from * C}" transform="rotate(-90 100 100)"
@@ -1898,7 +1908,7 @@ function mpDrawTrips() {
         from += f;
         return arc;
       }).join('');
-      const legend = x.f.byCat.map(c => `<div data-pie-cat="${mpEscapeHtml(c.category)}" style="cursor:pointer;display:flex;gap:8px;align-items:center;padding:2px 6px;border-radius:4px;${c.category === picked ? 'background:#21262d;' : ''}opacity:${picked && c.category !== picked ? 0.55 : 1}">
+      const legend = inOrder.map(c => `<div data-pie-cat="${mpEscapeHtml(c.category)}" style="cursor:pointer;display:flex;gap:8px;align-items:center;padding:2px 6px;border-radius:4px;${c.category === picked ? 'background:#21262d;' : ''}opacity:${picked && c.category !== picked ? 0.55 : 1}">
         <span style="width:10px;height:10px;border-radius:2px;background:${mpTripMeta(c.category).color}"></span>${mpTripMeta(c.category).icon} ${mpEscapeHtml(mpTripCatName(c.category))}
         <b style="margin-left:auto;padding-left:16px;text-align:right;font-variant-numeric:tabular-nums">${mpTripUsd(c.usd)}</b>
         <span class="muted" style="width:48px;text-align:right;font-variant-numeric:tabular-nums">${Math.round((c.usd / total) * 100)}%</span></div>`).join('')
