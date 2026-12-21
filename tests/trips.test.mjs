@@ -724,5 +724,18 @@ check('a trip by a ticket alone, its ticket shared with the trip it leaves (Lond
   assert.equal(spend.get(2).length, 1);
   assert.equal(Math.round(spend.get(1)[0].usd * 100), 12347);
 });
+check("the pie's colours are the Expenses groups': a hotel the housing's, cafés the food's, transport, fun, visas the travel's", () => {
+  const src = readFileSync(new URL('../js/app/expenses-data.js', import.meta.url), 'utf8');
+  const pick = re => src.match(re)[0];
+  vm.runInContext(`${pick(/^const MP_EXP_CATS = \[[^]*?\n\];\n/m)}${pick(/^const MP_EXP_GROUP_META = [^]*?\]\)\);\n/m)}${pick(/^const MP_EXP_META = .*\n/m)}${pick(/^const mpExpMeta = .*\n/m)}
+    Object.assign(globalThis, { mpTripMeta, mpExpMeta });`, ctx);
+  const color = c => ctx.mpTripMeta(c).color, group = g => ctx.mpExpMeta(g).color;
+  for (const [c, g] of [['Hotels', 'Housing'], ['Restaurants & cafés', 'Food'], ['Public transport', 'Transport'], ['Entertainment', 'Fun'], ['Visas', 'Travel']]) {
+    assert.equal(color(c), group(g), c);
+  }
+  assert.equal(ctx.mpTripMeta('Hotels').icon, '🏨');
+  assert.equal(ctx.mpTripMeta('Tickets').icon, '🎫');
+  assert.equal(new Set(['Hotels', 'Visas', 'Tickets', 'Restaurants & cafés', 'Groceries', 'Entertainment', 'Cinema', 'Public transport', 'Phone & internet', 'Fees'].map(color)).size, 10);
+});
 console.log(failed ? `${failed} failed` : 'all ok');
 process.exit(failed ? 1 : 0);

@@ -611,7 +611,10 @@ const MP_TRIP_AS_HOME = { 'Travel restaurants': 'Restaurants & cafés', 'Travel 
 // ... and one with no home pair named without it (Travel souvenirs: Souvenirs; Other travel: Other)
 // the tickets into a country and out: the flights and every ticket put to a leg (the Eurostar, a bus)
 const MP_TRIP_WAY = 'Tickets';
-const mpTripMeta = c => (c === MP_TRIP_WAY ? { icon: '🎫', color: mpExpMeta('Flights').color } : mpExpMeta(c));
+// the pie's colours are the Expenses chart's (the user, 21.12.2026): a hotel is the trip's housing, the
+// souvenirs its shopping; the tickets and the visas stay Travel's purple. The icons are the category's own
+const MP_TRIP_COLOR_OF = { [MP_TRIP_WAY]: 'Flights', Hotels: 'Rent & housing', 'Travel souvenirs': 'Gifts' };
+const mpTripMeta = c => ({ icon: c === MP_TRIP_WAY ? '🎫' : mpExpMeta(c).icon, color: mpExpMeta(MP_TRIP_COLOR_OF[c] || MP_TRIP_AS_HOME[c] || c).color });
 const mpTripCatName = c => (/^Travel /.test(c) ? c.slice(7, 8).toUpperCase() + c.slice(8) : c === 'Other travel' ? 'Other' : c);
 const mpTripsInLocal = () => { try { return localStorage.getItem('mp_trips_in_local') === '1'; } catch { return false; } };
 // the trips shown without their visas (ticked in each): Set of ids
