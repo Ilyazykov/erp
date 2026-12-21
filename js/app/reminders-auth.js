@@ -38,7 +38,7 @@ const mpIsDayOff = d => {
 async function mpRenderCardReminders() {
   const box = document.getElementById('card_reminders');
   const { data: rules, error } = await sb.from('credit_card_reminders').select('*');
-  const out = [...await mpTaxReminders(), ...await mpStaleDataReminders(), ...await mpOneOffReminders(), ...await mpEarnReminders(), ...await mpDepositEndReminders()];
+  const out = [...await mpTaxReminders(), ...await mpStaleDataReminders(), ...await mpOneOffReminders(), ...await mpEarnReminders(), ...await mpDepositEndReminders(), ...await mpPriceWatchReminders()];
   if (error || !rules?.length) { box.innerHTML = out.join(''); return; }
   const today = new Date(); today.setHours(0, 0, 0, 0);
   for (const r of rules) {
@@ -336,6 +336,63 @@ window.mpReminderDone = async (id, btn) => {
   const { error } = await sb.from('reminders').update({ done_at: new Date().toISOString() }).eq('id', id);
   if (error) { btn.disabled = false; alert(error.message); return; }
   btn.closest('.card-reminder')?.remove();
+};
+
+// A stock to buy at a price (table price_watch, migration ...344): a banner once its last close is at
+// buy_below, or at buy_below_good_report with a good report -- one for a period after report_after whose
+// quarter ("reports" in quality_rating.json, updated on Mondays) has the revenue asked for, the operating
+// income and the free cash flow above zero. The verdict itself: a banner until "понятно". A price over 5 days
+// old advises nothing, the banner says it is old. Nothing once held.
+function mpReportVerdict(w, r) {
+  if (!r?.period || !w.report_after || r.period <= w.report_after) return null;
+  const need = Number(w.min_revenue_bln) || 0;
+  const checks = [['выручка', r.revenue, r.revenue >= need, need ? ` (нужно от ${need})` : ''],
+    ['операционная прибыль', r.operating_income, r.operating_income > 0, ''],
+    ['денежный поток', r.fcf, r.fcf > 0, '']].map(([n, v, ok, note]) => ({ n, v, ok: v == null ? null : ok, note }));
+  const good = checks.some(c => c.ok === false) ? false : checks.some(c => c.ok === null) ? null : true;
+  const text = checks.map(c => `${c.ok === null ? '❔' : c.ok ? '✅' : '❌'} ${c.n} ${c.v == null ? 'нет данных' : `${c.v.toFixed(2)} млрд $`}${c.note}`).join(', ');
+  return { good, text, period: r.period };
+}
+async function mpPriceWatchReminders() {
+  const { data: watch, error } = await sb.from('price_watch')
+    .select('id, ticker, name, buy_below, buy_below_good_report, report_after, min_revenue_bln, report_seen').is('done_at', null).order('id');
+  if (error || !watch?.length) return [];
+  const tickers = watch.map(w => w.ticker);
+  const [{ data: prices }, { data: held, error: e2 }, rating] = await Promise.all([
+    sb.from('market_prices').select('ticker, price_usd, as_of').in('ticker', tickers),
+    sb.from('portfolio_value_usd').select('ticker, quantity').in('ticker', tickers),
+    fetch('data/quality_rating.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => null),
+  ]);
+  if (e2) return [];
+  const have = new Set((held || []).filter(h => Number(h.quantity) > 0).map(h => h.ticker));
+  const day = d => d.slice(0, 10).split('-').reverse().join('.');
+  const out = [];
+  for (const w of watch) {
+    if (have.has(w.ticker)) continue;
+    const name = `<b>${mpEscapeHtml(w.name)} (${mpEscapeHtml(w.ticker)})</b>`;
+    const p = (prices || []).find(x => x.ticker === w.ticker), price = Number(p?.price_usd);
+    const low = Number(w.buy_below), high = Number(w.buy_below_good_report);
+    const v = mpReportVerdict(w, rating?.reports?.[w.ticker]);
+    const old = p?.as_of && (Date.now() - Date.parse(p.as_of)) / 86400000 > 5;
+    if (old) out.push(`<div class="card-reminder">⚠️ ${name}: цена не обновлялась с ${day(p.as_of)} — смотреть у брокера</div>`);
+    const why = !(price > 0) || old ? null
+      : price <= low ? `не выше ${low} $${v?.good === false ? ', но отчёт плохой' : ''}`
+      : v?.good && price <= high ? `не выше ${high} $, отчёт хороший` : null;
+    if (why) out.push(`<div class="card-reminder">
+      <span>📉 ${name}: <b>${price.toFixed(2)} $</b> — ${why}: можно купить 1 акцию</span>
+      <span class="note">цена на ${day(p.as_of)}</span>
+      <button type="button" onclick="mpPriceWatchSet(${Number(w.id)}, { done_at: new Date().toISOString() }, this)">не следить</button></div>`);
+    if (v && v.period !== w.report_seen) out.push(`<div class="card-reminder">
+      <span>📄 ${name}: отчёт на ${day(v.period)} <b>${v.good === null ? 'неполный' : v.good ? 'хороший' : 'плохой'}</b> — ${v.text}. Покупать до ${v.good ? high : low} $</span>
+      ${v.good === null ? '' : `<button type="button" onclick="mpPriceWatchSet(${Number(w.id)}, { report_seen: '${mpEscapeHtml(v.period)}' }, this)">понятно</button>`}</div>`);
+  }
+  return out;
+}
+window.mpPriceWatchSet = async (id, change, btn) => {
+  btn.disabled = true;
+  const { error } = await sb.from('price_watch').update(change).eq('id', id);
+  if (error) { btn.disabled = false; alert(error.message); return; }
+  mpRenderCardReminders();
 };
 
 // A term deposit's end (deposit_terms, set from the statement or by hand): a faint banner from a week

@@ -383,6 +383,68 @@ def sec_events(cik: int, since: date, name: str = "") -> list[dict]:
     return out
 
 
+# The stocks watched for a good report (table price_watch, the banner over the tabs), from the SEC's own
+# data (Yahoo is left out: 21.12.2026). cik; base: the year's first nine months, bn, where no 10-Q gave them --
+# Anthropic went public after its third quarter, they are in its prospectus (S-1/A, 11.2026).
+REPORT_WATCH = {
+    "ANT": {"cik": 2130357, "base": {"start": "2026-01-01", "end": "2026-09-30", "revenue": 33.242,
+                                     "operating_income": -1.260, "cfo": 6.569, "capex": 0.925}},
+}
+REPORT_TAGS = {
+    "revenue": ["RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues", "RevenueFromContractWithCustomerIncludingAssessedTax"],
+    "operating_income": ["OperatingIncomeLoss"],
+    "cfo": ["NetCashProvidedByUsedInOperatingActivities"],
+    "capex": ["PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets"],
+}
+
+
+def quarter_of(spans: dict, end: str):
+    """The figure of the quarter ending on `end` from {(start, end): value}: as reported, or the year to date
+    less the year to date a quarter earlier (an annual report has no fourth quarter, a cash flow only the
+    year to date)."""
+    days = lambda x, y: (date.fromisoformat(y) - date.fromisoformat(x)).days
+    for (s, e), v in spans.items():
+        if e == end and 80 <= days(s, e) <= 100:
+            return v
+    for (s, e), v in spans.items():
+        if e != end:
+            continue
+        for (s2, e2), v2 in spans.items():
+            if s2 == s and 80 <= days(e2, end) <= 100:
+                return v - v2
+    return None
+
+
+def report_from_facts(facts: dict, base: dict | None = None) -> dict | None:
+    """The last reported quarter's revenue, operating income and free cash flow (operating cash flow less the
+    purchases of property and equipment), bn, from the SEC's companyfacts; what isn't there is None."""
+    gaap = facts.get("facts", {}).get("us-gaap", {})
+    spans = {}
+    for k, tags in REPORT_TAGS.items():
+        best = {}
+        for tag in tags:   # a company changes tags over the years: the one with the latest figures
+            got = {(x["start"], x["end"]): x["val"] / 1e9 for x in gaap.get(tag, {}).get("units", {}).get("USD", [])
+                   if x.get("start") and x.get("form", "").split("/")[0] in ("10-K", "10-Q")}
+            if got and (not best or max(e for _, e in got) > max(e for _, e in best)):
+                best = got
+        spans[k] = best
+    ends = [e for v in spans.values() for _, e in v]
+    if not ends:
+        return None
+    if base:
+        for k in spans:
+            spans[k].setdefault((base["start"], base["end"]), base[k])
+    period = max(ends)
+    q = {k: quarter_of(v, period) for k, v in spans.items()}
+    fcf = q["cfo"] - q["capex"] if q["cfo"] is not None and q["capex"] is not None else None
+    r = lambda x: None if x is None else round(x, 3)
+    return {"period": period, "revenue": r(q["revenue"]), "operating_income": r(q["operating_income"]), "fcf": r(fcf), "src": "sec"}
+
+
+def report_sec(w: dict) -> dict | None:
+    return report_from_facts(json.loads(sec_get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{w['cik']:010d}.json")), w.get("base"))
+
+
 def smartlab_events(ticker: str, since: date, stems: str = "") -> list[dict]:
     """A Russian company's news on smart-lab since `since` whose headline is about the management or the
     owners (a new CEO or chairman, a stake bought or sold, an offer, an SPO, sanctions)."""
@@ -686,6 +748,13 @@ def main():
                 print(f"profit {t}: {e} -- the previous run's kept", file=sys.stderr)
                 profit[t] = old.get("profit", {}).get(t)
             time.sleep(0.3)
+    reports = dict(old.get("reports", {}))
+    if not offline:
+        for t, w in REPORT_WATCH.items():
+            try:
+                reports[t] = report_sec(w) or reports.get(t)
+            except Exception as e:
+                print(f"report {t}: {e}")
     events = old.get("events", {}) if offline else {}
     if not offline:
         since = date.today().fromordinal(date.today().toordinal() - EVENT_DAYS)
@@ -708,7 +777,7 @@ def main():
                 print(f"smart-lab news {t}: {e}", file=sys.stderr)
             time.sleep(0.5)
     fx = {}
-    out = {"updated": date.today().isoformat(), "weights": cfg["weights"], "weights_without_politics": cfg["weights_without_politics"], "raw": raw, "people": people, "cbr": cbr, "events": events, "prices": prices, "caps_ru": caps_ru, "profit": profit, "profit_fail_factor": cfg.get("profit_fail_factor", 1)}
+    out = {"updated": date.today().isoformat(), "weights": cfg["weights"], "weights_without_politics": cfg["weights_without_politics"], "raw": raw, "people": people, "cbr": cbr, "events": events, "prices": prices, "caps_ru": caps_ru, "profit": profit, "reports": reports, "profit_fail_factor": cfg.get("profit_fail_factor", 1)}
     for market in ("ru", "us"):
         rows = []
         for t, c in cfg[market].items():
