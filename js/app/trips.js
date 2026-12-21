@@ -873,20 +873,19 @@ function mpTripModel(T, mode) {
     return m;
   };
   if (mode === 'train') {
-    // the engine in front (+z), its windscreen dark, a yellow front; the carriages behind, dark grey
-    // (seen on a lit country, white) with a red band and a row of lit windows
-    // (wide for a train: from above, as the globe's seen, its width is what shows)
-    box(1.1, 0.8, 1.5, 0xd32f2f);
-    box(0.9, 0.3, 0.05, 0x101820, 0, 0.42, 0.76);
-    box(1.12, 0.2, 0.04, 0xffc107, 0, 0.08, 0.77);
-    for (let i = 0; i < 2; i++) {
+    // a train as long and narrow as one: the red engine in front (+z), its windscreen dark, a yellow
+    // front; four carriages behind, grey-blue roofs (seen from above on a white country and a dark
+    // one), a red band and a row of lit windows down their sides
+    box(0.6, 0.6, 2.6, 0xd32f2f);
+    box(0.5, 0.22, 0.05, 0x101820, 0, 0.32, 1.31);
+    box(0.62, 0.16, 0.04, 0xffc107, 0, 0.06, 1.32);
+    for (let i = 0; i < 4; i++) {
       parts.push(group = new T.Group());
-      box(1.1, 0.8, 1.5, 0x37474f);
-      box(1.12, 0.18, 1.3, 0xfff3c4, 0, 0.42);
-      box(1.12, 0.1, 1.5, 0xd32f2f, 0, 0.16);
-      box(0.8, 0.06, 1.4, 0xd32f2f, 0, 0.8);  // a red roof line, seen from above
+      box(0.6, 0.6, 2.6, 0x78909c);
+      box(0.62, 0.14, 2.3, 0xfff3c4, 0, 0.32);
+      box(0.62, 0.07, 2.6, 0xd32f2f, 0, 0.14);
     }
-    return { parts, len: 1.5, gap: 1.65 };
+    return { parts, len: 2.6, gap: 2.75 };
   } else if (mode === 'plane') {
     cyl(0.22, 0.22, 2.6, 0xf2f4f7, 0, 0.25, 0);
     cyl(0, 0.22, 0.5, 0xf2f4f7, 0, 0.25, 1.55).rotation.x = Math.PI / 2;
