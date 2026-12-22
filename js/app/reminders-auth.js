@@ -38,7 +38,7 @@ const mpIsDayOff = d => {
 async function mpRenderCardReminders() {
   const box = document.getElementById('card_reminders');
   const { data: rules, error } = await sb.from('credit_card_reminders').select('*');
-  const out = [...await mpTaxReminders(), ...await mpStaleDataReminders(), ...await mpOneOffReminders(), ...await mpEarnReminders(), ...await mpDepositEndReminders(), ...await mpPriceWatchReminders()];
+  const out = [...await mpTaxReminders(), ...await mpStaleDataReminders(), ...await mpSyncErrorReminders(), ...await mpOneOffReminders(), ...await mpEarnReminders(), ...await mpDepositEndReminders(), ...await mpPriceWatchReminders()];
   if (error || !rules?.length) { box.innerHTML = out.join(''); return; }
   const today = new Date(); today.setHours(0, 0, 0, 0);
   for (const r of rules) {
@@ -205,6 +205,33 @@ async function mpStaleDataReminders() {
     const stale = priced.filter(t => !fresh.has(t)).sort();
     if (stale.length) out.push(`<div class="card-reminder urgent">⚠️ Цены не обновлялись больше 4 дней: <b>${stale.slice(0, 8).map(mpEscapeHtml).join(', ')}</b>${stale.length > 8 ? ` и ещё ${stale.length - 8}` : ''} — графики считаются по старым ценам</div>`);
   } catch { /* a check that can't run shows nothing */ }
+  return out;
+}
+
+// The IBKR Flex token stopped working on 18.12.2026, months before its saved end date, and the
+// only sign was a flat price chart: the error sat in the Automation tab. A red banner when an
+// automatic sync's last run failed, and when a token, key or consent ends within a week.
+async function mpSyncErrorReminders() {
+  const out = [];
+  const fmt = t => new Date(t).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+  const syncs = [['IBKR', 'ibkr_flex_status'], ['Bybit', 'bybit_api_status'], ['Freedom24', 'freedom24_api_status'],
+    ['T-Bank', 'tbank_api_status'], ['Binance', 'binance_api_status'], ['Revolut X', 'revolutx_api_status'],
+    ['Wise', 'wise_api_status'], ['Open Banking', 'enablebanking_status']];
+  await Promise.all(syncs.map(async ([name, rpc]) => {
+    try {
+      const { data } = await sb.rpc(rpc);
+      for (const s of data || []) {
+        // Open Banking: one row per bank; a debug row isn't a bank
+        if (s.broker && !MP_EB_BANKS[s.broker.replace(/^eb:/, '')]) continue;
+        const who = s.broker ? MP_EB_BANKS[s.broker.replace(/^eb:/, '')] : name;
+        const err = s.last_sync_at ? mpSyncResult(s).error : '';
+        if (err) out.push(`<div class="card-reminder urgent">⚠️ ${mpEscapeHtml(who)}: синхронизация не прошла ${fmt(s.last_sync_at)} — ${mpEscapeHtml(String(err).slice(0, 160))}</div>`);
+        const end = s.token_expires || s.key_expires || s.valid_until;
+        const days = end ? mpDaysUntil(end) : null;
+        if (!err && days !== null && days <= 7) out.push(`<div class="card-reminder urgent">⚠️ ${mpEscapeHtml(who)}: доступ ${days < 0 ? 'кончился' : 'кончается'} ${fmt(end + 'T00:00:00')} — обновить в Automation</div>`);
+      }
+    } catch { /* a check that can't run shows nothing */ }
+  }));
   return out;
 }
 
