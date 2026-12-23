@@ -145,13 +145,12 @@ function mpSpendingSince(salaryDays, withdrawalDays) {
   }
   return salaryDays[0] || null;
 }
-// Where the money for a currency's days is: the pounds and the like on Revolut, the roubles in the Russian
-// banks (cash, then the savings accounts); TBC after them when they don't have enough
+// Where the money for a currency's days is: the pounds and the like on Revolut, the roubles in Ozon
+// (the user, 23.12.2026: not the other Russian banks' few hundred), the account, then the savings; TBC after them when they don't have enough
 function mpSpendingSourcesOf(ccy) {
   if (ccy === 'GEL') return MP_SPENDING_SOURCES;
-  const of = (accounts, type) => accounts.map(account => ({ account, instrument_type: type, currency: ccy }));
-  const ru = ['Ozon Bank', 'Yandex Bank', 'T-Bank', 'Sber'];
-  return [...(ccy === 'RUB' ? [...of(ru, 'cash'), ...of(ru.slice(0, 2), 'liquid')] : [...of(['Revolut'], 'cash'), ...of(['Revolut'], 'liquid')]),
+  const account = ccy === 'RUB' ? 'Ozon Bank' : 'Revolut';
+  return [...['cash', 'liquid'].map(instrument_type => ({ account, instrument_type, currency: ccy })),
     ...MP_SPENDING_SOURCES];
 }
 // The budget by the trips (the user, 23.12.2026: pounds in London to 30.12, roubles in Russia to 10.01, lari

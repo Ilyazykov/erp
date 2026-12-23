@@ -232,7 +232,7 @@ await scenario('Russia above 5%, no salary money left for Russia', base, 300);
   check(pots('2027-01-02', [{ day: '2026-12-25', usd: 50 }, { day: '2027-01-01', usd: 85 }]) === 'RUB 11 300, GEL 16 960', `pots in Russia: ${pots('2027-01-02', [{ day: '2027-01-01', usd: 85 }])}`);
   // a pot in roubles is taken from the roubles, not from TBC
   vm.runInContext("mpSpending = { usd: 385, pots: [{ ccy: 'RUB', usd: 385 }] };", ctx);
-  const took = vm.runInContext('mpWithCushion', ctx)([{ account: 'TBC Bank', currency: 'USD', instrument_type: 'cash', value_usd: 5000 }, row('Ozon Bank', 'SAVINGS:Ozon Bank RUB', 2900, { ...ruS, instrument_type: 'liquid' })], { cushion: false });
+  const took = vm.runInContext('mpWithCushion', ctx)([{ account: 'TBC Bank', currency: 'USD', instrument_type: 'cash', value_usd: 5000 }, { account: 'T-Bank', currency: 'RUB', instrument_type: 'cash', value_usd: 4.35 }, row('Ozon Bank', 'SAVINGS:Ozon Bank RUB', 2900, { ...ruS, instrument_type: 'liquid' })], { cushion: false });
   check(took.filter(r => r.instrument_type === 'spending').map(r => `${r.account} ${r.value_usd}`).join() === 'Ozon Bank 385', 'roubles for Russia come from Ozon');
   const plan = T.plan(c, 0, { liquid: true, ruLiquid: false, ruCash: false, sellYuan: false, sellStocks: false });
   const first = plan.parts.liquidSell.slice(0, 2).map(x => `${x.row.account} ${x.usd.toFixed(0)}`).join(', ');
