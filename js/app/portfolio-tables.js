@@ -180,7 +180,8 @@ async function mpSpendingLoad() {
         byMonth.set(m, (byMonth.get(m) || 0) + usd);
         if (isDaily(r.category)) dailyByMonth.set(m, (dailyByMonth.get(m) || 0) + usd);
       }
-      if (r.day >= since) spent += usd;
+      // from the day after: that day's own are mostly from before the salary was taken (23.12.2026: TfL's at midnight, the salary at 13:44)
+      if (r.day > since) spent += usd;
     }
     if (!data || data.length < 1000) break;
   }
