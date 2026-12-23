@@ -1534,6 +1534,50 @@ async function mpRemotePassCsv(parsed) {
   });
   return { csv: out.join('\n') + '\n', rows: fresh, text: `${fresh.length} new row(s) (${fresh.map(r => `${r.date} ${r.amount > 0 ? '+' : ''}${r.amount.toFixed(2)} ${r.currency}`).join('; ')})${checks.length ? '; ' + checks.join('; ') : ''}` };
 }
+// RemotePass' card payouts go to the TBC card, whose statement has them only once booked (2 days in
+// November 2026). Till then the money is a hold there: account "pending", which import-bank-csv
+// (settlePending) takes away when a TBC statement brings its own row. A payout TBC has already, booked
+// or held, makes none. parsed: mpRemotePassDoc's -> { csv, holds }; csv null: none to make
+async function mpRemotePassTbcCsv(parsed) {
+  const BANK = 'TBC Bank', SOURCE = 'tbc_bank_csv:pending';
+  const payouts = new Map();
+  for (const p of parsed) for (const w of p.kind === 'receipt' ? [p.withdrawal] : p.withdrawals) {
+    if (!/card payout/i.test(w.method)) continue;
+    // the receipt's over the statement's: it names the fee
+    if (!payouts.has(w.ref) || w.fee != null) payouts.set(w.ref, { ...w, net: Math.round((w.amount - (w.fee || 0)) * 100) / 100 });
+  }
+  if (!payouts.size) return { csv: null, holds: [] };
+  const list = [...payouts.values()].sort((a, b) => a.day.localeCompare(b.day));
+  const [came, held] = await Promise.all([
+    mpFetchAll(() => sb.from('bank_transactions').select('id, tx_date, amount, currency').eq('account', BANK).neq('external_source', SOURCE)
+      .gt('amount', 0).gte('tx_date', `${list[0].day}T00:00:00Z`).order('id')),
+    mpFetchAll(() => sb.from('bank_transactions').select('id, external_id, tx_date, description, amount, currency, note').eq('external_source', SOURCE).order('id')),
+  ]);
+  const taken = new Set();
+  const holds = list.filter(w => {
+    const until = new Date(Date.parse(`${w.day}T00:00:00Z`) + 10 * 864e5).toISOString().slice(0, 10);
+    const has = [...came, ...held].find(t => !taken.has(t.id) && t.currency === w.currency && Number(t.amount) === w.net
+      && t.tx_date.slice(0, 10) >= w.day && t.tx_date.slice(0, 10) <= until);
+    if (has) taken.add(has.id);
+    return !has;
+  });
+  if (!holds.length) return { csv: null, holds };
+  // the holds already there go along: import-bank-csv drops the days' rows a file leaves out
+  const rows = [
+    ...held.map(t => ({ date: t.tx_date.slice(0, 10), at: t.tx_date, time: t.external_id.match(/^pending:\d{4}-\d{2}-\d{2}:(\d{2}:\d{2}(?::\d{2})?):/)?.[1] || '',
+      description: t.description, amount: Number(t.amount), currency: t.currency, note: t.note || '' })),
+    ...holds.map(w => ({ date: w.day, at: `${w.day}T99`, time: '', description: 'Inc., RemotePass>London GB', amount: w.net, currency: w.currency,
+      note: `pending: RemotePass' ${w.method} ${w.ref}, not in a TBC statement yet; goes when the statement brings its own row` })),
+  ].sort((a, b) => a.at.localeCompare(b.at));
+  const q = v => (/[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
+  const bal = {};
+  const out = ['bank,account_number,product,currency,date,time,card,description,amount,balance,category_bank,note'];
+  for (const r of rows) {
+    bal[r.currency] = Math.round(((bal[r.currency] || 0) + r.amount) * 100) / 100;
+    out.push([BANK, 'pending', 'current_account', r.currency, r.date, r.time, '', r.description, r.amount.toFixed(2), bal[r.currency].toFixed(2), '', r.note].map(q).join(','));
+  }
+  return { csv: out.join('\n') + '\n', holds };
+}
 // Magti's internet packages (MyMagti -> ინტერნეტი, 22.11.2026), by price in lari: a top-up of
 // exactly a package's price is that package bought (the line names it; the top-up in its note)
 const MP_MAGTI_PACKAGES = {
@@ -1987,6 +2031,12 @@ async function mpImportFiles(files) {
         const r = parsed.length ? await mpRemotePassCsv(parsed) : { csv: null, text: 'nothing read' };
         rl.textContent = `${remotepass.map(d => d.name).join(', ')}: RemotePass, ${r.text}${notes.length ? `. ${notes.join('; ')}` : ''}.`;
         if (r.csv) files.push(new File([r.csv], `remotepass_${r.rows.map(x => x.date).sort()[0]}_${r.rows.map(x => x.date).sort().pop()}.csv`, { type: 'text/csv' }));
+        // the payout's other side, held at TBC till its statement has it
+        const t = await mpRemotePassTbcCsv(parsed);
+        if (t.csv) {
+          rl.textContent += ` On TBC, pending: ${t.holds.map(w => `${w.day} +${w.net.toFixed(2)} ${w.currency}`).join('; ')}.`;
+          files.push(new File([t.csv], `tbc_pending_${t.holds[0].day}.csv`, { type: 'text/csv' }));
+        }
       }
       // MyMagti's payment history: a receipt CSV of its payments
       const magti = docs.filter(d => mpIsMagtiPdf(d.rows));
@@ -2962,8 +3012,9 @@ async function mpLogUpload(kind, fileName, csvText, result) {
     const lines = csvText.split(/\r?\n/).slice(1).filter(Boolean);
     const by = new Map();
     for (const l of lines) {
-      const a = l.split(',')[0].trim();
-      if (!a) continue;
+      const [a, number] = l.split(',').map(v => v.trim());
+      // a hold (account "pending") is no statement: its bank isn't checked to that day
+      if (!a || number === 'pending') continue;
       if (!by.has(a)) by.set(a, []);
       by.get(a).push(l);
     }
