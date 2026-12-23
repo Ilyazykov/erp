@@ -210,7 +210,7 @@
     <div class="section-title">Portfolio by broker × asset class</div>
     <div class="form-row"><label>in <select id="assetclass_ccy"><option value="USD">USD $</option><option value="RUB">RUB ₽</option></select></label>
       <label title="$10,000 not to be touched, taken in order: Ziraat cash, Wise, TBC savings, TBC dollars, Revolut funds (euro, dollar, pound); moved out of their columns into one of its own"><input type="checkbox" id="assetclass_cushion"> emergency fund 🛟</label>
-      <label title="The median month on food, transport and housing, less everything spent since the salary; from TBC's cash, then its savings -- moved out of their columns into one of its own"><input type="checkbox" id="assetclass_spending"> daily spending 🛒</label></div>
+      <label title="The median month on food, transport and housing, less what's spent on them since the salary; from TBC's cash, then its savings -- moved out of their columns into one of its own"><input type="checkbox" id="assetclass_spending"> daily spending 🛒</label></div>
     <div id="mp_broker_assetclass_wrap"></div>
 
 
@@ -467,7 +467,7 @@
       <input type="number" id="mp_salary_amount" min="0" step="100" placeholder="0" style="width:140px">
     </div>
     <div class="form-row" style="gap:16px;flex-wrap:wrap">
-      <label title="The liquidity funds outside Russia (Revolut's money-market funds) above the liquid assets' target on chart 3 -- the emergency fund's part kept -- and the cash on the brokerage accounts outside Russia (IBKR, Freedom24)"><input type="checkbox" id="mp_salary_revolut"> spend liquidity funds down to their target share</label>
+      <label title="The salary's dollars on RemotePass and TBC beyond the emergency fund and the day-to-day money, and the liquidity funds outside Russia (Revolut's money-market funds), above the liquid assets' target on chart 3 -- the emergency fund's part kept -- and the cash on the brokerage accounts outside Russia (IBKR, Freedom24)"><input type="checkbox" id="mp_salary_revolut"> spend liquidity funds down to their target share</label>
       <label><input type="checkbox" id="mp_salary_ruliquid"> spend Russian liquid assets</label>
       <label title="The money on the Russian brokerage accounts (Sber, T-Bank, Alfa -- the coupons, dividends and amortisations paid out), not the banks' cards -- each account's on that account: yuan into its yuan bond fund (sold for roubles while yuan bonds are at their w_CNY target), roubles into Russian stocks while they're under target, then its yuan bond fund while yuan bonds are under theirs, the rest its rouble bond fund"><input type="checkbox" id="mp_salary_rucash"> spend Russian brokers' cash</label>
     </div>
@@ -476,7 +476,7 @@
       <label><input type="checkbox" id="mp_salary_sellstocks"> sell overweight stocks with Z &lt; −1.5</label>
       <label title="Step 4: the world fund and the US Treasuries all at IBKR -- nothing moved to Freedom24 (remembered in this browser)"><input type="checkbox" id="mp_salary_nofreedom"> nothing to Freedom</label>
       <label title="Chart 3: the $10,000 emergency fund as a slice of its own (Ziraat cash, Wise, TBC savings, TBC dollars, Revolut funds -- euro, dollar, pound), its target $10,000"><input type="checkbox" id="mp_charts_cushion"> emergency fund 🛟</label>
-      <label title="Chart 3: the day-to-day money as a slice of its own (the median month on food, transport and housing less everything spent since the salary; TBC cash, then savings), its target that sum"><input type="checkbox" id="mp_charts_spending"> daily spending 🛒</label>
+      <label title="Chart 3: the day-to-day money as a slice of its own (the median month on food, transport and housing less what's spent on them since the salary; TBC cash, then savings), its target that sum"><input type="checkbox" id="mp_charts_spending"> daily spending 🛒</label>
     </div>
     <p class="empty-note" id="mp_charts_status"></p>
     <div id="mp_charts_grid" class="pie-grid"></div>
@@ -665,11 +665,11 @@
 <script src="./js/app/quality.js?v=20261212j"></script>
 <script src="./js/app/portfolio-import.js?v=20261221b"></script>
 <script src="./js/app/exports.js?v=20261124a"></script>
-<script src="./js/app/portfolio-tables.js?v=20261209a"></script>
+<script src="./js/app/portfolio-tables.js?v=20261223a"></script>
 <script src="./js/app/charts-pies.js?v=20261127b"></script>
 <script src="./js/app/maturities.js?v=20261203a"></script>
 <script src="./js/app/crypto-strategy.js?v=20261203a"></script>
-<script src="./js/app/salary-plan.js?v=20261212a"></script>
+<script src="./js/app/salary-plan.js?v=20261223a"></script>
 <script src="./js/app/portfolio-pies.js?v=20261212a"></script>
 <script src="./js/app/automation.js?v=20261121b"></script>
 <script src="./js/app/reminders-auth.js?v=20261222a"></script>

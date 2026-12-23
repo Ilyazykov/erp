@@ -201,6 +201,35 @@ const small = { ...base,
 await scenario('Russia under 5%, cash under $10,000', small, 20000);
 await scenario('Russia above 5%, no salary money left for Russia', base, 300);
 
+// The salary's dollars (RemotePass, TBC) beyond the fund and the day-to-day money: liquid assets, not cash (23.12.2026)
+{
+  tables = { cushion_sources: [['Ziraat Bank', 'cash', ''], ['TBC Bank', 'liquid', ''], ['TBC Bank', 'cash', 'USD'], ['Revolut', 'liquid', 'USD']]
+    .map(([account, instrument_type, currency], i) => ({ account, instrument_type, currency, position: i + 1 })) };
+  vm.runInContext('mpCushionLoading = null; mpSpendingLoad = async () => { mpSpending = { usd: 1300, monthly: 1900, spent: 600, since: "2026-12-18" }; };', ctx);
+  const tbc = { asset_class: 'savings_account', instrument_type: 'liquid', currency: 'GEL', underlying_currency: 'GEL', infra_region: 'foreign' };
+  const withSalary = { ...base, data: [...base.data, row('TBC Bank', 'SAVINGS:TBC Bank GEL', 7000, tbc)],
+    cashRows: [{ account: 'Ziraat Bank', currency: 'USD', instrument_type: 'cash', value_usd: 300 }, { account: 'TBC Bank', currency: 'USD', instrument_type: 'cash', value_usd: 5800 },
+      { account: 'RemotePass', currency: 'USD', instrument_type: 'cash', value_usd: 1000 }, { account: 'cash', currency: 'USD', instrument_type: 'cash', value_usd: 400 }, ...base.cashRows.slice(1)] };
+  console.log('\n== the salary on RemotePass and TBC');
+  pies = [];
+  const c = await T.build(withSalary, [], true, 1, 0, null, null).then(() => T.build(withSalary, [], false, 2, 0, null, null));
+  // (the pies drawn have the plan carried out, this sandbox's switches being on: the money as it is -- the measuring pass's)
+  const at = l => c.before['3. Asset types'][l] || 0;
+  // the fund: 300 + 7000 + 2700 of TBC's dollars; the day-to-day money 1300; left on TBC 1800, on RemotePass 1000
+  check(near(at('cash 💵'), 408), `cash ${at('cash 💵').toFixed(2)} = 408, without the salary's 2800`);
+  for (const p of pies) check(near(p.targetSum, p.whole), `${p.title}: targets ${p.targetSum.toFixed(2)} = total ${p.whole.toFixed(2)}`);
+  // the next payday (the 27th, a weekend's moved to Monday) and the budget by the days to it
+  const pay = d => vm.runInContext(`mpNextPayday('${d}')`, ctx);
+  check(pay('2026-12-18') === '2027-01-27' && pay('2026-11-26') === '2026-12-28' && pay('2027-01-28') === '2027-03-01', `paydays: ${['2026-12-18', '2026-11-26', '2027-01-28'].map(pay).join(', ')}`);
+  const budget = (m, daily, days) => vm.runInContext(`mpSpendingBudget(${m}, ${daily}, ${days})`, ctx);
+  check(near(budget(1900, 1080, 365.25 / 12), 1900, 0.01) && near(budget(1900, 1080, 40), 2239.18, 0.5), `40 days' budget: ${budget(1900, 1080, 40).toFixed(2)}`);
+  const plan = T.plan(c, 0, { liquid: true, ruLiquid: false, ruCash: false, sellYuan: false, sellStocks: false });
+  const first = plan.parts.liquidSell.slice(0, 2).map(x => `${x.row.account} ${x.usd.toFixed(0)}`).join(', ');
+  check(plan.parts.liquidFree > 2800 && /TBC Bank 1800/.test(first) && /RemotePass 1000/.test(first), `the plan spends the salary's dollars first: ${first}, of ${plan.parts.liquidFree.toFixed(0)}`);
+  const sum = T.deltas(c, plan).reduce((a, r) => a + r.value_usd, 0);
+  check(near(sum, 0, 1), `what's spent is what's bought: ${sum.toFixed(2)}`);
+}
+
 // ---- the income by month: the server's (month_totals, edge function month_totals) is the page's ----
 {
   const shared = await import('../supabase/functions/_shared/income_days.js');

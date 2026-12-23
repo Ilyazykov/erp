@@ -113,17 +113,36 @@ let mpCushionSources = [];
 let mpCushionLoading = null;
 // The money for day-to-day spending (27.11.2026), taken before the fund: a budget that comes
 // back to the median month of the last 12 whole ones on food, transport and housing (the
-// Expenses groups) when the salary comes, less everything spent since that salary. From
+// Expenses groups) when the salary comes, less what's spent on the same three since that salary
+// (23.12.2026: every spending used to come off it -- London's hotel left $200 of $1,897), and
+// longer or shorter with the days to the next salary (mpSpendingBudget). From
 // TBC's cash (its lari, then the rest), then its savings account.
 const MP_SPENDING_SOURCES = [
   { account: 'TBC Bank', instrument_type: 'cash', currency: 'GEL' },
   { account: 'TBC Bank', instrument_type: 'cash', currency: '' },
   { account: 'TBC Bank', instrument_type: 'liquid', currency: '' },
 ];
-// { usd, monthly, spent, since } once loaded (mpCushionEnsure); usd 0 when it can't be told
+// The salary comes on the 27th (the user, 23.12.2026), a weekend's counted as the Monday after: the
+// first one over two weeks past the last salary (December's came on the 18th: the next is January's)
+const MP_PAYDAY = 27;
+function mpNextPayday(since) {
+  const from = new Date(`${since}T00:00:00Z`);
+  for (let k = 0; ; k++) {
+    const d = new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth() + k, MP_PAYDAY));
+    if (d - from <= 14 * 864e5) continue;
+    if (d.getUTCDay() === 6) d.setUTCDate(d.getUTCDate() + 2);
+    else if (d.getUTCDay() === 0) d.setUTCDate(d.getUTCDate() + 1);
+    return d.toISOString().slice(0, 10);
+  }
+}
+// A median month's budget for a period of `days`: the food and transport (`daily` of the month) by the
+// days, the housing once a month whatever they are
+const mpSpendingBudget = (monthly, daily, days) => monthly + daily * (days / (365.25 / 12) - 1);
+// { usd, monthly, spent, since, until, days, budget } once loaded (mpCushionEnsure); usd 0 when it can't be told
 let mpSpending = { usd: 0, monthly: 0, spent: 0, since: null };
 async function mpSpendingLoad() {
   const groups = typeof MP_EXP_GROUPS === 'object' ? MP_EXP_GROUPS : {};
+  const isDaily = c => groups[c] === 'Food' || groups[c] === 'Transport';
   const cats = new Set(Object.keys(groups).filter(c => ['Food', 'Transport', 'Housing'].includes(groups[c])));
   if (!cats.size) return;
   const now = new Date();
@@ -133,7 +152,7 @@ async function mpSpendingLoad() {
   const { data: sal } = await sb.from('bank_transactions').select('tx_date').eq('category', 'salary')
     .order('tx_date', { ascending: false }).limit(1);
   const since = sal?.length ? sal[0].tx_date.slice(0, 10) : monthStart;
-  const byMonth = new Map();
+  const byMonth = new Map(), dailyByMonth = new Map();
   let spent = 0;
   for (let off = 0; ; off += 1000) {
     const { data, error } = await sb.from('expenses').select('day, usd, category').eq('counted', true)
@@ -141,17 +160,26 @@ async function mpSpendingLoad() {
     if (error) throw error;
     for (const r of data || []) {
       const usd = Number(r.usd) || 0;
-      // the budget: food, transport and housing; what's taken off it: every spending
-      if (r.day < monthStart && cats.has(r.category)) byMonth.set(r.day.slice(0, 7), (byMonth.get(r.day.slice(0, 7)) || 0) + usd);
+      // the budget and what's taken off it: food, transport and housing
+      if (!cats.has(r.category)) continue;
+      if (r.day < monthStart) {
+        const m = r.day.slice(0, 7);
+        byMonth.set(m, (byMonth.get(m) || 0) + usd);
+        if (isDaily(r.category)) dailyByMonth.set(m, (dailyByMonth.get(m) || 0) + usd);
+      }
       if (r.day >= since) spent += usd;
     }
     if (!data || data.length < 1000) break;
   }
-  const months = [...byMonth.values()].sort((a, b) => a - b);
-  if (!months.length) return;
-  const mid = months.length >> 1;
-  const monthly = months.length % 2 ? months[mid] : (months[mid - 1] + months[mid]) / 2;
-  mpSpending = { usd: Math.max(0, monthly - spent), monthly, spent, since };
+  if (!byMonth.size) return;
+  const median = map => {
+    const v = [...map.values()].sort((a, b) => a - b), mid = v.length >> 1;
+    return !v.length ? 0 : v.length % 2 ? v[mid] : (v[mid - 1] + v[mid]) / 2;
+  };
+  const monthly = median(byMonth);
+  const until = mpNextPayday(since), days = Math.round((Date.parse(until) - Date.parse(since)) / 864e5);
+  const budget = mpSpendingBudget(monthly, median(dailyByMonth), days);
+  mpSpending = { usd: Math.max(0, budget - spent), monthly, spent, since, until, days, budget };
 }
 function mpCushionEnsure() {
   return mpCushionLoading = mpCushionLoading || (async () => {
@@ -165,6 +193,11 @@ window.mpCushionEnsure = mpCushionEnsure;
 // The brokerage accounts outside Russia: their cash is invested with the
 // liquidity funds (the salary plan), not spent on things.
 const MP_FOREIGN_BROKERS = new Set(['IBKR', 'Freedom24']);
+// The dollars the salary leaves beyond the fund and the day-to-day money -- on RemotePass, then on
+// TBC -- are to invest (23.12.2026): liquid assets on the charts and in the salary plan, not cash,
+// whose target is what it is (they took their size off the stocks' target).
+const mpIsSalaryCash = r => r.instrument_type === 'cash' && (r.account === 'RemotePass'
+  || (r.account === 'TBC Bank' && (r.underlying_currency || r.currency) === 'USD'));
 const mpCushionMatch = (src, r) => r.account === src.account && r.instrument_type === src.instrument_type
   && (!src.currency || (r.underlying_currency || r.currency) === src.currency);
 // rows -> the rows with the fund's part moved to 'cushion'; .taken: [{ src, usd }] per source,
@@ -806,7 +839,7 @@ function mpRenderCushionSources(wrap, withCushion, money, { spending, cushion })
   const line = list => list.filter(t => t.usd > 0.005).map(({ src, usd }) => `${name(src)} ${money(usd)}`).join(' · ') || 'nothing';
   const sp = mpSpending;
   for (const text of [
-    spending && sp.since ? `Daily spending ${money(sp.usd)}: ${money(sp.monthly)} a month (median of 12, food / transport / housing) less ${money(sp.spent)} spent (everything) since the salary of ${sp.since} -- from ${line(withCushion.spent)}.` : null,
+    spending && sp.since ? `Daily spending ${money(sp.usd)}: ${money(sp.budget)} for the ${sp.days} days to the salary of ${sp.until} (${money(sp.monthly)} a month, median of 12, food / transport / housing) less ${money(sp.spent)} spent on them since the salary of ${sp.since} -- from ${line(withCushion.spent)}.` : null,
     cushion ? `Emergency fund up to ${money(MP_CUSHION_USD)}, in this order: ${line(withCushion.taken)}.` : null,
   ]) {
     if (!text) continue;

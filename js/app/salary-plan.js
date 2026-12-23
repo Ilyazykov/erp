@@ -70,10 +70,10 @@ function mpSalaryPlan(c, salary, flags = mpSalaryFlags()) {
     .filter(s => s.usd > 0.005);
   const sellText = parts.liquidSell.map(({ row: r, usd }) => {
     const ccy = r.underlying_currency || r.currency;
-    return `${r.account} ${ccy} fund ${mpFormatCurrency(c.fx && c.fx[ccy] ? usd / c.fx[ccy] : usd, c.fx && c.fx[ccy] ? ccy : 'USD')}`;
+    return `${r.account} ${ccy} ${r.instrument_type === 'cash' ? 'cash' : 'fund'} ${mpFormatCurrency(c.fx && c.fx[ccy] ? usd / c.fx[ccy] : usd, c.fx && c.fx[ccy] ? ccy : 'USD')}`;
   }).join(', ');
-  if (parts.liquidFree) rows.push(['0', 'Liquidity funds above their target added to the salary', parts.liquidFree,
-    `sell: ${sellText} (target ${mpFormatUsd(c.liquidTarget)}, the emergency fund’s part kept)`]);
+  if (parts.liquidFree) rows.push(['0', 'Liquid assets above their target added to the salary', parts.liquidFree,
+    `from: ${sellText} (target ${mpFormatUsd(c.liquidTarget)}, the emergency fund’s part kept)`]);
   if (parts.cashFree) rows.push(['0', 'Brokerage accounts’ cash added to the salary', parts.cashFree,
     [...new Set(parts.cashFreeRows.map(r => r.account))].map(a =>
       `${a} ${mpFormatUsd(parts.cashFreeRows.filter(r => r.account === a).reduce((s, r) => s + r.value_usd, 0))}`).join(', ')]);
@@ -612,7 +612,7 @@ async function mpBuildCharts(baseIn, extra, draw, run, salary = 0, before = null
   const ruTotal = curRows.filter(r => !isRealEstate(r) && isRu(r)).reduce((s, r) => s + r.value_usd, 0);
   const allTotal = curRows.filter(r => !isRealEstate(r)).reduce((s, r) => s + r.value_usd, 0);
   // 11. Asset types with real estate (every property, checked or not).
-  const typesWithRealEstate = mpAssetBuckets(assetRows);
+  let typesWithRealEstate = mpAssetBuckets(assetRows);
 
   if (run !== mpChartsRun) return null;
   if (draw) {
@@ -677,8 +677,14 @@ async function mpBuildCharts(baseIn, extra, draw, run, salary = 0, before = null
   await mpCushionEnsure().catch(() => {});   // what the fund takes whole (cushion_sources)
   const withCushion = mpWithCushion(assetRows.filter(r => !isRealEstate(r)));
   const L = MP_ASSET_CLASS_LABELS;
-  const buckets3 = mpAssetBuckets(withCushion);
-  const types8 = mpAssetBuckets(withCushion, ['stock', 'bond', 'deposit', 'liquid']);
+  // the salary's money to invest (mpIsSalaryCash): from the cash to the liquid assets, on every chart of types
+  const salaryCashRows = withCushion.filter(mpIsSalaryCash);
+  const salaryCash = Math.max(0, salaryCashRows.reduce((s, r) => s + r.value_usd, 0));
+  const withSalaryCash = b => (salaryCash > 0.005
+    ? { ...b, [L.cash]: (b[L.cash] || 0) - salaryCash, [L.liquid]: (b[L.liquid] || 0) + salaryCash } : b);
+  typesWithRealEstate = withSalaryCash(typesWithRealEstate);
+  const buckets3 = withSalaryCash(mpAssetBuckets(withCushion));
+  const types8 = Object.fromEntries(Object.entries(buckets3).filter(([l]) => [L.stock, L.bond, L.deposit, L.liquid].includes(l)));
   const total8 = Object.values(types8).reduce((s, v) => s + v, 0);
   // The cash outside the fund: money to spend on things, its target what it is.
   const cashOutside = buckets3[L.cash] || 0;
@@ -728,8 +734,8 @@ async function mpBuildCharts(baseIn, extra, draw, run, salary = 0, before = null
   // the day-to-day money a slice of its own with its switch (27.11.2026), as the fund with its own;
   // off, its money and its target stay in the cash / liquid assets it sits in
   const spendingOn = !!(document.getElementById('mp_charts_spending') || {}).checked;
-  const types3 = cushionOn && spendingOn ? buckets3 : !cushionOn && !spendingOn ? types
-    : mpAssetBuckets(mpWithCushion(assetRows.filter(r => !isRealEstate(r)), { cushion: cushionOn, spending: spendingOn }));
+  const types3 = cushionOn && spendingOn ? buckets3 : withSalaryCash(!cushionOn && !spendingOn ? types
+    : mpAssetBuckets(mpWithCushion(assetRows.filter(r => !isRealEstate(r)), { cushion: cushionOn, spending: spendingOn })));
   const group3 = target8;
   // The cash's target is the cash shown (what it is). What the switched-off fund / day-to-day
   // money holds besides goes to the liquid assets' target, so the targets add up to the total
@@ -985,11 +991,11 @@ async function mpBuildCharts(baseIn, extra, draw, run, salary = 0, before = null
   const liquidTarget = group3 ? group3[MP_ASSET_CLASS_LABELS.liquid] || 0 : null;
   const liquidRows = withCushion.filter(r => r.instrument_type === 'liquid' && r.value_usd > 0);
   // (Revolut's funds only -- not an exchange's dollars -- the euro one first,
-  // then the others largest first)
-  const liquidFreeRows = liquidRows.filter(r => r.account === 'Revolut')
-    .sort((a, b) => ((b.underlying_currency || b.currency) === 'EUR') - ((a.underlying_currency || a.currency) === 'EUR') || b.value_usd - a.value_usd);
+  // then the others largest first; before them the salary's dollars, cash already)
+  const liquidFreeRows = [...salaryCashRows.filter(r => r.value_usd > 0), ...liquidRows.filter(r => r.account === 'Revolut')
+    .sort((a, b) => ((b.underlying_currency || b.currency) === 'EUR') - ((a.underlying_currency || a.currency) === 'EUR') || b.value_usd - a.value_usd)];
   const liquidFree = liquidTarget === null ? 0 : Math.max(0, Math.min(liquidFreeRows.reduce((a, r) => a + r.value_usd, 0),
-    liquidRows.reduce((a, r) => a + r.value_usd, 0) - liquidTarget));
+    liquidRows.reduce((a, r) => a + r.value_usd, 0) + salaryCash - liquidTarget));
   const ctx = {
     total: allTotal, gold: types[MP_ASSET_CLASS_LABELS.gold] || 0, crypto: types[MP_ASSET_CLASS_LABELS.crypto] || 0,
     ruTotal, ruCells: ruAll, wCny, ruAlloc: alloc, usAlloc,
