@@ -1,6 +1,6 @@
 {
   "date": "2026-12-23",
-  "updated": "2026-12-23 19:07:45 UTC",
+  "updated": "2026-12-23 19:54:37 UTC",
   "z_threshold": 1.5,
   "key_rate_midpoint": 10.322,
   "key_rate_slope": 2.531,
@@ -13,10 +13,10 @@
   "age_stocks": 69.0833,
   "base_stocks": 80.5423,
   "base_bonds": 19.4577,
-  "z": -2.1078,
+  "z": -2.1216,
   "signal": "trim",
-  "stocks_adjustment": -3.1103,
-  "bonds_adjustment": 3.1103454203566585,
-  "target_stocks": 77.4319,
-  "target_bonds": 22.5681
+  "stocks_adjustment": -3.1615,
+  "bonds_adjustment": 3.1615299450660395,
+  "target_stocks": 77.3807,
+  "target_bonds": 22.6193
 }
