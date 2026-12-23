@@ -725,6 +725,10 @@ check('a trip still going: a day is reckoned over its days so far', () => {
   const so = mpTripFigures(t, rows, [], '2026-12-18').soFar;
   assert.equal(so.usd, 20 + 40 + 20);
   assert.equal(mpTripFigures(t, rows, [], '2027-01-05').soFar, null);
+  // each category's a day, by the same rule: the same "so far"
+  const aDay = cs => Object.fromEntries(cs.map(c => [c.category, c.perDay]));
+  assert.deepEqual(aDay(mpTripFigures(t, rows, [], '2026-12-18').byCat), { Flights: 10, Hotels: 20, Food: 10 });
+  assert.deepEqual(aDay(so.byCat), { Flights: 10, Hotels: 20, Food: 10 });
 });
 check('a trip by a ticket alone, its ticket shared with the trip it leaves (London - Istanbul - Moscow, 30-31 Dec 2026)', () => {
   const countryOf = new Map([['TBS', 'GE'], ['LTN', 'GB'], ['STN', 'GB'], ['SAW', 'TR'], ['VKO', 'RU']]);

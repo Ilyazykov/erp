@@ -668,9 +668,10 @@ async function revolutReport(db: any, userId: string, csv: string): Promise<Reco
   for (const a of rep.accounts) {
     const booked: Tx[] = a.rows.filter(r => r.amount !== 0).map(r => ({ day: r.day, amount: r.amount, currency: a.currency, ref: '',
       desc: r.desc, status: 'BOOK', code: /^exchange$/i.test(r.category) ? 'EXCHANGE' : '' }));
-    // the closing balance is the report's last day's: a check only when the report reaches the statement's end
+    // the closing balance is the report's last day's: a check only when the report reaches the statement's end,
+    // and begins by it (one from 01.12 over the statement of 20.11: the days between aren't in it)
     matched += await reconcileAccount(db, userId, bank, a.currency, booked, [],
-      a.closing !== null && rep.to >= lastEnd ? { amount: a.closing, type: 'report closing', booked: true } : null,
+      a.closing !== null && rep.to >= lastEnd && rep.from <= addDays(lastEnd, 1) ? { amount: a.closing, type: 'report closing', booked: true } : null,
       win, write, diffs, balances, 'report');
   }
   if (diffs.length) throw new Error(`Not understood -- nothing written. ${diffs.length} differences (the statement of ${lastEnd}): ${diffs.slice(0, 8).join('; ')}`);
@@ -680,15 +681,20 @@ async function revolutReport(db: any, userId: string, csv: string): Promise<Reco
     .eq('user_id', userId).eq('external_source', OPENBANKING_SOURCE.Revolut);
   if (aErr) throw new Error(aErr.message);
   // ...nor what an earlier report outside this one's days has (an upload
-  // again rewrites its own days only: an older report doesn't take a newer one's rows)
+  // again rewrites its own days only: an older report doesn't take a newer one's rows; and
+  // its own currencies only: an account's statement alone isn't about the others)
   const { error: dErr } = await db.from('bank_transactions').delete().eq('user_id', userId).eq('external_source', OPENBANKING_REPORT_SOURCE)
+    .in('currency', rep.accounts.map(a => a.currency))
     .gte('tx_date', `${rep.from}T00:00:00Z`).lte('tx_date', `${rep.to}T23:59:59.999Z`);
   if (dErr) throw new Error(dErr.message);
   const have = [...(api ?? []).map((r: { tx_date: string; amount: number; currency: string }) =>
     ({ day: String(r.tx_date).slice(0, 10), amount: Number(r.amount), currency: r.currency })),
-    ...(await reportRows(db, userId)).map(r => ({ day: String(r.tx_date).slice(0, 10), amount: r.amount, currency: r.currency }))];
+    ...(await reportRows(db, userId)).map(r => ({ day: String(r.tx_date).slice(0, 10), amount: r.amount, currency: r.currency }))]
+    .sort((p, q) => p.day.localeCompare(q.day));
+  // both by day, each taking the earliest it can: of several of one amount (Crypto.com's 5 EUR of
+  // 27.11, 27.11 and 05.12, settled 01.12, 01.12 and 09.12) none is left without its own
   const used = new Set<number>();
-  const fresh = write.filter(x => {
+  const fresh = [...write].sort((p, q) => p.day.localeCompare(q.day)).filter(x => {
     const i = have.findIndex((t, n) => !used.has(n) && sameTx(t, x));
     if (i >= 0) { used.add(i); return false; }
     return true;
@@ -739,9 +745,12 @@ async function revolutReport(db: any, userId: string, csv: string): Promise<Reco
   const { data: lastMetal } = await db.from('trades').select('trade_date').eq('user_id', userId)
     .eq('external_source', 'revolut_metal_csv').order('trade_date', { ascending: false }).limit(1);
   const metalEnd = lastMetal?.[0]?.trade_date ?? '';
-  const { error: mdErr } = await db.from('trades').delete().eq('user_id', userId).eq('external_source', REPORT_METAL_SOURCE)
-    .gte('trade_date', rep.from).lte('trade_date', rep.to);
-  if (mdErr) throw new Error(mdErr.message);
+  // (one without the metals' section says nothing of them)
+  if (rep.hasMetals) {
+    const { error: mdErr } = await db.from('trades').delete().eq('user_id', userId).eq('external_source', REPORT_METAL_SOURCE)
+      .gte('trade_date', rep.from).lte('trade_date', rep.to);
+    if (mdErr) throw new Error(mdErr.message);
+  }
   const metalTrades = rep.metals.filter(m => m.at.slice(0, 10) > metalEnd && m.units > 0 && m.value < 0).map(m => ({
     user_id: userId, account: 'Revolut', ticker: m.metal, side: 'buy', quantity: m.units,
     price: Math.round(-m.value / m.units * 10000) / 10000, trade_date: m.at.slice(0, 10), currency: m.currency,
@@ -758,9 +767,12 @@ async function revolutReport(db: any, userId: string, csv: string): Promise<Reco
   // (rows 'report:...' under the stand-ins' source -- what the income counts; the fund statement takes their days
   // back as it does the stand-ins'); an upload again rewrites its own days
   const fundEnd = await revolutEndOf(db, userId, 'revolut_fund');
-  const { error: fdErr } = await db.from('trades').delete().eq('user_id', userId).eq('external_source', OPENBANKING_TRADE_SOURCE.fund)
-    .like('external_id', 'report:%').gte('trade_date', rep.from).lte('trade_date', rep.to);
-  if (fdErr) throw new Error(fdErr.message);
+  // (one without the funds, as the accounts' own statements, leaves them)
+  if (rep.funds.length || rep.fundClosing.length) {
+    const { error: fdErr } = await db.from('trades').delete().eq('user_id', userId).eq('external_source', OPENBANKING_TRADE_SOURCE.fund)
+      .like('external_id', 'report:%').gte('trade_date', rep.from).lte('trade_date', rep.to);
+    if (fdErr) throw new Error(fdErr.message);
+  }
   const fundTrades = rep.funds.filter(f => f.day > fundEnd).flatMap(f => [
     ['return', round2(f.gross - f.tax), `Return PAID ${f.currency} ${f.isin} -- Revolut's combined report (${rep.from}..${rep.to}), until the fund statement comes`],
     ['fee', -round2(f.fee), `Service Fee Charged ${f.currency} ${f.isin} -- Revolut's combined report (${rep.from}..${rep.to}), until the fund statement comes`],

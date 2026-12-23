@@ -520,12 +520,17 @@ function mpTripFigures(t, rows, within = [], today = mpTripToday()) {
   const whole = r => r.day < t.start_day || MP_TRIP_WHOLE_CATS.includes(r.category);
   const wholeUsd = rows.filter(whole).reduce((s, r) => s + (Number(r.usd) || 0), 0);
   const perDay = !days ? null : of ? wholeUsd / of + (usd - wholeUsd) / days : usd / days;
+  // each category's a day by the same rule: they add up to the trip's
+  if (days) {
+    for (const c of cats.values()) c.perDay = 0;
+    for (const r of rows) cats.get(r.category).perDay += (Number(r.usd) || 0) / (of && whole(r) ? of : days);
+  }
   // ... and what's spent so far: of those, the part of the days gone by (2 of 14 days of the visa)
   let soFar = null;
   if (of) {
     const part = new Map();
     for (const r of rows) {
-      const c = part.get(r.category) || { category: r.category, usd: 0, n: 0 };
+      const c = part.get(r.category) || { category: r.category, usd: 0, n: 0, perDay: cats.get(r.category).perDay };
       c.usd += (Number(r.usd) || 0) * (whole(r) ? days / of : 1);
       c.n++;
       part.set(r.category, c);
@@ -656,7 +661,7 @@ const mpTripCatsGrouped = cats => {
   const by = new Map();
   for (const c of cats) {
     const category = mpTripGroupOf(c.category), g = by.get(category) || { category, usd: 0, n: 0 };
-    by.set(category, { category, usd: g.usd + c.usd, n: g.n + c.n });
+    by.set(category, { category, usd: g.usd + c.usd, n: g.n + c.n, ...(c.perDay == null ? {} : { perDay: (g.perDay || 0) + c.perDay }) });
   }
   return [...by.values()];
 };
@@ -1991,13 +1996,15 @@ function mpDrawTrips() {
         from += f;
         return arc;
       }).join('');
+      // a day, beside each sum and under the pie's; none for a trip known by its months
+      const aDay = n => (x.f.days ? `<span class="muted" style="width:72px;text-align:right;font-variant-numeric:tabular-nums">${n == null ? '' : `${mpTripUsd(n)}/day`}</span>` : '');
       const legend = inOrder.map(c => `<div data-pie-cat="${mpEscapeHtml(c.category)}" style="cursor:pointer;display:flex;gap:8px;align-items:center;padding:2px 6px;border-radius:4px;${c.category === picked ? 'background:#21262d;' : ''}opacity:${picked && c.category !== picked ? 0.55 : 1}">
         <span style="width:10px;height:10px;border-radius:2px;background:${metaOf(c.category).color}"></span>${metaOf(c.category).icon} ${mpEscapeHtml(mpTripCatName(c.category))}
-        <b style="margin-left:auto;padding-left:16px;text-align:right;font-variant-numeric:tabular-nums">${mpTripUsd(c.usd)}</b>
+        <b style="margin-left:auto;padding-left:16px;text-align:right;font-variant-numeric:tabular-nums">${mpTripUsd(c.usd)}</b>${aDay(c.perDay)}
         <span class="muted" style="width:48px;text-align:right;font-variant-numeric:tabular-nums">${Math.round((c.usd / total) * 100)}%</span></div>`).join('')
         + MP_TRIP_LEAVE_OUT.map(([cat]) => x.off.filter(r => r.category === cat)).filter(rs => rs.length).map(rs => `<div style="display:flex;gap:8px;align-items:center;padding:2px 6px;opacity:0.4" title="Left out of the sums">
         <span style="width:10px;height:10px;border-radius:2px;background:${mpTripMeta(rs[0].category).color}"></span>${mpTripMeta(rs[0].category).icon} ${mpEscapeHtml(mpTripCatName(rs[0].category))}
-        <b style="margin-left:auto;padding-left:16px;text-align:right;font-variant-numeric:tabular-nums">${mpTripUsd(rs.reduce((n, r) => n + (Number(r.usd) || 0), 0))}</b>
+        <b style="margin-left:auto;padding-left:16px;text-align:right;font-variant-numeric:tabular-nums">${mpTripUsd(rs.reduce((n, r) => n + (Number(r.usd) || 0), 0))}</b>${aDay(null)}
         <span class="muted" style="width:48px"></span></div>`).join('');
       const rs = [...x.rows, ...(picked ? [] : x.off)].filter(r => !picked || catOf(r.category) === picked).sort(byDay);
       // all of them hidden, when so; a slice picked shows its own anyway
@@ -2005,7 +2012,8 @@ function mpDrawTrips() {
       return `<div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
         <svg viewBox="0 0 200 200" width="220" height="220">${slices}
           <text x="100" y="96" text-anchor="middle" fill="#e6edf3" font-size="18" font-weight="600">${mpTripUsd(picked ? inOrder.find(c => c.category === picked).usd : x.f.usd)}</text>
-          <text x="100" y="116" text-anchor="middle" fill="#8b949e" font-size="11">${mpEscapeHtml(picked ? mpTripCatName(picked) : 'all')}</text></svg>
+          <text x="100" y="116" text-anchor="middle" fill="#8b949e" font-size="11">${mpEscapeHtml(picked ? mpTripCatName(picked) : 'all')}</text>
+          ${x.f.days ? `<text x="100" y="132" text-anchor="middle" fill="#8b949e" font-size="11">${mpTripUsd(picked ? inOrder.find(c => c.category === picked).perDay : x.f.perDay)}/day</text>` : ''}</svg>
         <div style="flex:1;min-width:260px">${legend}</div></div>
         ${picked ? '' : `<div data-trips-list style="cursor:pointer;color:#8b949e;margin:4px 0 6px">${shut ? '▸' : '▾'} ${rs.length} expense${rs.length === 1 ? '' : 's'}</div>`}
         ${shut ? '' : `<table class="data-table">${head}<tbody>${rs.map(r => row(r)).join('')}</tbody></table>`}`;

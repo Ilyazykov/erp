@@ -20,7 +20,9 @@ export type ReportFundDay = { currency: string; isin: string; day: string; gross
 // a fund's closing balance (its summary's "Deposit value"), in its own currency -- a share is 1 of it
 export type ReportFundClosing = { currency: string; isin: string; closing: number };
 export type RevolutReport = { from: string; to: string; accounts: ReportAccount[]; metals: ReportMetal[]; invest: ReportInvest[]; funds: ReportFundDay[];
-  fundClosing: ReportFundClosing[] };
+  fundClosing: ReportFundClosing[];
+  // it has the metals' section (the page's CSV of the accounts' own statements has it only with the metal's among them)
+  hasMetals: boolean };
 
 // RFC 4180: quoted cells may hold commas and doubled quotes.
 function parseCsv(text: string): string[][] {
@@ -81,7 +83,7 @@ export function parseRevolutReport(text: string): RevolutReport {
   // when the balance moved by that much (28.11.2026: "Premium plan fee" -110, its Fees 110 too --
   // the fee itself, not one on top: 302 -> 192)
   const lastBalance = new Map<string, number>();
-  let metalHeader = false;
+  let metalHeader = false, hasMetals = false;
   // the funds: the currency of the fund the lines are about, its ISIN, the returns' columns
   let fundCcy = '';
   const fundIsin = new Map<string, string>();
@@ -167,7 +169,7 @@ export function parseRevolutReport(text: string): RevolutReport {
       }
     }
     if (part.startsWith('Commodity')) {
-      if (c0 === 'on Purchase date') { metalHeader = true; continue; }
+      if (c0 === 'on Purchase date') { metalHeader = true; hasMetals = true; continue; }
       if (metalHeader && /^\d{4}-\d{2}-\d{2}T/.test(c0)) {
         const value = money(r[4]);
         if (value !== null) metals.push({ at: c0, metal: (r[1] ?? '').trim().toUpperCase(), units: Number(r[2]), value, currency: currencyOf(r[4]) });
@@ -179,5 +181,5 @@ export function parseRevolutReport(text: string): RevolutReport {
     ? new Date(Date.parse(`${to}T00:00:00Z`) - (daysOwned - 1) * 86400000).toISOString().slice(0, 10) : '';
   const funds = fundDays.filter(f => fundIsin.has(f.currency)).map(f => ({ ...f, isin: fundIsin.get(f.currency)! }));
   const fundClosing = [...fundClose].filter(([c]) => fundIsin.has(c)).map(([currency, closing]) => ({ currency, isin: fundIsin.get(currency)!, closing }));
-  return { from, to, accounts: [...accounts.values()], metals, invest, funds, fundClosing };
+  return { from, to, accounts: [...accounts.values()], metals, invest, funds, fundClosing, hasMetals };
 }

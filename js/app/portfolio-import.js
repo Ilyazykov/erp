@@ -1031,11 +1031,83 @@ function mpTbcPdfParse({ rows }) {
     txs: txs.map(t => ({ date: t.date, description: mpTbcDescription(joined(t.desc)), info: t.info.join(' '), amount: t.amount, balance: t.balance })),
   };
 }
+// TBC's term deposit agreement (23.12.2026: the deposit -> its agreement, PDF), English or Georgian: the
+// clauses are numbered alike in both, so it's read by their numbers -- 2.2 the amount, 2.3 the term in
+// days, 2.4 the closing day, 2.5 the rate, 2.10 the deposit's own account, 2.16 the account it's paid from.
+function mpIsTbcDeposit(rows) {
+  return rows.some(r => /^(Term Deposit Agreement|ვადიანი ანაბრის ხელშეკრულება) #\d+-\d+/.test(r.cells[0]?.s || ''))
+    && rows.some(r => /^2\.10 /.test(r.cells[0]?.s || '') && r.cells.some(c => /^GE\d{2}TB\d{16}$/.test(c.s)));
+}
+// -> { contract, iban, from, amount, currency, rate, opened, closes, days } or { error }
+function mpTbcDepositParse({ rows }) {
+  const MON = [['january', 'იანვარი'], ['february', 'თებერვალი'], ['march', 'მარტი'], ['april', 'აპრილი'], ['may', 'მაისი'], ['june', 'ივნისი'],
+    ['july', 'ივლისი'], ['august', 'აგვისტო'], ['september', 'სექტემბერი'], ['october', 'ოქტომბერი'], ['november', 'ნოემბერი'], ['december', 'დეკემბერი']];
+  const clause = n => rows.find(r => (r.cells[0]?.s || '').startsWith(`${n} `))?.cells.slice(1).map(c => c.s).join(' ') || '';
+  const contract = rows.map(r => /#(\d+-\d+)/.exec(r.cells[0]?.s || '')?.[1]).find(Boolean);
+  const money = /^([\d,]+(?:\.\d+)?) ([A-Z]{3})\b/.exec(clause('2.2'));
+  const days = Number(/^(\d+)/.exec(clause('2.3'))?.[1]);
+  const end = /^(\d{1,2}) (\S+) (\d{4})/.exec(clause('2.4'));
+  const month = end ? MON.findIndex(m => m.includes(end[2].toLowerCase())) : -1;
+  const rate = /(\d+(?:\.\d+)?)%/.exec(clause('2.5'))?.[1];
+  const iban = /GE\d{2}TB\d{16}/.exec(clause('2.10'))?.[0], from = /GE\d{2}TB\d{16}/.exec(clause('2.16'))?.[0] ?? null;
+  if (!contract || !money || !days || month < 0 || !rate || !iban) return { error: 'its terms (amount, term, closing day, rate, account) not read' };
+  const closes = `${end[3]}-${String(month + 1).padStart(2, '0')}-${end[1].padStart(2, '0')}`;
+  const opened = new Date(Date.parse(`${closes}T00:00:00Z`) - days * 86400000).toISOString().slice(0, 10);
+  return { contract, iban, from, amount: Number(money[1].replace(/,/g, '')), currency: money[2], rate, opened, closes, days };
+}
+// TBC's payment order (a payment -> its PDF): one payment, which its account's statement has too
+function mpIsTbcOrder(rows) {
+  return rows.some(r => r.cells.some(c => /\/PAYMENT ORDER$/.test(c.s))) && rows.some(r => r.cells.some(c => /^GE\d{2}TB\d{16}$/.test(c.s)));
+}
+function mpTbcOrderText({ name, rows }) {
+  const val = re => rows.find(r => re.test(r.cells[0]?.s || ''))?.cells[1]?.s || '';
+  const day = rows.map(r => /Execution date (\d{4}-\d{2}-\d{2})/.exec(r.cells[0]?.s || '')?.[1]).find(Boolean) || '';
+  const accounts = rows.filter(r => /\/Account$/.test(r.cells[0]?.s || '')).map(r => r.cells[1]?.s);
+  return `${name}: TBC payment order, ${day}, ${val(/\/Amount$/).split('/')[0]}, ${accounts.join(' to ')} -- nothing to add: the payment comes with the account's statement.`;
+}
+// A term deposit's account number here is its IBAN (its ticker: the rate and the opening day, as other
+// banks' deposits), known from its agreement: in this upload or an earlier one -> { iban: depositName }
+async function mpTbcDepositNames(agreements) {
+  const names = new Map(agreements.map(a => [a.iban, `${a.rate}% ${a.opened.split('-').reverse().join('.')}`]));
+  const stored = await mpFetchAll(() => sb.from('trades').select('ticker, external_source').like('external_source', 'tbc_bank_deposit_csv:GE%').order('id'));
+  for (const t of stored) {
+    const iban = String(t.external_source || '').split(':')[1], name = /^DEPOSIT:TBC Bank [A-Z]{3} (.+)$/.exec(t.ticker || '')?.[1];
+    if (name) names.set(iban, name);
+  }
+  return names;
+}
+// docs: [{ name, rows }] of TBC's PDFs: agreements, payment orders, statements -> [{ text, file?, checked?, term? }]
+async function mpTbcDocs(docs) {
+  const out = [], agreements = new Map();
+  const statements = [];
+  for (const d of docs) {
+    if (mpIsTbcOrder(d.rows)) { out.push({ text: mpTbcOrderText(d) }); continue; }
+    if (!mpIsTbcDeposit(d.rows)) { statements.push(d); continue; }
+    const a = mpTbcDepositParse(d);
+    if (a.error) { out.push({ text: `${d.name}: TBC term deposit agreement: ${a.error} -- not loaded.` }); continue; }
+    if (agreements.has(a.iban)) { out.push({ text: `${d.name}: the same agreement as ${agreements.get(a.iban).name} -- left out.` }); continue; }
+    agreements.set(a.iban, { ...a, name: d.name });
+  }
+  const names = agreements.size || statements.length ? await mpTbcDepositNames([...agreements.values()]) : new Map();
+  for (const a of agreements.values()) {
+    const what = `${a.name}: TBC term deposit, ${a.amount.toFixed(2)} ${a.currency}, ${a.rate}%, ${a.opened} – ${a.closes}`;
+    const term = { ticker: `DEPOSIT:TBC Bank ${a.currency} ${names.get(a.iban)}`, end_day: a.closes };
+    const { data: had, error } = await sb.from('trades').select('id').eq('external_source', `tbc_bank_deposit_csv:${a.iban}`).limit(1);
+    if (error) throw new Error(error.message);
+    // its rows are there already (this agreement before, or the deposit's statement): only the end day
+    if (had?.length) { out.push({ text: `${what} -- already loaded.`, term }); continue; }
+    const csv = 'bank,account_number,product,deposit_name,currency,date,time,card,description,amount,balance,category_bank,source_file\n'
+      + ['TBC Bank', a.iban, 'term_deposit', names.get(a.iban), a.currency, a.opened, '', '', `დეპოზიტზე თანხის ჩარიცხვა (ხელშ. #${a.contract})`,
+        a.amount, a.amount.toFixed(2), '', `"${a.name.replace(/"/g, '""')}"`].join(',') + '\n';
+    out.push({ text: `${what}.`, term, file: new File([csv], `tbc_deposit_${a.iban}_${a.opened}.csv`, { type: 'text/csv' }) });
+  }
+  return [...out, ...(statements.length ? await mpTbcPdfCsvs(statements, names) : [])];
+}
 // docs: [{ name, rows }] of TBC's statements (mpIsTbcPdf) -> [{ text, file?, checked? }]: a bank CSV
 // per statement, as the bank's CSV of the same account makes (tbcToBankCsv): the same account
 // number, product, descriptions and the bank's type. A row already stored (the same account, day
 // and amount) keeps its stored description -- the key: updated, not doubled, its labels kept.
-async function mpTbcPdfCsvs(docs) {
+async function mpTbcPdfCsvs(docs, depositNames = new Map()) {
   const out = [], seen = new Map();
   const q = v => (/[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
   for (const d of docs) {
@@ -1048,6 +1120,13 @@ async function mpTbcPdfCsvs(docs) {
     // the account: by its IBAN and currency (TBC_ACCOUNTS), else the stored account its rows are, else by its kind
     let acc = Object.keys(TBC_ACCOUNTS).find(n => TBC_ACCOUNTS[n].iban === p.iban && TBC_ACCOUNTS[n].currency === p.currency);
     let product = acc && TBC_ACCOUNTS[acc].product;
+    // a term deposit's: its own account, never My Safe's
+    const depositName = acc ? undefined : depositNames.get(p.iban);
+    if (depositName) { acc = p.iban; product = 'term_deposit'; }
+    else if (!acc && tbcKindOf(p.txs)?.product === 'savings_account' && Object.values(TBC_ACCOUNTS).some(a => a.product === 'savings_account' && a.iban)) {
+      out.push({ text: `${what}: a deposit not known yet -- upload its agreement (PDF) with it.` });
+      continue;
+    }
     if (!acc && p.txs.length) {
       const pick = await tbcMatchAccount(p.txs);
       if (pick && pick.currency === p.currency) ({ num: acc, product } = pick);
@@ -1059,7 +1138,7 @@ async function mpTbcPdfCsvs(docs) {
     }
     if (!acc) { out.push({ text: `${what}: an account not known yet -- upload its CSV statement first.` }); continue; }
     if (!p.txs.length) { out.push({ text: `${what}: no transactions, balance ${p.closing} -- noted as checked to ${p.to}.`, checked: { name: d.name, from: p.from, to: p.to } }); continue; }
-    const deposit = product === 'savings_account';
+    const deposit = product === 'savings_account' || product === 'term_deposit';
     const first = p.txs[0].date, last = p.txs[p.txs.length - 1].date;
     const stored = deposit
       ? await mpFetchAll(() => sb.from('trades').select('external_id').eq('external_source', `tbc_bank_deposit_csv:${acc}`)
@@ -1083,8 +1162,8 @@ async function mpTbcPdfCsvs(docs) {
     // the bank's type, as its CSV has it
     const type = t => /^Transfer between your accounts$/.test(t.description) ? 'საკუთარ ანგარიშებს შორის გადარიცხვა'
       : t.amount < 0 && /^(POS|Private transfer)/.test(t.description) ? 'გადარიცხვა თანხის გატანა' : '';
-    const csv = ['bank,account_number,product,currency,date,time,card,description,amount,balance,category_bank,source_file',
-      ...p.txs.map(t => ['TBC Bank', acc, product, p.currency, t.date, '', '', t.description, t.amount, t.balance.toFixed(2), type(t), d.name].map(q).join(','))].join('\n') + '\n';
+    const csv = ['bank,account_number,product,deposit_name,currency,date,time,card,description,amount,balance,category_bank,source_file',
+      ...p.txs.map(t => ['TBC Bank', acc, product, depositName ?? '', p.currency, t.date, '', '', t.description, t.amount, t.balance.toFixed(2), type(t), d.name].map(q).join(','))].join('\n') + '\n';
     out.push({
       text: `${what}: ${p.txs.length} transaction(s)${kept ? ` (${kept} under the description already stored)` : ''}, balance ${p.closing.toFixed(2)}.`,
       file: new File([csv], `tbc_${acc}_${p.from}_${p.to}.csv`, { type: 'text/csv' }),
@@ -1246,6 +1325,113 @@ function mpRevolutPdfParse({ rows }) {
   return { from, to, daysOwned, accounts, metals, problems, funds: funds.filter(f => fundIsin[f.currency]).map(f => ({ ...f, isin: fundIsin[f.currency] })),
     fundClosing: Object.entries(fundClosing).filter(([c, v]) => fundIsin[c] && v !== null).map(([currency, closing]) => ({ currency, isin: fundIsin[currency], closing })) };
 }
+// Revolut's own account statement as a PDF ("EUR Statement", "XAU Statement", 23.12.2026): an account a statement,
+// all the currencies' one after another in one file, the metal pocket's in a file of its own. Read here into the
+// combined report's CSV too (mpRevolutReportCsv). A row: its day, description, the amount under "Money out" or
+// "Money in", the balance; under it the merchant, the card and an exchange's other side ("$190.00"). Only the
+// "Account transactions" are taken -- "Pending" ones aren't the account's yet --, the balance checked row by row
+// from the opening one to the closing one. A metal's units are what the pocket got, less the fee, as its balance.
+function mpIsRevolutStatementPdf(rows) {
+  const text = rows.slice(0, 40).map(r => r.cells.map(c => c.s).join(' ')).join('\n');
+  return /^[A-Z]{3} Statement$/.test(rows[0]?.cells[0]?.s || '') && /Generated on the /.test(text)
+    && /^Revolut (Bank|Ltd)/m.test(text) && /^Balance summary/m.test(text);
+}
+function mpRevolutStatementParse({ rows }) {
+  const MON = { Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06', Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12' };
+  const LONG = /([A-Z][a-z]+) (\d{1,2}), (\d{4})/;
+  const day = s => { const m = new RegExp(`^${LONG.source}$`).exec(s || ''); return m && MON[m[1].slice(0, 3)] ? `${m[3]}-${MON[m[1].slice(0, 3)]}-${m[2].padStart(2, '0')}` : null; };
+  // "€2,345.10", "0.052391 XAU" -> { n, ccy }
+  const money = s => {
+    const m = /^(-?)([€$£₪]?)([\d,]+(?:\.\d+)?)(?: ([A-Z]{3}))?$/.exec(String(s || '').trim());
+    return m && (m[2] || m[4]) ? { n: Number(`${m[1]}${m[3].replace(/,/g, '')}`), ccy: m[4] || { '€': 'EUR', '$': 'USD', '£': 'GBP', '₪': 'ILS' }[m[2]] } : null;
+  };
+  const isMetal = c => /^X(AU|AG|PT|PD)$/.test(c);
+  const byCcy = new Map(), problems = [];
+  let from = '', to = '', acc = null, section = '', inX = null, last = null;
+  for (const r of rows) {
+    const c = r.cells.map(x => x.s), t = c.join(' ');
+    const title = /^([A-Z]{3}) Statement$/.exec(t);
+    if (title) {
+      // each page has the title again
+      if (!byCcy.has(title[1])) { byCcy.set(title[1], { currency: title[1], opening: null, closing: null, rows: [] }); section = ''; }
+      acc = byCcy.get(title[1]);
+      last = null;
+      continue;
+    }
+    if (!acc) continue;
+    const head = new RegExp(`^(.+?) [Ff]rom (${LONG.source}) to (${LONG.source})$`).exec(t);
+    if (head) {
+      section = head[1]; last = null;
+      const a = day(head[2]), b = day(head[6]);
+      if (from && (a !== from || b !== to)) problems.push(`two periods in one file: ${from} – ${to}, ${a} – ${b}`);
+      from = a; to = b;
+      continue;
+    }
+    if (section === 'Balance summary' && /^Account \(/.test(c[0])) {
+      const v = c.slice(1).map(money).filter(m => m && m.ccy === acc.currency);
+      if (v.length >= 4) { acc.opening = v[0].n; acc.closing = v[v.length - 1].n; }
+      continue;
+    }
+    if (section !== 'Account transactions') continue;
+    if (c[0] === 'Date') { inX = r.cells.find(x => x.s === 'Money in')?.x ?? null; last = null; continue; }
+    const d = day(c[0]);
+    if (d) {
+      const nums = r.cells.slice(2).map(x => ({ ...money(x.s), x: x.x })).filter(m => m.ccy);
+      if (nums.length !== 2 || inX === null) { problems.push(`${acc.currency} ${d}: a row not read: ${t.slice(0, 80)}`); last = null; continue; }
+      last = { day: d, desc: c[1], category: '', amount: nums[0].x >= inX - 5 ? nums[0].n : -nums[0].n, balance: nums[1].n, fee: 0, other: null, metalFee: '' };
+      acc.rows.push(last);
+      continue;
+    }
+    if (/^(Get help|Report lost|Scan the QR|©)/.test(c[0])) { last = null; continue; }
+    if (!last) continue;
+    const fee = /^Fee: ([\d.]+ X[A-Z]{2})$/.exec(c[0]);
+    if (fee) last.metalFee = fee[1];
+    const other = money(c[c.length - 1]);
+    if (other && other.ccy !== acc.currency) last.other = other;
+  }
+  if (!from || !to) return { error: 'no period in it' };
+  const accounts = [];
+  let metals;
+  for (const a of byCcy.values()) {
+    if (a.opening === null) { problems.push(`${a.currency}: no opening balance`); continue; }
+    const near = (x, y) => Math.abs(x - y) < (isMetal(a.currency) ? 0.0000015 : 0.005);
+    let bal = a.opening;
+    for (const x of a.rows) {
+      if (!near(bal + x.amount, x.balance)) { problems.push(`${a.currency} ${x.day} ${x.desc}: ${x.amount} doesn't lead to the balance ${x.balance}`); break; }
+      bal = x.balance;
+    }
+    if (!near(bal, a.closing)) problems.push(`${a.currency}: the rows end at ${bal}, not at the closing balance ${a.closing}`);
+    if (isMetal(a.currency)) {
+      metals ??= [];
+      for (const x of a.rows) {
+        if (x.amount <= 0 || !x.other) { problems.push(`${a.currency} ${x.day} ${x.desc}: not a purchase -- load this statement as CSV`); continue; }
+        // the day only: the statement gives no time
+        metals.push({ at: `${x.day}T00:00:00.000Z`, metal: a.currency, units: x.amount.toFixed(6), price: -x.other.n / x.amount, value: -x.other.n,
+          fee: x.metalFee, type: 'EXCHANGE', currency: x.other.ccy });
+      }
+    } else if (a.rows.length) {
+      // a metal bought: "Revolut Ltd" with the metal under it, named as Open Banking names it
+      accounts.push({ currency: a.currency, closing: a.closing, rows: a.rows.map(x => ({ day: x.day,
+        desc: x.other && isMetal(x.other.ccy) ? `Exchanged to ${x.other.ccy}` : x.desc,
+        category: x.other && isMetal(x.other.ccy) ? 'Exchange' : '', amount: x.amount, balance: x.balance, fee: 0 })) });
+    }
+  }
+  // metals: undefined with no metal statement in it (the server then leaves the metals it has)
+  return { from, to, accounts, metals, problems, daysOwned: Math.round((Date.parse(to) - Date.parse(from)) / 86400000) + 1 };
+}
+// ...the statements of one period, uploaded together, as one report (the metal's with the account that paid for it)
+function mpRevolutStatementsMerge(parsed) {
+  const by = new Map();
+  for (const p of parsed) {
+    const key = `${p.from}|${p.to}`;
+    if (!by.has(key)) { by.set(key, { ...p, accounts: [...p.accounts] }); continue; }
+    const m = by.get(key);
+    // the same statement twice: once
+    for (const a of p.accounts) if (!m.accounts.some(x => x.currency === a.currency)) m.accounts.push(a);
+    if (p.metals) m.metals = [...(m.metals || []), ...p.metals.filter(x => !(m.metals || []).some(y => y.metal === x.metal))];
+  }
+  return [...by.values()];
+}
 // Revolut's brokerage (Invest) "Account Statement" as a PDF (13.12.2026): per currency, the cash and the positions at
 // the start and the end, and the moves between. Read here into the same statement's CSV (import-revolut-invest) with
 // the cash after each move; loaded only if the moves lead from the starting cash to the ending one. Times are GMT, to
@@ -1336,6 +1522,8 @@ function mpRevolutReportCsv(p) {
     out.push(line([`Personal Account (${a.currency})`]), line(['', '', 'Closing balance', amt(a.closing, a.currency)]),
       line(['', '', 'Days owned (in selected period)', p.daysOwned]));
   }
+  // (a metal's statement alone: the period all the same)
+  if (!p.accounts.length) out.push(line(['', '', 'Days owned (in selected period)', p.daysOwned]));
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const fundCcys = [...new Set([...(p.funds || []), ...(p.fundClosing || [])].map(f => f.currency))];
   if (fundCcys.length) {
@@ -1365,9 +1553,9 @@ function mpRevolutReportCsv(p) {
       }
     }
   }
-  out.push(line(['Commodity Transaction Statements']),
+  if (p.metals) out.push(line(['Commodity Transaction Statements']),
     line(['on Purchase date', 'Description & symbol', 'Units purchased', 'Unit price', 'Purchase value', 'Fees', 'Transaction type']));
-  for (const m of p.metals) out.push(line([m.at, m.metal, m.units, amt(m.price, m.currency), amt(m.value, m.currency), m.fee, m.type]));
+  for (const m of p.metals || []) out.push(line([m.at, m.metal, m.units, amt(m.price, m.currency), amt(m.value, m.currency), m.fee, m.type]));
   return out.join('\n') + '\n';
 }
 // Cyprus Tax Department's payment receipt (taxportal.mof.gov.cy -> "Payment of Due Amount", paid
@@ -1950,16 +2138,21 @@ async function mpImportFiles(files) {
       // its contract from the other statement)
       const tbank = docs.filter(d => mpIsTbankPdf(d.rows));
       const sber = docs.filter(d => !tbank.includes(d) && mpIsSberPdf(d.rows));
-      const tbc = docs.filter(d => !tbank.includes(d) && !sber.includes(d) && mpIsTbcPdf(d.rows));
+      const tbc = docs.filter(d => !tbank.includes(d) && !sber.includes(d) && (mpIsTbcPdf(d.rows) || mpIsTbcDeposit(d.rows) || mpIsTbcOrder(d.rows)));
       const ozon = docs.filter(d => !tbank.includes(d) && !sber.includes(d) && !tbc.includes(d) && mpIsOzonPdf(d.rows));
       docs = docs.filter(d => !tbank.includes(d) && !sber.includes(d) && !tbc.includes(d) && !ozon.includes(d));
       if (tbank.length || sber.length || tbc.length || ozon.length) {
-        const bankWise = [['T-Bank', tbank, mpTbankPdfCsvs], ['Sber', sber, mpSberPdfCsvs], ['TBC Bank', tbc, mpTbcPdfCsvs], ['Ozon Bank', ozon, mpOzonPdfCsvs]];
+        const bankWise = [['T-Bank', tbank, mpTbankPdfCsvs], ['Sber', sber, mpSberPdfCsvs], ['TBC Bank', tbc, mpTbcDocs], ['Ozon Bank', ozon, mpOzonPdfCsvs]];
         for (const r of (await Promise.all(bankWise.map(([bank, ds, f]) => Promise.resolve(ds.length ? f(ds) : []).then(rs => rs.map(r => ({ ...r, bank })))))).flat()) {
           const rl = document.createElement('div');
           rl.textContent = r.text;
           listEl.appendChild(rl);
           if (r.file) files.push(r.file);
+          if (r.term) {
+            // the deposit's end, for the Bonds & deposits tab and its interest's estimate
+            const { error } = await sb.from('deposit_terms').upsert({ ...r.term, updated_at: new Date().toISOString() });
+            if (error) rl.textContent += ` Its end day not saved: ${error.message}`;
+          }
           if (r.checked) {
             // no movements: nothing to import, but the account's checked to the statement's end
             await sb.from('statement_uploads').insert({ account: r.bank, kind: 'bank_csv', file_name: r.checked.name, period_from: r.checked.from, period_to: r.checked.to });
@@ -1978,6 +2171,21 @@ async function mpImportFiles(files) {
           + ` (every balance checked), ${p.metals.length} metal purchase(s) -- sent as the report's CSV.`;
         files.push(new File([mpRevolutReportCsv(p)], `revolut_report_${p.from}_${p.to}.csv`, { type: 'text/csv' }));
       }
+      // Revolut's account statements, a currency each: together, as the report's CSV
+      const revolutStatements = docs.filter(d => mpIsRevolutStatementPdf(d.rows));
+      docs = docs.filter(d => !revolutStatements.includes(d));
+      const statementsRead = [];
+      for (const d of revolutStatements) {
+        const rl = document.createElement('div');
+        listEl.appendChild(rl);
+        const p = mpRevolutStatementParse(d);
+        if (p.error || p.problems.length) { rl.textContent = `${d.name}: Revolut statement (PDF), ${p.error || p.problems.slice(0, 5).join('; ')} -- not loaded.`; continue; }
+        const what = [...p.accounts.map(a => `${a.rows.length} ${a.currency}`), ...(p.metals?.length ? [`${p.metals.length} metal purchase(s)`] : [])].join(', ');
+        rl.textContent = `${d.name}: Revolut statement (PDF), ${p.from} – ${p.to}: ${what ? `${what} (every balance checked)` : 'no transactions'}.`;
+        if (what) statementsRead.push(p);
+      }
+      for (const p of mpRevolutStatementsMerge(statementsRead))
+        files.push(new File([mpRevolutReportCsv(p)], `revolut_statement_${p.from}_${p.to}.csv`, { type: 'text/csv' }));
       // Revolut's brokerage (Invest) statement: its CSV, checked against its own cash
       const revolutInvest = docs.filter(d => mpIsRevolutInvestPdf(d.rows));
       docs = docs.filter(d => !revolutInvest.includes(d));
@@ -3014,7 +3222,8 @@ async function mpLogUpload(kind, fileName, csvText, result) {
     for (const l of lines) {
       const [a, number] = l.split(',').map(v => v.trim());
       // a hold (account "pending") is no statement: its bank isn't checked to that day
-      if (!a || number === 'pending') continue;
+      // (nor is a TBC term deposit's agreement, its account number an IBAN)
+      if (!a || number === 'pending' || /^GE\d{2}TB/.test(number)) continue;
       if (!by.has(a)) by.set(a, []);
       by.get(a).push(l);
     }
@@ -3058,7 +3267,7 @@ const TBC_ACCOUNTS = {
   // accounts of all currencies have one, so it tells the account only together with the currency
   19475881: { currency: 'GEL', product: 'current_account', iban: 'GE40TB7046445064400014' },
   19475897: { currency: 'EUR', product: 'current_account', iban: 'GE40TB7046445064400014' },
-  19475906: { currency: 'GEL', product: 'savings_account', iban: 'GE82TB7046436515100073' },   // My Safe
+  19475906: { currency: 'GEL', product: 'savings_account', iban: 'GE82TB7046436515100073', contract: '000097054-008480464' },   // My Safe
   19526746: { currency: 'USD', product: 'current_account', iban: 'GE40TB7046445064400014' },
   20533656: { currency: 'GBP', product: 'current_account', iban: 'GE40TB7046445064400014' },
 };
@@ -3162,6 +3371,10 @@ function tbcToBankCsv(text, fileName, pick = null) {
   // a listed number with sameAs is another export of that account (its rows go under it)
   const accountNumber = pick ? pick.num : TBC_ACCOUNTS[fileNumber]?.sameAs ?? (TBC_ACCOUNTS[fileNumber] ? fileNumber
     : Object.keys(TBC_ACCOUNTS).find(n => TBC_ACCOUNTS[n].product === kind.product && TBC_ACCOUNTS[n].currency === kind.currency) || fileNumber);
+  // a term deposit's rows look like My Safe's: its contract tells them apart
+  const contract = kind.product === 'savings_account' && rows.map(r => /ხელშ\. #(\d+-\d+)/.exec(r.description)?.[1]).find(Boolean);
+  if (contract && TBC_ACCOUNTS[accountNumber]?.contract && contract !== TBC_ACCOUNTS[accountNumber].contract)
+    throw new Error(`TBC statement ${fileName}: a term deposit's (#${contract}) -- upload it as PDF, with the deposit's agreement`);
   return ['bank,account_number,product,currency,date,time,card,description,amount,balance,category_bank,source_file',
     ...rows.map(r => ['TBC Bank', accountNumber, kind.product, kind.currency, r.date, '', '', r.description, r.amount, r.balance, r.type, fileName].map(v => q(String(v))).join(','))].join('\n');
 }
@@ -3464,7 +3677,7 @@ async function mpImportOneFile(file, statusEl, session) {
       // not logged as a statement: it doesn't move the statement's end
       statusEl.textContent = `Detected: ${label}, ${result.report}. Added ${result.written} transactions in neither the statement `
         + `(to ${result.after_statement}) nor Open Banking; ${result.in_open_banking} already in Open Banking; `
-        + `${result.metal_times} metal purchase times set; ${result.invest_deals ?? 0} Invest deals until the Invest statement; `
+        + `${result.metal_trades ?? 0} metal purchases; ${result.metal_times} metal purchase times set; ${result.invest_deals ?? 0} Invest deals until the Invest statement; `
         + `checked against the statement: ${result.checked?.matched ?? 0} matched.`;
     } else if (kind === 'revolut_account') {
       statusEl.textContent = `Detected: ${label}. Imported ${result.imported} transactions `

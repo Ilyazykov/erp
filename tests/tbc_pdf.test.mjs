@@ -16,12 +16,17 @@ const src = readFileSync(new URL('../js/app/portfolio-import.js', import.meta.ur
 const pick = re => { const m = src.match(re); if (!m) throw new Error(`${re} not in portfolio-import.js`); return m[0]; };
 const fn = n => pick(new RegExp(`^(async )?function ${n}\\([^]*?\\n}\\n`, 'm'));
 const IBAN = 'GE00TB0000000000000001';
-const ctx = { File: class { constructor(p, name) { this.text = p.join(''); this.name = name; } }, sb: null, mpFetchAll: async () => ctx.stored, tbcMatchAccount: async () => null, stored: [] };
+const ctx = { File: class { constructor(p, name) { this.text = p.join(''); this.name = name; } }, sb: null, mpFetchAll: async build => (ctx.table = null, build(), ctx.table === 'deposits' ? ctx.deposits : ctx.stored), deposits: [], tbcMatchAccount: async () => null, stored: [] };
 vm.createContext(ctx);
 vm.runInContext(`${pick(/^const MP_TBC_PDF_WORDS = [^]*?\n\];\n/m)}${pick(/^const MP_TBC_CATEGORIES = [^]*?\n};\n/m)}
 const TBC_ACCOUNTS = { 1: { currency: 'GEL', product: 'current_account', iban: '${IBAN}' }, 2: { currency: 'USD', product: 'current_account', iban: '${IBAN}' } };
-${['mpIsTbcPdf', 'mpTbcDescription', 'mpTbcPdfParse', 'mpTbcPdfCsvs', 'tbcKindOf'].map(fn).join('\n')}
-Object.assign(globalThis, { mpIsTbcPdf, mpTbcPdfParse, mpTbcPdfCsvs });`, ctx);
+${['mpIsTbcDeposit', 'mpTbcDepositParse', 'mpIsTbcOrder', 'mpTbcOrderText', 'mpTbcDepositNames', 'mpTbcDocs', 'mpIsTbcPdf', 'mpTbcDescription', 'mpTbcPdfParse', 'mpTbcPdfCsvs', 'tbcKindOf'].map(fn).join('\n')}
+Object.assign(globalThis, { mpIsTbcPdf, mpTbcPdfParse, mpTbcPdfCsvs, mpIsTbcDeposit, mpTbcDepositParse, mpIsTbcOrder, mpTbcDocs, TBC_ACCOUNTS });`, ctx);
+// the database: nothing but `deposits` (trades of the term deposits) and `stored` (the account's own rows)
+ctx.sb = { from: () => {
+  const q = { like: () => { ctx.table = 'deposits'; return q; }, eq: () => q, gte: () => q, lte: () => q, order: () => q, select: () => q, limit: async () => ({ data: ctx.deposits }) };
+  return q;
+} };
 const plain = v => JSON.parse(JSON.stringify(v));
 
 // pdf.js's rows: each line its pieces as "x:text", " | " between them
@@ -91,7 +96,7 @@ await check('the dollar account (the same IBAN): its own number; a cash-in, a ba
   const [o] = await ctx.mpTbcPdfCsvs([{ name: 'a.pdf', rows: r }]);
   const lines = o.file.text.trim().split('\n');
   assert.equal(lines.length, 4);
-  assert.ok(lines.slice(1).every(l => l.startsWith('TBC Bank,2,current_account,USD,')), o.file.text);
+  assert.ok(lines.slice(1).every(l => l.startsWith('TBC Bank,2,current_account,,USD,')), o.file.text);
   assert.match(lines[1], /"ანგარიშზე თანხის შეტანა,USD, შემომტანი: ვიღაც",61,61\.00/);
 });
 
@@ -105,6 +110,62 @@ await check("a statement whose rows don't add up isn't loaded", () => {
   const r = plain(LARI);
   r.find(x => x.cells.some(c => c.s === '960.22')).cells.find(c => c.s === '960.22').s = '960.23';
   assert.match(ctx.mpTbcPdfParse({ rows: r }).error, /balance after a row of 2026-12-08/);
+});
+
+// a term deposit: its agreement, its payment order, its own statement
+const DEP = 'GE00TB0000000000000099';
+const agreement = (title, unit, closes, rate) => rows([`9:${title} #000000009-000000002`, `11:2.1 x | 378:y`, '11:2.2 Deposit amount: | 378:6,393.05 GEL', `11:2.3 Term: | 378:182 ${unit}`,
+  `11:2.4 Date of closing: | 378:${closes}`, `11:2.5 Interest rate: | 378:${rate} 9.15%`, `37:2.5.1 Effective: | 378:${rate} 9.36%`,
+  `11:2.10 Deposit account number: | 378:${DEP}`, `11:2.12 Account: | 378:${IBAN}`, `11:2.16 Account: | 378:${IBAN}`]);
+const EN = agreement('Term Deposit Agreement', 'Days', '23 June 2027', 'Annual');
+const KA = agreement('ვადიანი ანაბრის ხელშეკრულება', 'დღე', '23 ივნისი 2027 წ.', 'წლიური');
+const OPENED = `TBC Bank,${DEP},term_deposit,9.15% 23.12.2026,GEL,2026-12-23,,,დეპოზიტზე თანხის ჩარიცხვა (ხელშ. #000000009-000000002),6393.05,6393.05,,"a.pdf"`;
+
+await check("a term deposit's agreement, in English and in Georgian: the same deposit", async () => {
+  for (const r of [EN, KA]) {
+    assert.equal(ctx.mpIsTbcDeposit(r), true);
+    assert.equal(ctx.mpIsTbcPdf(r), false);
+    assert.deepEqual(plain(ctx.mpTbcDepositParse({ rows: r })), { contract: '000000009-000000002', iban: DEP, from: IBAN, amount: 6393.05, currency: 'GEL', rate: '9.15', opened: '2026-12-23', closes: '2027-06-23', days: 182 });
+  }
+  const out = await ctx.mpTbcDocs([{ name: 'a.pdf', rows: EN }, { name: 'b.pdf', rows: KA }]);
+  assert.equal(out.filter(o => o.file).length, 1);
+  const o = out.find(x => x.file);
+  assert.equal(o.file.text.trim().split('\n')[1], OPENED);
+  assert.deepEqual(plain(o.term), { ticker: 'DEPOSIT:TBC Bank GEL 9.15% 23.12.2026', end_day: '2027-06-23' });
+});
+
+await check('an agreement loaded before: its end day only', async () => {
+  ctx.deposits = [{ id: 1, ticker: 'DEPOSIT:TBC Bank GEL 9.15% 23.12.2026', external_source: `tbc_bank_deposit_csv:${DEP}` }];
+  const [o] = await ctx.mpTbcDocs([{ name: 'a.pdf', rows: EN }]);
+  assert.equal(o.file, undefined);
+  assert.equal(o.term.end_day, '2027-06-23');
+  ctx.deposits = [];
+});
+
+await check('a payment order adds nothing', async () => {
+  const r = rows(['145:საგადახდო დავალება/PAYMENT ORDER', '249:მიღების/შესრულების თარიღი - Receipt/Execution date 2026-12-23', '30:თანხა/Amount | 301:6393.05 GEL/x',
+    `30:ანგარიში/Account | 301:${IBAN}`, `30:ანგარიში/Account | 301:${DEP}`]);
+  assert.equal(ctx.mpIsTbcOrder(r), true);
+  assert.equal(ctx.mpIsTbcOrder(EN) || ctx.mpIsTbcOrder(LARI), false);
+  const [o] = await ctx.mpTbcDocs([{ name: 'a.pdf', rows: r }]);
+  assert.equal(o.file, undefined);
+  assert.match(o.text, /2026-12-23, 6393\.05 GEL, GE00TB0000000000000001 to GE00TB0000000000000099 -- nothing to add/);
+});
+
+await check("the deposit's own statement goes to it, not to My Safe; unknown, it isn't loaded", async () => {
+  ctx.TBC_ACCOUNTS[3] = { currency: 'GEL', product: 'savings_account', iban: 'GE00TB0000000000000003' };
+  const r = plain(georgian({ open: '0.00', close: '0.00', out: '6393.05', inn: '6393.05' }, [
+    '54:23/12/2026 | 107:დეპოზიტზე თანხის ჩარიცხვა (ხელშ. #000000009-000000002) | 367:ვიღაც | 704:6393.05 | 766:6393.05',
+    '54:23/06/2027 | 107:Transfer between your accounts | 367:ვიღაც | 649:6393.05 | 766:0.00']));
+  r[0].cells[1].s = DEP;
+  ctx.stored = [];
+  const [no] = await ctx.mpTbcDocs([{ name: 's.pdf', rows: r }]);
+  assert.equal(no.file, undefined);
+  assert.match(no.text, /a deposit not known yet/);
+  const out = await ctx.mpTbcDocs([{ name: 's.pdf', rows: r }, { name: 'a.pdf', rows: EN }]);
+  const lines = out.find(o => /s\.pdf/.test(o.text)).file.text.trim().split('\n');
+  assert.equal(lines.length, 3);
+  assert.ok(lines.slice(1).every(l => l.startsWith(`TBC Bank,${DEP},term_deposit,9.15% 23.12.2026,GEL,`)), lines.join('\n'));
 });
 
 process.exit(failed ? 1 : 0);
