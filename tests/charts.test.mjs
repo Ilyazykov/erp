@@ -221,6 +221,9 @@ await scenario('Russia above 5%, no salary money left for Russia', base, 300);
   // the next payday (the 27th, a weekend's moved to Monday) and the budget by the days to it
   const pay = d => vm.runInContext(`mpNextPayday('${d}')`, ctx);
   check(pay('2026-12-18') === '2027-01-27' && pay('2026-11-26') === '2026-12-28' && pay('2027-01-28') === '2027-03-01', `paydays: ${['2026-12-18', '2026-11-26', '2027-01-28'].map(pay).join(', ')}`);
+  const since = (a, b) => vm.runInContext(`mpSpendingSince(${JSON.stringify(a)}, ${JSON.stringify(b)})`, ctx);
+  check(since(['2026-12-18', '2026-11-26'], ['2026-12-23', '2026-11-27']) === '2026-12-23' && since(['2026-12-18', '2026-11-26'], ['2026-11-27']) === '2026-11-27'
+    && since(['2026-09-28'], []) === '2026-09-28' && since([], []) === null && pay('2026-12-23') === '2027-01-27', 'the budget starts the day the salary is taken off RemotePass');
   const budget = (m, daily, days) => vm.runInContext(`mpSpendingBudget(${m}, ${daily}, ${days})`, ctx);
   check(near(budget(1900, 1080, 365.25 / 12), 1900, 0.01) && near(budget(1900, 1080, 40), 2239.18, 0.5), `40 days' budget: ${budget(1900, 1080, 40).toFixed(2)}`);
   const plan = T.plan(c, 0, { liquid: true, ruLiquid: false, ruCash: false, sellYuan: false, sellStocks: false });

@@ -113,7 +113,7 @@ let mpCushionSources = [];
 let mpCushionLoading = null;
 // The money for day-to-day spending (27.11.2026), taken before the fund: a budget that comes
 // back to the median month of the last 12 whole ones on food, transport and housing (the
-// Expenses groups) when the salary comes, less what's spent on the same three since that salary
+// Expenses groups) when the salary comes, less what's spent on the same three since it was taken
 // (23.12.2026: every spending used to come off it -- London's hotel left $200 of $1,897), and
 // longer or shorter with the days to the next salary (mpSpendingBudget). From
 // TBC's cash (its lari, then the rest), then its savings account.
@@ -135,6 +135,16 @@ function mpNextPayday(since) {
     return d.toISOString().slice(0, 10);
   }
 }
+// The budget starts the day the salary is taken off RemotePass, not the day it lands there (the user,
+// 23.12.2026: landed on the 18th, taken on the 23rd): the first withdrawal since the last salary; none
+// yet -- the earlier salary's; a salary paid straight to a bank -- its own day. Days, latest first
+function mpSpendingSince(salaryDays, withdrawalDays) {
+  for (const s of salaryDays) {
+    const w = withdrawalDays.filter(d => d >= s).sort()[0];
+    if (w) return w;
+  }
+  return salaryDays[0] || null;
+}
 // A median month's budget for a period of `days`: the food and transport (`daily` of the month) by the
 // days, the housing once a month whatever they are
 const mpSpendingBudget = (monthly, daily, days) => monthly + daily * (days / (365.25 / 12) - 1);
@@ -148,10 +158,13 @@ async function mpSpendingLoad() {
   const now = new Date();
   const from = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 12, 1)).toISOString().slice(0, 10);
   const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString().slice(0, 10);
-  // the last salary's day: the budget's start (none on record: the month's first day)
-  const { data: sal } = await sb.from('bank_transactions').select('tx_date').eq('category', 'salary')
-    .order('tx_date', { ascending: false }).limit(1);
-  const since = sal?.length ? sal[0].tx_date.slice(0, 10) : monthStart;
+  // the budget's start (no salary on record: the month's first day)
+  const [{ data: sal }, { data: taken }] = await Promise.all([
+    sb.from('bank_transactions').select('tx_date').eq('category', 'salary').order('tx_date', { ascending: false }).limit(10),
+    sb.from('bank_transactions').select('tx_date').eq('account', 'RemotePass').lt('amount', 0).order('tx_date', { ascending: false }).limit(20),
+  ]);
+  const daysOf = rows => [...new Set((rows || []).map(r => r.tx_date.slice(0, 10)))];
+  const since = mpSpendingSince(daysOf(sal), daysOf(taken)) || monthStart;
   const byMonth = new Map(), dailyByMonth = new Map();
   let spent = 0;
   for (let off = 0; ; off += 1000) {
@@ -839,7 +852,7 @@ function mpRenderCushionSources(wrap, withCushion, money, { spending, cushion })
   const line = list => list.filter(t => t.usd > 0.005).map(({ src, usd }) => `${name(src)} ${money(usd)}`).join(' · ') || 'nothing';
   const sp = mpSpending;
   for (const text of [
-    spending && sp.since ? `Daily spending ${money(sp.usd)}: ${money(sp.budget)} for the ${sp.days} days to the salary of ${sp.until} (${money(sp.monthly)} a month, median of 12, food / transport / housing) less ${money(sp.spent)} spent on them since the salary of ${sp.since} -- from ${line(withCushion.spent)}.` : null,
+    spending && sp.since ? `Daily spending ${money(sp.usd)}: ${money(sp.budget)} for the ${sp.days} days to the salary of ${sp.until} (${money(sp.monthly)} a month, median of 12, food / transport / housing) less ${money(sp.spent)} on them since the salary was taken on ${sp.since} -- from ${line(withCushion.spent)}.` : null,
     cushion ? `Emergency fund up to ${money(MP_CUSHION_USD)}, in this order: ${line(withCushion.taken)}.` : null,
   ]) {
     if (!text) continue;
