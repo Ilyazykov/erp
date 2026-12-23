@@ -1406,7 +1406,7 @@ function mpCyTaxReceiptCsv(payments) {
 // RemotePass (the new job's payroll, 27.11.2026): its wallet as the bank account "RemotePass"
 // (generic bank CSV, account_number = the currency). Two PDFs feed it:
 //   the statement (Transactions -> Export Statement): the payments in, "Pay Period: 27 Oct – 26
-//     Nov 2026" each, and the balance at its end;
+//     Nov 2026" each, the withdrawals (their whole sum, no card or fee named), and the balance at its end;
 //   a withdrawal's receipt (the transaction's menu -> receipt): its reference, day, amount, fee,
 //     method and card; no time in it -- the time from the file's name ("receipt-PS1842292-Nov 27,
 //     2026, 07_55.pdf").
@@ -1420,7 +1420,7 @@ function mpIsRemotePassPdf(rows) {
   return /RemotePass/.test(t) && (/Transaction recap From/.test(t) || /Paid out from\s+RemotePass/.test(t) || (/^Receipt\b/m.test(t) && /Method:/.test(t)));
 }
 const MP_RP_MON = { Jan: 1, Feb: 2, Mar: 3, Apr: 4, May: 5, Jun: 6, Jul: 7, Aug: 8, Sep: 9, Oct: 10, Nov: 11, Dec: 12 };
-// -> { kind: 'statement', payments: [{ id, day, time, amount, currency, payer, from, to, salary }], balance: { day, amount } | null }
+// -> { kind: 'statement', payments: [{ id, day, time, amount, currency, payer, from, to, salary }], withdrawals: [as a receipt's], balance: { day, amount } | null }
 //  | { kind: 'receipt', withdrawal: { ref, day, time, amount, fee, currency, method, to } } | { error }
 function mpRemotePassDoc(d) {
   const text = mpRpText(d.rows);
@@ -1434,7 +1434,7 @@ function mpRemotePassDoc(d) {
       if (/^[A-Z]{2}\d{5,}\b/.test(l)) blocks.push(l);
       else if (blocks.length) blocks[blocks.length - 1] += ' ' + l;
     }
-    const payments = [], skipped = [];
+    const payments = [], withdrawals = [], skipped = [];
     for (const b of blocks) {
       const id = b.match(/^([A-Z]{2}\d+)/)[1];
       const dt = b.match(/(\d{2})\/(\d{2})\/(\d{4})/);
@@ -1442,6 +1442,11 @@ function mpRemotePassDoc(d) {
       const rest = b.replace(/\d{2}\/\d{2}\/\d{4}/, ' ').replace(/\b\d{2}:\d{2}\b/, ' ').replace(/\s+/g, ' ');
       const m = rest.match(/\b(Payment|[A-Z][a-z]+)\s+(Paid|[A-Z][a-z]+)\s+(-?[\d,]+(?:\.\d+)?)\s+([A-Z]{3})\b(.*)$/);
       if (!dt || !m) { skipped.push(`${id}: not read`); continue; }
+      if (m[1] === 'Withdraw' && m[2] === 'Paid') {
+        withdrawals.push({ ref: id, day: `${dt[3]}-${dt[1]}-${dt[2]}`, time: tm ? tm[1] : '', amount: Math.abs(Number(m[3].replace(/,/g, ''))), fee: null,
+          currency: m[4], method: m[5].match(/Withdraw to (.+)/)?.[1]?.trim() || 'withdrawal', to: '' });
+        continue;
+      }
       if (m[1] !== 'Payment' || m[2] !== 'Paid') { skipped.push(`${id}: ${m[1]} ${m[2]}, not a paid payment`); continue; }
       const details = m[5].trim();
       const payer = details.match(/Paid by (.+?)\s*\|/)?.[1]?.trim() || '';
@@ -1451,7 +1456,7 @@ function mpRemotePassDoc(d) {
         from: pp ? pp[1] : '', to, salary: true });
     }
     const bal = text.match(/Balance as of (\d{2})\/(\d{2})\/(\d{4})\s+(-?[\d,]+(?:\.\d+)?)/);
-    return { kind: 'statement', payments, skipped, balance: bal ? { day: `${bal[3]}-${bal[1]}-${bal[2]}`, amount: Number(bal[4].replace(/,/g, '')) } : null };
+    return { kind: 'statement', payments, withdrawals, skipped, balance: bal ? { day: `${bal[3]}-${bal[1]}-${bal[2]}`, amount: Number(bal[4].replace(/,/g, '')) } : null };
   }
   const cell = re => { for (const r of d.rows) for (const c of r.cells) { const m = c.s.match(re); if (m) return m; } return null; };
   // a label over its value: the value the next line's cell under it
@@ -1491,18 +1496,22 @@ async function mpRemotePassCsv(parsed) {
   for (const t of had || []) add({ currency: t.currency, date: t.tx_date.slice(0, 10), time: t.tx_date.slice(11, 16), description: t.description,
     amount: Number(t.amount), salary: t.category === 'salary', old: true });
   const balances = [];
+  // a withdrawal once, by its reference: from its receipt if there's one (it names the card and the fee)
+  const withdraw = w => {
+    if (rows.some(x => x.description.startsWith(`Withdrawal ${w.ref}`))) return;
+    const fee = w.fee || 0;
+    add({ currency: w.currency, date: w.day, time: w.time,
+      description: `Withdrawal ${w.ref}, ${w.method}${w.to ? ` to ${w.to}` : ''}${w.fee == null ? '' : `, fee ${fee.toFixed(2)} ${w.currency}`}`,
+      amount: -Math.round((w.amount - fee) * 100) / 100 });
+    if (fee > 0) add({ currency: w.currency, date: w.day, time: w.time, description: `Withdrawal ${w.ref} fee`, amount: -fee });
+  };
+  for (const p of parsed) if (p.kind === 'receipt') withdraw(p.withdrawal);
   for (const p of parsed) {
-    if (p.kind === 'statement') {
-      for (const x of p.payments) add({ currency: x.currency, date: x.day, time: x.time,
-        description: `Payment ${x.id}${x.payer ? `, paid by ${x.payer}` : ''}${x.from ? `, pay period ${x.from} - ${x.to}` : ''}`, amount: x.amount, salary: x.salary });
-      if (p.balance) balances.push(p.balance);
-    } else {
-      const w = p.withdrawal;
-      const sent = Math.round((w.amount - w.fee) * 100) / 100;
-      add({ currency: w.currency, date: w.day, time: w.time,
-        description: `Withdrawal ${w.ref}, ${w.method}${w.to ? ` to ${w.to}` : ''}, fee ${w.fee.toFixed(2)} ${w.currency}`, amount: -sent });
-      if (w.fee > 0) add({ currency: w.currency, date: w.day, time: w.time, description: `Withdrawal ${w.ref} fee`, amount: -w.fee });
-    }
+    if (p.kind !== 'statement') continue;
+    for (const x of p.payments) add({ currency: x.currency, date: x.day, time: x.time,
+      description: `Payment ${x.id}${x.payer ? `, paid by ${x.payer}` : ''}${x.from ? `, pay period ${x.from} - ${x.to}` : ''}`, amount: x.amount, salary: x.salary });
+    p.withdrawals.forEach(withdraw);
+    if (p.balance) balances.push(p.balance);
   }
   const fresh = rows.filter(r => !r.old);
   if (!fresh.length) return { csv: null, rows: [], text: 'nothing new' };
@@ -1519,7 +1528,7 @@ async function mpRemotePassCsv(parsed) {
   }
   // the statement's balance against the rows to its day
   const checks = balances.map(b => {
-    const cur = rows.filter(r => r.date <= b.day && r.amount > 0 || r.date < b.day);
+    const cur = rows.filter(r => r.date <= b.day);
     const sum = Math.round(cur.reduce((s, r) => s + r.amount, 0) * 100) / 100;
     return sum === b.amount ? `balance ${b.amount} on ${b.day} agrees` : `balance ${b.amount} on ${b.day} in the statement, ${sum} by the rows`;
   });
