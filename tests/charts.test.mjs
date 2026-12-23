@@ -224,8 +224,16 @@ await scenario('Russia above 5%, no salary money left for Russia', base, 300);
   const since = (a, b) => vm.runInContext(`mpSpendingSince(${JSON.stringify(a)}, ${JSON.stringify(b)})`, ctx);
   check(since(['2026-12-18', '2026-11-26'], ['2026-12-23', '2026-11-27']) === '2026-12-23' && since(['2026-12-18', '2026-11-26'], ['2026-11-27']) === '2026-11-27'
     && since(['2026-09-28'], []) === '2026-09-28' && since([], []) === null && pay('2026-12-23') === '2027-01-27', 'the budget starts the day the salary is taken off RemotePass');
-  const budget = (m, daily, days) => vm.runInContext(`mpSpendingBudget(${m}, ${daily}, ${days})`, ctx);
-  check(near(budget(1900, 1080, 365.25 / 12), 1900, 0.01) && near(budget(1900, 1080, 40), 2239.18, 0.5), `40 days' budget: ${budget(1900, 1080, 40).toFixed(2)}`);
+  // London to 30.12, Russia to 10.01, then home; the pounds' days over -- their pot gone
+  const pots = (today, dailySpent = []) => vm.runInContext(`mpSpendingPots(${JSON.stringify({ since: '2026-12-23', until: '2027-01-27', today, perDay: 35, dailySpent, housingLeft: 400,
+    trips: [{ ccy: 'GBP', start_day: '2026-12-17', end_day: '2026-12-30' }, { ccy: 'RUB', start_day: '2026-12-31', end_day: '2027-01-10' }] })})`, ctx)
+    .map(p => `${p.ccy} ${p.days} ${Math.round(p.usd)}`).join(', ');
+  check(pots('2026-12-23') === 'GBP 7 245, RUB 11 385, GEL 16 960', `pots by the trips: ${pots('2026-12-23')}`);
+  check(pots('2027-01-02', [{ day: '2026-12-25', usd: 50 }, { day: '2027-01-01', usd: 85 }]) === 'RUB 11 300, GEL 16 960', `pots in Russia: ${pots('2027-01-02', [{ day: '2027-01-01', usd: 85 }])}`);
+  // a pot in roubles is taken from the roubles, not from TBC
+  vm.runInContext("mpSpending = { usd: 385, pots: [{ ccy: 'RUB', usd: 385 }] };", ctx);
+  const took = vm.runInContext('mpWithCushion', ctx)([{ account: 'TBC Bank', currency: 'USD', instrument_type: 'cash', value_usd: 5000 }, row('Ozon Bank', 'SAVINGS:Ozon Bank RUB', 2900, { ...ruS, instrument_type: 'liquid' })], { cushion: false });
+  check(took.filter(r => r.instrument_type === 'spending').map(r => `${r.account} ${r.value_usd}`).join() === 'Ozon Bank 385', 'roubles for Russia come from Ozon');
   const plan = T.plan(c, 0, { liquid: true, ruLiquid: false, ruCash: false, sellYuan: false, sellStocks: false });
   const first = plan.parts.liquidSell.slice(0, 2).map(x => `${x.row.account} ${x.usd.toFixed(0)}`).join(', ');
   check(plan.parts.liquidFree > 2800 && /TBC Bank 1800/.test(first) && /RemotePass 1000/.test(first), `the plan spends the salary's dollars first: ${first}, of ${plan.parts.liquidFree.toFixed(0)}`);

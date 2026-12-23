@@ -1001,7 +1001,9 @@ async function mpBuildCharts(baseIn, extra, draw, run, salary = 0, before = null
     ruTotal, ruCells: ruAll, wCny, ruAlloc: alloc, usAlloc,
     ruInfraTotal: Object.values(ruAll).reduce((a, v) => a + v, 0),
     // the liquid assets themselves (the charts' cells fold small cash into them)
-    ruLiquidRaw: Math.max(0, ruCells['liquid RUB'] || 0) + Math.max(0, ruCells['liquid CNY'] || 0),
+    // less the roubles set aside for the days in Russia (mpSpendingPots)
+    ruLiquidRaw: Math.max(0, Math.max(0, ruCells['liquid RUB'] || 0) + Math.max(0, ruCells['liquid CNY'] || 0)
+      - withCushion.filter(r => r.instrument_type === 'spending' && r.from_type === 'liquid' && isRu(r)).reduce((a, r) => a + r.value_usd, 0)),
     stockAll: types8[MP_ASSET_CLASS_LABELS.stock] || 0, groupAll: total8,   // chart 8: the whole portfolio
     ibkr: byBroker.IBKR || 0, freedom: byBroker.Freedom24 || 0, coins: crypto,
     valueByTicker, priceUsdByTicker, holdings: baseIn.data, before: recorded,

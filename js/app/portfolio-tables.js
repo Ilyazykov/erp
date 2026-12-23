@@ -115,7 +115,7 @@ let mpCushionLoading = null;
 // back to the median month of the last 12 whole ones on food, transport and housing (the
 // Expenses groups) when the salary comes, less what's spent on the same three since it was taken
 // (23.12.2026: every spending used to come off it -- London's hotel left $200 of $1,897), and
-// longer or shorter with the days to the next salary (mpSpendingBudget). From
+// by the days to the next salary and where they are spent (mpSpendingPots). At home from
 // TBC's cash (its lari, then the rest), then its savings account.
 const MP_SPENDING_SOURCES = [
   { account: 'TBC Bank', instrument_type: 'cash', currency: 'GEL' },
@@ -145,10 +145,36 @@ function mpSpendingSince(salaryDays, withdrawalDays) {
   }
   return salaryDays[0] || null;
 }
-// A median month's budget for a period of `days`: the food and transport (`daily` of the month) by the
-// days, the housing once a month whatever they are
-const mpSpendingBudget = (monthly, daily, days) => monthly + daily * (days / (365.25 / 12) - 1);
-// { usd, monthly, spent, since, until, days, budget } once loaded (mpCushionEnsure); usd 0 when it can't be told
+// Where the money for a currency's days is: the pounds and the like on Revolut, the roubles in the Russian
+// banks (cash, then the savings accounts); TBC after them when they don't have enough
+function mpSpendingSourcesOf(ccy) {
+  if (ccy === 'GEL') return MP_SPENDING_SOURCES;
+  const of = (accounts, type) => accounts.map(account => ({ account, instrument_type: type, currency: ccy }));
+  const ru = ['Ozon Bank', 'Yandex Bank', 'T-Bank', 'Sber'];
+  return [...(ccy === 'RUB' ? [...of(ru, 'cash'), ...of(ru.slice(0, 2), 'liquid')] : [...of(['Revolut'], 'cash'), ...of(['Revolut'], 'liquid')]),
+    ...MP_SPENDING_SOURCES];
+}
+// The budget by the trips (the user, 23.12.2026: pounds in London to 30.12, roubles in Russia to 10.01, lari
+// after): every day from the one after `since` to the one before `until` is the trip's it's on (the later
+// one's, of two), else home's. A currency's pot: its days at `perDay` less what was spent on food and
+// transport on them; one whose days are over is dropped. The housing left is home's.
+// trips: [{ ccy, start_day, end_day }], dailySpent: [{ day, usd }] -> [{ ccy, days, to, usd }]
+function mpSpendingPots({ since, until, today, trips, perDay, dailySpent, housingLeft }) {
+  const ccyOn = day => trips.filter(t => t.start_day <= day && t.end_day >= day)
+    .sort((a, b) => (a.start_day < b.start_day ? -1 : 1)).at(-1)?.ccy || 'GEL';
+  const pots = new Map();
+  for (let d = Date.parse(since) + 864e5; d < Date.parse(until); d += 864e5) {
+    const day = new Date(d).toISOString().slice(0, 10), ccy = ccyOn(day);
+    const p = pots.get(ccy) || { ccy, days: 0, to: day, usd: 0 };
+    pots.set(ccy, { ...p, days: p.days + 1, to: day, usd: p.usd + perDay });
+  }
+  for (const r of dailySpent) { const p = pots.get(ccyOn(r.day)); if (p) p.usd -= r.usd; }
+  if (!pots.has('GEL')) pots.set('GEL', { ccy: 'GEL', days: 0, to: until, usd: 0 });
+  const home = pots.get('GEL');
+  home.usd = Math.max(0, home.usd) + Math.max(0, housingLeft);
+  return [...pots.values()].filter(p => (p.ccy === 'GEL' || p.to >= today) && p.usd > 0.005);
+}
+// { usd, pots, monthly, spent, since, until } once loaded (mpCushionEnsure); usd 0 when it can't be told
 let mpSpending = { usd: 0, monthly: 0, spent: 0, since: null };
 async function mpSpendingLoad() {
   const groups = typeof MP_EXP_GROUPS === 'object' ? MP_EXP_GROUPS : {};
@@ -166,7 +192,8 @@ async function mpSpendingLoad() {
   const daysOf = rows => [...new Set((rows || []).map(r => r.tx_date.slice(0, 10)))];
   const since = mpSpendingSince(daysOf(sal), daysOf(taken)) || monthStart;
   const byMonth = new Map(), dailyByMonth = new Map();
-  let spent = 0;
+  const dailySpent = [];
+  let spent = 0, housingSpent = 0;
   for (let off = 0; ; off += 1000) {
     const { data, error } = await sb.from('expenses').select('day, usd, category').eq('counted', true)
       .gte('day', from).order('id').range(off, off + 999);
@@ -181,7 +208,10 @@ async function mpSpendingLoad() {
         if (isDaily(r.category)) dailyByMonth.set(m, (dailyByMonth.get(m) || 0) + usd);
       }
       // from the day after: that day's own are mostly from before the salary was taken (23.12.2026: TfL's at midnight, the salary at 13:44)
-      if (r.day > since) spent += usd;
+      if (r.day > since) {
+        spent += usd;
+        if (isDaily(r.category)) dailySpent.push({ day: r.day, usd }); else housingSpent += usd;
+      }
     }
     if (!data || data.length < 1000) break;
   }
@@ -190,10 +220,13 @@ async function mpSpendingLoad() {
     const v = [...map.values()].sort((a, b) => a - b), mid = v.length >> 1;
     return !v.length ? 0 : v.length % 2 ? v[mid] : (v[mid - 1] + v[mid]) / 2;
   };
-  const monthly = median(byMonth);
-  const until = mpNextPayday(since), days = Math.round((Date.parse(until) - Date.parse(since)) / 864e5);
-  const budget = mpSpendingBudget(monthly, median(dailyByMonth), days);
-  mpSpending = { usd: Math.max(0, budget - spent), monthly, spent, since, until, days, budget };
+  const monthly = median(byMonth), daily = median(dailyByMonth);
+  const until = mpNextPayday(since);
+  const { data: trips } = await sb.from('trips').select('title, country, start_day, end_day, hidden').gte('end_day', since);
+  const pots = mpSpendingPots({ since, until, today: now.toISOString().slice(0, 10), perDay: daily / (365.25 / 12), dailySpent,
+    housingLeft: monthly - daily - housingSpent,
+    trips: (trips || []).filter(t => !t.hidden && t.country).map(t => ({ ccy: mpTripMoney(t) || 'USD', start_day: t.start_day, end_day: t.end_day })) });
+  mpSpending = { usd: pots.reduce((a, p) => a + p.usd, 0), pots, monthly, spent, since, until };
 }
 function mpCushionEnsure() {
   return mpCushionLoading = mpCushionLoading || (async () => {
@@ -239,12 +272,13 @@ function mpWithCushion(rows, { spending = true, cushion = true } = {}) {
     }
     return taken;
   };
-  const spent = spending ? take(MP_SPENDING_SOURCES, mpSpending.usd, 'spending') : [];
+  const pots = !spending ? [] : (mpSpending.pots || [{ ccy: 'GEL', usd: mpSpending.usd }]).map(p => ({ ...p, sources: mpSpendingSourcesOf(p.ccy) }));
+  const spent = pots.flatMap(p => take(p.sources, p.usd, 'spending'));
   const taken = cushion ? take(mpCushionSources, MP_CUSHION_USD, 'cushion') : [];
   const left = new Set(out.filter(r => !['cushion', 'spending'].includes(r.instrument_type) && Number(r.value_usd) > 0.005).map(r => `${r.account} ${r.instrument_type}`));
   out.taken = taken;
   out.spent = spent;
-  out.emptied = new Set(rows.filter(r => Number(r.value_usd) > 0 && [...(cushion ? mpCushionSources : []), ...(spending ? MP_SPENDING_SOURCES : [])].some(src => mpCushionMatch(src, r)))
+  out.emptied = new Set(rows.filter(r => Number(r.value_usd) > 0 && [...(cushion ? mpCushionSources : []), ...pots.flatMap(p => p.sources)].some(src => mpCushionMatch(src, r)))
     .map(r => `${r.account} ${r.instrument_type}`).filter(k => !left.has(k)));
   return out;
 }
@@ -853,7 +887,7 @@ function mpRenderCushionSources(wrap, withCushion, money, { spending, cushion })
   const line = list => list.filter(t => t.usd > 0.005).map(({ src, usd }) => `${name(src)} ${money(usd)}`).join(' · ') || 'nothing';
   const sp = mpSpending;
   for (const text of [
-    spending && sp.since ? `Daily spending ${money(sp.usd)}: ${money(sp.budget)} for the ${sp.days} days to the salary of ${sp.until} (${money(sp.monthly)} a month, median of 12, food / transport / housing) less ${money(sp.spent)} on them since the salary was taken on ${sp.since} -- from ${line(withCushion.spent)}.` : null,
+    spending && sp.since ? `Daily spending ${money(sp.usd)}: ${(sp.pots || []).map(p => `${p.ccy} ${money(p.usd)}${p.days ? ` (${p.days} days to ${p.to})` : ''}`).join(', ')}; ${money(sp.monthly)} a month, median of 12, less ${money(sp.spent)} since ${sp.since} -- from ${line(withCushion.spent)}.` : null,
     cushion ? `Emergency fund up to ${money(MP_CUSHION_USD)}, in this order: ${line(withCushion.taken)}.` : null,
   ]) {
     if (!text) continue;
