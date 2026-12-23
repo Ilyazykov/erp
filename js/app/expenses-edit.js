@@ -611,7 +611,7 @@ async function mpOpenProductView(productId) {
 function mpEditCategory(src, xid) {
   // the purchase's own rows: not its lines split off by category (migration ...255), not what
   // the exchange lost on it (Fees), not a refund of it -- those keep theirs
-  const rows = mpExpRowsOf(src, xid).filter(x => x.id != null && !x.split && !/^(Lost on the exchange|Refund): /.test(x.description || ''));
+  const rows = mpExpRowsOf(src, xid).filter(x => x.id != null && !x.split && !/^(Lost on the exchange|Refund|Not refunded): /.test(x.description || ''));
   const r = rows[0];
   if (!r) return;
   const opts = MP_EXP_CATS.map(([name]) => `<option${name === r.cat ? ' selected' : ''}>${mpEscapeHtml(name)}</option>`).join('');
