@@ -20,7 +20,7 @@ const ctx = { File: class { constructor(p, name) { this.text = p.join(''); this.
 vm.createContext(ctx);
 vm.runInContext(`${pick(/^const MP_TBC_PDF_WORDS = [^]*?\n\];\n/m)}${pick(/^const MP_TBC_CATEGORIES = [^]*?\n};\n/m)}
 const TBC_ACCOUNTS = { 1: { currency: 'GEL', product: 'current_account', iban: '${IBAN}' }, 2: { currency: 'USD', product: 'current_account', iban: '${IBAN}' } };
-${['mpIsTbcDeposit', 'mpTbcDepositParse', 'mpIsTbcOrder', 'mpTbcOrderText', 'mpTbcDepositNames', 'mpTbcDocs', 'mpIsTbcPdf', 'mpTbcDescription', 'mpTbcPdfParse', 'mpTbcPdfCsvs', 'tbcKindOf'].map(fn).join('\n')}
+${['mpIsTbcDeposit', 'mpTbcDepositParse', 'mpIsTbcOrder', 'mpTbcOrderText', 'mpTbcDepositNames', 'mpTbcDocs', 'mpIsTbcPdf', 'mpTbcDescription', 'mpTbcPdfParse', 'mpTbcSavingsSide', 'mpTbcPdfCsvs', 'tbcKindOf'].map(fn).join('\n')}
 Object.assign(globalThis, { mpIsTbcPdf, mpTbcPdfParse, mpTbcPdfCsvs, mpIsTbcDeposit, mpTbcDepositParse, mpIsTbcOrder, mpTbcDocs, TBC_ACCOUNTS });`, ctx);
 // the database: nothing but `deposits` (trades of the term deposits) and `stored` (the account's own rows)
 ctx.sb = { from: () => {
@@ -153,7 +153,7 @@ await check('a payment order adds nothing', async () => {
 });
 
 await check("the deposit's own statement goes to it, not to My Safe; unknown, it isn't loaded", async () => {
-  ctx.TBC_ACCOUNTS[3] = { currency: 'GEL', product: 'savings_account', iban: 'GE00TB0000000000000003' };
+  ctx.TBC_ACCOUNTS[3] ??= { currency: 'GEL', product: 'savings_account', iban: 'GE00TB0000000000000003' };
   const r = plain(georgian({ open: '0.00', close: '0.00', out: '6393.05', inn: '6393.05' }, [
     '54:23/12/2026 | 107:დეპოზიტზე თანხის ჩარიცხვა (ხელშ. #000000009-000000002) | 367:ვიღაც | 704:6393.05 | 766:6393.05',
     '54:23/06/2027 | 107:Transfer between your accounts | 367:ვიღაც | 649:6393.05 | 766:0.00']));
@@ -166,6 +166,29 @@ await check("the deposit's own statement goes to it, not to My Safe; unknown, it
   const lines = out.find(o => /s\.pdf/.test(o.text)).file.text.trim().split('\n');
   assert.equal(lines.length, 3);
   assert.ok(lines.slice(1).every(l => l.startsWith(`TBC Bank,${DEP},term_deposit,9.15% 23.12.2026,GEL,`)), lines.join('\n'));
+});
+
+await check("a transfer to the savings account: its side too, unless stored or its own statement is there", async () => {
+  const SAFE = 'GE00TB0000000000000003';
+  ctx.TBC_ACCOUNTS[3] ??= { currency: 'GEL', product: 'savings_account', iban: SAFE };
+  const r = georgian({ open: '1000.00', close: '400.00', out: '700.00', inn: '100.00' }, [
+    `54:20/12/2026 | 107:Transfer between your accounts | 367:ვიღაც, TBCBGE22, ${SAFE} | 649:200.00 | 766:800.00`,
+    `54:23/12/2026 | 107:Transfer between your accounts | 367:ვიღაც, TBCBGE22, ${SAFE} | 649:500.00 | 766:300.00`,
+    `54:23/12/2026 | 107:Transfer between your accounts | 367:ვიღაც, TBCBGE22, ${SAFE} | 704:100.00 | 766:400.00`]);
+  ctx.stored = [{ external_id: '3:2026-12-20::Transfer between your accounts:200' }];
+  const side = async docs => (await ctx.mpTbcDocs(docs)).filter(o => o.file && /,savings_account,/.test(o.file.text));
+  const [o] = await side([{ name: 'a.pdf', rows: r }]);
+  assert.deepEqual(o.file.text.trim().split('\n').slice(1), [
+    'TBC Bank,3,savings_account,GEL,2026-12-23,,,Transfer between your accounts,500,,,', 'TBC Bank,3,savings_account,GEL,2026-12-23,,,Transfer between your accounts,-100,,,']);
+  // one of the day's two stored: the file has both, or the import would drop it
+  ctx.stored.push({ external_id: '3:2026-12-23::Transfer between your accounts:500' });
+  assert.equal((await side([{ name: 'a.pdf', rows: r }]))[0].file.text.trim().split('\n').length, 3);
+  ctx.stored.push({ external_id: '3:2026-12-23::Transfer between your accounts:-100' });
+  assert.equal((await side([{ name: 'a.pdf', rows: r }])).length, 0);
+  ctx.stored = [];
+  const own = plain(georgian({ open: '0.00', close: '500.00', out: '0.00', inn: '500.00' }, ['54:23/12/2026 | 107:Transfer between your accounts | 367:ვიღაც | 704:500.00 | 766:500.00']));
+  own[0].cells[1].s = SAFE;
+  assert.equal((await side([{ name: 'a.pdf', rows: r }, { name: 's.pdf', rows: own }])).length, 1);
 });
 
 process.exit(failed ? 1 : 0);

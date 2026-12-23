@@ -1103,12 +1103,50 @@ async function mpTbcDocs(docs) {
   }
   return [...out, ...(statements.length ? await mpTbcPdfCsvs(statements, names) : [])];
 }
+// The savings account's side of the transfers a current account's statement has (it names the other
+// account's IBAN), when the savings account's own statement isn't in the upload: without it the money
+// left the card and came nowhere (8 514 GEL to My Safe, 23.12.2026). Only the days from its last stored
+// row on; the rows stored on those days go along (import-bank-csv replaces the days a file spans). Its
+// own statement, uploaded later, finds these rows by the day and the amount.
+async function mpTbcSavingsSide(parsed) {
+  const out = [];
+  for (const [acc, a] of Object.entries(TBC_ACCOUNTS)) {
+    if (a.product !== 'savings_account' || !a.iban || parsed.some(p => p.iban === a.iban)) continue;
+    const moves = parsed.filter(p => p.currency === a.currency).flatMap(p => p.txs)
+      .filter(t => t.info.replace(/\s/g, '').includes(a.iban)).map(t => ({ date: t.date, amount: -t.amount, description: t.description }));
+    if (!moves.length) continue;
+    const first = moves.map(m => m.date).sort()[0];
+    const stored = (await mpFetchAll(() => sb.from('trades').select('external_id').eq('external_source', `tbc_bank_deposit_csv:${acc}`)
+      .gte('trade_date', first).order('id'))).map(r => {
+      const id = r.external_id.replace(/:dup\d+$/, ''), [, date, description, amount] = /^\d+:(\d{4}-\d{2}-\d{2})::([^]*):(-?[\d.]+)$/.exec(id) || [];
+      return { date, description, amount: Number(amount) };
+    }).filter(r => r.date);
+    const last = stored.map(r => r.date).sort().pop() ?? '';
+    const left = [...stored];
+    const missing = moves.filter(m => {
+      const i = left.findIndex(r => r.date === m.date && Math.abs(r.amount - m.amount) < 0.005);
+      if (i >= 0) { left.splice(i, 1); return false; }
+      return m.date >= last;
+    });
+    if (!missing.length) continue;
+    const from = missing.map(m => m.date).sort()[0];
+    const rows = [...stored.filter(r => r.date >= from), ...missing].sort((x, y) => x.date.localeCompare(y.date));
+    const q = v => (/[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
+    const csv = ['bank,account_number,product,currency,date,time,card,description,amount,balance,category_bank,source_file',
+      ...rows.map(r => ['TBC Bank', acc, a.product, a.currency, r.date, '', '', r.description, r.amount, '', '', ''].map(q).join(','))].join('\n') + '\n';
+    out.push({
+      text: `TBC savings account: ${missing.map(m => `${m.date} ${m.amount > 0 ? '+' : ''}${m.amount.toFixed(2)} ${a.currency}`).join('; ')}, from the current account's statement.`,
+      file: new File([csv], `tbc_${acc}_${from}_${rows[rows.length - 1].date}.csv`, { type: 'text/csv' }),
+    });
+  }
+  return out;
+}
 // docs: [{ name, rows }] of TBC's statements (mpIsTbcPdf) -> [{ text, file?, checked? }]: a bank CSV
 // per statement, as the bank's CSV of the same account makes (tbcToBankCsv): the same account
 // number, product, descriptions and the bank's type. A row already stored (the same account, day
 // and amount) keeps its stored description -- the key: updated, not doubled, its labels kept.
 async function mpTbcPdfCsvs(docs, depositNames = new Map()) {
-  const out = [], seen = new Map();
+  const out = [], seen = new Map(), parsed = [];
   const q = v => (/[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
   for (const d of docs) {
     const p = mpTbcPdfParse(d);
@@ -1116,6 +1154,7 @@ async function mpTbcPdfCsvs(docs, depositNames = new Map()) {
     const key = `${p.iban}|${p.from}|${p.to}|${p.txs.length}|${p.closing}`;
     if (seen.has(key)) { out.push({ text: `${d.name}: the same statement as ${seen.get(key)} -- left out.` }); continue; }
     seen.set(key, d.name);
+    parsed.push(p);
     const what = `${d.name}: TBC statement, ${p.iban} ${p.currency}, ${p.from} – ${p.to}`;
     // the account: by its IBAN and currency (TBC_ACCOUNTS), else the stored account its rows are, else by its kind
     let acc = Object.keys(TBC_ACCOUNTS).find(n => TBC_ACCOUNTS[n].iban === p.iban && TBC_ACCOUNTS[n].currency === p.currency);
@@ -1169,7 +1208,7 @@ async function mpTbcPdfCsvs(docs, depositNames = new Map()) {
       file: new File([csv], `tbc_${acc}_${p.from}_${p.to}.csv`, { type: 'text/csv' }),
     });
   }
-  return out;
+  return [...out, ...await mpTbcSavingsSide(parsed)];
 }
 // MyMagti's payment history (magticom.ge -> MyMagti -> ტრანზაქციები, the page printed to PDF,
 // 22.11.2026) as this project's receipt CSV, as Wolt's receipts are: each payment a receipt of
