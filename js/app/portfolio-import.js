@@ -1482,7 +1482,9 @@ function mpRemotePassDoc(d) {
 async function mpRemotePassCsv(parsed) {
   const BANK = 'RemotePass';
   const rows = [];
-  const add = r => { if (!rows.some(x => x.date === r.date && x.time === r.time && x.description === r.description && x.amount === r.amount)) rows.push(r); };
+  // not by the time: the descriptions name the transaction, and the statement's times moved by 4 hours
+  // between the exports of 27.11 (06:10) and 23.12.2026 (02:10) -- the same payments
+  const add = r => { if (!rows.some(x => x.currency === r.currency && x.description === r.description && x.amount === r.amount)) rows.push(r); };
   const { data: had, error } = await sb.from('bank_transactions').select('tx_date, description, amount, currency, category, external_source')
     .eq('account', BANK).like('external_source', 'remotepass_csv:%').order('tx_date');
   if (error) throw new Error(error.message);
