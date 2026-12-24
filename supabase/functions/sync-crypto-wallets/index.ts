@@ -1,9 +1,10 @@
 // Supabase Edge Function: sync-crypto-wallets
 //
 // Reads non-custodial wallet addresses from `crypto_wallets` and pulls their
-// current balances and full transaction history straight from public,
-// keyless blockchain explorer APIs:
-//   ethereum -- Blockscout (eth.blockscout.com/api/v2): ETH balance, every
+// current balances and full transaction history straight from public
+// blockchain explorer APIs (keyless, except Blockscout):
+//   ethereum -- Blockscout (api.blockscout.com, free key in the
+//               BLOCKSCOUT_API_KEY secret): ETH balance, every
 //               token balance (with the explorer's USD price when it has
 //               one), native / internal / token transfers
 //   tron     -- TronGrid (api.trongrid.io/v1): TRX balance (staked and
@@ -46,7 +47,9 @@
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { fromCron, notFromCron } from '../_shared/cron_auth.ts';
 
-const BLOCKSCOUT = 'https://eth.blockscout.com/api/v2';
+// "1" is the Ethereum chain id. The per-chain host (eth.blockscout.com) is behind
+// a Cloudflare bot check and answers 403 to programs.
+const BLOCKSCOUT = 'https://api.blockscout.com/1/api/v2';
 // Keyless public Ethereum JSON-RPC nodes, tried in order. Balances are read
 // from the chain itself (eth_getBalance / ERC-20 balanceOf) rather than from
 // Blockscout's token-balances, which is a cache: rebasing tokens like
@@ -167,6 +170,19 @@ async function hexToB58(hex: string): Promise<string> {
 // ---------------------------------------------------------------------------
 // Ethereum via Blockscout
 // ---------------------------------------------------------------------------
+async function blockscoutGet(path: string, retries = 4): Promise<any> {
+  const key = Deno.env.get('BLOCKSCOUT_API_KEY')?.trim();
+  if (!key) throw new Error('BLOCKSCOUT_API_KEY is not set');
+  const url = new URL(`${BLOCKSCOUT}${path}`);
+  url.searchParams.set('apikey', key);
+  try {
+    return await getJson(url.toString(), undefined, retries);
+  } catch (err) {
+    // a network error quotes the whole URL, and this text ends up in last_sync_error
+    throw new Error((err instanceof Error ? err.message : String(err)).replaceAll(key, '***'));
+  }
+}
+
 // bestEffort: on a failing page keep what was fetched so far and report it
 // in `warnings` instead of failing the whole sync (Blockscout's
 // internal-transactions pages can be very slow for busy addresses).
@@ -178,7 +194,7 @@ async function blockscoutPages(path: string, known: Set<string>, keyOf: (it: any
     const qs = new URLSearchParams(params).toString();
     let d: any;
     try {
-      d = await getJson(`${BLOCKSCOUT}${path}${qs ? (path.includes('?') ? '&' : '?') + qs : ''}`, undefined, warnings ? 0 : 4);
+      d = await blockscoutGet(`${path}${qs ? (path.includes('?') ? '&' : '?') + qs : ''}`, warnings ? 0 : 4);
     } catch (err) {
       if (!warnings) throw err;
       warnings.push(`${path.split('/').pop()}: stopped after ${page} page(s) -- ${String(err).slice(0, 120)}`);
@@ -224,8 +240,8 @@ function hasRealMarket(t: any): boolean {
 
 async function syncEthereum(w: Wallet, knownTx: Set<string>, warnings: string[]): Promise<{ balances: Balance[]; txs: Tx[] }> {
   const a = w.address.toLowerCase();
-  const info = await getJson(`${BLOCKSCOUT}/addresses/${w.address}`);
-  const tokens = await getJson(`${BLOCKSCOUT}/addresses/${w.address}/token-balances`);
+  const info = await blockscoutGet(`/addresses/${w.address}`);
+  const tokens = await blockscoutGet(`/addresses/${w.address}/token-balances`);
   // Live balances straight from the chain: ETH, and balanceOf for every
   // ERC-20 Blockscout lists (it's the token *list* we take from Blockscout).
   const erc20 = tokens.filter((tb: any) => tb.token?.type === 'ERC-20');
