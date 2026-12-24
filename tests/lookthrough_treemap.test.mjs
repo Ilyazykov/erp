@@ -380,10 +380,12 @@ assert.deepEqual(['Селигдар 001Р-04', 'Газпром капитал О
   assert.deepEqual(at('Селигдар 001P-04', '2028', 200, 60), { lines: ['Селигдар 2028', '+0.6% 🏛️'], bold: 1, size: 12 });
   assert.deepEqual(at('Селигдар 001P-04', '2028', 60, 47).lines, ['Селигдар', '2028', '+0.6% 🏛️'], 'the year on its own line');
   assert.deepEqual(at('ОФЗ-ПД 26252 12/10/2033', '2033', 200, 60).lines, ['ОФЗ 2033', '+0.6% 🏛️']);
-  assert.deepEqual(at('ОФЗ-ПД 26244 15/03/34', '2034', 38, 40).lines, ['2034', '+0.6%', '🏛️'], 'no room for both: the year stays');
+  assert.deepEqual(at('ОФЗ-ПД 26244 15/03/34', '2034', 46, 30).lines, ['🏛️ 2034', '+0.6%'], 'no room for the name: the mark');
+  assert.deepEqual(at('МЕТАЛЛОИНВЕСТ 001P-02', '2027', 60, 47).lines, ['🏛️ 2027', '+0.6%'], 'nor is a name cut by letters');
+  assert.deepEqual(at('Селигдар 001P-04', '2028', 20, 18).lines, ['🏛️'], 'the mark alone');
   assert.deepEqual(at('Газпром капитал ООО БО-003Р-20', '2029', 60, 47).lines, ['Газпром', '2029', '+0.6% 🏛️']);
   assert.deepEqual(at('Селигдар 001P-04', undefined, 200, 60).lines, ['Селигдар', '+0.6% 🏛️'], 'no date known');
-  assert.equal(at('Селигдар 001P-04', '2028', 12, 12), null, 'too small');
+  assert.equal(at('Селигдар 001P-04', '2028', 8, 8), null, 'too small');
 }
 console.log('bond labels ok');
 

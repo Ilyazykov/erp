@@ -774,29 +774,26 @@ function shorterNames(name) {
   return { byWords: out, byLetters: Array.from({ length: Math.max(0, words[0].length - 4) }, (_, i) => `${words[0].slice(0, words[0].length - 1 - i)}…`) };
 }
 // What fits a bond's tile of w x h: { lines, bold: how many of them are the heading, size } or null. "Селигдар 2028",
-// or the year on a line of its own, in a smaller type; then the issuer cut short; then the year alone. The mark
-// always goes with it, after the figure or below it. width(text, bold, size) measures.
+// or the year on a line of its own, in a smaller type, whole words off the issuer; the mark goes with it, after the
+// figure or below it. No room for the name -- the mark in its place ("🏛️ 2028" and the figure), then the year and the
+// mark, then the mark alone (the user, 24.12.2026). width(text, bold, size) measures.
 export function bondLabel(name, year, figure, w, h, width) {
-  const issuer = bondName(name);
-  const tryOne = (head, size) => {
-    const pad = size === 12 ? 2 * MIN_PAD + 2 : 6;
-    for (const rest of [[`${figure} ${BOND_MARK}`], [figure, BOND_MARK]]) {
-      const need = Math.max(...head.map(t => width(t, true, size)), ...rest.map(t => width(t, false, size))) + pad;
-      if (w >= need && h >= (head.length + rest.length) * (size + 3) + pad - 2) return { lines: [...head, ...rest], bold: head.length, size };
-    }
-    return null;
-  };
+  const issuer = bondName(name), sizes = [12, 11, 10, 9];
   const heads = n => (year ? [[`${n} ${year}`], [n, year]] : [[n]]);
-  const tries = [];
-  for (const size of [12, 11, 10, 9]) for (const head of heads(issuer)) tries.push([head, size]);
-  const { byWords, byLetters } = shorterNames(issuer);
-  for (const n of byWords) for (const size of [12, 11, 10, 9]) for (const head of heads(n)) tries.push([head, size]);
-  for (const n of byLetters) for (const size of [10, 9]) for (const head of heads(n)) tries.push([head, size]);
-  if (year) for (const size of [12, 11, 10, 9]) tries.push([[year], size]);
-  for (const [head, size] of tries) { const got = tryOne(head, size); if (got) return got; }
+  const tails = [[`${figure} ${BOND_MARK}`], [figure, BOND_MARK]];
+  const tries = [];   // [heading lines, the other lines, size]
+  for (const n of [issuer, ...shorterNames(issuer).byWords]) for (const size of sizes) for (const head of heads(n)) for (const rest of tails) tries.push([head, rest, size]);
+  for (const size of sizes) tries.push([[year ? `${BOND_MARK} ${year}` : BOND_MARK], [figure], size]);
+  if (year) for (const size of sizes) tries.push([[BOND_MARK, year], [figure], size]);
+  if (year) for (const size of sizes) tries.push([[`${BOND_MARK} ${year}`], [], size], [[BOND_MARK, year], [], size]);
+  for (const size of sizes) tries.push([[BOND_MARK], [], size]);
+  for (const [head, rest, size] of tries) {
+    const pad = size === 12 ? 2 * MIN_PAD + 2 : 6;
+    const need = Math.max(...head.map(t => width(t, true, size)), ...rest.map(t => width(t, false, size))) + pad;
+    if (w >= need && h >= (head.length + rest.length) * (size + 3) + pad - 2) return { lines: [...head, ...rest], bold: head.length, size };
+  }
   return null;
 }
-
 // Any other tile's label (the user, 24.12.2026): the name and the figure, in a smaller type where they don't fit at
 // 12px; then the name cut short; null when nothing fits. The same shape as bondLabel's.
 export function tileLabel(name, figure, w, h, width) {
