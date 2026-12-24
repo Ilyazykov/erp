@@ -746,6 +746,12 @@ export const ETF_NAMES = {
   CSPX: 'S&P 500 (iShares)', VUAA: 'S&P 500 (Vanguard)',
 };
 
+// A savings account's or deposit's short name for its tile (the whole one is in the tooltip):
+// "SAVINGS:Ozon Bank RUB" -> "Ozon RUB", "DEPOSIT:Ziraat Bank TRY 34% 23.11.2026" -> "Ziraat TRY 34%"
+const SAVINGS_RE = /^(SAVINGS|DEPOSIT|ВКЛАД):/i;
+export const savingsName = t => (SAVINGS_RE.test(String(t))
+  ? String(t).replace(SAVINGS_RE, '').replace(/ Bank(?= )/, '').replace(/ \d{2}\.\d{2}\.\d{4}$/, '') : null);
+
 // ---- Drawing ----
 const MIN_PAD = 5, LINE = 15;
 let measureCtx;
@@ -847,7 +853,7 @@ export function drawTreemap(container, tiles, earned, opts = {}) {
     let e = tile.isGroup ? { state: 'group' } : earned(tile);
     // a change that shows as 0.00% is no change: no colour of a fall or a rise
     if (e.state === 'known' && Math.abs(e.change) < 0.00005) e = { ...e, state: 'zero', change: 0 };
-    const name = names[tile.ticker] || tile.ticker;
+    const name = names[tile.ticker] || savingsName(tile.ticker) || tile.ticker;
     const el = document.createElement('div');
     el.className = 'lt-tile';
     // the outline is an inset shadow and the padding comes only with a label: a border or padding
@@ -888,6 +894,11 @@ export function drawTreemap(container, tiles, earned, opts = {}) {
         b.style.cssText = 'white-space:nowrap;overflow:hidden';
         a.textContent = name; b.textContent = change;
         el.append(a, b);
+      // a savings tile too narrow even for its short name: its figure alone
+      } else if (savingsName(tile.ticker) && r.w >= textWidth(change, false) + 2 * MIN_PAD + 2 && r.h >= LINE + 2 * MIN_PAD) {
+        const b = document.createElement('div');
+        b.style.cssText = 'white-space:nowrap;overflow:hidden';
+        b.textContent = change; el.append(b);
       }
     }
     if (el.childNodes.length) el.style.padding = `${MIN_PAD - 1}px`;

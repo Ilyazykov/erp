@@ -14,7 +14,7 @@
 import assert from 'node:assert/strict';
 import { periodStart, priceChange, aggregate, tileChange, isRuInfra, netCreditIntoLiquid,
   goldChange, earnedRatio, tileEarned, savingsChains, assetKey, periodCapital, portfolioCapital, periodIrr, tileMetric,
-  mergeRows, changeAsContribution, formatChange, formatMoney, withoutCushion, cashChange, pricesInRub, realEstateIn } from '../js/lookthrough_treemap.js';
+  mergeRows, changeAsContribution, formatChange, formatMoney, withoutCushion, cashChange, pricesInRub, realEstateIn, savingsName } from '../js/lookthrough_treemap.js';
 
 const near = (a, b, msg) => assert.ok(Math.abs(a - b) < 1e-9, `${msg}: ${a} != ${b}`);
 
@@ -366,3 +366,7 @@ console.log('withoutCushion ok');
   assert.equal(flat({ state: 'nodata', change: null }, 'usd').state, 'nodata');
 }
 console.log('roubles ok');
+
+assert.deepEqual(['SAVINGS:Ozon Bank RUB', 'SAVINGS:TBC Bank GEL', 'DEPOSIT:Ziraat Bank TRY 34% 23.11.2026', 'DEPOSIT:T-Bank RUB 16% 31.10.2025', 'SAVINGS:Alfa RUB', 'SBER'].map(savingsName),
+  ['Ozon RUB', 'TBC GEL', 'Ziraat TRY 34%', 'T-Bank RUB 16%', 'Alfa RUB', null]);
+console.log('savings names ok');
