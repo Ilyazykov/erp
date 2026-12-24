@@ -752,38 +752,36 @@ const SAVINGS_RE = /^(SAVINGS|DEPOSIT|ВКЛАД):/i;
 export const savingsName = t => (SAVINGS_RE.test(String(t))
   ? String(t).replace(SAVINGS_RE, '').replace(/ Bank(?= )/, '').replace(/ \d{2}\.\d{2}\.\d{4}$/, '') : null);
 
-// ---- A bond's label (the user, 24.12.2026) ----
+// ---- A bond's label (the user, 24.12.2026: the maturity matters most, the issue's number says nothing) ----
 // MOEX's name cut to the issuer: "Селигдар 001P-04" -> "Селигдар", "Газпром капитал ООО БО-003Р-20" ->
-// "Газпром капитал"; a government one to its number: "ОФЗ-ПД 26244 15/03/34", "SU26244RMFS2" -> "ОФЗ 26244"
+// "Газпром капитал", "ОФЗ-ПД 26244 15/03/34" (or "SU26244RMFS2", no name) -> "ОФЗ"
 export function bondName(name) {
-  const text = String(name).trim(), ofz = text.match(/^(?:ОФЗ\S*\s+|SU)(\d{5})/);
-  if (ofz) return `ОФЗ ${ofz[1]}`;
-  const words = text.replace(/\([^)]*\)/g, ' ').split(/\s+/).filter(w => w && !/^(АО|ПАО|ООО|МКПАО|ХК|СФО)$/i.test(w));
+  const text = String(name).trim();
+  if (/^(ОФЗ|SU\d{5})/.test(text)) return 'ОФЗ';
+  const words = text.replace(/\([^)]*\)/g, ' ').split(/\s+/).filter(w => w && !/^(АО|ПАО|ООО|МКПАО|ОК|ХК|СФО)$/i.test(w));
   const series = words.findIndex((w, i) => i > 0 && /^(\d|П?БО([\s\d-]|$)|обб)/i.test(w));
   return (series > 0 ? words.slice(0, series) : words).join(' ') || text;
 }
 export const BOND_MARK = '🏛️';
-// What fits a bond's tile of w x h: { lines: [name, figure...], size } or null. The mark always goes with it, after
-// the figure or on a line of its own. The whole name, the issuer, in a smaller type; then the government bond's
-// number alone; then the issuer cut short. width(text, bold, size) measures.
-export function bondLabel(name, figure, w, h, width) {
-  const short = bondName(name), number = short.match(/^ОФЗ (\d{5})$/)?.[1];
-  const sizes = [12, 11, 10, 9];
-  const tryOne = (n, size) => {
+// What fits a bond's tile of w x h: { lines, bold: how many of them are the heading, size } or null. "Селигдар 2028",
+// or the year on a line of its own, in a smaller type; then the issuer cut short; then the year alone. The mark
+// always goes with it, after the figure or below it. width(text, bold, size) measures.
+export function bondLabel(name, year, figure, w, h, width) {
+  const issuer = bondName(name);
+  const tryOne = (head, size) => {
     const pad = size === 12 ? 2 * MIN_PAD + 2 : 6;
     for (const rest of [[`${figure} ${BOND_MARK}`], [figure, BOND_MARK]]) {
-      const need = Math.max(width(n, true, size), ...rest.map(t => width(t, false, size))) + pad;
-      if (w >= need && h >= (rest.length + 1) * (size + 3) + pad - 2) return { lines: [n, ...rest], size };
+      const need = Math.max(...head.map(t => width(t, true, size)), ...rest.map(t => width(t, false, size))) + pad;
+      if (w >= need && h >= (head.length + rest.length) * (size + 3) + pad - 2) return { lines: [...head, ...rest], bold: head.length, size };
     }
     return null;
   };
-  for (const names of [[...new Set([name, short])], number ? [number] : []]) {
-    for (const size of sizes) for (const n of names) { const got = tryOne(n, size); if (got) return got; }
-  }
-  if (!number) for (let k = short.length - 1; k >= 4; k--) for (const size of [10, 9]) {
-    const got = tryOne(`${short.slice(0, k).trim()}…`, size);
-    if (got) return got;
-  }
+  const heads = n => (year ? [[`${n} ${year}`], [n, year]] : [[n]]);
+  const tries = [];
+  for (const size of [12, 11, 10, 9]) for (const head of heads(issuer)) tries.push([head, size]);
+  for (let k = issuer.length - 1; k >= 4; k--) for (const size of [10, 9]) for (const head of heads(`${issuer.slice(0, k).trim()}…`)) tries.push([head, size]);
+  if (year) for (const size of [12, 11, 10, 9]) tries.push([[year], size]);
+  for (const [head, size] of tries) { const got = tryOne(head, size); if (got) return got; }
   return null;
 }
 
@@ -858,7 +856,7 @@ export function cornerLayout(items, group, W, H) {
 export function drawTreemap(container, tiles, earned, opts = {}) {
   // money: { ccy: 'usd' | 'rub', rate: per unit of the map's currency, label: the label says what was earned,
   // not the %; base: the map's currency, perUsd: it per dollar today (the values are kept in dollars) }
-  const { tip, group = false, depth = 0, scale = SATURATE_AT, names = {}, money = { ccy: 'usd', rate: 1, label: false } } = opts;
+  const { tip, group = false, depth = 0, scale = SATURATE_AT, names = {}, bondEnds = {}, money = { ccy: 'usd', rate: 1, label: false } } = opts;
   // values are cents: a tile under one cent is dust (e.g. a stablecoin fraction), not drawn
   tiles = tiles.map(t => ({ ...t, value_usd: Math.round(t.value_usd * 100) / 100 })).filter(t => t.value_usd >= 0.01);
   container.textContent = '';
@@ -925,13 +923,13 @@ export function drawTreemap(container, tiles, earned, opts = {}) {
         : e.state === 'zero' ? (e.unit === 'pp' ? '0.0 pp' : '0.0%') : formatChange(e.change, e.unit);
       const fitW = Math.max(textWidth(name, true), textWidth(change, false)) + 2 * MIN_PAD + 2;
       if (tile.instrument_type === 'bond' && !tile.parts) {
-        const label = bondLabel(name, change, r.w, r.h, textWidth);
+        const label = bondLabel(name, bondEnds[tile.ticker]?.mat?.slice(0, 4), change, r.w, r.h, textWidth);
         if (label) {
           Object.assign(el.style, { fontSize: `${label.size}px`, lineHeight: `${label.size + 3}px` });
           labelPad = label.size === 12 ? MIN_PAD - 1 : 2;
           label.lines.forEach((text, i) => {
             const d = document.createElement('div');
-            d.style.cssText = `${i ? '' : 'font-weight:bold;'}white-space:nowrap;overflow:hidden`;
+            d.style.cssText = `${i < label.bold ? 'font-weight:bold;' : ''}white-space:nowrap;overflow:hidden`;
             d.textContent = text; el.append(d);
           });
         }
@@ -956,6 +954,8 @@ export function drawTreemap(container, tiles, earned, opts = {}) {
     }
     if (tip) {
       const lines = tile.isGroup ? [`${tile.members.length} small positions`, ...tile.members.map(m => `${m.ticker} ${(m.share * 100).toFixed(2)}%`)] : tooltipLines(tile, e, name, money);
+      const ends = bondEnds[tile.ticker], dmy = d => d.split('-').reverse().join('.');
+      if (ends?.mat) lines.splice(1, 0, `matures ${dmy(ends.mat)}${ends.offer && ends.offer >= new Date().toISOString().slice(0, 10) ? ` · offer ${dmy(ends.offer)}` : ''}`);
       el.addEventListener('mousemove', ev => {
         tip.textContent = '';
         lines.forEach((l, i) => { const d = document.createElement('div'); if (i === 0) d.style.fontWeight = 'bold'; d.textContent = l; tip.append(d); });
@@ -1054,6 +1054,7 @@ function wireTreemap() {
   const g = name => (typeof window[name] === 'function' ? window[name] : null);
   let data = null, loading = null, run = 0;
   const earnedCache = new Map();
+  const bondEnds = {};   // a bond -> { mat, offer }
   const earnedSnap = new Map();   // the snapshot's periods (migration ...267)
   let period = '1d';
   let method = 'contrib';
@@ -1319,6 +1320,13 @@ function wireTreemap() {
       // human names: Revolut's funds, and the bonds by MOEX's name (cached in the browser) instead of the ISIN
       let bondNames = {};
       try { bondNames = g('mpBondNames') ? await window.mpBondNames(tiles.map(t => t.ticker)) : {}; } catch { /* ISINs then */ }
+      // the bonds' maturities and offers (moex_bonds, daily from MOEX), asked once for each
+      const newBonds = tiles.map(t => t.ticker).filter(t => /^(SU|RU)[0-9A-Z]{10}$/.test(t) && !(t in bondEnds));
+      if (newBonds.length) {
+        // eslint-disable-next-line no-undef
+        const { data: ends } = await sb.from('moex_bonds').select('secid, mat:info->>mat, offer:info->>offer').in('secid', newBonds);
+        for (const b of ends || []) bondEnds[b.secid] = { mat: b.mat, offer: b.offer };
+      }
       if (my !== run) return;
       // the labels' money: the earned (in the map's currency) in the unit chosen, at today's rate
       const unit = showIn === 'rub' && rubPerUsd ? 'rub' : showIn === 'usd' ? 'usd' : base;
@@ -1352,7 +1360,7 @@ function wireTreemap() {
         const n = window.mpShortName(t.ticker, data.nameOf?.get(t.ticker));
         if (n && n !== t.ticker) shortNames[t.ticker] = n;
       }
-      last = [tiles, colour, { tip, group: $('lt_small').checked, scale, names: { ...bondNames, ...shortNames, ...(fundsMode === 'separate' ? {} : ETF_NAMES), ...FUND_NAMES }, money, onTileClick }];
+      last = [tiles, colour, { tip, group: $('lt_small').checked, scale, names: { ...bondNames, ...shortNames, ...(fundsMode === 'separate' ? {} : ETF_NAMES), ...FUND_NAMES }, bondEnds, money, onTileClick }];
       drawTreemap(box, ...last);
       drawLegend($('lt_legend'), scale, method === 'contrib' ? 'pp' : '%');
       const earnedAll = earnedRows.reduce((s, r) => s + earnedOf(r), 0);

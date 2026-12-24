@@ -371,17 +371,18 @@ assert.deepEqual(['SAVINGS:Ozon Bank RUB', 'SAVINGS:TBC Bank GEL', 'DEPOSIT:Zira
   ['Ozon RUB', 'TBC GEL', 'Ziraat TRY 34%', 'T-Bank RUB 16%', 'Alfa RUB', null]);
 console.log('savings names ok');
 
-assert.deepEqual(['Селигдар 001Р-04', 'Газпром капитал ООО БО-003Р-20', 'ОФЗ-ПД 26244 15/03/34', 'SU26244RMFS2', 'Почта России (АО) БО-001P-07', 'РУСАЛ БО05',
-  'ХК МЕТАЛЛОИНВЕСТ оббП02', 'АФК Система БО 001Р-24', 'МКПАО ЯНДЕКС 001Р-02', 'Полюс ПБО-06', 'НижгорОб16', 'Яндекс Финтех 01', 'RU000A10C5L7'].map(bondName),
-['Селигдар', 'Газпром капитал', 'ОФЗ 26244', 'ОФЗ 26244', 'Почта России', 'РУСАЛ', 'МЕТАЛЛОИНВЕСТ', 'АФК Система', 'ЯНДЕКС', 'Полюс', 'НижгорОб16', 'Яндекс Финтех', 'RU000A10C5L7']);
+assert.deepEqual(['Селигдар 001Р-04', 'Газпром капитал ООО БО-003Р-20', 'ОФЗ-ПД 26244 15/03/34', 'SU26244RMFS2', 'Почта России (АО) БО-001P-07', 'МКПАО ОК РУСАЛ БО-05',
+  'АФК Система БО 001Р-24', 'МКПАО ЯНДЕКС 001Р-02', 'Полюс ПБО-06', 'СФО Сплит Финанс 1 01', 'Нижегородская область 35016', 'RU000A10C5L7'].map(bondName),
+['Селигдар', 'Газпром капитал', 'ОФЗ', 'ОФЗ', 'Почта России', 'РУСАЛ', 'АФК Система', 'ЯНДЕКС', 'Полюс', 'Сплит Финанс', 'Нижегородская область', 'RU000A10C5L7']);
 {
   const width = (t, bold, size) => [...t].length * (bold ? 0.6 : 0.55) * size;
-  const at = (n, w, h) => bondLabel(n, '+0.6%', w, h, width);
-  assert.deepEqual(at('Селигдар 001P-04', 200, 60), { lines: ['Селигдар 001P-04', '+0.6% 🏛️'], size: 12 });
-  const narrow = at('Селигдар 001P-04', 60, 47);
-  assert.equal(narrow.lines[0], 'Селигдар'); assert.ok(narrow.size < 12 && narrow.lines.join().includes('🏛️'), 'the issuer, smaller, marked');
-  assert.equal(at('ОФЗ-ПД 26244 15/03/34', 38, 40).lines[0], '26244', 'the number alone');
-  assert.match(at('Газпром капитал ООО БО-003Р-20', 48, 40).lines[0], /^Газп.*…$/);
-  assert.equal(at('Селигдар 001P-04', 12, 12), null, 'too small');
+  const at = (n, y, w, h) => bondLabel(n, y, '+0.6%', w, h, width);
+  assert.deepEqual(at('Селигдар 001P-04', '2028', 200, 60), { lines: ['Селигдар 2028', '+0.6% 🏛️'], bold: 1, size: 12 });
+  assert.deepEqual(at('Селигдар 001P-04', '2028', 60, 47).lines, ['Селигдар', '2028', '+0.6% 🏛️'], 'the year on its own line');
+  assert.deepEqual(at('ОФЗ-ПД 26252 12/10/2033', '2033', 200, 60).lines, ['ОФЗ 2033', '+0.6% 🏛️']);
+  assert.deepEqual(at('ОФЗ-ПД 26244 15/03/34', '2034', 38, 40).lines, ['2034', '+0.6%', '🏛️'], 'no room for both: the year stays');
+  assert.match(at('Газпром капитал ООО БО-003Р-20', '2029', 60, 47).lines[0], /^Газпром.*…$/);
+  assert.deepEqual(at('Селигдар 001P-04', undefined, 200, 60).lines, ['Селигдар', '+0.6% 🏛️'], 'no date known');
+  assert.equal(at('Селигдар 001P-04', '2028', 12, 12), null, 'too small');
 }
 console.log('bond labels ok');
