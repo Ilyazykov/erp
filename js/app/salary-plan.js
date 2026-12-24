@@ -193,7 +193,7 @@ function mpSalaryPlan(c, salary, flags = mpSalaryFlags()) {
   // theirs, the rest the account's rouble bond fund.
   parts.brokerCash = [];
   if (flags.ruCash || parts.ruLiquid > 0) {
-    const liqRows = c.holdings.filter(r => mpIsRuInfra(r) && r.instrument_type === 'liquid' && r.value_usd > 0);
+    const liqRows = c.holdings.filter(r => mpIsRuInfra(r) && r.instrument_type === 'liquid' && r.value_usd > 0 && !mpIsTripMoney(r));
     const liqGross = liqRows.reduce((a, r) => a + r.value_usd, 0);
     const liquidOf = account => liqGross > 0 ? liqRows.filter(r => r.account === account).map(r => ({
       ticker: r.ticker, ccy: r.underlying_currency || r.currency, usd: parts.ruLiquid * r.value_usd / liqGross,
@@ -392,7 +392,7 @@ function mpSalaryDeltas(c, plan) {
     { ...ruStock, ticker: 'SBBY', asset_class: 'moex_bond_etf', instrument_type: 'bond', underlying_currency: 'CNY' });
   // Russian liquid assets: what's free of the card debt netted against them
   // (p.ruLiquid) moves into the rouble bonds; the part covering the debt stays.
-  spread(-p.ruLiquid, ru.filter(r => r.instrument_type === 'liquid'), {});
+  spread(-p.ruLiquid, ru.filter(r => r.instrument_type === 'liquid' && !mpIsTripMoney(r)), {});
   // 8. each brokerage account's cash into what it buys there
   for (const e of p.brokerCash || []) {
     const cashOut = (ccy, usd) => spread(-usd, c.cashRows.filter(r => r.account === e.account && r.currency === ccy && r.instrument_type === 'cash'),
@@ -586,12 +586,16 @@ async function mpBuildCharts(baseIn, extra, draw, run, salary = 0, before = null
   const crypto = {};
   for (const r of base.data) if (r.asset_class === 'crypto' && r.value_usd > 0) mpAdd(crypto, mpChartCoin(r.ticker), r.value_usd);
   // 6 / 10. Russian infrastructure -- the Russian table's cells.
+  // (the money for the days in Russia, all of Ozon's, is a slice of its own: its target is what it is,
+  // the other targets are shares of the rest)
+  await mpCushionEnsure().catch(() => {});   // what the fund takes whole (cushion_sources), the day-to-day money
+  const tripUsd = mpTripMoneyUsd(assetRows);
   const ruCells = {};
   for (const r of assetRows) {
     if (!isRu(r)) continue;
     const ccy = r.underlying_currency || r.currency;
-    const type = r.instrument_type;
-    if (!MP_RU_INFRA_TYPES.includes(type) || !(ccy in MP_RU_INFRA_CURRENCIES)) continue;
+    const type = mpIsTripMoney(r) ? 'spending' : r.instrument_type;
+    if (!(type in MP_RU_INFRA_LABELS) || !(ccy in MP_RU_INFRA_CURRENCIES)) continue;
     mpAdd(ruCells, `${type} ${ccy}`, r.value_usd);
   }
   // Per currency, a sliver of cash (< 1% of the chart) folds into that
@@ -628,7 +632,7 @@ async function mpBuildCharts(baseIn, extra, draw, run, salary = 0, before = null
     '(unspecified)'].map(brokerName);
   const typeOrder = ['bond', 'cash', 'spending', 'cushion', 'deposit', 'liquid', 'gold', 'crypto', 'stock', 'real_estate'].map(t => MP_ASSET_CLASS_LABELS[t]);
   const cryptoOrder = ['TON', 'GRAM', 'TAO', 'ETH', 'BTC', 'SOL'];
-  const ruOrder = [['stock', 'RUB'], ['bond', 'RUB'], ['deposit', 'RUB'], ['liquid', 'RUB'], ['cash', 'RUB'],
+  const ruOrder = [['stock', 'RUB'], ['bond', 'RUB'], ['deposit', 'RUB'], ['liquid', 'RUB'], ['cash', 'RUB'], ['spending', 'RUB'],
     ['bond', 'CNY'], ['deposit', 'CNY'], ['liquid', 'CNY'], ['cash', 'CNY'], ['stock', 'CNY']]
     .map(([t, c]) => `${MP_RU_INFRA_LABELS[t]} ${MP_RU_INFRA_CURRENCIES[c]}`);
   // Currencies carry a flag; crypto tickers don't.
@@ -648,7 +652,7 @@ async function mpBuildCharts(baseIn, extra, draw, run, salary = 0, before = null
   // lightness (stock dark plum vs bonds light blue, etc.).
   const ruColorByLabel = {};
   const RU_SHADES = {
-    RUB: { stock: '#8a4a73', bond: '#7fa8d9', deposit: '#8e8e93', liquid: '#b4b4b9', cash: '#9fc98a' },
+    RUB: { stock: '#8a4a73', bond: '#7fa8d9', deposit: '#8e8e93', liquid: '#b4b4b9', cash: '#9fc98a', spending: '#5fd3c6' },
     CNY: { stock: '#a81d59', bond: '#e0307f', deposit: '#f06ba6', liquid: '#f59ac2', cash: '#ffc0da' },
   };
   for (const [c, shades] of Object.entries(RU_SHADES)) for (const [t, color] of Object.entries(shades)) {
@@ -674,8 +678,7 @@ async function mpBuildCharts(baseIn, extra, draw, run, salary = 0, before = null
   // The emergency fund's money (30.10.2026) is out of chart 9 and the group
   // its targets are split over: Revolut's funds (euro, then dollar, then pound) and TBC's savings in it
   // aren't liquid assets to invest.
-  await mpCushionEnsure().catch(() => {});   // what the fund takes whole (cushion_sources)
-  const withCushion = mpWithCushion(assetRows.filter(r => !isRealEstate(r)));
+  const withCushion = mpWithCushion(assetRows.filter(r => !isRealEstate(r)), { trip: true });
   const L = MP_ASSET_CLASS_LABELS;
   // the salary's money to invest (mpIsSalaryCash): from the cash to the liquid assets, on every chart of types
   const salaryCashRows = withCushion.filter(mpIsSalaryCash);
@@ -694,7 +697,8 @@ async function mpBuildCharts(baseIn, extra, draw, run, salary = 0, before = null
   const goldTarget = GOLD_TARGET_PCT / 100 * total3;
   const cryptoTarget = CRYPTO_TARGET_PCT / 100 * total3;
   // the day-to-day money (mpSpending) is set aside like the fund, its target what it should be
-  const spendingTarget = mpSpending.usd || 0;
+  // (with all of Ozon's in the roubles' part of it)
+  const spendingTarget = (mpSpending.usd || 0) + Math.max(0, tripUsd - ((mpSpending.pots || []).find(p => p.ccy === 'RUB')?.usd || 0));
   const targetTotal8 = total3 - MP_CUSHION_USD - spendingTarget - cashOutside - goldTarget - cryptoTarget;
   const usAlloc = DATA && DATA.usAllocTargetRaw;
   // Stocks at the US ERP share of `whole`, the other three the rest in
@@ -735,7 +739,7 @@ async function mpBuildCharts(baseIn, extra, draw, run, salary = 0, before = null
   // off, its money and its target stay in the cash / liquid assets it sits in
   const spendingOn = !!(document.getElementById('mp_charts_spending') || {}).checked;
   const types3 = cushionOn && spendingOn ? buckets3 : withSalaryCash(!cushionOn && !spendingOn ? types
-    : mpAssetBuckets(mpWithCushion(assetRows.filter(r => !isRealEstate(r)), { cushion: cushionOn, spending: spendingOn })));
+    : mpAssetBuckets(mpWithCushion(assetRows.filter(r => !isRealEstate(r)), { cushion: cushionOn, spending: spendingOn, trip: true })));
   const group3 = target8;
   // The cash's target is the cash shown (what it is). What the switched-off fund / day-to-day
   // money holds besides goes to the liquid assets' target, so the targets add up to the total
@@ -823,13 +827,13 @@ async function mpBuildCharts(baseIn, extra, draw, run, salary = 0, before = null
   const wCny = DATA && DATA.currentWCny !== undefined && DATA.currentWCny !== null ? DATA.currentWCny : null;
   const alloc = DATA && DATA.ruAllocTargetRaw && DATA.ruAllocTargetRaw.target;
   const ccyOf = l => (l.includes(MP_RU_INFRA_CURRENCIES.CNY) ? 'CNY' : 'RUB');
-  const typeOf = l => MP_RU_INFRA_TYPES.find(t => l.startsWith(MP_RU_INFRA_LABELS[t]));
+  const typeOf = l => Object.keys(MP_RU_INFRA_LABELS).find(t => l.startsWith(MP_RU_INFRA_LABELS[t]));
   const bondLabel = c => `${MP_RU_INFRA_LABELS.bond} ${MP_RU_INFRA_CURRENCIES[c]}`;
   const fixedTargets = cells => {
     const out = {};
     for (const [l, v] of Object.entries(cells)) {
       const t = typeOf(l);
-      if (t === 'deposit') out[l] = v;
+      if (t === 'deposit' || t === 'spending') out[l] = v;
       else if (t === 'liquid' || t === 'cash') out[l] = 0;
     }
     return out;
@@ -840,7 +844,7 @@ async function mpBuildCharts(baseIn, extra, draw, run, salary = 0, before = null
   if (wCny !== null) {
     const total = Object.values(ruNoStocks).reduce((s, v) => s + v, 0);
     // the dollar between the buy / sell lines -- the yuan as held
-    const cnyT = wCnyTarget(wCny, sumWhere(ruNoStocks, l => ccyOf(l) === 'CNY'), total);
+    const cnyT = wCnyTarget(wCny, sumWhere(ruNoStocks, l => ccyOf(l) === 'CNY'), total - tripUsd);
     target11 = fixedTargets(ruNoStocks);
     for (const [c, sum] of [['RUB', total - cnyT], ['CNY', cnyT]]) {
       target11[bondLabel(c)] = Math.max(0, sum - sumWhere(target11, l => ccyOf(l) === c));
@@ -860,8 +864,8 @@ async function mpBuildCharts(baseIn, extra, draw, run, salary = 0, before = null
   if (wCny !== null && alloc && (alloc.Stocks + alloc.Bonds) > 0) {
     target7 = fixedTargets(ruAll);
     const stock = `${MP_RU_INFRA_LABELS.stock} ${MP_RU_INFRA_CURRENCIES.RUB}`;
-    target7[stock] = alloc.Stocks / (alloc.Stocks + alloc.Bonds) * ruTargetTotal;
-    const nonStock = ruTargetTotal - target7[stock];
+    target7[stock] = alloc.Stocks / (alloc.Stocks + alloc.Bonds) * (ruTargetTotal - tripUsd);
+    const nonStock = ruTargetTotal - tripUsd - target7[stock];
     const cnyT = wCnyTarget(wCny, sumWhere(ruAll, l => l !== stock && ccyOf(l) === 'CNY'), nonStock);
     target7[bondLabel('CNY')] = Math.max(0, cnyT - sumWhere(target7, l => ccyOf(l) === 'CNY'));
     target7[bondLabel('RUB')] = Math.max(0, ruTargetTotal - sumWhere(target7, l => l !== bondLabel('RUB')));
@@ -998,12 +1002,12 @@ async function mpBuildCharts(baseIn, extra, draw, run, salary = 0, before = null
     liquidRows.reduce((a, r) => a + r.value_usd, 0) + salaryCash - liquidTarget));
   const ctx = {
     total: allTotal, gold: types[MP_ASSET_CLASS_LABELS.gold] || 0, crypto: types[MP_ASSET_CLASS_LABELS.crypto] || 0,
-    ruTotal, ruCells: ruAll, wCny, ruAlloc: alloc, usAlloc,
-    ruInfraTotal: Object.values(ruAll).reduce((a, v) => a + v, 0),
+    // (without the trip's money: it isn't to invest)
+    ruTotal: ruTotal - tripUsd, ruCells: ruAll, wCny, ruAlloc: alloc, usAlloc,
+    ruInfraTotal: Object.values(ruAll).reduce((a, v) => a + v, 0) - tripUsd,
     // the liquid assets themselves (the charts' cells fold small cash into them)
-    // less the roubles set aside for the days in Russia (mpSpendingPots)
-    ruLiquidRaw: Math.max(0, Math.max(0, ruCells['liquid RUB'] || 0) + Math.max(0, ruCells['liquid CNY'] || 0)
-      - withCushion.filter(r => r.instrument_type === 'spending' && r.from_type === 'liquid' && isRu(r)).reduce((a, r) => a + r.value_usd, 0)),
+    // (the trip's roubles aren't in them)
+    ruLiquidRaw: Math.max(0, ruCells['liquid RUB'] || 0) + Math.max(0, ruCells['liquid CNY'] || 0),
     stockAll: types8[MP_ASSET_CLASS_LABELS.stock] || 0, groupAll: total8,   // chart 8: the whole portfolio
     ibkr: byBroker.IBKR || 0, freedom: byBroker.Freedom24 || 0, coins: crypto,
     valueByTicker, priceUsdByTicker, holdings: baseIn.data, before: recorded,
@@ -1136,7 +1140,7 @@ const MP_RU_INFRA_TYPES = ['stock', 'deposit', 'bond', 'liquid', 'cash'];
 // Юани), both counted as yuan (30.10.2026). Priced daily by
 // update-market-prices (TARGET_UNIVERSE_TICKERS).
 const MP_RU_BROKER_FUNDS = { Alfa: { CNY: ['AKGP', 'AKMC'] } };
-const MP_RU_INFRA_LABELS = { stock: 'stock 📈', deposit: 'deposit 🏦', bond: 'bonds 🏛️', liquid: 'liquid assets 💧', cash: 'cash 💵' };
+const MP_RU_INFRA_LABELS = { stock: 'stock 📈', deposit: 'deposit 🏦', bond: 'bonds 🏛️', liquid: 'liquid assets 💧', cash: 'cash 💵', spending: 'daily spending 🛒' };
 const MP_RU_INFRA_CURRENCIES = { RUB: '🇷🇺', CNY: '🇨🇳' };
 async function mpRenderBondByType() {
   const wrap = document.getElementById('mp_bond_subtype_wrap');

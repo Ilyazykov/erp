@@ -241,6 +241,37 @@ await scenario('Russia above 5%, no salary money left for Russia', base, 300);
   check(near(sum, 0, 1), `what's spent is what's bought: ${sum.toFixed(2)}`);
 }
 
+// The trip to Russia (24.12.2026): all of Ozon's roubles are day-to-day money on the Charts tab -- a slice at its
+// target, the others' targets shares of the rest, nothing of it spent by the plan
+{
+  console.log('\n== the money for Russia in Ozon');
+  const setPots = pots => vm.runInContext(`mpCushionLoading = null; mpSpendingLoad = async () => { mpSpending = { usd: 800, pots: ${JSON.stringify(pots)} }; };`, ctx);
+  const withOzon = { ...base, data: [...base.data, row('Ozon Bank', 'SAVINGS:Ozon Bank RUB', 2900, { ...ruS, asset_class: 'savings_account', instrument_type: 'liquid' })],
+    cashRows: base.cashRows.filter(r => r.instrument_type !== 'credit') };
+  setPots([{ ccy: 'RUB', usd: 385 }, { ccy: 'GEL', usd: 415 }]);
+  const c = await T.build(withOzon, [], false, 1, 0, null, null);
+  const OFF = { liquid: false, ruLiquid: false, ruCash: false, sellYuan: false, sellStocks: false };
+  pies = [];
+  await T.build(withOzon, [], true, 2, 0, null, T.plan(c, 0, OFF));
+  const pieOf = t => pies.find(p => p.title.startsWith(t));
+  const slice = (t, l) => pieOf(t).items.find(i => i.label.startsWith(l));
+  for (const t of ['8.', '12.']) {
+    const p = pieOf(t), s = slice(t, 'daily spending');
+    check(s && near(s.usd, 2900) && near(s.target / 100 * p.whole, 2900), `${p.title}: Ozon's $${s?.usd} at its target`);
+    check(near(p.targetSum, p.whole), `${p.title}: targets ${p.targetSum.toFixed(2)} = ${p.whole.toFixed(2)}`);
+  }
+  check(near(slice('8.', 'stock').target / 100 * pieOf('8.').whole, 0.219 * (pieOf('8.').whole - 2900)), "the stocks' target is of the rest");
+  for (const t of ['3.', '9.']) check(near(pieOf(t).targetSum, pieOf(t).whole), `${pieOf(t).title}: adds up`);
+  const plan = T.plan(c, 0, { ...OFF, ruLiquid: true });
+  check(near(plan.parts.ruLiquid, 2300), `the plan has $${plan.parts.ruLiquid.toFixed(0)} of the Russian liquid assets, Yandex's`);
+  check(!plan.parts.brokerCash.some(e => e.account === 'Ozon Bank'), 'the plan leaves Ozon alone');
+  check(!T.deltas(c, plan).some(r => r.account === 'Ozon Bank'), 'nothing moves out of Ozon');
+  // the trip over: its pot gone, the savings are liquid assets again
+  setPots([{ ccy: 'GEL', usd: 415 }]);
+  const after = await T.build(withOzon, [], false, 3, 0, null, null);
+  check(near(after.ruLiquidRaw, 5200) && !after.before['8. Russian infrastructure']['daily spending 🛒 🇷🇺'], 'after the trip Ozon is liquid assets');
+}
+
 // ---- the income by month: the server's (month_totals, edge function month_totals) is the page's ----
 {
   const shared = await import('../supabase/functions/_shared/income_days.js');

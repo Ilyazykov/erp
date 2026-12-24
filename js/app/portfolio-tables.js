@@ -246,10 +246,16 @@ const mpIsSalaryCash = r => r.instrument_type === 'cash' && (r.account === 'Remo
   || (r.account === 'TBC Bank' && (r.underlying_currency || r.currency) === 'USD'));
 const mpCushionMatch = (src, r) => r.account === src.account && r.instrument_type === src.instrument_type
   && (!src.currency || (r.underlying_currency || r.currency) === src.currency);
+// Ozon's roubles while there's a pot for the days in Russia (the user, 24.12.2026): all of it is the trip's,
+// not only the median days' -- on the Charts tab it's day-to-day money, never money to invest
+const MP_TRIP_ACCOUNT = 'Ozon Bank';
+const mpIsTripMoney = r => (mpSpending.pots || []).some(p => p.ccy === 'RUB') && r.account === MP_TRIP_ACCOUNT
+  && ['cash', 'liquid'].includes(r.instrument_type) && (r.underlying_currency || r.currency) === 'RUB' && Number(r.value_usd) > 0;
+const mpTripMoneyUsd = rows => rows.filter(mpIsTripMoney).reduce((a, r) => a + Number(r.value_usd), 0);
 // rows -> the rows with the fund's part moved to 'cushion'; .taken: [{ src, usd }] per source,
 // .emptied: "account instrument_type" cells the fund took whole (shown as a grey 0)
-// opts: { spending, cushion } -- each on by default (the table has a switch for each)
-function mpWithCushion(rows, { spending = true, cushion = true } = {}) {
+// opts: { spending, cushion } -- each on by default (the table has a switch for each); trip: the roubles' pot is all of Ozon's
+function mpWithCushion(rows, { spending = true, cushion = true, trip = false } = {}) {
   let out = rows.slice();
   // the day-to-day money first, then the fund from what's left
   const take = (sources, total, type) => {
@@ -271,7 +277,8 @@ function mpWithCushion(rows, { spending = true, cushion = true } = {}) {
     }
     return taken;
   };
-  const pots = !spending ? [] : (mpSpending.pots || [{ ccy: 'GEL', usd: mpSpending.usd }]).map(p => ({ ...p, sources: mpSpendingSourcesOf(p.ccy) }));
+  const pots = !spending ? [] : (mpSpending.pots || [{ ccy: 'GEL', usd: mpSpending.usd }])
+    .map(p => ({ ...p, usd: trip && p.ccy === 'RUB' ? Math.max(p.usd, mpTripMoneyUsd(rows)) : p.usd, sources: mpSpendingSourcesOf(p.ccy) }));
   const spent = pots.flatMap(p => take(p.sources, p.usd, 'spending'));
   const taken = cushion ? take(mpCushionSources, MP_CUSHION_USD, 'cushion') : [];
   const left = new Set(out.filter(r => !['cushion', 'spending'].includes(r.instrument_type) && Number(r.value_usd) > 0.005).map(r => `${r.account} ${r.instrument_type}`));
