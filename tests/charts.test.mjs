@@ -255,11 +255,11 @@ await scenario('Russia above 5%, no salary money left for Russia', base, 300);
   await T.build(withOzon, [], true, 2, 0, null, T.plan(c, 0, OFF));
   const pieOf = t => pies.find(p => p.title.startsWith(t));
   const slice = (t, l) => pieOf(t).items.find(i => i.label.startsWith(l));
-  for (const t of ['8.', '12.']) {
-    const p = pieOf(t), s = slice(t, 'daily spending');
-    check(s && near(s.usd, 2900) && near(s.target / 100 * p.whole, 2900), `${p.title}: Ozon's $${s?.usd} at its target`);
-    check(near(p.targetSum, p.whole), `${p.title}: targets ${p.targetSum.toFixed(2)} = ${p.whole.toFixed(2)}`);
-  }
+  const s8 = slice('8.', 'daily spending');
+  check(s8 && near(s8.usd, 2900) && near(s8.target / 100 * pieOf('8.').whole, 2900), `chart 8: Ozon's $${s8?.usd} at its target`);
+  check(!slice('12.', 'daily spending') && !slice('12.', 'stock'), 'chart 12: neither the stocks nor the money for the trip');
+  check(near(slice('12.', 'bonds 🏛️ 🇨🇳').target, INPUT.currentWCny * 100, 0.005), "chart 12: the yuan's target is w_CNY of its own total");
+  for (const t of ['8.', '12.']) check(near(pieOf(t).targetSum, pieOf(t).whole), `${pieOf(t).title}: targets ${pieOf(t).targetSum.toFixed(2)} = ${pieOf(t).whole.toFixed(2)}`);
   check(near(slice('8.', 'stock').target / 100 * pieOf('8.').whole, 0.219 * (pieOf('8.').whole - 2900)), "the stocks' target is of the rest");
   for (const t of ['3.', '9.']) check(near(pieOf(t).targetSum, pieOf(t).whole), `${pieOf(t).title}: adds up`);
   const plan = T.plan(c, 0, { ...OFF, ruLiquid: true });

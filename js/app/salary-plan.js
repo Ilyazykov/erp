@@ -600,8 +600,8 @@ async function mpBuildCharts(baseIn, extra, draw, run, salary = 0, before = null
   }
   // Per currency, a sliver of cash (< 1% of the chart) folds into that
   // currency's liquid assets, and liquid assets still under 1% into its bonds.
-  const ruBuckets = (skip = []) => {
-    const cells = Object.fromEntries(Object.entries(ruCells).filter(([k, v]) => v > 0 && !skip.includes(k.split(' ')[0])));
+  const ruBuckets = () => {
+    const cells = Object.fromEntries(Object.entries(ruCells).filter(([, v]) => v > 0));
     const total = Object.values(cells).reduce((s, v) => s + v, 0);
     for (const c of Object.keys(MP_RU_INFRA_CURRENCIES)) {
       for (const [from, into] of [['cash', 'liquid'], ['liquid', 'bond']]) {
@@ -839,12 +839,15 @@ async function mpBuildCharts(baseIn, extra, draw, run, salary = 0, before = null
     return out;
   };
   const sumWhere = (obj, pred) => Object.entries(obj).filter(([l]) => pred(l)).reduce((s, [, v]) => s + v, 0);
-  const ruNoStocks = ruBuckets(['stock']);
+  // chart 12's cells: chart 8's own, less the stocks and the trip's money (the user, 24.12.2026)
+  const ruAll = ruBuckets();
+  const inChart12 = l => !['stock', 'spending'].includes(typeOf(l));
+  const ruNoStocks = Object.fromEntries(Object.entries(ruAll).filter(([l]) => inChart12(l)));
   let target11 = null;
   if (wCny !== null) {
     const total = Object.values(ruNoStocks).reduce((s, v) => s + v, 0);
     // the dollar between the buy / sell lines -- the yuan as held
-    const cnyT = wCnyTarget(wCny, sumWhere(ruNoStocks, l => ccyOf(l) === 'CNY'), total - tripUsd);
+    const cnyT = wCnyTarget(wCny, sumWhere(ruNoStocks, l => ccyOf(l) === 'CNY'), total);
     target11 = fixedTargets(ruNoStocks);
     for (const [c, sum] of [['RUB', total - cnyT], ['CNY', cnyT]]) {
       target11[bondLabel(c)] = Math.max(0, sum - sumWhere(target11, l => ccyOf(l) === c));
@@ -856,7 +859,6 @@ async function mpBuildCharts(baseIn, extra, draw, run, salary = 0, before = null
   // part minus yuan deposits (chart 11's rule), rouble bonds the rest.
   // Only ever grown toward the 5%: when Russia already holds more, today's
   // total is the target (nothing gets pulled out to shrink it).
-  const ruAll = ruBuckets();
   // (chart 8's whole is what Russia holds -- after the salary plan when one is
   // typed in, which tops it up to 5%; its targets redistribute that)
   const ruTargetTotal = Object.values(ruAll).reduce((s, v) => s + v, 0);
@@ -967,8 +969,8 @@ async function mpBuildCharts(baseIn, extra, draw, run, salary = 0, before = null
   // rest), against s2 = s1 - x1 (chart 8's total less its stocks' target).
   if (target7) {
     const stockL = `${MP_RU_INFRA_LABELS.stock} ${MP_RU_INFRA_CURRENCIES.RUB}`;
-    const { [stockL]: x1, ...x2to5 } = target7;
-    drawRuTarget('12. Russian infrastructure without stocks', ruNoStocks, x2to5, ruTargetTotal - x1);
+    const x2to5 = Object.fromEntries(Object.entries(target7).filter(([l]) => inChart12(l)));
+    drawRuTarget('12. Russian infrastructure without stocks', ruNoStocks, x2to5, ruTargetTotal - target7[stockL] - tripUsd);
   } else if (target11) drawRuTarget('12. Russian infrastructure without stocks', ruNoStocks, target11);
   else pie(grid, '12. Russian infrastructure without stocks', ruNoStocks, '', ruOrder, false, () => 0, ruColor);
   pie(grid, '13. Asset types with real estate', typesWithRealEstate, '', typeOrder, true, () => 0, typeColor);

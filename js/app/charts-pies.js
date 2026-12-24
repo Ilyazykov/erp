@@ -229,7 +229,8 @@ function mpTargetPie(el, title, items, note = '', targetTotal = null, shareOfTar
     // a small slice 40% over bulges ~18%, not 40%; capped at 1.4x, where a
     // slice with a 0 target sits.
     const ratio = wantUsd > 0 ? Math.max(0, it.usd) / wantUsd : (it.usd > 0 ? Infinity : 1);
-    const row = { ...it, current, theta: cursor + w / 2, width: w, r: R_BASE * Math.min(1.4, Math.sqrt(ratio)) };
+    // the figure shown is of the same total as the target: a slice at its target says so (35.6% / 35.6%)
+    const row = { ...it, current, share: Math.max(0, it.usd) / base * 100, theta: cursor + w / 2, width: w, r: R_BASE * Math.min(1.4, Math.sqrt(ratio)) };
     cursor += w;
     return row;
   });
@@ -246,7 +247,7 @@ function mpTargetPie(el, title, items, note = '', targetTotal = null, shareOfTar
       marker: { color: rows.map(r => r.color), line: { color: '#0d1117', width: 1 } },
       // a slice's own line (item.hover) under, if any; the sums by `money` when given
       hovertemplate: rows.map(r => { const m = money ? money : v => `$${Math.round(v).toLocaleString('en-US')}`;
-        return `${r.label}<br>${m(r.usd)} - ${r.current.toFixed(1)}%<br>target ${r.target.toFixed(1)}% = ${m(r.target / 100 * base)}`
+        return `${r.label}<br>${m(r.usd)} - ${r.share.toFixed(1)}%<br>target ${r.target.toFixed(1)}% = ${m(r.target / 100 * base)}`
           + `${r.hover ? `<br>${r.hover}` : ''}<extra></extra>`; }),
     },
     {
@@ -258,7 +259,7 @@ function mpTargetPie(el, title, items, note = '', targetTotal = null, shareOfTar
     {
       type: 'scatterpolar', mode: 'text', hoverinfo: 'skip',
       r: rows.map(r => r.r * 0.6), theta: rows.map(r => r.theta),
-      text: rows.map(r => (r.width >= 25 ? `${r.label}<br>${r.current.toFixed(1)}% / ${r.target.toFixed(1)}%` : '')),
+      text: rows.map(r => (r.width >= 25 ? `${r.label}<br>${r.share.toFixed(1)}% / ${r.target.toFixed(1)}%` : '')),
       textfont: { color: rows.map(r => mpContrastText(r.color)), size: 12 },
     },
   ], layout, { responsive: true, displayModeBar: false });
