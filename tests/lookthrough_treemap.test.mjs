@@ -381,7 +381,7 @@ assert.deepEqual(['Селигдар 001Р-04', 'Газпром капитал О
   assert.deepEqual(at('Селигдар 001P-04', '2028', 60, 47).lines, ['Селигдар', '2028', '+0.6% 🏛️'], 'the year on its own line');
   assert.deepEqual(at('ОФЗ-ПД 26252 12/10/2033', '2033', 200, 60).lines, ['ОФЗ 2033', '+0.6% 🏛️']);
   assert.deepEqual(at('ОФЗ-ПД 26244 15/03/34', '2034', 38, 40).lines, ['2034', '+0.6%', '🏛️'], 'no room for both: the year stays');
-  assert.match(at('Газпром капитал ООО БО-003Р-20', '2029', 60, 47).lines[0], /^Газпром.*…$/);
+  assert.deepEqual(at('Газпром капитал ООО БО-003Р-20', '2029', 60, 47).lines, ['Газпром', '2029', '+0.6% 🏛️']);
   assert.deepEqual(at('Селигдар 001P-04', undefined, 200, 60).lines, ['Селигдар', '+0.6% 🏛️'], 'no date known');
   assert.equal(at('Селигдар 001P-04', '2028', 12, 12), null, 'too small');
 }
@@ -393,7 +393,9 @@ console.log('bond labels ok');
   assert.equal(at('YDEX', 100, 60).size, 12);
   const small = at('YDEX', 42, 34);
   assert.deepEqual(small.lines, ['YDEX', '−6.3%']); assert.ok(small.size < 12, 'smaller type');
-  assert.match(at('Samsung Electronics', 60, 40).lines[0], /^Sams.*…$/);
+  assert.equal(at('Samsung Electronics', 60, 40).lines[0], 'Samsung', 'whole words off');
+  assert.equal(at('Bank of America', 40, 40).lines[0], 'Bank', 'no dangling of');
+  assert.match(at('Hewlettpackard', 50, 40).lines[0], /^Hewl.*…$/, 'one long word: by letters');
   assert.equal(at('YDEX', 20, 20), null);
 }
 console.log('tile labels ok');

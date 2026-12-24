@@ -763,6 +763,16 @@ export function bondName(name) {
   return (series > 0 ? words.slice(0, series) : words).join(' ') || text;
 }
 export const BOND_MARK = '🏛️';
+// A name too long for its tile, shorter and shorter: whole words off its end ("Samsung Electronics" -> "Samsung", never
+// "Samsung Elec…": the user, 24.12.2026), a dangling "of" / "&" with them; only a single long word is cut by letters
+function shorterNames(name) {
+  const words = name.split(' '), out = [];
+  for (let n = words.length - 1; n > 0; n--) {
+    const cut = words.slice(0, n).join(' ').replace(/( (of|the|and|&|-|и))+$/i, '');
+    if (!out.includes(cut)) out.push(cut);
+  }
+  return { byWords: out, byLetters: Array.from({ length: Math.max(0, words[0].length - 4) }, (_, i) => `${words[0].slice(0, words[0].length - 1 - i)}…`) };
+}
 // What fits a bond's tile of w x h: { lines, bold: how many of them are the heading, size } or null. "Селигдар 2028",
 // or the year on a line of its own, in a smaller type; then the issuer cut short; then the year alone. The mark
 // always goes with it, after the figure or below it. width(text, bold, size) measures.
@@ -779,7 +789,9 @@ export function bondLabel(name, year, figure, w, h, width) {
   const heads = n => (year ? [[`${n} ${year}`], [n, year]] : [[n]]);
   const tries = [];
   for (const size of [12, 11, 10, 9]) for (const head of heads(issuer)) tries.push([head, size]);
-  for (let k = issuer.length - 1; k >= 4; k--) for (const size of [10, 9]) for (const head of heads(`${issuer.slice(0, k).trim()}…`)) tries.push([head, size]);
+  const { byWords, byLetters } = shorterNames(issuer);
+  for (const n of byWords) for (const size of [12, 11, 10, 9]) for (const head of heads(n)) tries.push([head, size]);
+  for (const n of byLetters) for (const size of [10, 9]) for (const head of heads(n)) tries.push([head, size]);
   if (year) for (const size of [12, 11, 10, 9]) tries.push([[year], size]);
   for (const [head, size] of tries) { const got = tryOne(head, size); if (got) return got; }
   return null;
@@ -793,8 +805,9 @@ export function tileLabel(name, figure, w, h, width) {
     return w >= Math.max(width(n, true, size), width(figure, false, size)) + pad && h >= 2 * (size + 3) + pad - 2
       ? { lines: [n, figure], bold: 1, size } : null;
   };
-  for (const size of [12, 11, 10, 9]) { const got = tryOne(name, size); if (got) return got; }
-  for (let k = name.length - 1; k >= 4; k--) for (const size of [10, 9]) { const got = tryOne(`${name.slice(0, k).trim()}…`, size); if (got) return got; }
+  const { byWords, byLetters } = shorterNames(name);
+  for (const n of [name, ...byWords]) for (const size of [12, 11, 10, 9]) { const got = tryOne(n, size); if (got) return got; }
+  for (const n of byLetters) for (const size of [10, 9]) { const got = tryOne(n, size); if (got) return got; }
   return null;
 }
 
