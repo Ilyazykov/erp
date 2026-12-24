@@ -973,6 +973,14 @@ export function cashChange(fx, currency, from, to, base = 'usd') {
   const rub = fxChange(fx, 'RUB', from, to);
   return own === null || rub === null ? null : (1 + own) / (1 + rub) - 1;
 }
+// The flat's change in the map's currency: its index is in roubles, so in dollars the rouble's change is in it too
+export function realEstateIn(e, fx, from, to, base = 'usd') {
+  if (base === 'rub' || e.change == null) return e;
+  const rub = fxChange(fx, 'RUB', from, to);
+  if (rub === null) return { state: 'nodata', change: null };
+  const change = (1 + e.change) * (1 + rub) - 1;
+  return change === 0 ? { state: 'zero', change: 0 } : { state: 'known', change };
+}
 // The constituents' prices (dollars, one per day of `days`) in roubles, each at its own day's rate
 // (rates: [[day, usd_per_unit]] ascending); a day before the first rate: null
 export function pricesInRub(prices, days, rates) {
@@ -1206,8 +1214,8 @@ function wireTreemap() {
         mergeGold: $('lt_gold').checked, mergeSavings: $('lt_savings').checked, savingsLinks: data.savingsLinks, savingsPeriods: data.savingsPeriods,
         includeRealEstate: $('lt_re').checked });
       // the box keeps its proportions in CSS (aspect-ratio), so the layout is always for its real size
-      const realEstate = reEstateChange(data.reIndex, period, today());
       const from = periodStart(period, today()) ?? data.firstDay;
+      const realEstate = realEstateIn(reEstateChange(data.reIndex, period, today()), data.fx, from, today(), base);
       const cap = portfolioCapital(earnedRows, from, today());
       // a savings product of an exchange in dollars (SAVINGS:Bybit USD: its Earn) has no row of its own: it
       // is the exchanges' dollars, the 'USD' row of investment_by_asset

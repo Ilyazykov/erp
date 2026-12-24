@@ -501,7 +501,7 @@
       <label title="Funds as held; the funds of one index as one tile (the S&amp;P 500's: CSPX, VUAA...; FTSE All-World: VWRA and VWCE, one fund in two currencies -- MSCI World stays apart); or each fund replaced by what it holds, one company's share classes and listings as one tile (GOOGL and GOOG, A and H shares, France's loyalty shares)"><span class="note">funds</span> <select id="lt_funds"><option value="separate">as held</option><option value="merge" selected>merged</option><option value="expand">expanded</option></select></label>
       <label title="The emergency fund, $10,000: Ziraat cash, Wise, TBC savings, TBC dollars, Revolut funds (euro, dollar, pound) -- as one tile; or left in its accounts, not drawn; or taken out of its accounts and out of the total"><span class="note">cushion</span> <select id="lt_cushion"><option value="merged">one tile</option><option value="accounts">in accounts</option><option value="total" selected>out of total</option></select></label>
       <label title="The day-to-day money (the median month on food, transport and housing less what's spent since the salary; TBC cash, then savings) -- as one tile; or left in its accounts; or taken out of its accounts and out of the total"><span class="note">daily spending</span> <select id="lt_spending"><option value="merged">one tile</option><option value="accounts">in accounts</option><option value="total" selected>out of total</option></select></label>
-      <label title="Real estate (the flat at the price per m2 of the Nizhny Novgorod index): its colour is the index change, not earned/invested"><input type="checkbox" id="lt_re"> real estate</label>
+      <label title="Real estate (the flat at the price per m2 of the Nizhny Novgorod index): its colour is the index change in the map's currency, not earned/invested"><input type="checkbox" id="lt_re"> real estate</label>
       <label title="Tiles under 0.2% of the portfolio: as one grey tile, or each as it is (too thin to read)"><input type="checkbox" id="lt_small"> group small</label>
       <label title="XAU and XAUT as one tile"><input type="checkbox" id="lt_gold" checked> merge gold</label>
       <label title="Savings products linked by transfers between them (Finuslugi, Ozon, Alfa...) as one tile"><input type="checkbox" id="lt_savings" checked> merge savings</label>
@@ -666,7 +666,7 @@
 <script src="./js/app/quality.js?v=20261212j"></script>
 <script src="./js/app/portfolio-import.js?v=20261223c"></script>
 <script src="./js/app/exports.js?v=20261124a"></script>
-<script src="./js/app/portfolio-tables.js?v=20261223e"></script>
+<script src="./js/app/portfolio-tables.js?v=20261224a"></script>
 <script src="./js/app/charts-pies.js?v=20261127b"></script>
 <script src="./js/app/maturities.js?v=20261203a"></script>
 <script src="./js/app/crypto-strategy.js?v=20261203a"></script>
@@ -686,7 +686,7 @@
 <script src="./js/app/credit-interest.js?v=20261211k"></script>
 <script src="./js/app/boot.js?v=20261212a"></script>
 <script type="module">
-import { RU_ACCOUNTS, FUND_INDEX_GROUPS, isRuInfra, netCreditIntoLiquid, periodIrr, portfolioCapital } from './js/lookthrough_treemap.js?v=20261224a';
+import { RU_ACCOUNTS, FUND_INDEX_GROUPS, isRuInfra, netCreditIntoLiquid, periodIrr, portfolioCapital } from './js/lookthrough_treemap.js?v=20261224b';
 window.mpFundIndexGroups = FUND_INDEX_GROUPS;
 window.MP_RU_ACCOUNTS = RU_ACCOUNTS;
 window.mpPeriodIrr = periodIrr;
@@ -694,6 +694,6 @@ window.mpPortfolioCapital = portfolioCapital;
 window.mpIsRuInfra = isRuInfra;
 window.mpNetCreditIntoLiquid = netCreditIntoLiquid;
 </script>
-<script type="module" src="./js/lookthrough_treemap.js?v=20261224a"></script>
+<script type="module" src="./js/lookthrough_treemap.js?v=20261224b"></script>
 </body>
 </html>

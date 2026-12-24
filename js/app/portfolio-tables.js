@@ -488,13 +488,14 @@ function mpRenderBrokerPivot(wrap, data, categoryField, emptyMessage, fxByCurren
 // native currency for display).
 async function mpFetchFxByCurrency(currencies) {
   if (!currencies.length) return {};
-  const { data } = await sb.from('market_prices')
-    .select('ticker, price_usd')
-    .in('ticker', [...new Set(currencies)].map(c => `FX:${c}`));
+  const { data } = await mpFxRates();
+  const wanted = new Set(currencies);
   const fxByCurrency = {};
-  for (const r of data || []) fxByCurrency[r.ticker.slice(3)] = r.price_usd;
+  for (const r of data || []) if (wanted.has(r.ticker.slice(3))) fxByCurrency[r.ticker.slice(3)] = r.price_usd;
   return fxByCurrency;
 }
+// every rate at once and kept like the holdings (mpOnce): the tables of one load share the rates too
+const mpFxRates = () => mpOnce('market_prices:fx', () => sb.from('market_prices').select('ticker, price_usd').like('ticker', 'FX:%'));
 
 // Plain bank cash (checking-account balances -- Bank of Cyprus, Revolut
 // current accounts) never appears in `trades`/`portfolio_value_usd_by_account`
@@ -710,6 +711,7 @@ function mpBrokerCurrencyUnit(r) {
 // Charts tab): holdings with prices, bank balances, real estate, and the
 // USD rate of every currency / crypto unit they're shown in.
 async function mpLoadPortfolioBase() {
+  mpFxRates().catch(() => {});   // asked for together with the holdings: both of the same hour's prices
   const { data, error } = await mpOnce('portfolio_value_usd_by_account', () => sb.from('portfolio_value_usd_by_account').select('*'));
   if (error) throw error;
   const currencies = [...new Set(data.map(r => r.underlying_currency || r.currency)), 'USD', 'EUR', 'GBP', 'RUB', 'CNY', 'TRY', 'RSD', 'GEL'];
@@ -817,7 +819,7 @@ async function mpRenderBrokerCurrency() {
     timer = setTimeout(() => {
       if (wrap.clientWidth === width || !wrap.clientWidth || !wrap.innerHTML) return;
       width = wrap.clientWidth;
-      mpRenderBrokerCurrency();
+      mpRenderBrokerTables();
     }, 300);
   }).observe(wrap);
 }
@@ -849,6 +851,11 @@ async function mpSplitFundsByCurrency(rows) {
   });
 }
 
+// Both tables always together (the user, 24.12.2026): one redrawn alone took newer prices, and their totals differed
+function mpRenderBrokerTables() {
+  mpRenderBrokerCurrency();
+  mpRenderBrokerAssetClass();
+}
 async function mpRenderBrokerAssetClass() {
   const wrap = document.getElementById('mp_broker_assetclass_wrap');
   const { data, error } = await mpOnce('portfolio_value_usd_by_account', () => sb.from('portfolio_value_usd_by_account').select('*'));
@@ -901,14 +908,14 @@ try { document.getElementById('assetclass_cushion').checked = localStorage.getIt
 try { document.getElementById('assetclass_spending').checked = localStorage.getItem('mp_assetclass_spending') === '1'; } catch { /* no storage */ }
 document.getElementById('assetclass_ccy').addEventListener('change', e => {
   mpSave('mp_assetclass_ccy', e.target.value);
-  if (mpIsSignedIn) mpRenderBrokerAssetClass();
+  if (mpIsSignedIn) mpRenderBrokerTables();
 });
 document.getElementById('assetclass_cushion').addEventListener('change', e => {
   mpSave('mp_assetclass_cushion', e.target.checked ? '1' : '0');
-  if (mpIsSignedIn) mpRenderBrokerAssetClass();
+  if (mpIsSignedIn) mpRenderBrokerTables();
 });
 document.getElementById('assetclass_spending').addEventListener('change', e => {
   mpSave('mp_assetclass_spending', e.target.checked ? '1' : '0');
-  if (mpIsSignedIn) mpRenderBrokerAssetClass();
+  if (mpIsSignedIn) mpRenderBrokerTables();
 });
 

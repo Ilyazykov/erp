@@ -14,7 +14,7 @@
 import assert from 'node:assert/strict';
 import { periodStart, priceChange, aggregate, tileChange, isRuInfra, netCreditIntoLiquid,
   goldChange, earnedRatio, tileEarned, savingsChains, assetKey, periodCapital, portfolioCapital, periodIrr, tileMetric,
-  mergeRows, changeAsContribution, formatChange, formatMoney, withoutCushion, cashChange, pricesInRub } from '../js/lookthrough_treemap.js';
+  mergeRows, changeAsContribution, formatChange, formatMoney, withoutCushion, cashChange, pricesInRub, realEstateIn } from '../js/lookthrough_treemap.js';
 
 const near = (a, b, msg) => assert.ok(Math.abs(a - b) < 1e-9, `${msg}: ${a} != ${b}`);
 
@@ -357,5 +357,12 @@ console.log('withoutCushion ok');
   assert.equal(c('GEL', 'rub'), null, 'no rate');
   assert.deepEqual(pricesInRub({ A: [1, 2, null] }, ['2026-01-05', '2026-06-01', '2026-06-02'], fx.get('RUB')), { A: [80, 200, null] });
   assert.deepEqual(pricesInRub({ A: [1] }, ['2025-12-01'], fx.get('RUB')), { A: [null] });
+}
+{
+  const fx = new Map([['RUB', [['2026-01-01', 0.0125], ['2026-06-01', 0.01]]]]), e = { state: 'known', change: 0.1 };
+  const flat = (x, base) => realEstateIn(x, fx, '2026-01-01', '2026-06-01', base);
+  near(flat(e, 'usd').change, -0.12, 'the flat in dollars'); assert.equal(flat(e, 'rub'), e, 'the flat in roubles');
+  near(flat({ state: 'zero', change: 0 }, 'usd').change, -0.2, 'the index still, the rouble down');
+  assert.equal(flat({ state: 'nodata', change: null }, 'usd').state, 'nodata');
 }
 console.log('roubles ok');
