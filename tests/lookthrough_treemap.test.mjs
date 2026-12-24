@@ -14,7 +14,7 @@
 import assert from 'node:assert/strict';
 import { periodStart, priceChange, aggregate, tileChange, isRuInfra, netCreditIntoLiquid,
   goldChange, earnedRatio, tileEarned, savingsChains, assetKey, periodCapital, portfolioCapital, periodIrr, tileMetric,
-  mergeRows, changeAsContribution, formatChange, formatMoney, withoutCushion } from '../js/lookthrough_treemap.js';
+  mergeRows, changeAsContribution, formatChange, formatMoney, withoutCushion, cashChange, pricesInRub } from '../js/lookthrough_treemap.js';
 
 const near = (a, b, msg) => assert.ok(Math.abs(a - b) < 1e-9, `${msg}: ${a} != ${b}`);
 
@@ -347,3 +347,15 @@ console.log('all passed');
   assert.equal(withoutCushion(rows, new Map())[0], rows[0], 'no cushion money: the same row');
 }
 console.log('withoutCushion ok');
+
+// the map in roubles: cash against the rouble, the constituents' prices at each day's rate
+{
+  const fx = new Map([['RUB', [['2026-01-01', 0.0125], ['2026-06-01', 0.01]]], ['EUR', [['2026-01-01', 1], ['2026-06-01', 1.1]]]]);
+  const c = (ccy, base) => cashChange(fx, ccy, '2026-01-01', '2026-06-01', base);
+  assert.equal(c('USD', 'usd'), 0); near(c('RUB', 'usd'), -0.2, 'roubles in dollars'); near(c('EUR', 'usd'), 0.1, 'euro in dollars');
+  assert.equal(c('RUB', 'rub'), 0); near(c('USD', 'rub'), 0.25, 'dollars in roubles'); near(c('EUR', 'rub'), 0.375, 'euro in roubles');
+  assert.equal(c('GEL', 'rub'), null, 'no rate');
+  assert.deepEqual(pricesInRub({ A: [1, 2, null] }, ['2026-01-05', '2026-06-01', '2026-06-02'], fx.get('RUB')), { A: [80, 200, null] });
+  assert.deepEqual(pricesInRub({ A: [1] }, ['2025-12-01'], fx.get('RUB')), { A: [null] });
+}
+console.log('roubles ok');

@@ -496,6 +496,7 @@
     </div>
     <div class="form-row" style="gap:12px;flex-wrap:wrap">
       <label>method <select id="lt_method"><option value="contrib">contribution (pp)</option><option value="xirr">MWR</option><option value="kept">dividends kept</option></select></label>
+      <label title="The whole map in dollars or in roubles: every buy and sale at its own day's rate"><span class="note">currency</span> <select id="lt_ccy"><option value="usd">$</option><option value="rub">₽</option></select></label>
       <label title="What the tiles' labels say: the method's % (or pp), or what each earned over the period in dollars, or in roubles at today's rate. The colour stays the method's"><span class="note">show</span> <select id="lt_show"><option value="%">% / pp</option><option value="usd">earned $</option><option value="rub">earned ₽</option></select></label>
       <label title="Funds as held; the funds of one index as one tile (the S&amp;P 500's: CSPX, VUAA...; FTSE All-World: VWRA and VWCE, one fund in two currencies -- MSCI World stays apart); or each fund replaced by what it holds, one company's share classes and listings as one tile (GOOGL and GOOG, A and H shares, France's loyalty shares)"><span class="note">funds</span> <select id="lt_funds"><option value="separate">as held</option><option value="merge" selected>merged</option><option value="expand">expanded</option></select></label>
       <label title="The emergency fund, $10,000: Ziraat cash, Wise, TBC savings, TBC dollars, Revolut funds (euro, dollar, pound) -- as one tile; or left in its accounts, not drawn; or taken out of its accounts and out of the total"><span class="note">cushion</span> <select id="lt_cushion"><option value="merged">one tile</option><option value="accounts">in accounts</option><option value="total" selected>out of total</option></select></label>
@@ -685,7 +686,7 @@
 <script src="./js/app/credit-interest.js?v=20261211k"></script>
 <script src="./js/app/boot.js?v=20261212a"></script>
 <script type="module">
-import { RU_ACCOUNTS, FUND_INDEX_GROUPS, isRuInfra, netCreditIntoLiquid, periodIrr, portfolioCapital } from './js/lookthrough_treemap.js?v=20261212a';
+import { RU_ACCOUNTS, FUND_INDEX_GROUPS, isRuInfra, netCreditIntoLiquid, periodIrr, portfolioCapital } from './js/lookthrough_treemap.js?v=20261224a';
 window.mpFundIndexGroups = FUND_INDEX_GROUPS;
 window.MP_RU_ACCOUNTS = RU_ACCOUNTS;
 window.mpPeriodIrr = periodIrr;
@@ -693,6 +694,6 @@ window.mpPortfolioCapital = portfolioCapital;
 window.mpIsRuInfra = isRuInfra;
 window.mpNetCreditIntoLiquid = netCreditIntoLiquid;
 </script>
-<script type="module" src="./js/lookthrough_treemap.js?v=20261212a"></script>
+<script type="module" src="./js/lookthrough_treemap.js?v=20261224a"></script>
 </body>
 </html>

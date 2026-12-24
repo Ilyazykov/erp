@@ -757,6 +757,8 @@ function textWidth(text, bold) {
   } catch { return text.length * (bold ? 8 : 7); }
 }
 const usd = v => `$${Math.round(v).toLocaleString('en-US')}`;
+// a value kept in dollars, in the map's currency (money.base, money.perUsd: roubles at today's rate)
+const worth = (v, money) => (money?.base === 'rub' ? `${Math.round(v * money.perUsd).toLocaleString('ru-RU')} ₽` : usd(v));
 
 // The tooltip's lines of a tile: ticker, value, share, change, and how it is
 // held. A tile with no data says only that.
@@ -766,24 +768,24 @@ function tooltipLines(tile, e, name = tile.ticker, money = { ccy: 'usd', rate: 1
   const fmt = x => (x.state === 'nodata' || x.change == null ? '—' : formatChange(x.change, x.unit));
   // e.all: the tile by every method, the one shown marked
   if (e.all) {
-    const lines = [...head, `value ${usd(tile.value_usd)}`, `share ${(tile.share * 100).toFixed(2)}%`];
+    const lines = [...head, `value ${worth(tile.value_usd, money)}`, `share ${(tile.share * 100).toFixed(2)}%`];
     const earned = e.all.contrib?.earned;
     if (earned != null) lines.push(`earned ${formatMoney(earned * money.rate, money.ccy)}`);
     for (const m of METHODS) if (e.all[m]) lines.push(`${m === e.method ? '▸ ' : ''}${METHOD_LABELS[m]} ${fmt(e.all[m])}`);
-    pushSources(tile, lines);
+    pushSources(tile, lines, money);
     return lines;
   }
   if (e.state === 'nodata') return [...head, 'no price history'];
-  const lines = [...head, `value ${usd(tile.value_usd)}`, `share ${(tile.share * 100).toFixed(2)}%`,
+  const lines = [...head, `value ${worth(tile.value_usd, money)}`, `share ${(tile.share * 100).toFixed(2)}%`,
     `change ${e.state === 'zero' ? '0.0%' : formatChange(e.change)}`];
-  pushSources(tile, lines);
+  pushSources(tile, lines, money);
   return lines;
 }
-function pushSources(tile, lines) {
-  if (tile.parts) lines.push(tile.parts.map(p => `${p.ticker} ${usd(p.value_usd)}`).join(', '));
+function pushSources(tile, lines, money) {
+  if (tile.parts) lines.push(tile.parts.map(p => `${p.ticker} ${worth(p.value_usd, money)}`).join(', '));
   else if (tile.isChain && tile.members) lines.push('merged savings');
   else if (tile.sources.length > 1 || tile.sources.some(s => s.from !== 'direct')) {
-    lines.push(tile.sources.map(s => `${s.from === 'direct' ? 'direct' : s.from} ${usd(s.value_usd)}`).join(', '));
+    lines.push(tile.sources.map(s => `${s.from === 'direct' ? 'direct' : s.from} ${worth(s.value_usd, money)}`).join(', '));
   }
   return lines;
 }
@@ -813,7 +815,8 @@ export function cornerLayout(items, group, W, H) {
 }
 
 export function drawTreemap(container, tiles, earned, opts = {}) {
-  // money: { ccy: 'usd' | 'rub', rate: per dollar, label: the label says what was earned, not the % }
+  // money: { ccy: 'usd' | 'rub', rate: per unit of the map's currency, label: the label says what was earned,
+  // not the %; base: the map's currency, perUsd: it per dollar today (the values are kept in dollars) }
   const { tip, group = false, depth = 0, scale = SATURATE_AT, names = {}, money = { ccy: 'usd', rate: 1, label: false } } = opts;
   // values are cents: a tile under one cent is dust (e.g. a stablecoin fraction), not drawn
   tiles = tiles.map(t => ({ ...t, value_usd: Math.round(t.value_usd * 100) / 100 })).filter(t => t.value_usd >= 0.01);
@@ -862,16 +865,16 @@ export function drawTreemap(container, tiles, earned, opts = {}) {
       }
     } else if (e.state === 'nodata') {
       // no price: no change to show, but a big tile still names its instrument; the cushion shows its money
-      const money = /^CUSHION( |$)/.test(String(tile.ticker)) ? `$${Math.round(tile.value_usd).toLocaleString('en-US')}` : null;
-      const fitW = Math.max(textWidth(name, true), money ? textWidth(money, false) : 0) + 2 * MIN_PAD + 2;
-      if (r.w >= fitW && r.h >= (money ? 2 : 1) * LINE + 2 * MIN_PAD) {
+      const held = /^CUSHION( |$)/.test(String(tile.ticker)) ? worth(tile.value_usd, money) : null;
+      const fitW = Math.max(textWidth(name, true), held ? textWidth(held, false) : 0) + 2 * MIN_PAD + 2;
+      if (r.w >= fitW && r.h >= (held ? 2 : 1) * LINE + 2 * MIN_PAD) {
         const a = document.createElement('div');
         a.style.cssText = 'font-weight:bold;white-space:nowrap;overflow:hidden';
         a.textContent = name; el.append(a);
-        if (money) {
+        if (held) {
           const b = document.createElement('div');
           b.style.cssText = 'white-space:nowrap;overflow:hidden';
-          b.textContent = money; el.append(b);
+          b.textContent = held; el.append(b);
         }
       }
     } else {
@@ -962,6 +965,20 @@ export function fxChange(fx, currency, from, to) {
   const a = on(from), b = on(to);
   return a && b ? b / a - 1 : null;
 }
+// A currency's change over the period against the map's own currency (base 'usd' / 'rub'): null -- no rate
+export function cashChange(fx, currency, from, to, base = 'usd') {
+  if (currency === base.toUpperCase()) return 0;
+  const own = currency === 'USD' ? 0 : fxChange(fx, currency, from, to);
+  if (base !== 'rub') return own;
+  const rub = fxChange(fx, 'RUB', from, to);
+  return own === null || rub === null ? null : (1 + own) / (1 + rub) - 1;
+}
+// The constituents' prices (dollars, one per day of `days`) in roubles, each at its own day's rate
+// (rates: [[day, usd_per_unit]] ascending); a day before the first rate: null
+export function pricesInRub(prices, days, rates) {
+  const k = days.map(d => { let v = null; for (const [day, u] of rates) { if (day > d) break; v = u; } return v > 0 ? 1 / v : null; });
+  return Object.fromEntries(Object.entries(prices).map(([t, ps]) => [t, (ps || []).map((p, i) => (p == null || k[i] == null ? null : Number(p) * k[i]))]));
+}
 
 function wireTreemap() {
   const $ = id => document.getElementById(id);
@@ -980,6 +997,10 @@ function wireTreemap() {
   let showIn = '%';
   try { const v = localStorage.getItem('lt_show'); if (SHOW_UNITS.includes(v)) showIn = v; } catch { /* no storage */ }
   if ($('lt_show')) $('lt_show').value = showIn;
+  // the currency the whole map is counted in (the user, 24.12.2026): what was earned, the %, the colours
+  let ccyIn = 'usd';
+  try { if (localStorage.getItem('lt_ccy') === 'rub') ccyIn = 'rub'; } catch { /* no storage */ }
+  if ($('lt_ccy')) $('lt_ccy').value = ccyIn;
   const today = () => new Date().toISOString().slice(0, 10);
 
   // the constituents' company (its name: share classes of one company merge) and the name as written
@@ -1086,20 +1107,22 @@ function wireTreemap() {
     return { rows, frozen, fundHoldings, companyOf, nameOf, savingsLinks: links, savingsPeriods: periods, firstDay: first?.[0]?.trade_date || '2000-01-01', reIndex: reIndex || [], fx };
   }
 
-  async function earnedFor(p) {
-    if (!earnedCache.has(p)) {
+  // ccy: the map's currency; the snapshot has dollars only. In roubles every put-in and taken-out is at its own day's rate
+  async function earnedFor(p, ccy) {
+    const key = `${p}|${ccy}`;
+    if (!earnedCache.has(key)) {
       const from = periodStart(p, today()) ?? data.firstDay;
-      const snapped = earnedSnap.get(p);
+      const snapped = ccy === 'usd' ? earnedSnap.get(p) : null;
       if (snapped && snapped.from === from) {
-        earnedCache.set(p, snapped.rows.filter(r => !data.frozen.has(String(r.asset).toUpperCase())));
-        return earnedCache.get(p);
+        earnedCache.set(key, snapped.rows.filter(r => !data.frozen.has(String(r.asset).toUpperCase())));
+        return earnedCache.get(key);
       }
       // eslint-disable-next-line no-undef
-      const { data: rows, error } = await sb.rpc('investment_by_asset', { p_from: from, p_to: today(), p_ccy: 'USD' });
+      const { data: rows, error } = await sb.rpc('investment_by_asset', { p_from: from, p_to: today(), p_ccy: ccy.toUpperCase() });
       if (error) throw new Error(error.message);
-      earnedCache.set(p, rows.filter(r => !data.frozen.has(String(r.asset).toUpperCase())));
+      earnedCache.set(key, rows.filter(r => !data.frozen.has(String(r.asset).toUpperCase())));
     }
-    return earnedCache.get(p);
+    return earnedCache.get(key);
   }
 
   // stablecoins are dollars (the page's SNOWBALL_STABLECOINS); anything else by assetKey
@@ -1114,7 +1137,8 @@ function wireTreemap() {
   }
   // the constituents' prices on the days the expanded colour needs (prices_on, migration ...221), cached by the days
   const priceCache = new Map();
-  async function expandedRows(tiles, rowsIn, from, assetOfT) {
+  let rubRates = null;   // the rouble's whole rate history: the constituents' prices in roubles
+  async function expandedRows(tiles, rowsIn, from, assetOfT, ccy) {
     const to = today();
     const funds = new Set();
     for (const t of tiles) for (const s of t.sources || []) if (s.from !== 'direct' && (data.fundHoldings?.[s.from] || []).length) funds.add(s.from);
@@ -1133,7 +1157,13 @@ function wireTreemap() {
       }
       priceCache.set(key, prices);
     }
-    return constituentRows({ tiles, earnedRows: rowsIn, fundHoldings: data.fundHoldings, prices: priceCache.get(key), days, from, to, assetOf: assetOfT });
+    let prices = priceCache.get(key);
+    if (ccy === 'rub') {
+      // eslint-disable-next-line no-undef
+      rubRates = rubRates || (await mpFetchAll(() => sb.from('fx_history').select('day, usd_per_unit').eq('currency', 'RUB').order('day'))).map(r => [r.day, Number(r.usd_per_unit)]);
+      prices = pricesInRub(prices, days, rubRates);
+    }
+    return constituentRows({ tiles, earnedRows: rowsIn, fundHoldings: data.fundHoldings, prices, days, from, to, assetOf: assetOfT });
   }
 
   async function redraw() {
@@ -1141,7 +1171,11 @@ function wireTreemap() {
     status.textContent = 'Loading…';
     try {
       if (!data) data = await (loading = loading || loadData());
-      const earnedRows = await earnedFor(period);
+      // the map's currency; roubles at today's rate (the latest in fx_history), none -- dollars
+      const rub = data.fx.get('RUB');
+      const rubPerUsd = rub?.length && rub[rub.length - 1][1] > 0 ? 1 / rub[rub.length - 1][1] : null;
+      const base = ccyIn === 'rub' && rubPerUsd ? 'rub' : 'usd', perUsd = base === 'rub' ? rubPerUsd : 1;
+      const earnedRows = await earnedFor(period, base);
       if (my !== run) return;
       // the cushion: 'merged' -- one tile, the money moved out of its accounts into it; 'accounts' -- the rows
       // as they are, the cushion not drawn; 'total' -- the cushion moved out of its accounts and computed, but
@@ -1158,7 +1192,7 @@ function wireTreemap() {
         if (g('mpCushionEnsure')) await window.mpCushionEnsure().catch(() => {});
         rows = [...window.mpWithCushion(rows.filter(r => r.account !== 'real estate'), { cushion: cushionMode !== 'accounts', spending: spendingMode !== 'accounts' }),
           ...rows.filter(r => r.account === 'real estate')];
-        for (const r of rows) if (r.instrument_type === 'cushion' || r.instrument_type === 'spending') cushionOf.set(assetKey(r.ticker), (cushionOf.get(assetKey(r.ticker)) || 0) + Number(r.value_usd));
+        for (const r of rows) if (r.instrument_type === 'cushion' || r.instrument_type === 'spending') cushionOf.set(assetKey(r.ticker), (cushionOf.get(assetKey(r.ticker)) || 0) + Number(r.value_usd) * perUsd);
         rows = rows.map(r => (r.instrument_type === 'cushion' ? { ...r, ticker: 'CUSHION' } : r.instrument_type === 'spending' ? { ...r, ticker: 'SPENDING' } : r));
         if (spendingMode === 'total') rows = rows.filter(r => r.instrument_type !== 'spending');
       }
@@ -1181,25 +1215,24 @@ function wireTreemap() {
       // expanded funds: the constituents coloured by their own positions (constituentRows), their prices on the days needed
       let colourRows = tileRows;
       if (fundsMode === 'expand') {
-        try { colourRows = await expandedRows(tiles, tileRows, from, tileAsset); } catch (e) { console.warn('expanded funds colour:', e); }
+        try { colourRows = await expandedRows(tiles, tileRows, from, tileAsset, base); } catch (e) { console.warn('expanded funds colour:', e); }
         if (my !== run) return;
       }
       const ctx = { earnedRows: colourRows, cap, from, to: today(), assetOf: tileAsset };
-      // a cash tile in a currency: the currency's change against the dollar over the period; real
+      // a cash tile in a currency: the currency's change against the map's own over the period; real
       // estate: its index's. By every method that change, as a contribution what it gained.
       const bare = tile => {
-        if (/^CASH [A-Z]{3}$/.test(tile.ticker) && tile.ticker !== 'CASH USD') {
-          const ch = fxChange(data.fx, tile.ticker.slice(5), from, today());
+        if (/^CASH [A-Z]{3}$/.test(tile.ticker)) {
+          const ch = cashChange(data.fx, tile.ticker.slice(5), from, today(), base);
           return ch == null ? earnedRatio(null) : ch === 0 ? { state: 'zero', change: 0 } : { state: 'known', change: ch };
         }
         if (String(tile.ticker).startsWith('REAL_ESTATE')) return realEstate;
-        if (tile.ticker === 'CASH USD') return { state: 'zero', change: 0 };
         if (String(tile.ticker).startsWith('CASH ') || /^CUSHION( |$)/.test(String(tile.ticker))) return earnedRatio(null);
         return null;
       };
       const by = (m, tile) => {
         const b = bare(tile);
-        if (b) return m === 'contrib' ? changeAsContribution(b, tile.value_usd, cap) : b;
+        if (b) return m === 'contrib' ? changeAsContribution(b, tile.value_usd * perUsd, cap) : b;
         const kept = tileEarned(tile, colourRows, { assetOf: tileAsset, realEstate });
         if (m === 'kept') return kept;
         // a share given for nothing has no money in to judge a method by: its 100% is the same in each method
@@ -1214,17 +1247,16 @@ function wireTreemap() {
       // given for nothing is 100% by definition and would set the scale alone, so it is left out of the scale;
       // so is one on under a dollar of capital (CRO: 1 cent at the start, then cashback in CRO = +14 908%)
       const changes = tiles.filter(t => !t.isGroup).map(colour)
-        .filter(e => e.state === 'known' && e.change != null && !e.gift && !(e.base != null && Math.abs(e.base) < 1))
+        .filter(e => e.state === 'known' && e.change != null && !e.gift && !(e.base != null && Math.abs(e.base) < perUsd))
         .map(e => Math.abs(e.change));
       const scale = Math.max(...changes, 0.001);
       // human names: Revolut's funds, and the bonds by MOEX's name (cached in the browser) instead of the ISIN
       let bondNames = {};
       try { bondNames = g('mpBondNames') ? await window.mpBondNames(tiles.map(t => t.ticker)) : {}; } catch { /* ISINs then */ }
       if (my !== run) return;
-      // roubles at today's rate (the latest in fx_history)
-      const rub = data.fx.get('RUB');
-      const rubPerUsd = rub?.length && rub[rub.length - 1][1] > 0 ? 1 / rub[rub.length - 1][1] : null;
-      const money = { ccy: showIn === 'rub' && rubPerUsd ? 'rub' : 'usd', rate: showIn === 'rub' && rubPerUsd ? rubPerUsd : 1, label: showIn !== '%' };
+      // the labels' money: the earned (in the map's currency) in the unit chosen, at today's rate
+      const unit = showIn === 'rub' && rubPerUsd ? 'rub' : showIn === 'usd' ? 'usd' : base;
+      const money = { ccy: unit, rate: (unit === 'rub' ? rubPerUsd : 1) / perUsd, label: showIn !== '%', base, perUsd };
       // a tile's click: its price chart (index.html's mpOpenPriceDialog) -- merged gold as XAU;
       // cash, the cushion and real estate have no price history ("check" asks only whether it opens)
       const onTileClick = (tile, name, check = false) => {
@@ -1258,8 +1290,8 @@ function wireTreemap() {
       drawTreemap(box, ...last);
       drawLegend($('lt_legend'), scale, method === 'contrib' ? 'pp' : '%');
       const earnedAll = earnedRows.reduce((s, r) => s + earnedOf(r), 0);
-      status.textContent = `${tiles.length} tiles, total ${usd(tiles.reduce((s, t) => s + t.value_usd, 0))}`
-        + (cap > 0 ? ` · the portfolio earned ${formatMoney(earnedAll * money.rate, money.ccy)}, ${formatChange(earnedAll / cap)} on ${usd(cap)} at work on average` : '');
+      status.textContent = `${tiles.length} tiles, total ${worth(tiles.reduce((s, t) => s + t.value_usd, 0), money)}`
+        + (cap > 0 ? ` · the portfolio earned ${formatMoney(earnedAll * money.rate, money.ccy)}, ${formatChange(earnedAll / cap)} on ${worth(cap / perUsd, money)} at work on average` : '');
     } catch (e) {
       if (my === run) status.textContent = e.message || String(e);
       loading = null;
@@ -1281,6 +1313,13 @@ function wireTreemap() {
   $('lt_show')?.addEventListener('change', e => {
     showIn = SHOW_UNITS.includes(e.target.value) ? e.target.value : '%';
     try { localStorage.setItem('lt_show', showIn); } catch { /* no storage */ }
+    redraw();
+  });
+  $('lt_ccy')?.addEventListener('change', e => {
+    ccyIn = e.target.value === 'rub' ? 'rub' : 'usd';
+    // labels in money follow it
+    if (showIn !== '%') { showIn = ccyIn; if ($('lt_show')) $('lt_show').value = showIn; }
+    try { localStorage.setItem('lt_ccy', ccyIn); localStorage.setItem('lt_show', showIn); } catch { /* no storage */ }
     redraw();
   });
   $('lt_method')?.addEventListener('change', e => {
