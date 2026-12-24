@@ -14,7 +14,7 @@
 import assert from 'node:assert/strict';
 import { periodStart, priceChange, aggregate, tileChange, isRuInfra, netCreditIntoLiquid,
   goldChange, earnedRatio, tileEarned, savingsChains, assetKey, periodCapital, portfolioCapital, periodIrr, tileMetric,
-  mergeRows, changeAsContribution, formatChange, formatMoney, withoutCushion, cashChange, pricesInRub, realEstateIn, savingsName } from '../js/lookthrough_treemap.js';
+  mergeRows, changeAsContribution, formatChange, formatMoney, withoutCushion, cashChange, pricesInRub, realEstateIn, savingsName, bondName, bondLabel } from '../js/lookthrough_treemap.js';
 
 const near = (a, b, msg) => assert.ok(Math.abs(a - b) < 1e-9, `${msg}: ${a} != ${b}`);
 
@@ -370,3 +370,18 @@ console.log('roubles ok');
 assert.deepEqual(['SAVINGS:Ozon Bank RUB', 'SAVINGS:TBC Bank GEL', 'DEPOSIT:Ziraat Bank TRY 34% 23.11.2026', 'DEPOSIT:T-Bank RUB 16% 31.10.2025', 'SAVINGS:Alfa RUB', 'SBER'].map(savingsName),
   ['Ozon RUB', 'TBC GEL', 'Ziraat TRY 34%', 'T-Bank RUB 16%', 'Alfa RUB', null]);
 console.log('savings names ok');
+
+assert.deepEqual(['Селигдар 001Р-04', 'Газпром капитал ООО БО-003Р-20', 'ОФЗ-ПД 26244 15/03/34', 'SU26244RMFS2', 'Почта России (АО) БО-001P-07', 'РУСАЛ БО05',
+  'ХК МЕТАЛЛОИНВЕСТ оббП02', 'АФК Система БО 001Р-24', 'МКПАО ЯНДЕКС 001Р-02', 'Полюс ПБО-06', 'НижгорОб16', 'Яндекс Финтех 01', 'RU000A10C5L7'].map(bondName),
+['Селигдар', 'Газпром капитал', 'ОФЗ 26244', 'ОФЗ 26244', 'Почта России', 'РУСАЛ', 'МЕТАЛЛОИНВЕСТ', 'АФК Система', 'ЯНДЕКС', 'Полюс', 'НижгорОб16', 'Яндекс Финтех', 'RU000A10C5L7']);
+{
+  const width = (t, bold, size) => [...t].length * (bold ? 0.6 : 0.55) * size;
+  const at = (n, w, h) => bondLabel(n, '+0.6%', w, h, width);
+  assert.deepEqual(at('Селигдар 001P-04', 200, 60), { lines: ['Селигдар 001P-04', '+0.6% 🏛️'], size: 12 });
+  const narrow = at('Селигдар 001P-04', 60, 47);
+  assert.equal(narrow.lines[0], 'Селигдар'); assert.ok(narrow.size < 12 && narrow.lines.join().includes('🏛️'), 'the issuer, smaller, marked');
+  assert.equal(at('ОФЗ-ПД 26244 15/03/34', 38, 40).lines[0], '26244', 'the number alone');
+  assert.match(at('Газпром капитал ООО БО-003Р-20', 48, 40).lines[0], /^Газп.*…$/);
+  assert.equal(at('Селигдар 001P-04', 12, 12), null, 'too small');
+}
+console.log('bond labels ok');

@@ -752,15 +752,50 @@ const SAVINGS_RE = /^(SAVINGS|DEPOSIT|ВКЛАД):/i;
 export const savingsName = t => (SAVINGS_RE.test(String(t))
   ? String(t).replace(SAVINGS_RE, '').replace(/ Bank(?= )/, '').replace(/ \d{2}\.\d{2}\.\d{4}$/, '') : null);
 
+// ---- A bond's label (the user, 24.12.2026) ----
+// MOEX's name cut to the issuer: "Селигдар 001P-04" -> "Селигдар", "Газпром капитал ООО БО-003Р-20" ->
+// "Газпром капитал"; a government one to its number: "ОФЗ-ПД 26244 15/03/34", "SU26244RMFS2" -> "ОФЗ 26244"
+export function bondName(name) {
+  const text = String(name).trim(), ofz = text.match(/^(?:ОФЗ\S*\s+|SU)(\d{5})/);
+  if (ofz) return `ОФЗ ${ofz[1]}`;
+  const words = text.replace(/\([^)]*\)/g, ' ').split(/\s+/).filter(w => w && !/^(АО|ПАО|ООО|МКПАО|ХК|СФО)$/i.test(w));
+  const series = words.findIndex((w, i) => i > 0 && /^(\d|П?БО([\s\d-]|$)|обб)/i.test(w));
+  return (series > 0 ? words.slice(0, series) : words).join(' ') || text;
+}
+export const BOND_MARK = '🏛️';
+// What fits a bond's tile of w x h: { lines: [name, figure...], size } or null. The mark always goes with it, after
+// the figure or on a line of its own. The whole name, the issuer, in a smaller type; then the government bond's
+// number alone; then the issuer cut short. width(text, bold, size) measures.
+export function bondLabel(name, figure, w, h, width) {
+  const short = bondName(name), number = short.match(/^ОФЗ (\d{5})$/)?.[1];
+  const sizes = [12, 11, 10, 9];
+  const tryOne = (n, size) => {
+    const pad = size === 12 ? 2 * MIN_PAD + 2 : 6;
+    for (const rest of [[`${figure} ${BOND_MARK}`], [figure, BOND_MARK]]) {
+      const need = Math.max(width(n, true, size), ...rest.map(t => width(t, false, size))) + pad;
+      if (w >= need && h >= (rest.length + 1) * (size + 3) + pad - 2) return { lines: [n, ...rest], size };
+    }
+    return null;
+  };
+  for (const names of [[...new Set([name, short])], number ? [number] : []]) {
+    for (const size of sizes) for (const n of names) { const got = tryOne(n, size); if (got) return got; }
+  }
+  if (!number) for (let k = short.length - 1; k >= 4; k--) for (const size of [10, 9]) {
+    const got = tryOne(`${short.slice(0, k).trim()}…`, size);
+    if (got) return got;
+  }
+  return null;
+}
+
 // ---- Drawing ----
 const MIN_PAD = 5, LINE = 15;
 let measureCtx;
-function textWidth(text, bold) {
+function textWidth(text, bold, size = 12) {
   try {
     measureCtx = measureCtx || document.createElement('canvas').getContext('2d');
-    measureCtx.font = `${bold ? 'bold ' : ''}12px system-ui, sans-serif`;
+    measureCtx.font = `${bold ? 'bold ' : ''}${size}px system-ui, sans-serif`;
     return measureCtx.measureText(text).width;
-  } catch { return text.length * (bold ? 8 : 7); }
+  } catch { return text.length * (bold ? 8 : 7) * size / 12; }
 }
 const usd = v => `$${Math.round(v).toLocaleString('en-US')}`;
 // a value kept in dollars, in the map's currency (money.base, money.perUsd: roubles at today's rate)
@@ -854,6 +889,7 @@ export function drawTreemap(container, tiles, earned, opts = {}) {
     // a change that shows as 0.00% is no change: no colour of a fall or a rise
     if (e.state === 'known' && Math.abs(e.change) < 0.00005) e = { ...e, state: 'zero', change: 0 };
     const name = names[tile.ticker] || savingsName(tile.ticker) || tile.ticker;
+    let labelPad = MIN_PAD - 1;
     const el = document.createElement('div');
     el.className = 'lt-tile';
     // the outline is an inset shadow and the padding comes only with a label: a border or padding
@@ -888,7 +924,18 @@ export function drawTreemap(container, tiles, earned, opts = {}) {
       const change = money.label && earnedUsd != null ? formatMoney(earnedUsd * money.rate, money.ccy)
         : e.state === 'zero' ? (e.unit === 'pp' ? '0.0 pp' : '0.0%') : formatChange(e.change, e.unit);
       const fitW = Math.max(textWidth(name, true), textWidth(change, false)) + 2 * MIN_PAD + 2;
-      if (r.w >= fitW && r.h >= 2 * LINE + 2 * MIN_PAD) {
+      if (tile.instrument_type === 'bond' && !tile.parts) {
+        const label = bondLabel(name, change, r.w, r.h, textWidth);
+        if (label) {
+          Object.assign(el.style, { fontSize: `${label.size}px`, lineHeight: `${label.size + 3}px` });
+          labelPad = label.size === 12 ? MIN_PAD - 1 : 2;
+          label.lines.forEach((text, i) => {
+            const d = document.createElement('div');
+            d.style.cssText = `${i ? '' : 'font-weight:bold;'}white-space:nowrap;overflow:hidden`;
+            d.textContent = text; el.append(d);
+          });
+        }
+      } else if (r.w >= fitW && r.h >= 2 * LINE + 2 * MIN_PAD) {
         const a = document.createElement('div'), b = document.createElement('div');
         a.style.cssText = 'font-weight:bold;white-space:nowrap;overflow:hidden';
         b.style.cssText = 'white-space:nowrap;overflow:hidden';
@@ -901,7 +948,7 @@ export function drawTreemap(container, tiles, earned, opts = {}) {
         b.textContent = change; el.append(b);
       }
     }
-    if (el.childNodes.length) el.style.padding = `${MIN_PAD - 1}px`;
+    if (el.childNodes.length) el.style.padding = `${labelPad}px`;
     // a tile's click: its price chart (the page's; not a group of small ones)
     if (opts.onTileClick && !tile.isGroup && opts.onTileClick(tile, name, true)) {
       el.style.cursor = 'pointer';
