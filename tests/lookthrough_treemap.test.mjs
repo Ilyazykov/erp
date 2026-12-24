@@ -14,7 +14,7 @@
 import assert from 'node:assert/strict';
 import { periodStart, priceChange, aggregate, tileChange, isRuInfra, netCreditIntoLiquid,
   goldChange, earnedRatio, tileEarned, savingsChains, assetKey, periodCapital, portfolioCapital, periodIrr, tileMetric,
-  mergeRows, changeAsContribution, formatChange, formatMoney, withoutCushion, cashChange, pricesInRub, realEstateIn, savingsName, bondName, bondLabel } from '../js/lookthrough_treemap.js';
+  mergeRows, changeAsContribution, formatChange, formatMoney, withoutCushion, cashChange, pricesInRub, realEstateIn, savingsName, bondName, bondLabel, tileLabel } from '../js/lookthrough_treemap.js';
 
 const near = (a, b, msg) => assert.ok(Math.abs(a - b) < 1e-9, `${msg}: ${a} != ${b}`);
 
@@ -386,3 +386,14 @@ assert.deepEqual(['Селигдар 001Р-04', 'Газпром капитал О
   assert.equal(at('Селигдар 001P-04', '2028', 12, 12), null, 'too small');
 }
 console.log('bond labels ok');
+
+{
+  const width = (t, bold, size) => [...t].length * (bold ? 0.6 : 0.55) * size;
+  const at = (n, w, h) => tileLabel(n, '−6.3%', w, h, width);
+  assert.equal(at('YDEX', 100, 60).size, 12);
+  const small = at('YDEX', 42, 34);
+  assert.deepEqual(small.lines, ['YDEX', '−6.3%']); assert.ok(small.size < 12, 'smaller type');
+  assert.match(at('Samsung Electronics', 60, 40).lines[0], /^Sams.*…$/);
+  assert.equal(at('YDEX', 20, 20), null);
+}
+console.log('tile labels ok');

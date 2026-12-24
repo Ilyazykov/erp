@@ -785,6 +785,19 @@ export function bondLabel(name, year, figure, w, h, width) {
   return null;
 }
 
+// Any other tile's label (the user, 24.12.2026): the name and the figure, in a smaller type where they don't fit at
+// 12px; then the name cut short; null when nothing fits. The same shape as bondLabel's.
+export function tileLabel(name, figure, w, h, width) {
+  const tryOne = (n, size) => {
+    const pad = size === 12 ? 2 * MIN_PAD + 2 : 6;
+    return w >= Math.max(width(n, true, size), width(figure, false, size)) + pad && h >= 2 * (size + 3) + pad - 2
+      ? { lines: [n, figure], bold: 1, size } : null;
+  };
+  for (const size of [12, 11, 10, 9]) { const got = tryOne(name, size); if (got) return got; }
+  for (let k = name.length - 1; k >= 4; k--) for (const size of [10, 9]) { const got = tryOne(`${name.slice(0, k).trim()}…`, size); if (got) return got; }
+  return null;
+}
+
 // ---- Drawing ----
 const MIN_PAD = 5, LINE = 15;
 let measureCtx;
@@ -921,24 +934,16 @@ export function drawTreemap(container, tiles, earned, opts = {}) {
       const earnedUsd = e.all?.contrib?.earned;
       const change = money.label && earnedUsd != null ? formatMoney(earnedUsd * money.rate, money.ccy)
         : e.state === 'zero' ? (e.unit === 'pp' ? '0.0 pp' : '0.0%') : formatChange(e.change, e.unit);
-      const fitW = Math.max(textWidth(name, true), textWidth(change, false)) + 2 * MIN_PAD + 2;
-      if (tile.instrument_type === 'bond' && !tile.parts) {
-        const label = bondLabel(name, bondEnds[tile.ticker]?.mat?.slice(0, 4), change, r.w, r.h, textWidth);
-        if (label) {
-          Object.assign(el.style, { fontSize: `${label.size}px`, lineHeight: `${label.size + 3}px` });
-          labelPad = label.size === 12 ? MIN_PAD - 1 : 2;
-          label.lines.forEach((text, i) => {
-            const d = document.createElement('div');
-            d.style.cssText = `${i < label.bold ? 'font-weight:bold;' : ''}white-space:nowrap;overflow:hidden`;
-            d.textContent = text; el.append(d);
-          });
-        }
-      } else if (r.w >= fitW && r.h >= 2 * LINE + 2 * MIN_PAD) {
-        const a = document.createElement('div'), b = document.createElement('div');
-        a.style.cssText = 'font-weight:bold;white-space:nowrap;overflow:hidden';
-        b.style.cssText = 'white-space:nowrap;overflow:hidden';
-        a.textContent = name; b.textContent = change;
-        el.append(a, b);
+      const label = tile.instrument_type === 'bond' && !tile.parts
+        ? bondLabel(name, bondEnds[tile.ticker]?.mat?.slice(0, 4), change, r.w, r.h, textWidth) : tileLabel(name, change, r.w, r.h, textWidth);
+      if (label) {
+        Object.assign(el.style, { fontSize: `${label.size}px`, lineHeight: `${label.size + 3}px` });
+        labelPad = label.size === 12 ? MIN_PAD - 1 : 2;
+        label.lines.forEach((text, i) => {
+          const d = document.createElement('div');
+          d.style.cssText = `${i < label.bold ? 'font-weight:bold;' : ''}white-space:nowrap;overflow:hidden`;
+          d.textContent = text; el.append(d);
+        });
       // a savings tile too narrow even for its short name: its figure alone
       } else if (savingsName(tile.ticker) && r.w >= textWidth(change, false) + 2 * MIN_PAD + 2 && r.h >= LINE + 2 * MIN_PAD) {
         const b = document.createElement('div');
