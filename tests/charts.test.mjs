@@ -241,8 +241,8 @@ await scenario('Russia above 5%, no salary money left for Russia', base, 300);
   check(near(sum, 0, 1), `what's spent is what's bought: ${sum.toFixed(2)}`);
 }
 
-// The trip to Russia (24.12.2026): all of Ozon's roubles are day-to-day money on the Charts tab -- a slice at its
-// target, the others' targets shares of the rest, nothing of it spent by the plan
+// The trip to Russia (24.12.2026): all of Ozon's roubles are day-to-day money on the Charts tab -- in none of the
+// Russian charts nor their targets, nothing of it spent by the plan
 {
   console.log('\n== the money for Russia in Ozon');
   const setPots = pots => vm.runInContext(`mpCushionLoading = null; mpSpendingLoad = async () => { mpSpending = { usd: 800, pots: ${JSON.stringify(pots)} }; };`, ctx);
@@ -255,12 +255,17 @@ await scenario('Russia above 5%, no salary money left for Russia', base, 300);
   await T.build(withOzon, [], true, 2, 0, null, T.plan(c, 0, OFF));
   const pieOf = t => pies.find(p => p.title.startsWith(t));
   const slice = (t, l) => pieOf(t).items.find(i => i.label.startsWith(l));
-  const s8 = slice('8.', 'daily spending');
-  check(s8 && near(s8.usd, 2900) && near(s8.target / 100 * pieOf('8.').whole, 2900), `chart 8: Ozon's $${s8?.usd} at its target`);
-  check(!slice('12.', 'daily spending') && !slice('12.', 'stock'), 'chart 12: neither the stocks nor the money for the trip');
+  // the same portfolio with no Ozon at all: the Russian charts are the same to the cent
+  const drawn = pies;
+  pies = [];
+  const without = { ...base, cashRows: withOzon.cashRows };
+  await T.build(without, [], true, 4, 0, null, T.plan(await T.build(without, [], false, 3, 0, null, null), 0, OFF));
+  const figures = p => p.items.map(i => `${i.label} ${i.usd.toFixed(2)} ${i.target.toFixed(3)}`).join('; ');
+  for (const t of ['8.', '11.', '12.']) check(figures(pieOf(t)) === figures(drawn.find(p => p.title.startsWith(t))), `${pieOf(t).title}: as if Ozon weren't there`);
+  pies = drawn;
   check(near(slice('12.', 'bonds 🏛️ 🇨🇳').target, INPUT.currentWCny * 100, 0.005), "chart 12: the yuan's target is w_CNY of its own total");
   for (const t of ['8.', '12.']) check(near(pieOf(t).targetSum, pieOf(t).whole), `${pieOf(t).title}: targets ${pieOf(t).targetSum.toFixed(2)} = ${pieOf(t).whole.toFixed(2)}`);
-  check(near(slice('8.', 'stock').target / 100 * pieOf('8.').whole, 0.219 * (pieOf('8.').whole - 2900)), "the stocks' target is of the rest");
+  check(near(slice('8.', 'stock').target / 100 * pieOf('8.').whole, 0.219 * pieOf('8.').whole), "the stocks' target is of what's to invest");
   for (const t of ['3.', '9.']) check(near(pieOf(t).targetSum, pieOf(t).whole), `${pieOf(t).title}: adds up`);
   const plan = T.plan(c, 0, { ...OFF, ruLiquid: true });
   check(near(plan.parts.ruLiquid, 2300), `the plan has $${plan.parts.ruLiquid.toFixed(0)} of the Russian liquid assets, Yandex's`);
@@ -269,7 +274,7 @@ await scenario('Russia above 5%, no salary money left for Russia', base, 300);
   // the trip over: its pot gone, the savings are liquid assets again
   setPots([{ ccy: 'GEL', usd: 415 }]);
   const after = await T.build(withOzon, [], false, 3, 0, null, null);
-  check(near(after.ruLiquidRaw, 5200) && !after.before['8. Russian infrastructure']['daily spending 🛒 🇷🇺'], 'after the trip Ozon is liquid assets');
+  check(near(after.ruLiquidRaw, 5200) && near(after.before['8. Russian infrastructure']['liquid assets 💧 🇷🇺'], 5208), 'after the trip Ozon is liquid assets');
 }
 
 // ---- the income by month: the server's (month_totals, edge function month_totals) is the page's ----
