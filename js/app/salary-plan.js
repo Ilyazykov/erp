@@ -333,12 +333,12 @@ function mpRenderSalaryTable(plan) {
 // where stocks must land on their target for the Russian charts to agree.
 function mpSalaryAllocate(weights, totalUsd, usd, c, exact = false, allowSells = false) {
   if (!weights || !weights.length || usd <= 0) return [];
-  const items = weights.map(r => ({
+  const items = weights.map(w => ({ ...w, z: w.zBuy ?? w.z })).map(r => ({
     // (the allocator sells Z < -1.5 names above target; without allowSells none is below -1.5)
     label: r.ticker, target: r.target, z: allowSells || r.z === null || r.z === undefined ? r.z : Math.max(r.z, -1.5),
     priceUsd: c.priceUsdByTicker[r.ticker] || null,
     current: (c.valueByTicker[r.ticker] || 0) / (totalUsd || 1) * 100,
-    sector: MP_US_SECTOR_OF[r.ticker],
+    sector: MP_US_SECTOR_OF[r.ticker], noOver: r.noOver,
   }));
   const { deltaUsdByItem } = (exact ? mpAllocatePoolByZPriorityLegacy : mpAllocatePoolByZPriorityWithLots)(items, totalUsd, usd);
   return items.map(it => ({ ticker: it.label, usd: deltaUsdByItem.get(it) || 0, price: it.priceUsd }))

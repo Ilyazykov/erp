@@ -956,22 +956,26 @@ async function ruApplySelection() {
   RU_SECTORS = sectors;
   if (typeof ruBasketRefresh === 'function') ruBasketRefresh();
   BASE_STEP.ru.goal = list;
+  BASE_STEP.ru.failed = c.live.filter(x => x.why.length).map(x => ({ t: x.t, held: x.held }));
   baseApply('ru');
   if (mpIsSignedIn) mpRenderPortfolioPies();
 }
 
 // zscore_weights.py's correction, as calc_us_target_weights.py applies it: past |Z| 1.5 a cheap one gains
-// 3·√(Z−1.5) pp, a dear one shrinks toward 20% of its base on a bell curve; then all to 100%
-function usTargetFromBase(baseList, zRows) {
+// 3·√(Z−1.5) pp, a dear one shrinks toward 20% of its base on a bell curve; then all to 100%.
+// noBonus: the tickers that gain nothing for being cheap (baseNoBonus)
+function usTargetFromBase(baseList, zRows, noBonus = new Set()) {
   const last = {};
   zRows.forEach(r => { if (r.z_score !== '' && r.z_score != null && (!last[r.ticker] || r.date > last[r.ticker].date)) last[r.ticker] = r; });
   const sig = x => 1 / (1 + Math.exp(-x));
   const adjusted = (b, z) => z == null ? b : z < -1.5 ? b * (0.2 + 0.8 * 4 * sig(20 * (z + 1.5)) * (1 - sig(20 * (z + 1.5)))) : z <= 1.5 ? b : b + 3 * Math.sqrt(z - 1.5);
-  const rows = baseList.map(([t, b]) => { const z = last[t] ? Number(last[t].z_score) : null; return { ticker: t, base: b, z, adj: adjusted(b, z) }; });
+  const rows = baseList.map(([t, b]) => { const z = last[t] ? Number(last[t].z_score) : null; return { ticker: t, base: b, z, adj: noBonus.has(t) && z > 1.5 ? b : adjusted(b, z) }; });
   const tot = rows.reduce((a, r) => a + r.adj, 0);
   const dates = Object.values(last).map(r => r.date).sort();
   return { date: dates[dates.length - 1] || '', updated: 'the quality selection, now', weights: rows.map(r => ({ ticker: r.ticker, base: r.base, z: r.z,
-    signal: r.z == null ? 'n/a' : r.z > 1.5 ? 'buy' : r.z < -1.5 ? 'trim' : 'neutral', adjustment: r.z == null ? null : r.adj - r.base, target: 100 * r.adj / tot })) };
+    // the Z the allocators go by: they round a green one up to a whole lot, however small its target
+    zBuy: noBonus.has(r.ticker) && r.z > 1.5 ? 1.5 : r.z, noOver: noBonus.has(r.ticker),
+    signal: r.z == null ? 'n/a' : r.z > 1.5 ? (noBonus.has(r.ticker) ? 'neutral' : 'buy') : r.z < -1.5 ? 'trim' : 'neutral', adjustment: r.z == null ? null : r.adj - r.base, target: 100 * r.adj / tot })) };
 }
 
 // The US basket: the base weights of Stock quality's Foreign selection (its switches as last set there): the goal
@@ -1063,6 +1067,9 @@ function baseStep(goalList, held, zOf) {
   // a held one never below 0.1% (as in the goal: it stays in the tables)
   return tickers.map((t, i) => [t, Math.max(held[t] > 0 ? 0.1 : 0, Math.round(base[i] * 100) / 100)]).filter(([, w]) => w > 0);
 }
+// Those that failed the quality filter and are in only to make up their sector: the flat Z bonus (3-4 pp) made a
+// 3% target of a 0.01% base (SMLT, 24.12.2026). No bonus for them, unless they're held
+const baseNoBonus = st => new Set((st.failed || []).filter(x => !(st.held ? st.held[x.t] > 0 : x.held)).map(x => x.t));
 const baseFixLive = f => !!f && (Date.now() - new Date(f.fixed_on + 'T00:00:00').getTime()) / 864e5 < BASE_FIX_DAYS;
 // the month base for kind ('ru' / 'us'): the fixed one while it's live, else a step from the holdings; then the
 // target, the tab's donuts and table, and DATA's rows the pies and the salary plan read
@@ -1070,11 +1077,13 @@ function baseApply(kind) {
   const st = BASE_STEP[kind];
   if (!st.goal || !DATA) return;
   const zRows = kind === 'ru' ? ruZRows() : usRaw.usZscoreRows;
+  const noBonus = baseNoBonus(st), zOf = zLatest(zRows);
+  noBonus.forEach(t => { if (zOf[t] > 1.5) zOf[t] = 1.5; }); // a gray one in the step too
   let list = st.goal, how = 'goal';
   if (baseFixLive(st.fix)) { list = Object.entries(st.fix.base); how = 'fixed'; }
-  else if (st.held) { list = baseStep(st.goal, st.held, zLatest(zRows)); how = 'step'; }
+  else if (st.held) { list = baseStep(st.goal, st.held, zOf); how = 'step'; }
   st.base = list; st.how = how;
-  const tw = usTargetFromBase(list, zRows);
+  const tw = usTargetFromBase(list, zRows, noBonus);
   const gm = Object.fromEntries(st.goal), gs = st.goal.reduce((a, [, w]) => a + w, 0) || 100;
   tw.weights.forEach(r => { r.goal = (gm[r.ticker] || 0) / gs * 100; });
   if (kind === 'ru') {

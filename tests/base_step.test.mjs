@@ -9,8 +9,8 @@ const pick = n => src.match(new RegExp(`^function ${n}\\([^]*?\\n}\\n`, 'm'))[0]
 const line = n => src.match(new RegExp(`^const ${n} = .*$`, 'm'))[0];
 const ctx = {};
 vm.createContext(ctx);
-vm.runInContext([line('BASE_STEP_PP'), line('zSig'), line('zRedMul'), line('zUnadjust'), pick('baseStep'), pick('usTargetFromBase'),
-  'this.step = baseStep; this.target = usTargetFromBase;'].join('\n'), ctx);
+vm.runInContext([line('BASE_STEP_PP'), line('zSig'), line('zRedMul'), line('zUnadjust'), line('baseNoBonus'), pick('baseStep'), pick('usTargetFromBase'),
+  'this.step = baseStep; this.target = usTargetFromBase; this.noBonus = baseNoBonus;'].join('\n'), ctx);
 
 let failed = 0;
 const check = (name, f) => {
@@ -63,6 +63,18 @@ check('a held stock outside the goal steps down, kept at 0.1% at least', () => {
 check('nothing held: the goal as it is', () => {
   const g = [['A', 60], ['B', 40]];
   assert.deepEqual(ctx.step(g, {}, {}), g);
+});
+check('failed the quality filter and not held: no bonus for being cheap; held: the bonus stays', () => {
+  const failedOnes = [{ t: 'BAD', held: false }, { t: 'MINE', held: true }];
+  const no = ctx.noBonus({ held: { MINE: 5 }, failed: failedOnes });
+  assert.deepEqual([...no], ['BAD']);
+  assert.deepEqual([...ctx.noBonus({ held: null, failed: failedOnes })], ['BAD']);
+  assert.deepEqual([...ctx.noBonus({ held: { BAD: 1 }, failed: failedOnes })], ['MINE']);
+  assert.equal(ctx.noBonus({ held: {} }).size, 0);
+  const z = ['BAD', 'MINE'].map(ticker => ({ ticker, date: '2026-12', z_score: 3.2 }));
+  const w = ctx.target([['BAD', 0.01], ['MINE', 5], ['A', 94.99]], z, no).weights, of = t => w.find(r => r.ticker === t);
+  assert.ok(of('BAD').target < 0.02 && of('BAD').signal === 'neutral' && of('BAD').z === 3.2 && of('BAD').zBuy === 1.5);
+  assert.ok(of('MINE').target > 8 && of('MINE').signal === 'buy');
 });
 
 console.log(failed ? `\n${failed} failed` : '\nall passed');

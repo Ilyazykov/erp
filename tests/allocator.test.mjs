@@ -71,4 +71,13 @@ check('prefer expensive: the first share may take over half of a small budget', 
   assert.equal(got(r, its[0]), 637);
 });
 if (failed) process.exit(1);
+check('noOver: a trace of a target buys no whole lot; the same without it does', () => {
+  const mk = noOver => [item('A', undefined, 99.9, 100), { ...item('BAD', undefined, 0.1, 0, 1.5, 40), noOver }];
+  const a = mk(false), b = mk(true);
+  assert.equal(got(ctx.lots(a, 1000, 5 + 40), a[1]), 40);
+  assert.equal(got(ctx.lots(b, 1000, 5 + 40), b[1]), 0);
+  const c = mk(true);
+  assert.equal(got(ctx.lots(c, 1000, 45, { preferExpensive: true, expensiveUsd: 20 }), c[1]), 0);
+});
+
 console.log('\nall ok');

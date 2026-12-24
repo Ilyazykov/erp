@@ -267,7 +267,7 @@ function mpAllocatePoolByZPriorityWithLots(usable, totalUsd, userInjectionUsd, o
     for (;;) {
       const factors = mpSectorFactors(usable, targetUsdOf, it => currentUsdOf(it) + deltaUsdByItem.get(it));
       const next = usable
-        .filter(it => !bought.has(it) && !(it.z < -1.5) && isBelowTarget(it) && it.lotUsd > (options.expensiveUsd ?? MP_EXPENSIVE_USD)
+        .filter(it => !bought.has(it) && !it.noOver && !(it.z < -1.5) && isBelowTarget(it) && it.lotUsd > (options.expensiveUsd ?? MP_EXPENSIVE_USD)
           && it.lotUsd <= pool && (!bought.size || budget - pool + it.lotUsd <= budget * MP_EXPENSIVE_BUDGET))
         .sort((a, b) => zRank(a) - zRank(b) || factors.get(b) - factors.get(a) || b.lotUsd - a.lotUsd)[0];
       if (!next) break;
@@ -362,12 +362,13 @@ function mpAllocatePoolByZPriorityWithLots(usable, totalUsd, userInjectionUsd, o
       // left. Per the user: only when there is truly no other choice,
       // let the single cheapest gray-zone candidate overshoot past target
       // by one lot. Red zone (Z<-1.5) never gets this -- it only ever
-      // rounds down, full stop.
+      // rounds down, full stop. Nor does one that failed the quality filter
+      // and isn't held (noOver): its target is a trace, a lot is far past it.
       let placedOvershootLastResort = 0;
       if (placedThisPass <= 0 && placedFallback <= 0 && !isGreenGroup && groupIdx === 1) {
         const factors = mpSectorFactors(usable, targetUsdOf, heldUsdOf);
         const cheapest = usable
-          .filter(it => groupFilter(it) && isBelowTarget(it) && it.lotUsd > 0 && it.lotUsd <= pool)
+          .filter(it => groupFilter(it) && !it.noOver && isBelowTarget(it) && it.lotUsd > 0 && it.lotUsd <= pool)
           .sort((a, b) => factors.get(b) - factors.get(a) || a.lotUsd - b.lotUsd)[0];
         if (cheapest) {
           deltaUsdByItem.set(cheapest, deltaUsdByItem.get(cheapest) + cheapest.lotUsd);
@@ -795,7 +796,7 @@ async function mpRenderPortfolioPies() {
     (DATA.ruTargetWeightsRaw || []).map(r => ({
       label: r.ticker, target: r.target, current: (valueByTicker[r.ticker] || 0) / (ruStockTotal || 1) * 100,
       color: (DATA.ruTickerColors || {})[r.ticker] || '#8b949e',
-      z: r.z,
+      z: r.zBuy ?? r.z, noOver: r.noOver,
       priceUsd: priceUsdByTicker[r.ticker] || null,
       lot: lotByTicker[r.ticker] || 1,
     })), ruStockTotal, null, {
