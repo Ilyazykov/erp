@@ -9,7 +9,7 @@ const ctx = vm.createContext({ mpEscapeHtml: s => String(s).replace(/&/g, '&amp;
 const trips = read('trips.js');
 const fn = n => trips.match(new RegExp(`^function ${n}\\([^]*?\\n}\\n`, 'm'))[0];
 vm.runInContext(`${fn('mpTripPolyline')}${fn('mpTripUnpolyline')}${read('rides.js')}
-Object.assign(globalThis, { mpRidesByRow, mpRideHtml, mpRideJourneys, mpRideColour, mpRidePoints, mpRideKm, mpRideClock, mpTripPolyline });`, ctx);
+Object.assign(globalThis, { mpRidesByRow, mpRideHtml, mpRideJourneys, mpRideColour, mpRidePoints, mpRideKm, mpRideClock, mpRideTime, mpTripPolyline });`, ctx);
 const plain = v => JSON.parse(JSON.stringify(v));
 const S = (name, lat, lng) => ({ name, lat, lng });
 const bus = { tx_source: 'b', tx_external_id: '1', seq: 2, mode: 'bus', line: '337', stops: [S('B', 41.7, 44.8), S(null, 41.7, 44.85), S('Air <port>', 41.7, 44.9)], path: null };
@@ -32,4 +32,6 @@ assert.notEqual(ctx.mpRideColour({ mode: 'metro', line: 'Jubilee' }), ctx.mpRide
 assert.equal(ctx.mpRideColour({ mode: 'metro', line: null }), '#e5382c');
 assert.equal(ctx.mpRideColour({ mode: 'metro', line: 'Jubilee' }, true), ctx.mpRideColour({ mode: 'metro', line: 'Bakerloo' }, true));
 assert.notEqual(ctx.mpRideColour({ mode: 'bus', line: '337' }, true), ctx.mpRideColour({ mode: 'metro', line: 'Jubilee' }, true));
+assert.deepEqual(plain(ctx.mpRideTime([{ departs_at: '2026-12-17T22:55:00+00:00', departs_approx: true }])), { at: '22:55', ts: '2026-12-17T22:55:00+00:00', approx: true });
+assert.equal(ctx.mpRideTime([{ departs_at: null }]), null);
 console.log('ok   rides');

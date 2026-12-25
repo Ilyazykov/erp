@@ -1960,8 +1960,11 @@ function mpDrawTrips() {
     const total = x.f.usd || 1;
     // the time as the statement gives it (as the Expenses tab shows it); none for 00:00 -- no time there
     const at = r => { const t = (r.paid_at || '').slice(11, 16); return t && t !== '00:00' ? t : ''; };
+    // ... then its ride's, "~" before a guess
+    const rideAt = r => { const legs = !at(r) && mpTripsData.rideOf?.get(`${r.external_source}|${r.external_id}`); return legs ? mpRideTime(legs) : null; };
+    const clock = r => { const t = rideAt(r); return t ? `${t.approx ? '~' : ''}${t.at}` : at(r); };
     // the latest first; one with no time last in its day
-    const when = r => `${r.day} ${at(r)}`;
+    const when = r => `${r.day} ${rideAt(r)?.at || at(r)}`;
     const byDay = (a, b) => (when(a) > when(b) ? -1 : when(a) < when(b) ? 1 : 0);
     // a ticket (its legs in travel_legs) opens onto them
     const tkey = r => `${r.external_source}|${r.external_id}`;
@@ -1979,7 +1982,7 @@ function mpDrawTrips() {
     const bill = r => (mpTripsData.receiptOf?.has(tkey(r)) ? ` <span data-trip-receipt="${mpEscapeHtml(tkey(r))}" title="Click to see the receipt" style="cursor:pointer;color:#58a6ff;white-space:nowrap">${mpItemsHtml(mpTripsData.receiptOf.get(tkey(r)))}</span>` : '');
     // an expense's row
     const row = r => `<tr${opens(r) ? ` data-ticket="${mpEscapeHtml(tkey(r))}" style="cursor:pointer"` : ''}${x.off.includes(r) ? ' style="opacity:0.4" title="Left out of the sums"' : ''}>
-      <td style="white-space:nowrap">${r.day}${at(r) ? ` <span class="muted">${at(r)}</span>` : ''}</td>
+      <td style="white-space:nowrap">${r.day}${clock(r) ? ` <span class="muted">${clock(r)}</span>` : ''}</td>
       <td style="text-align:left">${what(r)}${tmark(r)}${bill(r)}</td><td style="text-align:center;font-size:1.2rem" title="${mpEscapeHtml(mpTripCatName(r.category || ''))}">${r.category ? mpTripMeta(r.category).icon : ''}</td>
       <td>${mpExpAmount(Number(r.amount), r.currency)}</td><td>${mpTripUsd(Number(r.usd) || 0)}</td></tr>${trow(r, 5, '')}`;
     const head = '<thead><tr><th>Date</th><th style="text-align:left">Description</th><th></th><th>Amount</th><th>USD</th></tr></thead>';

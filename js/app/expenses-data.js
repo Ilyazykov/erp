@@ -264,6 +264,11 @@ async function mpExpLoad(range, shared) {
     r.deliveredToId = p?.delivery_place_id ?? null;
     r.ride = rideOf?.get(`${r.src}|${r.xid}`) || null;
   }
+  // no time in the statement: its ride's
+  for (const r of [...spent, ...skipped]) {
+    const t = !r.at && r.ride && mpRideTime(r.ride);
+    if (t) Object.assign(r, t, { rideTime: true });
+  }
   // a time set by hand: it's the row's time, "~" before it when a guess; none yet -- the statement's
   for (const r of [...spent, ...skipped]) {
     const t = timeOf.get(`${r.src}|${r.xid}`);
@@ -653,10 +658,10 @@ function mpItemsHtml(receipt) {
 // (authorized_at, migration 166) -- "~" before a guess (...167). A row
 // without a time of its own, or with one set by hand, can get one: a click.
 function mpTimeHtml(r) {
-  const canSet = r.src && (!r.at || r.handTime);
+  const canSet = r.src && (!r.at || r.handTime || r.rideTime);
   const attrs = canSet ? ` class="exp-time" data-src="${mpEscapeHtml(r.src)}" data-xid="${mpEscapeHtml(r.xid || '')}" style="color:#6a7381;cursor:pointer"` : ' style="color:#6a7381"';
   if (!r.at) return canSet ? ` <span${attrs} title="Click to set the time">🕒</span>` : '';
-  const title = r.approx ? 'примерное время, проставлено вручную' : r.handTime ? 'время проставлено вручную' : '';
+  const title = r.rideTime && !r.handTime ? 'время поездки' : r.approx ? 'примерное время, проставлено вручную' : r.handTime ? 'время проставлено вручную' : '';
   return ` <span${attrs}${title ? ` title="${title}"` : ''}>${r.approx ? '~' : ''}${r.at}</span>`;
 }
 // The tab's rows of one bank row (a row out may be in more than one list).
