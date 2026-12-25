@@ -1073,17 +1073,27 @@ const baseNoBonus = st => new Set((st.failed || []).filter(x => !(st.held ? st.h
 const baseFixLive = f => !!f && (Date.now() - new Date(f.fixed_on + 'T00:00:00').getTime()) / 864e5 < BASE_FIX_DAYS;
 // the month base for kind ('ru' / 'us'): the fixed one while it's live, else a step from the holdings; then the
 // target, the tab's donuts and table, and DATA's rows the pies and the salary plan read
-function baseApply(kind) {
-  const st = BASE_STEP[kind];
-  if (!st.goal || !DATA) return;
+function baseTarget(kind, held) {
+  const st = { ...BASE_STEP[kind], held };
   const zRows = kind === 'ru' ? ruZRows() : usRaw.usZscoreRows;
   const noBonus = baseNoBonus(st), zOf = zLatest(zRows);
   noBonus.forEach(t => { if (zOf[t] > 1.5) zOf[t] = 1.5; }); // a gray one in the step too
   let list = st.goal, how = 'goal';
   if (baseFixLive(st.fix)) { list = Object.entries(st.fix.base); how = 'fixed'; }
-  else if (st.held) { list = baseStep(st.goal, st.held, zOf); how = 'step'; }
+  else if (held) { list = baseStep(st.goal, held, zOf); how = 'step'; }
+  return { list, how, tw: usTargetFromBase(list, zRows, noBonus) };
+}
+// { ticker: target % } from other holdings than the current ones (price-jumps.js); the tab's own without the step
+function baseTargetPct(kind, held) {
+  const rows = !DATA ? [] : BASE_STEP[kind].goal ? baseTarget(kind, held).tw.weights
+    : (kind === 'ru' ? DATA.ruTargetWeightsRaw : DATA.usTargetWeightsRaw) || [];
+  return Object.fromEntries(rows.map(r => [r.ticker, r.target]));
+}
+function baseApply(kind) {
+  const st = BASE_STEP[kind];
+  if (!st.goal || !DATA) return;
+  const { list, how, tw } = baseTarget(kind, st.held);
   st.base = list; st.how = how;
-  const tw = usTargetFromBase(list, zRows, noBonus);
   const gm = Object.fromEntries(st.goal), gs = st.goal.reduce((a, [, w]) => a + w, 0) || 100;
   tw.weights.forEach(r => { r.goal = (gm[r.ticker] || 0) / gs * 100; });
   if (kind === 'ru') {

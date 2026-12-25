@@ -502,6 +502,8 @@ function mpUpdateAuthUi(session) {
   } else {
     btn.textContent = 'Sign in with Google';
     document.getElementById('card_reminders').innerHTML = '';
+    document.getElementById('jump_reminders').innerHTML = '';
+    mpJumpStocks = null;
     mpShowSignedIn(false);
     mpExpCache = null;
     mpTripsData = null;

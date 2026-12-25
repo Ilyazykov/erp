@@ -755,6 +755,8 @@ async function mpRenderPortfolioPies() {
   // the month bases from these holdings (and the fixed ones), so the targets below go by them
   await baseLoad();
   baseHeld(valueByTicker);
+  mpJumpStocks = { valueByTicker, priceUsdByTicker, lotByTicker };
+  mpRenderJumpReminders().catch(console.error);
 
   // 1. US stocks: sector width = each stock's actual (current) weight (see
   //    mpDrawTargetDonut); radial extent = current/target, where target is

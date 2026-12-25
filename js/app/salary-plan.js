@@ -1020,6 +1020,7 @@ async function mpBuildCharts(baseIn, extra, draw, run, salary = 0, before = null
       .map(r => ({ account: r.account, currency: r.currency, usd: r.broker_usd })),
     fx: baseIn.fxByCurrency, bondNames,
     total3,   // chart 3's total (gold / crypto 5% are of it)
+    cryptoTarget, cryptoZone: cryptoPlan3?.zone,   // price-jumps.js
   };
   if (!draw) return ctx;
 
