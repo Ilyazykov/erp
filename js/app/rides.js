@@ -84,7 +84,8 @@ async function mpOpenRide(all, day, journey = 0) {
   const map = dlg.map = L.map(box);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, referrerPolicy: 'strict-origin-when-cross-origin',
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
-  map.fitBounds(L.latLngBounds(pts.flat()), { padding: [36, 36] });
+  // every journey's view, not this one's: the map stays put when another is picked
+  map.fitBounds(L.latLngBounds(all.flatMap(mpRidePoints)), { padding: [36, 36] });
   legs.forEach((l, i) => {
     const color = MP_RIDE_MODES[l.mode][1];
     L.polyline(pts[i], { color: '#ffffff', weight: 9, opacity: 0.9 }).addTo(map);
