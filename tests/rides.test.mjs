@@ -9,7 +9,7 @@ const ctx = vm.createContext({ mpEscapeHtml: s => String(s).replace(/&/g, '&amp;
 const trips = read('trips.js');
 const fn = n => trips.match(new RegExp(`^function ${n}\\([^]*?\\n}\\n`, 'm'))[0];
 vm.runInContext(`${fn('mpTripPolyline')}${fn('mpTripUnpolyline')}${read('rides.js')}
-Object.assign(globalThis, { mpRidesByRow, mpRideHtml, mpRidePoints, mpRideKm, mpRideClock, mpTripPolyline });`, ctx);
+Object.assign(globalThis, { mpRidesByRow, mpRideHtml, mpRideJourneys, mpRidePoints, mpRideKm, mpRideClock, mpTripPolyline });`, ctx);
 const plain = v => JSON.parse(JSON.stringify(v));
 const S = (name, lat, lng) => ({ name, lat, lng });
 const bus = { tx_source: 'b', tx_external_id: '1', seq: 2, mode: 'bus', line: '337', stops: [S('B', 41.7, 44.8), S(null, 41.7, 44.85), S('Air <port>', 41.7, 44.9)], path: null };
@@ -21,7 +21,8 @@ assert.deepEqual(plain(by.get('b|1').map(l => l.mode)), ['metro', 'bus']);
 const html = ctx.mpRideHtml(by.get('b|1'), 'b', '1');
 assert.match(html, /🚇 A → B<\/div><div>🚌 337 → Air &lt;port>/);
 const back = { ...bus, seq: 2, mode: 'metro', line: null, stops: [S('C', 41.7, 44.81), S('A', 41.7, 44.7)] };
-assert.match(ctx.mpRideHtml([metro, back], 'b', '1'), /🚇 A → B<\/div><div>🚇 C → A<\/div>/);
+assert.match(ctx.mpRideHtml([metro, back], 'b', '1'), /data-journey="0"><div>🚇 A → B<\/div><\/div><div data-journey="1"[^>]*><div>🚇 C → A<\/div>/);
+assert.deepEqual(plain(ctx.mpRideJourneys([metro, bus, back]).map(j => j.length)), [2, 1]);
 assert.match(html, /class="exp-ride" data-src="b" data-xid="1"/);
 assert.deepEqual(plain(ctx.mpRidePoints(metro)), [[41.7, 44.7], [41.71, 44.75], [41.7, 44.8]]);
 assert.equal(ctx.mpRidePoints(bus).length, 3);

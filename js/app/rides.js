@@ -18,12 +18,19 @@ function mpRidesByRow(rows) {
 const mpRideClock = (at, approx) => (at ? `${approx ? '~' : ''}${at.slice(11, 16)}` : '');
 // a leg that starts elsewhere than the one before ended (there and back in one payment): its start is named too
 const mpRideNewStart = (legs, i) => !i || legs[i].stops[0].name !== legs[i - 1].stops.at(-1).name;
+// the legs by journey: there, and back
+function mpRideJourneys(legs) {
+  const out = [];
+  legs.forEach((l, i) => { if (mpRideNewStart(legs, i)) out.push([]); out.at(-1).push(l); });
+  return out;
+}
+// each journey a block of its own, a click opens that one (data-journey)
 function mpRideHtml(legs, src, xid) {
   const line = (l, i) => {
     const from = l.stops[0].name, to = l.stops.at(-1).name;
-    return `<div>${MP_RIDE_MODES[l.mode][0]} ${l.line ? `${mpEscapeHtml(l.line)} ` : ''}${mpRideNewStart(legs, i) ? `${mpEscapeHtml(from)} ` : ''}→ ${mpEscapeHtml(to)}</div>`;
+    return `<div>${MP_RIDE_MODES[l.mode][0]} ${l.line ? `${mpEscapeHtml(l.line)} ` : ''}${i ? '' : `${mpEscapeHtml(from)} `}→ ${mpEscapeHtml(to)}</div>`;
   };
-  return `<a href="#" class="exp-ride" data-src="${mpEscapeHtml(src)}" data-xid="${mpEscapeHtml(xid)}" title="Show on the map" style="color:#58a6ff;text-decoration:none">${legs.map(line).join('')}</a>`;
+  return `<a href="#" class="exp-ride" data-src="${mpEscapeHtml(src)}" data-xid="${mpEscapeHtml(xid)}" title="Show on the map" style="color:#58a6ff;text-decoration:none">${mpRideJourneys(legs).map((j, n) => `<div data-journey="${n}"${n ? ' style="margin-top:6px"' : ''}>${j.map(line).join('')}</div>`).join('')}</a>`;
 }
 // a leg's way: its path, else straight from stop to stop; its length in km
 const mpRidePoints = l => (l.path ? mpTripUnpolyline(l.path) : l.stops.map(s => [s.lat, s.lng]));
@@ -43,7 +50,9 @@ async function mpRideLeaflet() {
     new Promise((ok, fail) => { const s = document.createElement('script'); s.src = `${MP_RIDE_LEAFLET}.js`; s.onload = ok; s.onerror = () => fail(new Error('the map did not load')); document.head.appendChild(s); }),
   ]);
 }
-async function mpOpenRide(legs, day) {
+// all: every leg of the payment; one journey of them on the map, the others a click away in the list
+async function mpOpenRide(all, day, journey = 0) {
+  const journeys = mpRideJourneys(all), legs = journeys[journey] || journeys[0];
   let dlg = document.getElementById('mp_ride_dialog');
   if (!dlg) {
     dlg = document.createElement('dialog');
@@ -51,22 +60,27 @@ async function mpOpenRide(legs, day) {
     dlg.style.cssText = 'background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:8px;padding:14px 16px;width:min(94vw,1000px);max-width:94vw';
     document.body.appendChild(dlg);
     dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('[data-close]')) dlg.close(); });
-    dlg.addEventListener('close', () => { dlg.map?.remove(); dlg.map = null; });
+    dlg.addEventListener('close', () => { dlg.map?.remove(); dlg.map = null; mpTripsGlobeRun(false); });
   }
   const pts = legs.map(mpRidePoints);
   const first = legs[0].stops[0], last = legs.at(-1).stops.at(-1);
-  const rows = legs.map((l, i) => `<div><span style="color:${MP_RIDE_MODES[l.mode][1]}">━━</span> ${MP_RIDE_MODES[l.mode][0]} ${mpEscapeHtml(l.line || '')}
+  const km = l => mpRideKm(mpRidePoints(l)).toFixed(1);
+  const row = l => `<div><span style="color:${MP_RIDE_MODES[l.mode][1]}">━━</span> ${MP_RIDE_MODES[l.mode][0]} ${mpEscapeHtml(l.line || '')}
     ${mpEscapeHtml(l.stops[0].name)} ${mpRideClock(l.departs_at, l.departs_approx)} → ${mpEscapeHtml(l.stops.at(-1).name)} ${mpRideClock(l.arrives_at, l.arrives_approx)}
-    <span class="muted">· ${mpRideKm(pts[i]).toFixed(1)} km · ${l.stops.length - 1} stop${l.stops.length === 2 ? '' : 's'}</span></div>`).join('');
+    <span class="muted">· ${km(l)} km · ${l.stops.length - 1} stop${l.stops.length === 2 ? '' : 's'}</span></div>`;
+  const rows = journeys.length === 1 ? legs.map(row).join('') : journeys.map(j => `<div data-journey style="cursor:pointer;margin-top:4px;padding:3px 8px;border-radius:6px;border:1px solid ${j === legs ? '#58a6ff' : '#30363d'};opacity:${j === legs ? 1 : 0.6}">${j.map(row).join('')}</div>`).join('');
+  dlg.map?.remove();
+  dlg.map = null;
   dlg.innerHTML = `<div style="display:flex;justify-content:space-between;gap:12px;align-items:start"><div style="font-size:14px;line-height:1.6"><b>${mpEscapeHtml(day)}</b>${rows}</div>
     <button type="button" data-close aria-label="Close">✕</button></div>
     <div data-map style="height:min(62vh,560px);margin:10px 0;border-radius:6px;background:#0d1117"></div>
     <a href="https://www.google.com/maps/dir/?api=1&origin=${first.lat},${first.lng}&destination=${last.lat},${last.lng}&travelmode=transit" target="_blank" rel="noopener" style="color:#58a6ff;font-size:13px">Open in Google Maps</a>`;
+  dlg.querySelectorAll('[data-journey]').forEach((b, n) => { b.onclick = () => mpOpenRide(all, day, n); });
   if (!dlg.open) dlg.showModal();
+  mpTripsGlobeRun(true);  // the trips' globe not drawn under the map
   const box = dlg.querySelector('[data-map]');
   try { await mpRideLeaflet(); } catch (e) { box.textContent = e.message; return; }
   if (!dlg.open || !box.isConnected) return;
-  dlg.map?.remove();
   const map = dlg.map = L.map(box);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, referrerPolicy: 'strict-origin-when-cross-origin',
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
@@ -79,8 +93,7 @@ async function mpOpenRide(legs, day) {
       .bindTooltip(mpEscapeHtml(s.name || 'stop')).addTo(map);
   });
   // the ends and the changes: named on the map (a change once, at the leg's end)
-  const ends = legs.flatMap((l, i) => [...(mpRideNewStart(legs, i) ? [[l.stops[0], mpRideClock(l.departs_at, l.departs_approx)]] : []),
-    [l.stops.at(-1), mpRideClock(l.arrives_at, l.arrives_approx)]]).filter(([s], i, all) => all.findIndex(([x]) => x.name === s.name) === i);
+  const ends = [[first, mpRideClock(legs[0].departs_at, legs[0].departs_approx)], ...legs.map(l => [l.stops.at(-1), mpRideClock(l.arrives_at, l.arrives_approx)])];
   ends.forEach(([s, at], i) => L.circleMarker([s.lat, s.lng], { radius: 7, color: '#111', weight: 3, fillColor: '#fff', fillOpacity: 1 })
     .bindTooltip(`<b>${mpEscapeHtml(s.name)}</b>${at ? ` ${at}` : ''}`, { permanent: true, direction: i === 0 ? 'left' : 'top', offset: i === 0 ? [-8, 0] : [0, -8] }).addTo(map));
 }

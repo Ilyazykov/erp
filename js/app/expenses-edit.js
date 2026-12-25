@@ -762,7 +762,7 @@ document.getElementById('expenses').addEventListener('click', e => {
     e.preventDefault();
     e.stopPropagation();
     const r = mpExpRowsOf(ride.dataset.src, ride.dataset.xid)[0];
-    if (r?.ride) mpOpenRide(r.ride, r.day);
+    if (r?.ride) mpOpenRide(r.ride, r.day, Number(e.target.closest('[data-journey]')?.dataset.journey || 0));
     return;
   }
   if (!mpIsSignedIn || e.target.closest('a')) return;

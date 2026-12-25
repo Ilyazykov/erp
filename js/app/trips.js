@@ -700,7 +700,7 @@ async function mpLoadTrips() {
     });
     mpTripsGlobeData().catch(() => {});  // the globe's script and borders load meanwhile
     const fromCols = c => sb.from('expenses').select(c).eq('counted', true).eq('extrapolated', false);
-    const [periods, kept, first, placed, visas, movesRows, legPays, airports, cities, refunds, receipts, stayPays] = await Promise.all([
+    const [periods, kept, first, placed, visas, movesRows, legPays, airports, cities, refunds, receipts, stayPays, rideLegs] = await Promise.all([
       mpFetchAll(() => sb.from('life_periods').select('start_day, end_day, place').order('start_day')),
       keptAll(),
       // the first expense in the base: a trip before it has no expenses to count
@@ -726,6 +726,8 @@ async function mpLoadTrips() {
         .not('tx_external_id', 'is', null).order('id')).catch(() => []),
       // the hotels' stays (migration ...349); none while that's not in
       mpFetchAll(() => sb.from('hotel_stay_payments').select('tx_source, tx_external_id, kind, stay:hotel_stays(*)').eq('kind', 'payment').order('id')).catch(() => []),
+      // the metro and bus rides (migration ...348), as in Expenses' Place column
+      mpFetchAll(() => sb.from('ride_legs').select('tx_source, tx_external_id, seq, mode, line, stops, path, departs_at, departs_approx, arrives_at, arrives_approx').order('id')).catch(() => []),
     ]);
     if (first.error) throw new Error(first.error.message);
     // the spending is searched for trips only after the last one put in by hand (mpTripsMerge): its
@@ -827,7 +829,7 @@ async function mpLoadTrips() {
     const groundRows = await mpFetchAll(() => sb.from('ground_routes').select('key, path, km, source')).catch(() => null);
     const groundRoutes = { rows: new Map((groundRows || []).map(w => [w.key, w])), off: !groundRows };
     mpTripsData = { trips, spend: mpTripsSpend(trips, [...byId.values()], periods,
-      new Map(movesRows.map(m => [`${m.external_source}|${m.external_id}`, m.trip_id])), legsOf), firstDay: first.data?.[0]?.day || '', ticketsOf, staysOf, receiptOf, cities,
+      new Map(movesRows.map(m => [`${m.external_source}|${m.external_id}`, m.trip_id])), legsOf), firstDay: first.data?.[0]?.day || '', ticketsOf, staysOf, receiptOf, rideOf: mpRidesByRow(rideLegs), cities,
       hasTransport: extras[has].includes('transport'), hasPartial: extras[has].includes('spend_partial'), periods, flights, tickets, groundRoutes };
     mpDrawTrips();
   } catch (error) {
@@ -1970,7 +1972,9 @@ function mpDrawTrips() {
     const tmark = r => (opens(r) ? ` <span title="${tickets(r) ? 'The ticket' : 'The booking'}">${mpTripsOpenTickets.has(tkey(r)) ? '▾' : '▸'}${tickets(r) ? '🎫' : '🏨'}</span>` : '');
     const trow = (r, cols, hide) => (opens(r) && mpTripsOpenTickets.has(tkey(r))
       ? `<tr${hide}><td colspan="${cols}" style="text-align:left;padding-left:28px">${tickets(r) ? mpTripTicketsHtml(tickets(r)) : mpTripStaysHtml(hotels(r))}</td></tr>` : '');
-    const what = r => `${mpEscapeHtml(mpShortDesc(r.description || ''))}${r.part ? ` <span class="muted">· ${r.part} of ${r.partOf || 'the visa'}</span>` : r.share ? ` <span class="muted">· 1/${r.share} of ${r.shareOf || 'the visa'}</span>` : ''}${r.note ? ` <span class="muted">· ${mpEscapeHtml(r.note)}</span>` : ''}`;
+    // a ride's legs, a click opens them on the map; its note says the same in words
+    const ride = r => mpTripsData.rideOf?.get(tkey(r));
+    const what = r => `${mpEscapeHtml(mpShortDesc(r.description || ''))}${r.part ? ` <span class="muted">· ${r.part} of ${r.partOf || 'the visa'}</span>` : r.share ? ` <span class="muted">· 1/${r.share} of ${r.shareOf || 'the visa'}</span>` : ''}${ride(r) ? mpRideHtml(ride(r), r.external_source, r.external_id) : r.note ? ` <span class="muted">· ${mpEscapeHtml(r.note)}</span>` : ''}`;
     // its receipt, as in Expenses: "🧾 2 items", a click opens it
     const bill = r => (mpTripsData.receiptOf?.has(tkey(r)) ? ` <span data-trip-receipt="${mpEscapeHtml(tkey(r))}" title="Click to see the receipt" style="cursor:pointer;color:#58a6ff;white-space:nowrap">${mpItemsHtml(mpTripsData.receiptOf.get(tkey(r)))}</span>` : '');
     // an expense's row
@@ -2118,6 +2122,15 @@ function mpDrawTrips() {
       mpDrawTrips();
     };
   });
+  el.querySelectorAll('.exp-ride').forEach(a => {
+    a.onclick = e => {
+      e.preventDefault();
+      e.stopPropagation();
+      const k = `${a.dataset.src}|${a.dataset.xid}`, legs = mpTripsData.rideOf.get(k);
+      const r = [...spend.values()].flat().find(x => `${x.external_source}|${x.external_id}` === k);
+      if (legs) mpOpenRide(legs, r?.day || '', Number(e.target.closest('[data-journey]')?.dataset.journey || 0));
+    };
+  });
   el.querySelectorAll('[data-trip-receipt]').forEach(b => {
     b.onclick = e => {
       e.stopPropagation();
@@ -2224,6 +2237,14 @@ const MP_TRIP_SEA = '#0a1260';
 // a lake as high as a country lit, a touch over it, to cover it
 const mpTripLakeAlt = (f, cam, lit) => (f.lake ? Math.min(0.012, Math.max(0.0012, cam * 0.007)) * 1.2 : lit);
 let mpTripsGlobe = null;       // {g: the globe, div}
+// The globe draws 60 times a second as long as the page is open, seen or not: a busy graphics card, and with
+// a map over it (js/app/rides.js) the whole computer froze (25.12.2026). Drawn only on the screen, with nothing over it
+let mpTripsGlobeCovered = false;
+function mpTripsGlobeRun(covered = mpTripsGlobeCovered) {
+  mpTripsGlobeCovered = covered;
+  if (!mpTripsGlobe) return;
+  if (mpTripsGlobe.seen && !covered) mpTripsGlobe.g.resumeAnimation(); else mpTripsGlobe.g.pauseAnimation();
+}
 // Northern Cyprus has no code of its own (its trips are CY, by the title): on the globe it's this
 const MP_TRIP_NORTH_CYPRUS = 'CY-N';
 const mpTripGlobeCodes = t => mpTripCountries(t).map(c => (c === 'CY' && /northern cyprus/i.test(t.title) ? MP_TRIP_NORTH_CYPRUS : c));
@@ -2326,6 +2347,7 @@ async function mpDrawTripsMap(shown, byCity = false) {
   const lit = new Set(byCity ? (open ? mpTripGlobeCodes(open) : []) : open ? mpTripGlobeCodes(open) : [...by.keys(), ...lived]);
   const colour = c => (open ? '#ffffff' : lived.has(c) ? '#9ad7a4' : '#c9d3ff');
   if (mpTripsGlobe?.div !== div) {
+    if (mpTripsGlobe) { mpTripsGlobe.watch.disconnect(); mpTripsGlobe.g._destructor(); }
     div.innerHTML = '';
     const g = Globe({ animateIn: false })(div)
       .width(div.clientWidth).height(div.clientHeight || 460)
@@ -2339,7 +2361,9 @@ async function mpDrawTripsMap(shown, byCity = false) {
     g.globeMaterial().color.set(MP_TRIP_SEA);
     g.pointOfView({ lat: 40, lng: 40, altitude: 1.7 });
     new ResizeObserver(() => { if (div.clientWidth) g.width(div.clientWidth).height(div.clientHeight); }).observe(div);
-    mpTripsGlobe = { g, div, step: null, alt: null, mouse: null };
+    const watch = new IntersectionObserver(es => { if (mpTripsGlobe?.g === g) { mpTripsGlobe.seen = es.at(-1).isIntersecting; mpTripsGlobeRun(); } });
+    mpTripsGlobe = { g, div, step: null, alt: null, mouse: null, seen: true, watch };
+    watch.observe(div);
     // where the cursor is on the globe, for a city's dot to come before the routes over it
     div.addEventListener('pointermove', e => { const b = div.getBoundingClientRect(); mpTripsGlobe.mouse = { x: e.clientX - b.left, y: e.clientY - b.top }; });
     // the countries raised by how far the camera is: from afar a low one flickers through the globe
