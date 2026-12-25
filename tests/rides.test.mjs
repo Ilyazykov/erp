@@ -30,4 +30,6 @@ assert.ok(Math.abs(ctx.mpRideKm([[41.7, 44.7], [41.7, 44.8]]) - 8.3) < 0.05);
 assert.deepEqual([ctx.mpRideClock('2026-12-17T17:30:00+00:00', true), ctx.mpRideClock(null, true)], ['~17:30', '']);
 assert.notEqual(ctx.mpRideColour({ mode: 'metro', line: 'Jubilee' }), ctx.mpRideColour({ mode: 'metro', line: 'Bakerloo' }));
 assert.equal(ctx.mpRideColour({ mode: 'metro', line: null }), '#e5382c');
+assert.equal(ctx.mpRideColour({ mode: 'metro', line: 'Jubilee' }, true), ctx.mpRideColour({ mode: 'metro', line: 'Bakerloo' }, true));
+assert.notEqual(ctx.mpRideColour({ mode: 'bus', line: '337' }, true), ctx.mpRideColour({ mode: 'metro', line: 'Jubilee' }, true));
 console.log('ok   rides');

@@ -4,13 +4,18 @@ const MP_RIDE_MODES = {
   metro: ['🚇', '#e5382c'], bus: ['🚌', '#2e9e6b'], tram: ['🚊', '#d08700'], train: ['🚆', '#7a5cd6'],
   ferry: ['⛴️', '#2f7fd1'], taxi: ['🚕', '#c79a00'], car: ['🚗', '#5b6675'], walk: ['🚶', '#5b6675'],
 };
-// a line in its own colour, as on London's tube map (Jubilee's silver darker: the map under it is grey too)
+// the lines' official colours: TfL's colour standard, Issue 11 (content.tfl.gov.uk, tfl-colour-standard.pdf);
+// Thameslink's as OpenStreetMap has it. A line not here: its mode's
 const MP_RIDE_LINES = {
-  Bakerloo: '#b36305', Central: '#e32017', Circle: '#e0b400', District: '#00782a', 'Hammersmith & City': '#e58fa5', Jubilee: '#68737b',
-  Metropolitan: '#9b0056', Northern: '#111111', Piccadilly: '#003688', Victoria: '#0098d4', 'Waterloo & City': '#5fb8a0',
-  'Elizabeth line': '#6950a1', DLR: '#00a4a7', Thameslink: '#d6408a', 'Luton DART': '#e8731a',
+  Bakerloo: '#b26300', Central: '#dc241f', Circle: '#ffc80a', District: '#007d32', 'Hammersmith & City': '#f589a6', Jubilee: '#838d93',
+  Metropolitan: '#9b0058', Northern: '#000000', Piccadilly: '#0019a8', Victoria: '#039be5', 'Waterloo & City': '#76d0bd',
+  'Elizabeth line': '#60399e', DLR: '#00afad', Liberty: '#5d6061', Lioness: '#faa61a', Mildmay: '#0077ad', Suffragette: '#5bbd72',
+  Weaver: '#823a62', Windrush: '#ed1b00', Thameslink: '#ee4b95',
 };
-const mpRideColour = l => MP_RIDE_LINES[l.line] || MP_RIDE_MODES[l.mode][1];
+// ticked off: one colour a mode (all the metro red, the buses green), kept between visits
+const MP_RIDE_BY_MODE = 'mp_ride_colour_by_mode';
+const mpRideByMode = () => { try { return localStorage.getItem(MP_RIDE_BY_MODE) === '1'; } catch { return false; } };
+const mpRideColour = (l, byMode) => (!byMode && MP_RIDE_LINES[l.line]) || MP_RIDE_MODES[l.mode][1];
 const MP_RIDE_LEAFLET = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet';
 // rows of ride_legs -> Map 'source|external id' -> its legs in order
 function mpRidesByRow(rows) {
@@ -58,7 +63,9 @@ async function mpRideLeaflet() {
   ]);
 }
 // all: every leg of the payment; one journey of them on the map, the others a click away in the list
-async function mpOpenRide(all, day, journey = 0) {
+// view: the map as it was, when only the colours change
+async function mpOpenRide(all, day, journey = 0, view = null) {
+  const byMode = mpRideByMode();
   const journeys = mpRideJourneys(all), legs = journeys[journey] || journeys[0];
   let dlg = document.getElementById('mp_ride_dialog');
   if (!dlg) {
@@ -72,7 +79,7 @@ async function mpOpenRide(all, day, journey = 0) {
   const pts = legs.map(mpRidePoints);
   const first = legs[0].stops[0], last = legs.at(-1).stops.at(-1);
   const km = l => mpRideKm(mpRidePoints(l)).toFixed(1);
-  const row = l => `<div><span style="display:inline-block;width:26px;height:5px;border-radius:3px;vertical-align:middle;background:${mpRideColour(l)};box-shadow:0 0 0 1px #ffffffb3"></span> ${MP_RIDE_MODES[l.mode][0]} ${mpEscapeHtml(l.line || '')}
+  const row = l => `<div><span style="display:inline-block;width:26px;height:5px;border-radius:3px;vertical-align:middle;background:${mpRideColour(l, byMode)};box-shadow:0 0 0 1px #ffffffb3"></span> ${MP_RIDE_MODES[l.mode][0]} ${mpEscapeHtml(l.line || '')}
     ${mpEscapeHtml(l.stops[0].name)} ${mpRideClock(l.departs_at, l.departs_approx)} → ${mpEscapeHtml(l.stops.at(-1).name)} ${mpRideClock(l.arrives_at, l.arrives_approx)}
     <span class="muted">· ${km(l)} km · ${l.stops.length - 1} stop${l.stops.length === 2 ? '' : 's'}</span></div>`;
   const rows = journeys.length === 1 ? legs.map(row).join('') : journeys.map(j => `<div data-journey style="cursor:pointer;margin-top:4px;padding:3px 8px;border-radius:6px;border:1px solid ${j === legs ? '#58a6ff' : '#30363d'};opacity:${j === legs ? 1 : 0.6}">${j.map(row).join('')}</div>`).join('');
@@ -81,8 +88,16 @@ async function mpOpenRide(all, day, journey = 0) {
   dlg.innerHTML = `<div style="display:flex;justify-content:space-between;gap:12px;align-items:start"><div style="font-size:14px;line-height:1.6"><b>${mpEscapeHtml(day)}</b>${rows}</div>
     <button type="button" data-close aria-label="Close">✕</button></div>
     <div data-map style="height:min(62vh,560px);margin:10px 0;border-radius:6px;background:#0d1117"></div>
-    <a href="https://www.google.com/maps/dir/?api=1&origin=${first.lat},${first.lng}&destination=${last.lat},${last.lng}&travelmode=transit" target="_blank" rel="noopener" style="color:#58a6ff;font-size:13px">Open in Google Maps</a>`;
+    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px"><a href="https://www.google.com/maps/dir/?api=1&origin=${first.lat},${first.lng}&destination=${last.lat},${last.lng}&travelmode=transit" target="_blank" rel="noopener" style="color:#58a6ff">Open in Google Maps</a>
+    ${all.some(l => MP_RIDE_LINES[l.line]) ? `<label style="cursor:pointer"><input type="checkbox" data-ride-lines${byMode ? '' : ' checked'}> line colours</label>` : ''}</div>`;
   dlg.querySelectorAll('[data-journey]').forEach((b, n) => { b.onclick = () => mpOpenRide(all, day, n); });
+  const lines = dlg.querySelector('[data-ride-lines]');
+  if (lines) {
+    lines.onchange = () => {
+      try { localStorage.setItem(MP_RIDE_BY_MODE, lines.checked ? '0' : '1'); } catch (e) { console.warn(e); }
+      mpOpenRide(all, day, journey, dlg.map && { at: dlg.map.getCenter(), zoom: dlg.map.getZoom() });
+    };
+  }
   if (!dlg.open) dlg.showModal();
   mpTripsGlobeRun(true);  // the trips' globe not drawn under the map
   const box = dlg.querySelector('[data-map]');
@@ -92,9 +107,11 @@ async function mpOpenRide(all, day, journey = 0) {
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, referrerPolicy: 'strict-origin-when-cross-origin',
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
   // every journey's view, not this one's: the map stays put when another is picked
-  map.fitBounds(L.latLngBounds(all.flatMap(mpRidePoints)), { padding: [36, 36] });
+  if (view) map.setView(view.at, view.zoom, { animate: false });
+  else map.fitBounds(L.latLngBounds(all.flatMap(mpRidePoints)), { padding: [36, 36] });
   legs.forEach((l, i) => {
-    const color = mpRideColour(l);
+    const color = mpRideColour(l, byMode);
+    L.polyline(pts[i], { color: '#1f2937', weight: 11, opacity: 0.55 }).addTo(map);
     L.polyline(pts[i], { color: '#ffffff', weight: 9, opacity: 0.9 }).addTo(map);
     L.polyline(pts[i], { color, weight: 5, dashArray: l.mode === 'walk' ? '2 8' : null }).addTo(map);
     for (const s of l.stops.slice(1, -1)) L.circleMarker([s.lat, s.lng], { radius: 3.5, color, weight: 2, fillColor: '#fff', fillOpacity: 1 })
