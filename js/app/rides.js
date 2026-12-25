@@ -4,6 +4,13 @@ const MP_RIDE_MODES = {
   metro: ['🚇', '#e5382c'], bus: ['🚌', '#2e9e6b'], tram: ['🚊', '#d08700'], train: ['🚆', '#7a5cd6'],
   ferry: ['⛴️', '#2f7fd1'], taxi: ['🚕', '#c79a00'], car: ['🚗', '#5b6675'], walk: ['🚶', '#5b6675'],
 };
+// a line in its own colour, as on London's tube map (Jubilee's silver darker: the map under it is grey too)
+const MP_RIDE_LINES = {
+  Bakerloo: '#b36305', Central: '#e32017', Circle: '#e0b400', District: '#00782a', 'Hammersmith & City': '#e58fa5', Jubilee: '#68737b',
+  Metropolitan: '#9b0056', Northern: '#111111', Piccadilly: '#003688', Victoria: '#0098d4', 'Waterloo & City': '#5fb8a0',
+  'Elizabeth line': '#6950a1', DLR: '#00a4a7', Thameslink: '#d6408a', 'Luton DART': '#e8731a',
+};
+const mpRideColour = l => MP_RIDE_LINES[l.line] || MP_RIDE_MODES[l.mode][1];
 const MP_RIDE_LEAFLET = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet';
 // rows of ride_legs -> Map 'source|external id' -> its legs in order
 function mpRidesByRow(rows) {
@@ -65,7 +72,7 @@ async function mpOpenRide(all, day, journey = 0) {
   const pts = legs.map(mpRidePoints);
   const first = legs[0].stops[0], last = legs.at(-1).stops.at(-1);
   const km = l => mpRideKm(mpRidePoints(l)).toFixed(1);
-  const row = l => `<div><span style="color:${MP_RIDE_MODES[l.mode][1]}">━━</span> ${MP_RIDE_MODES[l.mode][0]} ${mpEscapeHtml(l.line || '')}
+  const row = l => `<div><span style="display:inline-block;width:26px;height:5px;border-radius:3px;vertical-align:middle;background:${mpRideColour(l)};box-shadow:0 0 0 1px #ffffffb3"></span> ${MP_RIDE_MODES[l.mode][0]} ${mpEscapeHtml(l.line || '')}
     ${mpEscapeHtml(l.stops[0].name)} ${mpRideClock(l.departs_at, l.departs_approx)} → ${mpEscapeHtml(l.stops.at(-1).name)} ${mpRideClock(l.arrives_at, l.arrives_approx)}
     <span class="muted">· ${km(l)} km · ${l.stops.length - 1} stop${l.stops.length === 2 ? '' : 's'}</span></div>`;
   const rows = journeys.length === 1 ? legs.map(row).join('') : journeys.map(j => `<div data-journey style="cursor:pointer;margin-top:4px;padding:3px 8px;border-radius:6px;border:1px solid ${j === legs ? '#58a6ff' : '#30363d'};opacity:${j === legs ? 1 : 0.6}">${j.map(row).join('')}</div>`).join('');
@@ -87,7 +94,7 @@ async function mpOpenRide(all, day, journey = 0) {
   // every journey's view, not this one's: the map stays put when another is picked
   map.fitBounds(L.latLngBounds(all.flatMap(mpRidePoints)), { padding: [36, 36] });
   legs.forEach((l, i) => {
-    const color = MP_RIDE_MODES[l.mode][1];
+    const color = mpRideColour(l);
     L.polyline(pts[i], { color: '#ffffff', weight: 9, opacity: 0.9 }).addTo(map);
     L.polyline(pts[i], { color, weight: 5, dashArray: l.mode === 'walk' ? '2 8' : null }).addTo(map);
     for (const s of l.stops.slice(1, -1)) L.circleMarker([s.lat, s.lng], { radius: 3.5, color, weight: 2, fillColor: '#fff', fillOpacity: 1 })
@@ -95,6 +102,11 @@ async function mpOpenRide(all, day, journey = 0) {
   });
   // the ends and the changes: named on the map (a change once, at the leg's end)
   const ends = [[first, mpRideClock(legs[0].departs_at, legs[0].departs_approx)], ...legs.map(l => [l.stops.at(-1), mpRideClock(l.arrives_at, l.arrives_approx)])];
+  // the two ends' names away from the way, not over it; a change's above
+  const side = (s, i) => {
+    if (i && i < ends.length - 1) return { direction: 'top', offset: [0, -8] };
+    return s.lng < (i ? first : last).lng ? { direction: 'left', offset: [-8, 0] } : { direction: 'right', offset: [8, 0] };
+  };
   ends.forEach(([s, at], i) => L.circleMarker([s.lat, s.lng], { radius: 7, color: '#111', weight: 3, fillColor: '#fff', fillOpacity: 1 })
-    .bindTooltip(`<b>${mpEscapeHtml(s.name)}</b>${at ? ` ${at}` : ''}`, { permanent: true, direction: i === 0 ? 'left' : 'top', offset: i === 0 ? [-8, 0] : [0, -8] }).addTo(map));
+    .bindTooltip(`<b>${mpEscapeHtml(s.name)}</b>${at ? ` ${at}` : ''}`, { permanent: true, ...side(s, i) }).addTo(map));
 }
