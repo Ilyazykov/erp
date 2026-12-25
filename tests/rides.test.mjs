@@ -20,6 +20,8 @@ assert.deepEqual(plain([...by.keys()].sort()), ['b|1', 'b|2']);
 assert.deepEqual(plain(by.get('b|1').map(l => l.mode)), ['metro', 'bus']);
 const html = ctx.mpRideHtml(by.get('b|1'), 'b', '1');
 assert.match(html, /🚇 A → B<\/div><div>🚌 337 → Air &lt;port>/);
+const back = { ...bus, seq: 2, mode: 'metro', line: null, stops: [S('C', 41.7, 44.81), S('A', 41.7, 44.7)] };
+assert.match(ctx.mpRideHtml([metro, back], 'b', '1'), /🚇 A → B<\/div><div>🚇 C → A<\/div>/);
 assert.match(html, /class="exp-ride" data-src="b" data-xid="1"/);
 assert.deepEqual(plain(ctx.mpRidePoints(metro)), [[41.7, 44.7], [41.71, 44.75], [41.7, 44.8]]);
 assert.equal(ctx.mpRidePoints(bus).length, 3);

@@ -16,10 +16,12 @@ function mpRidesByRow(rows) {
   return out;
 }
 const mpRideClock = (at, approx) => (at ? `${approx ? '~' : ''}${at.slice(11, 16)}` : '');
+// a leg that starts elsewhere than the one before ended (there and back in one payment): its start is named too
+const mpRideNewStart = (legs, i) => !i || legs[i].stops[0].name !== legs[i - 1].stops.at(-1).name;
 function mpRideHtml(legs, src, xid) {
   const line = (l, i) => {
     const from = l.stops[0].name, to = l.stops.at(-1).name;
-    return `<div>${MP_RIDE_MODES[l.mode][0]} ${l.line ? `${mpEscapeHtml(l.line)} ` : ''}${i ? '' : `${mpEscapeHtml(from)} `}→ ${mpEscapeHtml(to)}</div>`;
+    return `<div>${MP_RIDE_MODES[l.mode][0]} ${l.line ? `${mpEscapeHtml(l.line)} ` : ''}${mpRideNewStart(legs, i) ? `${mpEscapeHtml(from)} ` : ''}→ ${mpEscapeHtml(to)}</div>`;
   };
   return `<a href="#" class="exp-ride" data-src="${mpEscapeHtml(src)}" data-xid="${mpEscapeHtml(xid)}" title="Show on the map" style="color:#58a6ff;text-decoration:none">${legs.map(line).join('')}</a>`;
 }
@@ -77,7 +79,8 @@ async function mpOpenRide(legs, day) {
       .bindTooltip(mpEscapeHtml(s.name || 'stop')).addTo(map);
   });
   // the ends and the changes: named on the map (a change once, at the leg's end)
-  const ends = [[first, mpRideClock(legs[0].departs_at, legs[0].departs_approx)], ...legs.map(l => [l.stops.at(-1), mpRideClock(l.arrives_at, l.arrives_approx)])];
+  const ends = legs.flatMap((l, i) => [...(mpRideNewStart(legs, i) ? [[l.stops[0], mpRideClock(l.departs_at, l.departs_approx)]] : []),
+    [l.stops.at(-1), mpRideClock(l.arrives_at, l.arrives_approx)]]).filter(([s], i, all) => all.findIndex(([x]) => x.name === s.name) === i);
   ends.forEach(([s, at], i) => L.circleMarker([s.lat, s.lng], { radius: 7, color: '#111', weight: 3, fillColor: '#fff', fillOpacity: 1 })
     .bindTooltip(`<b>${mpEscapeHtml(s.name)}</b>${at ? ` ${at}` : ''}`, { permanent: true, direction: i === 0 ? 'left' : 'top', offset: i === 0 ? [-8, 0] : [0, -8] }).addTo(map));
 }
