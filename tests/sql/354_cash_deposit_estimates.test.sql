@@ -1,5 +1,9 @@
 -- migration ...354: cash paid into an account stands there at once, and the bank's row takes its place
-create role anon; create role authenticated;
+do $$ declare r text; begin
+  foreach r in array array['anon', 'authenticated'] loop
+    if not exists (select 1 from pg_roles where rolname = r) then execute format('create role %I', r); end if;
+  end loop;
+end $$;
 create table bank_transactions (id uuid primary key default gen_random_uuid(), user_id uuid, account text, tx_date timestamptz,
   description text, amount numeric, currency text, balance_after numeric, synthetic boolean not null default false,
   amount_approximate boolean not null default false, note text, external_source text, external_id text, authorized_on date,
