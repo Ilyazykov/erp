@@ -15,6 +15,9 @@ const MP_RIDE_LINES = {
 // ticked off: one colour a mode (all the metro red, the buses green), kept between visits
 const MP_RIDE_BY_MODE = 'mp_ride_colour_by_mode';
 const mpRideByMode = () => { try { return localStorage.getItem(MP_RIDE_BY_MODE) === '1'; } catch { return false; } };
+// ticked off: another journey picked puts the map back to the whole payment, even when that journey is in sight
+const MP_RIDE_REFIT = 'mp_ride_refit';
+const mpRideRefit = () => { try { return localStorage.getItem(MP_RIDE_REFIT) === '1'; } catch { return false; } };
 const mpRideColour = (l, byMode) => (!byMode && MP_RIDE_LINES[l.line]) || MP_RIDE_MODES[l.mode][1];
 const MP_RIDE_LEAFLET = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet';
 // rows of ride_legs -> Map 'source|external id' -> its legs in order
@@ -62,8 +65,14 @@ async function mpRideLeaflet() {
     new Promise((ok, fail) => { const s = document.createElement('script'); s.src = `${MP_RIDE_LEAFLET}.js`; s.onload = ok; s.onerror = () => fail(new Error('the map did not load')); document.head.appendChild(s); }),
   ]);
 }
+const mpRideView = map => map && { at: map.getCenter(), zoom: map.getZoom() };
+// some of the journey's way is on the map as it stands
+function mpRideInSight(map, legs) {
+  const box = L.bounds([0, 0], map.getSize());
+  return legs.some(l => mpRidePoints(l).map(p => map.latLngToContainerPoint(p)).some((p, i, a) => i && L.LineUtil.clipSegment(a[i - 1], p, box)));
+}
 // all: every leg of the payment; one journey of them on the map, the others a click away in the list
-// view: the map as it was, when only the colours change
+// view: the map as it was, when it is to stay there
 async function mpOpenRide(all, day, journey = 0, view = null) {
   const byMode = mpRideByMode();
   const journeys = mpRideJourneys(all), legs = journeys[journey] || journeys[0];
@@ -89,13 +98,18 @@ async function mpOpenRide(all, day, journey = 0, view = null) {
     <button type="button" data-close aria-label="Close">✕</button></div>
     <div data-map style="height:min(62vh,560px);margin:10px 0;border-radius:6px;background:#0d1117"></div>
     <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px"><a href="https://www.google.com/maps/dir/?api=1&origin=${first.lat},${first.lng}&destination=${last.lat},${last.lng}&travelmode=transit" target="_blank" rel="noopener" style="color:#58a6ff">Open in Google Maps</a>
-    ${all.some(l => MP_RIDE_LINES[l.line]) ? `<label style="cursor:pointer"><input type="checkbox" data-ride-lines${byMode ? '' : ' checked'}> line colours</label>` : ''}</div>`;
-  dlg.querySelectorAll('[data-journey]').forEach((b, n) => { b.onclick = () => mpOpenRide(all, day, n); });
+    <span style="display:flex;gap:14px">${journeys.length > 1 ? `<label style="cursor:pointer"><input type="checkbox" data-ride-keep${mpRideRefit() ? '' : ' checked'}> keep map position</label>` : ''}
+    ${all.some(l => MP_RIDE_LINES[l.line]) ? `<label style="cursor:pointer"><input type="checkbox" data-ride-lines${byMode ? '' : ' checked'}> line colours</label>` : ''}</span></div>`;
+  const keep = dlg.querySelector('[data-ride-keep]');
+  if (keep) keep.onchange = () => { try { localStorage.setItem(MP_RIDE_REFIT, keep.checked ? '0' : '1'); } catch (e) { console.warn(e); } };
+  dlg.querySelectorAll('[data-journey]').forEach((b, n) => {
+    b.onclick = () => mpOpenRide(all, day, n, keep.checked && dlg.map && mpRideInSight(dlg.map, journeys[n]) ? mpRideView(dlg.map) : null);
+  });
   const lines = dlg.querySelector('[data-ride-lines]');
   if (lines) {
     lines.onchange = () => {
       try { localStorage.setItem(MP_RIDE_BY_MODE, lines.checked ? '0' : '1'); } catch (e) { console.warn(e); }
-      mpOpenRide(all, day, journey, dlg.map && { at: dlg.map.getCenter(), zoom: dlg.map.getZoom() });
+      mpOpenRide(all, day, journey, mpRideView(dlg.map));
     };
   }
   if (!dlg.open) dlg.showModal();
