@@ -268,6 +268,11 @@ async function mpRatingName(ticker) {
   return (await mpRatingNames).get(ticker) || null;
 }
 
+// The sandbox of a paper's chart: deals tried on it to see where the average goes. By asset, on this page only --
+// never saved, gone with a reload. {id, trial, trade_date, side, sum, price, currency}: money and price in `currency`
+const mpTrials = new Map();
+let mpTrialId = 0;
+const mpTrialQty = d => (d.sum > 0 && d.price > 0 ? d.sum / d.price : 0);
 async function mpOpenPriceDialog(asset, title, opts = {}) {
   if (asset === 'XAU' && !opts.via?.length) opts = { ...opts, via: MP_GOLD_FUNDS };
   for (const [main, olds] of Object.entries(MP_SAME_PAPER)) if (olds.includes(asset)) { asset = main; title = main; }
@@ -290,7 +295,8 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
       <label style="margin-left:12px;display:none" id="mp_price_inv_box"><input type="checkbox" id="mp_price_inv"> <span></span></label>
       <label style="margin-left:12px;display:none" id="mp_price_rate_box"><input type="checkbox" id="mp_price_rate" checked> <span></span></label>
       <label style="margin-left:12px;display:none" id="mp_price_avg_box"><input type="checkbox" id="mp_price_avg_all"> avg over all time</label>
-      <label style="margin-left:12px;display:none" id="mp_price_face_box" title="A bond's face paid back so far (amortisations, by MOEX's schedule) added to each day's price: the payback is no fall"><input type="checkbox" id="mp_price_face"> + face paid back</label>`);
+      <label style="margin-left:12px;display:none" id="mp_price_face_box" title="A bond's face paid back so far (amortisations, by MOEX's schedule) added to each day's price: the payback is no fall"><input type="checkbox" id="mp_price_face"> + face paid back</label>
+      <label style="margin-left:12px;display:none" id="mp_price_try_box" title="Try buys and sales on the chart: nothing is saved"><input type="checkbox" id="mp_price_try"> sandbox</label>`);
   // a bond: its maturity (and offer) from update-moex-bonds' moex_bonds, beside the name (03.12.2026);
   // its amortisations a bond (allA: [day, money]) for the "+ face paid back" box -- the box only once one was paid
   // (bondFace: the face it was issued at -- all its amortisations together, the last one's at maturity in: the
@@ -821,6 +827,11 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
   const focusDay = focusDeal?.trade_date ?? focusFx?.day ?? focusPay?.day;
   let period = focusDay ? mpPeriodWith(focusDay, '1y', prices[0].day, today) : '1y';
   dlg.querySelectorAll('[data-p]').forEach(b => b.classList.toggle('primary', b.dataset.p === period));
+  // the sandbox's deals, while its box is on
+  const tryBox = dlg.querySelector('#mp_price_try');
+  if (!mpTrials.has(asset)) mpTrials.set(asset, []);
+  const trials = mpTrials.get(asset);
+  let tryPanel = null, tryUnit = 'USD', tryClose = () => null;   // the chart's unit and its price of a day, as last drawn
   const draw = () => {
     const usd = ccy === 'USD' || usdBox.checked;
     const unit = usd ? 'USD' : ccy;
@@ -866,6 +877,12 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
     // deal's mark both: a mark stood on the day's close, so a card's buy 11% over it looked under the average
     // (BTC 18.11.2026, 29.11.2026); a currency's exchanges were at their own rate already
     const dealPx = d => {
+      // a tried one: its price is the chart's own scale already (no fee, no split, no bond's percents)
+      if (d.trial) {
+        if (!(d.price > 0)) return null;
+        const k = rateOn(d.trade_date);
+        return d.currency === unit ? d.price : !k ? null : unit === 'USD' ? d.price * k : d.price / k;
+      }
       const q = Number(d.quantity); if (!(q > 0)) return null;
       if (d.money != null) return unit === 'USD' ? d.money / q : null;
       const at = chartOn(d.trade_date);
@@ -995,6 +1012,20 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
           }), hovertemplate: '%{x}:<br>%{text}<extra></extra>' });
       }
     }
+    // the sandbox's: blue buys, violet sales, edged in white
+    const trying = tryBox.checked && !rateNote && !pctOn;
+    let tryText = '';
+    const tried = trying ? trials.map(d => ({ ...d, quantity: mpTrialQty(d) })).filter(d => d.quantity > 0 && dealPx(d) != null) : [];
+    tryUnit = unit; tryClose = chartOn;
+    for (const [side, color] of [['buy', '#58a6ff'], ['sell', '#d2a8ff']]) {
+      const ds = tried.filter(d => d.side === side && d.trade_date >= from);
+      if (!ds.length) continue;
+      for (const d of ds) dealShapes.push({ type: 'path', xref: 'x', yref: 'y', xsizemode: 'pixel', ysizemode: 'pixel',
+        xanchor: d.trade_date, yanchor: dealPx(d), path: house(side === 'buy', 1.2), fillcolor: color, line: { color: '#ffffff', width: 1 }, layer: 'above' });
+      traces.push({ x: ds.map(d => d.trade_date), y: ds.map(dealPx), type: 'scatter', mode: 'markers', name: `sandbox ${side}`, marker: { color, size: 14, opacity: 0 },
+        text: ds.map(d => `<b>sandbox ${side} at ${fmt(dealPx(d))}</b><br>${fmtM(d.quantity * dealPx(d))} for ${dealQty(d.quantity)} ${mpEscapeHtml(asset)}`),
+        hovertemplate: '%{x}:<br>%{text}<extra></extra>' });
+    }
     // the deal the window was opened for: bigger, in gold, over the others
     if (focusDeal && focusDeal.trade_date >= from) {
       dealShapes.push({ type: 'path', xref: 'x', yref: 'y', xsizemode: 'pixel', ysizemode: 'pixel',
@@ -1107,10 +1138,11 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
       // a payout's money in the chart's unit (null: no rate for it)
       const payMoney = p => (p.ccy === unit ? p.amount : unit === 'USD' && p.ccy === ccy && rateOn(p.day) ? p.amount * rateOn(p.day)
         : p.ccy === 'USD' && unit === ccy && rateOn(p.day) ? p.amount / rateOn(p.day) : null);
+      const posWith = more => {
       const pos = { qty: 0, cost: 0 };
       // the funds' buys too when they're shown (the box) -- but on an index fund's own chart its average stays
       // that of the units one holds of it: a broad fund's buy is a mark only
-      for (const { d, p } of events(deals.filter(x => (viaOn || !x.via) && !x.indexVia && (avgAll || x.trade_date >= from)))) {
+      for (const { d, p } of events([...deals.filter(x => (viaOn || !x.via) && !x.indexVia), ...more].filter(x => avgAll || x.trade_date >= from))) {
         if (p) {
           if (!(pos.qty > 0)) continue;
           if (p.kind === 'units') pos.qty += p.amount;
@@ -1127,13 +1159,26 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
           const avg = pos.cost / pos.qty; pos.qty = Math.max(0, pos.qty - q); pos.cost = pos.qty * avg;
         }
       }
-      const { qty, cost } = pos;
+      return pos;
+      };
+      const { qty, cost } = posWith([]);
       // (less the payouts the cost can reach 0 or under: all paid back -- shown as it is)
       if (qty > 1e-9 && (cost > 0 || payIn || principal.length)) {
         const avg = cost / qty;
         lines.push({ type: 'line', xref: 'paper', x0: 0, x1: 1, yref: 'y', y0: avg, y1: avg, line: { color: '#8b949e', width: 1, dash: 'dot' }, layer: 'below' });
         label(avg, `avg ${fmt(avg)}`, '#30363d', '#e6edf3');
         avgNote = ` · average buy price${payIn ? ' less payouts' : ''}${principal.length && !faceOn ? ' less face paid back' : ''} ${fmt(avg)} for ${Math.round(qty * 1e6) / 1e6} held (${last0 && avg > 0 ? `${last0.v >= avg ? '+' : ''}${((last0.v / avg - 1) * 100).toFixed(1)}%` : ''})`;
+      }
+      // the average with the sandbox's deals in: a blue line, how far it moved
+      if (tried.length) {
+        const w = posWith(tried), was = qty > 1e-9 ? cost / qty : null, now = w.qty > 1e-9 ? w.cost / w.qty : null;
+        const held = q => Math.round(q * 1e6) / 1e6;
+        if (now != null) {
+          lines.push({ type: 'line', xref: 'paper', x0: 0, x1: 1, yref: 'y', y0: now, y1: now, line: { color: '#58a6ff', width: 1.5, dash: 'dot' }, layer: 'below' });
+          label(now, `new ${fmt(now)}`, '#1f6feb', '#ffffff');
+        }
+        tryText = `avg ${was == null ? '—' : fmt(was)} → ${now == null ? '—' : fmt(now)}${was > 0 && now != null ? ` (${now >= was ? '+' : ''}${((now / was - 1) * 100).toFixed(1)}%)` : ''}`
+          + ` · held ${held(qty)} → ${held(w.qty)}${last0 && now > 0 ? ` · price is ${last0.v >= now ? '+' : ''}${((last0.v / now - 1) * 100).toFixed(1)}% to the new avg` : ''}`;
       }
     }
     // a deposit's, a savings account's or a money-market fund's (its currency's rate on the chart): the average
@@ -1189,6 +1234,7 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
     };
     Plotly.react(dlg.querySelector('#mp_price_chart'), traces, Object.assign({}, LAYOUT_BASE, {
       margin: { l: 60, r: pol.length ? 172 : 130, t: 24, b: 40 }, showlegend: false, hovermode: 'closest', annotations: notes,
+      uirevision: trying ? `${period}|${unit}` : undefined,   // a point added keeps the zoom
       xaxis: Object.assign({}, LAYOUT_BASE.xaxis, { type: 'date', dtick: undefined, tickformat: undefined, range: [from, end] }),
       yaxis: Object.assign({}, LAYOUT_BASE.yaxis, { type: 'linear', tickformat: undefined, ticksuffix: pctOn ? '%' : unit === 'USD' ? '' : ` ${unit}`, tickprefix: !pctOn && unit === 'USD' ? '$' : '' },
         // with the central bank's rate in the lower quarter, the currency's line (its marks and the low's label too)
@@ -1206,6 +1252,16 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
         tickfont: { color: 'rgba(139,148,158,0.7)' }, linecolor: '#1e2830', range: rateRange() } } : {}),
       yaxis2: { overlaying: 'y', range: [0, 1], visible: false, fixedrange: true }, shapes: [...payShapes, ...lines, ...dealShapes],
     }), CONFIG);
+    dlg.querySelector('#mp_price_try_box').style.display = rateNote || pctOn ? 'none' : '';
+    if (tryPanel) {
+      tryPanel.style.display = trying ? 'flex' : 'none';
+      tryPanel.querySelector('[data-try-out]').textContent = tryText;
+      tryPanel.querySelector('[data-try-unit]').textContent = unit;
+      tryPanel.querySelectorAll('[data-try-row]').forEach(el => {
+        const d = trials.find(x => x.id === Number(el.dataset.tryRow)), q = d && mpTrialQty(d);
+        el.querySelector('[data-try-qty]').textContent = q ? `= ${dealQty(q)} ${asset}` : '';
+      });
+    }
     const first = pts[0], last = pts[pts.length - 1];
     const ch = first && last && first.v ? (last.v / first.v - 1) * 100 : null;
     // (in % of the face: the change in points of it)
@@ -1259,5 +1315,58 @@ async function mpOpenPriceDialog(asset, title, opts = {}) {
   viaBox.onchange = () => { mpSave('mp_price_via', viaBox.checked ? '1' : '0'); draw(); };
   dlg.querySelector('#mp_price_face').onchange = draw;
   redraw = draw;
+  // the sandbox: a click on the chart adds a deal there, its row under the chart changes it
+  const field = 'background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:4px;padding:3px 6px';
+  const sides = side => ['buy', 'sell'].map(x => `<option${x === side ? ' selected' : ''}>${x}</option>`).join('');
+  tryPanel = document.createElement('div');
+  tryPanel.style.cssText = 'display:none;flex-direction:column;gap:6px;font-size:13px';
+  tryPanel.innerHTML = `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select data-try-side style="${field}">${sides('buy')}</select>
+      <input type="number" data-try-sum min="0" step="any" value="1000" aria-label="Sum" style="${field};width:100px"> <span data-try-unit></span>
+      <span class="muted">click the chart to add</span><button type="button" class="btn" data-try-clear>Clear</button>
+      <b data-try-out style="color:#58a6ff"></b></div><div data-try-rows style="display:flex;flex-direction:column;gap:4px;max-height:20vh;overflow:auto"></div>`;
+  note.before(tryPanel);
+  const tryRows = () => {
+    tryPanel.querySelector('[data-try-rows]').innerHTML = trials.map(d => `<div data-try-row="${d.id}" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <select data-k="side" style="${field}">${sides(d.side)}</select><input type="date" data-k="trade_date" value="${d.trade_date}" max="${today}" style="${field}">
+      <input type="number" data-k="sum" min="0" step="any" value="${d.sum}" aria-label="Sum" style="${field};width:100px"> at
+      <input type="number" data-k="price" min="0" step="any" value="${d.price}" aria-label="Price" style="${field};width:110px"> ${d.currency}
+      <span class="muted" data-try-qty></span><button type="button" class="btn" data-try-del aria-label="Remove">✕</button></div>`).join('');
+  };
+  tryPanel.addEventListener('change', e => {
+    const d = trials.find(x => x.id === Number(e.target.closest('[data-try-row]')?.dataset.tryRow)), k = e.target.dataset.k;
+    if (!d || !k) return;
+    if (k === 'trade_date') { if (e.target.value && e.target.value <= today) d[k] = e.target.value; else e.target.value = d[k]; }
+    else d[k] = k === 'side' ? e.target.value : Number(e.target.value) || 0;
+    draw();
+  });
+  tryPanel.addEventListener('click', e => {
+    const del = e.target.closest('[data-try-del]');
+    if (del) trials.splice(trials.findIndex(x => x.id === Number(del.closest('[data-try-row]').dataset.tryRow)), 1);
+    else if (e.target.closest('[data-try-clear]')) trials.length = 0;
+    else return;
+    tryRows(); draw();
+  });
+  // a press and release in one place (a drag zooms); a double click, which resets the zoom, adds one only
+  const plot = dlg.querySelector('#mp_price_chart');
+  let press = null, addedAt = 0;
+  plot.addEventListener('mousedown', e => { press = e.button === 0 && e.target.closest?.('.nsewdrag') ? { x: e.clientX, y: e.clientY, box: e.target.getBoundingClientRect() } : null; }, true);
+  // (the nearest day: half a day added)
+  const release = e => {
+    const at = press; press = null;
+    if (!at || tryPanel.style.display === 'none' || Math.hypot(e.clientX - at.x, e.clientY - at.y) > 4 || Date.now() - addedAt < 400) return;
+    const { xaxis, yaxis } = plot._fullLayout, x = new Date(xaxis.p2l(at.x - at.box.left) + 432e5).toISOString().slice(0, 10), day = x > today ? today : x;
+    // near the line: the day's own price
+    const y = at.y - at.box.top, close = tryClose(day), onLine = close != null && Math.abs(yaxis.d2p(close) - y) < 10;
+    const price = Number((onLine ? close : yaxis.p2d(y)).toPrecision(6));
+    if (!(price > 0)) return;
+    addedAt = Date.now();
+    trials.push({ id: ++mpTrialId, trial: true, trade_date: day, side: tryPanel.querySelector('[data-try-side]').value,
+      sum: Number(tryPanel.querySelector('[data-try-sum]').value) || 0, price, currency: tryUnit });
+    tryRows(); draw();
+  };
+  window.addEventListener('mouseup', release, true);
+  dlg.addEventListener('close', () => window.removeEventListener('mouseup', release, true));
+  tryBox.onchange = draw;
+  tryRows();
   draw();
 }

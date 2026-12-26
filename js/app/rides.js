@@ -73,6 +73,31 @@ function mpRideInSight(map, legs) {
   const box = L.bounds([0, 0], map.getSize());
   return legs.some(l => mpRidePoints(l).map(p => map.latLngToContainerPoint(p)).some((p, i, a) => i && L.LineUtil.clipSegment(a[i - 1], p, box)));
 }
+// each name on the side of its dot where it hides the least: of the way, of the names already placed, of the dots
+const MP_RIDE_SIDES = { right: [1, 0], left: [-1, 0], top: [0, -1], bottom: [0, 1] };
+function mpRidePlaceNames(map, dots, tips, ways) {
+  const at = dots.map(d => map.latLngToContainerPoint(d)), px = ways.map(w => w.map(p => map.latLngToContainerPoint(p)));
+  const size = map.getSize(), placed = [];
+  tips.forEach((tip, i) => {
+    const el = tip.getElement(), w = el.offsetWidth, h = el.offsetHeight;
+    const tried = Object.entries(MP_RIDE_SIDES).map(([direction, [dx, dy]]) => {
+      const x = at[i].x + dx * (14 + w / 2), y = at[i].y + dy * (14 + h / 2);
+      const box = L.bounds([x - w / 2, y - h / 2], [x + w / 2, y + h / 2]), wide = L.bounds(box.min.subtract([5, 5]), box.max.add([5, 5]));
+      let cost = 0;
+      for (const way of px) for (let k = 1; k < way.length; k++) {
+        const cut = L.LineUtil.clipSegment(way[k - 1], way[k], wide);
+        if (cut) cost += cut[0].distanceTo(cut[1]);
+      }
+      cost += 1000 * placed.filter(b => b.overlaps(box)).length + 200 * at.filter((p, n) => n !== i && wide.contains(p)).length;
+      if (box.min.x < 0 || box.min.y < 0 || box.max.x > size.x || box.max.y > size.y) cost += 200;
+      return { direction, offset: [dx * 8, dy * 8], box, cost };
+    });
+    const best = tried.reduce((a, b) => (b.cost < a.cost ? b : a));
+    Object.assign(tip.options, { direction: best.direction, offset: best.offset });
+    tip.update();
+    placed.push(best.box);
+  });
+}
 // all: every leg of the payment; one journey of them on the map, the others a click away in the list
 // view: the map as it was, when it is to stay there
 async function mpOpenRide(all, day, journey = 0, view = null) {
@@ -135,11 +160,9 @@ async function mpOpenRide(all, day, journey = 0, view = null) {
   });
   // the ends and the changes: named on the map (a change once, at the leg's end)
   const ends = [[first, mpRideClock(legs[0].departs_at, legs[0].departs_approx)], ...legs.map(l => [l.stops.at(-1), mpRideClock(l.arrives_at, l.arrives_approx)])];
-  // the two ends' names away from the way, not over it; a change's above
-  const side = (s, i) => {
-    if (i && i < ends.length - 1) return { direction: 'top', offset: [0, -8] };
-    return s.lng < (i ? first : last).lng ? { direction: 'left', offset: [-8, 0] } : { direction: 'right', offset: [8, 0] };
-  };
-  ends.forEach(([s, at], i) => L.circleMarker([s.lat, s.lng], { radius: 7, color: '#111', weight: 3, fillColor: '#fff', fillOpacity: 1 })
-    .bindTooltip(`<b>${mpEscapeHtml(s.name)}</b>${at ? ` ${at}` : ''}`, { permanent: true, ...side(s, i) }).addTo(map));
+  const tips = ends.map(([s, at]) => L.circleMarker([s.lat, s.lng], { radius: 7, color: '#111', weight: 3, fillColor: '#fff', fillOpacity: 1 })
+    .bindTooltip(`<b>${mpEscapeHtml(s.name)}</b>${at ? ` ${at}` : ''}`, { permanent: true, direction: 'right', offset: [8, 0] }).addTo(map).getTooltip());
+  const place = () => mpRidePlaceNames(map, ends.map(([s]) => [s.lat, s.lng]), tips, pts);
+  place();
+  map.on('zoomend', place);
 }
