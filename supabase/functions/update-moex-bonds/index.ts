@@ -118,6 +118,8 @@ async function bondInfo(secid: string, today: string) {
   const rate = !set ? null : Number(set.valueprc) || Number(set.value) / Number(set.facevalue)
     * 365 / Math.max(1, (Date.parse(set.coupondate) - Date.parse(set.startdate)) / 86400000) * 100;
   return {
+    // (isin, reg, type: a broker's report names its papers by them -- the page's mpMoexBy)
+    isin: desc.ISIN || null, reg: desc.REGNUMBER || null, type: desc.TYPE || null, short: desc.SHORTNAME || null,
     at: today, name: desc.NAME || desc.SHORTNAME || secid, mat: desc.MATDATE || null, offer: offers[0] || null,
     unit: (desc.FACEUNIT || 'RUB').replace('SUR', 'RUB'), coupons, face, floating, rate,
     allC: raw.map(c => [c.coupondate, c.value ? Number(c.value) : null]), allA: amort.map(a => [a.amortdate, Number(a.value)]),

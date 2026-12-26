@@ -3559,11 +3559,26 @@ function tbcToBankCsv(text, fileName, pick = null) {
 // every money movement, a deal's own ones dated by the deal) and the deals
 // and payouts (import-broker-csv -- a deal's side by its cash's sign, a bond's
 // price in money, coupons / dividends by the issue's registration number,
-// per unit held). Tickers as MOEX's secid (MOEX ISS, from the browser).
+// per unit held). Tickers as MOEX's secid (mpMoexBy).
 const mpMoexIds = new Map();
+// What's known already (26.12.2026): the bonds held, from moex_bonds (update-moex-bonds, daily), and the papers MOEX
+// answered about before, kept in the browser -- MOEX is asked only about a new one
+const MP_MOEX_IDS = 'mp_moex_ids_v1';
+let mpMoexKnown = null;
+function mpMoexKept() {
+  try { return JSON.parse(localStorage.getItem(MP_MOEX_IDS) || '[]'); } catch { return []; }
+}
+async function mpMoexStored() {
+  const { data } = await sb.from('moex_bonds').select('secid, isin:info->>isin, regnumber:info->>reg, type:info->>type, shortname:info->>short')
+    .not('info->>isin', 'is', null);
+  return data || [];
+}
 async function mpMoexBy(q, field) {
   const key = `${field}:${q}`;
   if (mpMoexIds.has(key)) return mpMoexIds.get(key);
+  mpMoexKnown ??= [...await mpMoexStored().catch(() => []), ...mpMoexKept()];
+  const known = mpMoexKnown.find(r => r[field] === q);
+  if (known) return known;
   // no answer isn't "no such paper": asked again, then the report isn't loaded (its coupon would be left out)
   let res = null;
   for (let i = 0; i < 4 && !res?.securities; i++)
@@ -3574,6 +3589,10 @@ async function mpMoexBy(q, field) {
   const exact = rows.filter(r => r[field] === q);
   const hit = exact.find(r => r.traded) || exact[0] || null;
   mpMoexIds.set(key, hit);
+  if (hit) {
+    mpMoexKnown.push(hit);
+    try { localStorage.setItem(MP_MOEX_IDS, JSON.stringify([...mpMoexKept(), hit])); } catch { /* no storage */ }
+  }
   return hit;
 }
 // The report comes as XML, xlsx or PDF (26.12.2026), the same tables in each: a reader per format gives
@@ -3881,7 +3900,7 @@ async function mpImportAlfaReport(rep, file, statusEl, session, format) {
     statusEl.textContent = `${what} Not loaded: the last report ends ${last}, the days up to ${rep.from} are in none -- take one from ${last}.`;
     return;
   }
-  statusEl.textContent = `${what} Looking its papers up on MOEX…`;
+  statusEl.textContent = `${what} Looking its papers up…`;
   const conv = await alfaReportCsvs(rep, file.name);
   // ?from=: a deal made before the report and settled in it is written on its own day, whose other rows stay
   const post = async (fn, body) => {

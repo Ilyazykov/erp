@@ -72,6 +72,14 @@ silent = 2;
 eq((await fresh()(x, 'r')).trades, cx.trades, 'MOEX silent twice: asked again');
 silent = 4;
 eq(await fresh()(x, 'r').then(() => 'loaded', e => /MOEX doesn't answer/.test(e.message)), true, 'MOEX silent: not loaded, no paper left out');
+// the bond stored in the database: MOEX asked about the fund only, once
+let asked = [];
+const db = { from: () => ({ select: () => ({ not: async () => ({ data: [{ secid: 'SU1', isin: 'RU000A1000B1', regnumber: '11111RMFS', type: 'ofz_bond', shortname: 'ОФЗ 11111' }] }) }) }) };
+const kept = new Map(), store = { getItem: k => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v) };
+const withDb = () => new Function('mpMoexFetch', 'sb', 'localStorage', `${code}; return alfaReportCsvs;`)(u => { asked.push(new URL(u).searchParams.get('q')); return moex(u); }, db, store);
+eq([(await withDb()(x, 'r')).trades === cx.trades, asked], [true, ['RU000A1000F2']], 'the bond from the database, MOEX asked about the new paper only');
+asked = [];
+eq([(await withDb()(x, 'r')).trades === cx.trades, asked], [true, []], 'the next time: MOEX not asked');
 x.ops.pop();
 eq(await F.csvs(x, 'r').then(() => 'loaded', e => /adds up to 579 RUB.*609 -- not loaded/.test(e.message)), true, 'a row lost: refused');
 eq(F.period('Брокерский 10000001 (01.10.26-25.12.26).xml'), ['2026-10-01', '2026-12-25'], "the XML's period from its name");
