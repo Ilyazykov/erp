@@ -929,14 +929,18 @@ let ruRaw = null;
 function byBaseMonthly(baseList, rows, suffix, others) {
   const other = {};   // ticker -> month -> value: the ones composite_valuation.csv doesn't have
   others.forEach(([t, month, v]) => { (other[t] ??= {})[month] = val(v); });
-  return rows.map(r => {
+  const months = rows.map(r => {
     let sum = 0, w = 0;
     for (const [t, b] of baseList) {
       const v = t + suffix in r ? val(r[t + suffix]) : other[t]?.[r.date] ?? null;
       if (v != null && b > 0) { sum += b * v; w += b; }
     }
-    return w ? sum / w : null;
+    return { sum, w };
   });
+  // a month with figures for less than a third of what the best month has: none. January-February 2019 had five small
+  // companies, 1.6% of the base, for the whole portfolio: 42%, then 14% with Sber's first figures (26.12.2026)
+  const best = Math.max(0, ...months.map(m => m.w));
+  return months.map(m => (m.w > 0 && m.w >= best / 3 ? m.sum / m.w : null));
 }
 // The portfolio's earnings yield by the base and its gap to the OFZ. ru_zscore.csv: ey_pct (the whole company's), not
 // yield_pct, which is by revenue or free cash flow for some

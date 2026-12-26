@@ -26,7 +26,10 @@ near(r.erpZ[1], (1 + (100 / 90 - 0.5)) / 2, 'a gap filled evenly');
 const csv = p => { const [h, ...l] = read(p).trim().split(/\r?\n/).map(x => x.split(',')); return l.map(c => Object.fromEntries(h.map((k, i) => [k, c[i]]))); };
 const py = [...read('erp_valuation/composite_valuation.py').match(/^WEIGHTS = \{([^}]*)\}/m)[1].matchAll(/'(\w+)': ([\d.]+)/g)].map(m => [m[1], Number(m[2])]);
 const real = csv('data/composite_valuation.csv'), all = ctx.z(py, real, [], []);
-const worst = (mine, key) => Math.max(...real.map((x, i) => (x[key] === '' ? (mine[i] == null ? 0 : 9) : Math.abs(mine[i] - Number(x[key])))));
+// (the first months, with a third of the weights at most: none here, a value there)
+const thin = (x, v) => v == null && x.date < '2020-01';
+const worst = (mine, key) => Math.max(...real.map((x, i) => (x[key] === '' ? (mine[i] == null ? 0 : 9) : thin(x, mine[i]) ? 0 : mine[i] == null ? 9 : Math.abs(mine[i] - Number(x[key])))));
+console.log('    left out:', real.filter((x, i) => x.portfolio_z !== '' && all.portZ[i] == null).map(x => x.date).join(' ') || 'none');
 near(worst(all.portZ, 'portfolio_z'), 0, 'every month as composite_valuation.py: Portfolio Z', 2e-3);
 near(worst(all.erpZ, 'composite_erp_z'), 0, 'every month as composite_valuation.py: ERP Z', 2e-3);
 
@@ -38,6 +41,9 @@ near(ctx.erp([['A', 50], ['R', 25], ['E', 25]], one, [], [{ ticker: 'R', date: '
   { ticker: 'E', date: '2026-03', metric: 'EY', yield_pct: '40' }]).erp[0], 5, 'a revenue yield is not an earnings yield');
 near(ctx.erp([['R', 50], ['P', 50]], one, [], [{ ticker: 'R', date: '2026-03', metric: 'Revenue', yield_pct: '300', ey_pct: '20' },
   { ticker: 'P', date: '2026-03', metric: 'EY', yield_pct: '107', ey_pct: '16' }]).erp[0], 3, "ey_pct first: the whole company's");
+
+const few = [{ date: '2019-01', S_yield: '42', L_yield: '', ofz10y: '8' }, { date: '2019-03', S_yield: '30', L_yield: '12', ofz10y: '8' }];
+assert.equal(ctx.erp([['S', 2], ['L', 98]], few, [], []).portYield[0], null); console.log('ok   a month with 2% of the base only: none');
 
 // zscore_weights.py's allocation_split
 near(ctx.split(18.9513, 1.9053), 21.0310, 'the split past the threshold');
