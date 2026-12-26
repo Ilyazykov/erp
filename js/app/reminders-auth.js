@@ -35,6 +35,18 @@ const mpIsDayOff = d => {
   return cal[Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(d.getFullYear(), 0, 1)) / 86400000)] === '1';
 };
 
+// A card's rows, the oldest first, each with the card's own balance after it: a payment the statement doesn't have yet
+// (estimate_transfer:, migration ...358) keeps a running sum of its own, here added to the statement's balance.
+// before: the balance before the first row
+const mpIsEstimateRow = x => /^estimate_/.test(x.external_source || '');
+function mpCardRows(rows, before = 0) {
+  let own = before, est = 0;
+  return (rows || []).map(x => {
+    if (mpIsEstimateRow(x)) est += Number(x.amount); else own = Number(x.balance_after);
+    return { ...x, balance_after: Math.round((own + est) * 100) / 100 };
+  });
+}
+
 async function mpRenderCardReminders() {
   const box = document.getElementById('card_reminders');
   const { data: rules, error } = await sb.from('credit_card_reminders').select('*');
@@ -59,10 +71,11 @@ async function mpRenderCardReminders() {
     // the grace period's payment, as the bank counts it: the debt the statement
     // shows (the balance at the end of the day before statement_day) less all
     // that came onto the card since; the card's own debt now besides
-    const { data: rows } = await sb.from('bank_transactions').select('tx_date, amount, balance_after')
+    const { data: found } = await sb.from('bank_transactions').select('tx_date, amount, balance_after, external_source')
       .eq('account', r.account).eq('product', 'credit_card').is('synthetic_kind', null).not('balance_after', 'is', null)
       .gte('tx_date', mpIsoDay(new Date(st.getFullYear(), st.getMonth() - 3, 1)))
       .order('tx_date', { ascending: true });
+    const rows = mpCardRows(found), real = rows.filter(x => !mpIsEstimateRow(x));
     const stDay = mpIsoDay(st);
     const lastOf = list => {   // of rows at one minute, the one after the others: no other row starts from its balance
       const top = list.filter(x => x.tx_date === list[list.length - 1].tx_date);
@@ -74,7 +87,7 @@ async function mpRenderCardReminders() {
     const paidSince = since.reduce((t, x) => t + Math.max(0, Number(x.amount)), 0);
     const grace = owedAtStatement === null ? null : Math.max(0, owedAtStatement - paidSince);
     const debt = rows?.length ? -Number(lastOf(rows).balance_after) : null;
-    const asOf = rows?.length ? rows[rows.length - 1].tx_date.slice(0, 10) : null;
+    const asOf = real.length ? real[real.length - 1].tx_date.slice(0, 10) : null;
     const stale = !asOf || asOf < stDay;
     if (grace === 0 && !stale) continue;   // the grace period's payment made
     const fmt = d => d.toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'long' });
@@ -110,12 +123,13 @@ async function mpRenderCardReminders() {
 async function mpGraceMonthsReminder(r, today) {
   const banners = [];
   const from = new Date(today.getFullYear(), today.getMonth() - r.grace_months - 1, 1);
-  const q = () => sb.from('bank_transactions').select('tx_date, amount, balance_after')
+  const q = () => sb.from('bank_transactions').select('tx_date, amount, balance_after, external_source')
     .eq('account', r.account).eq('product', 'credit_card').is('synthetic_kind', null).not('balance_after', 'is', null);
-  const [{ data: prev }, { data: rows }] = await Promise.all([
+  const [{ data: prev }, { data: found }] = await Promise.all([
     q().lt('tx_date', mpIsoDay(from)).order('tx_date', { ascending: false }).limit(1),
     q().gte('tx_date', mpIsoDay(from)).order('tx_date', { ascending: true }),
   ]);
+  const rows = mpCardRows(found, Number(prev?.[0]?.balance_after ?? 0)), real = rows.filter(x => !mpIsEstimateRow(x));
   // what's owed, by the month it was spent in (the debt before the window: its first month)
   const owed = [];   // [first day of the month, amount]
   const start = prev?.length ? Math.max(0, -Number(prev[0].balance_after)) : 0;
@@ -134,7 +148,7 @@ async function mpGraceMonthsReminder(r, today) {
   const fmt = d => d.toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'long' });
   const money = v => `${v.toLocaleString('ru-RU', { maximumFractionDigits: 2 })} ${r.currency}`;
   const debt = rows?.length ? -Number(rows[rows.length - 1].balance_after) : start;
-  const asOf = rows?.length ? rows[rows.length - 1].tx_date.slice(0, 10) : null;
+  const asOf = real.length ? real[real.length - 1].tx_date.slice(0, 10) : null;
   const note = `<span class="note">${asOf ? `по выписке на ${asOf.split('-').reverse().join('.')}` : 'выписок нет'}</span>`;
   // the last working day for a due date, the days and working days till it
   const until = async due => {

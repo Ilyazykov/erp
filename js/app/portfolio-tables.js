@@ -643,7 +643,9 @@ async function mpFetchCashRows(fxByCurrency) {
     // cash: import-revolut-statement writes them to trades too (ticker XAU),
     // priced as gold -- counting the pocket here as well would double it.
     if (['XAU', 'XAG', 'XPT', 'XPD'].includes(r.currency)) continue;
-    if (r.product === 'credit_card') {
+    if (r.product === 'credit_card' && /^estimate_/.test(r.external_source || '')) {
+      add(r.account, r.currency, 'credit', bal);   // paid onto the card, its statement not in yet (migration ...358): off the debt
+    } else if (r.product === 'credit_card') {
       add(r.account, r.currency, 'credit', Math.min(bal, 0));
       if (bal > 0) add(r.account, r.currency, 'cash', bal);
     } else {
