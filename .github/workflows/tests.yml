@@ -25,19 +25,22 @@ jobs:
   # the migrations' own tests (tests/sql/*.test.sql): each in a fresh database of a Postgres like Supabase's
   sql:
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        # the official image from Amazon's mirror: Docker Hub refused the runners' pulls (Dec 2026)
-        image: public.ecr.aws/docker/library/postgres:17
-        env:
-          POSTGRES_HOST_AUTH_METHOD: trust
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd pg_isready --health-interval 2s --health-timeout 5s --health-retries 30
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      # the official image from whichever registry gives it: Docker Hub, then Amazon's mirror refused the runners'
+      # pulls (Dec 2026)
+      - name: Start Postgres
+        run: |
+          for i in public.ecr.aws/docker/library/postgres:17 mirror.gcr.io/library/postgres:17 postgres:17; do
+            if docker pull -q "$i"; then image=$i; break; fi
+          done
+          [ -n "$image" ] || { echo "no registry gave the image"; exit 1; }
+          docker run -d --name pg -e POSTGRES_HOST_AUTH_METHOD=trust -p 5432:5432 "$image"
+          # over TCP: the image's first start, for its setup, listens on the socket only
+          for _ in $(seq 60); do docker exec pg pg_isready -h localhost && exit 0; sleep 1; done
+          docker logs pg; exit 1
 
       - name: Migration tests
         run: bash tests/sql/run.sh
