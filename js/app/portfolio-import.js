@@ -2054,12 +2054,15 @@ function mpZiraatPdfStatement(pages) {
 // in Turkish, dates / amounts / the invoice no. as digits and capitals only. -> the statement
 // (mpZiraatPdfStatement) or { error }; null when the PDF isn't one of Ziraat's.
 let mpTesseract = null;
-async function mpZiraatPdfRead(file, onPage) {
-  await mpPdfRows({ arrayBuffer: async () => new ArrayBuffer(0) }).catch(() => {});   // pdf.js loaded
-  const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+async function mpTesseractLoad() {
   if (!window.Tesseract) {
     await new Promise((ok, fail) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'; s.onload = ok; s.onerror = () => fail(new Error('Tesseract.js did not load')); document.head.appendChild(s); });
   }
+}
+async function mpZiraatPdfRead(file, onPage) {
+  await mpPdfRows({ arrayBuffer: async () => new ArrayBuffer(0) }).catch(() => {});   // pdf.js loaded
+  const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+  await mpTesseractLoad();
   if (!mpTesseract) {
     const text = await Tesseract.createWorker('tur');
     const digits = await Tesseract.createWorker('eng');
@@ -2097,6 +2100,115 @@ async function mpZiraatPdfRead(file, onPage) {
   return mpZiraatPdfStatement(pages);
 }
 
+// T-Investments' operations, a screenshot of the app (26.12.2026): read by OCR in the browser, the picture isn't sent
+// anywhere. The app cuts the papers' names and gives no prices, so its rows aren't written themselves: each is looked for
+// in the database, and when one isn't there T-Bank's own sync (sync-tbank) is run, which has it whole. The broker report
+// goes before both: it replaces the sync's rows of its days, and the sync writes only the days after it.
+// lines: the OCR's, top to bottom; shotDay: the day it was taken (the app leaves the year out).
+// -> null when it's another screen, else { ops: [{ day, what, amount, currency }], unread: [line] }
+const MP_RU_MONTHS = ['январ', 'феврал', 'март', 'апрел', 'ма', 'июн', 'июл', 'август', 'сентябр', 'октябр', 'ноябр', 'декабр'];
+function mpTbankShotParse(lines, shotDay) {
+  const all = lines.join('\n');
+  if (!/Операции/i.test(all) || !/Активные заявки|Брокерский сч[её]т|Цифровой сч[её]т/i.test(all)) return null;
+  const back = n => new Date(Date.parse(`${shotDay}T00:00:00Z`) - n * 86400000).toISOString().slice(0, 10);
+  const ops = [], unread = [];
+  let day = null;
+  for (const raw of lines) {
+    const l = raw.trim();
+    const near = l.match(/^(Сегодня|Вчера)(?![а-яё])/i);
+    const h = l.match(/^(\d{1,2}) (январ|феврал|март|апрел|ма|июн|июл|август|сентябр|октябр|ноябр|декабр)[а-яё](?: (\d{4}))?(?:,.*)?$/i);
+    if (near) { day = back(/^с/i.test(near[1]) ? 0 : 1); continue; }
+    if (h) {
+      const md = `${String(MP_RU_MONTHS.indexOf(h[2].toLowerCase()) + 1).padStart(2, '0')}-${h[1].padStart(2, '0')}`;
+      const y = Number(shotDay.slice(0, 4));
+      day = h[3] ? `${h[3]}-${md}` : `${y}-${md}` > back(-1) ? `${y - 1}-${md}` : `${y}-${md}`;
+      continue;
+    }
+    // the rouble sign is read as "Р" / "P"
+    const m = l.match(/^(.*?)\s*([-—–−+])[-—–−]*\s*(\d[\d\s]*(?:[.,]\d{1,2})?)\s*([₽РPр$€¥])$/);
+    if (!m) { if (/\d\s*[₽РPр$€¥]$/.test(l)) unread.push(l); continue; }
+    if (!day) { unread.push(l); continue; }   // its day is above the picture
+    const n = Number(m[3].replace(/\s/g, '').replace(',', '.'));
+    ops.push({ day, what: m[1].replace(/[^а-яёa-z0-9)]+$/i, ''), amount: m[2] === '+' ? n : -n, currency: { $: 'USD', '€': 'EUR', '¥': 'CNY' }[m[4]] || 'RUB' });
+  }
+  return { ops, unread };
+}
+// The operations the database's rows ({ day, amount, currency }) don't have, each row taken once. A day's difference:
+// the phone's time zone; up to 4 days later: the report books a deal on its settlement day
+function mpTbankShotMissing(ops, rows) {
+  const left = [...rows];
+  const off = (a, b) => (Date.parse(a) - Date.parse(b)) / 86400000;
+  return ops.filter(o => {
+    const fit = left.filter(r => r.currency === o.currency && Math.abs(r.amount - o.amount) < 0.005 && off(r.day, o.day) >= -1 && off(r.day, o.day) <= 4)
+      .sort((a, b) => Math.abs(off(a.day, o.day)) - Math.abs(off(b.day, o.day)))[0];
+    if (fit) left.splice(left.indexOf(fit), 1);
+    return !fit;
+  });
+}
+let mpShotOcr = null;
+async function mpTbankShots(files, say) {
+  await mpTesseractLoad();
+  if (!mpShotOcr) {
+    const w = await Tesseract.createWorker('rus');
+    await w.setParameters({ tessedit_pageseg_mode: '6' });
+    mpShotOcr = w;
+  }
+  const notes = [], ops = [];
+  for (const f of files) {
+    say(`${f.name}: reading the screenshot…`);
+    const d = new Date(f.lastModified);
+    const shotDay = f.name.match(/20\d{2}-\d{2}-\d{2}/)?.[0]
+      ?? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const r = mpTbankShotParse((await mpShotOcr.recognize(f)).data.lines.map(l => l.text), shotDay);
+    if (!r) { notes.push(`${f.name}: not T-Investments' operations screen, not loaded`); continue; }
+    if (r.unread.length) notes.push(`${f.name}: not read (cut off or unclear): ${r.unread.join('; ')}`);
+    // the screenshots of one scroll overlap: an operation as many times as the picture that has it most
+    const key = o => `${o.day}|${o.amount}|${o.currency}`, had = new Map(), here = new Map();
+    for (const o of ops) had.set(key(o), (had.get(key(o)) ?? 0) + 1);
+    for (const o of r.ops) {
+      here.set(key(o), (here.get(key(o)) ?? 0) + 1);
+      if (here.get(key(o)) > (had.get(key(o)) ?? 0)) ops.push(o);
+    }
+  }
+  if (!ops.length) return say(notes.join('. ') || 'No operations on the screenshot.');
+  const days = ops.map(o => o.day).sort();
+  const shift = (day, n) => new Date(Date.parse(day) + n * 86400000).toISOString().slice(0, 10);
+  const missing = async () => {
+    const rows = [];
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await sb.from('bank_transactions').select('tx_date, amount, currency').eq('account', 'T-Bank')
+        .or('external_source.like.tbank_*,external_source.like.*-app').gte('tx_date', shift(days[0], -1)).lt('tx_date', shift(days[days.length - 1], 5))
+        .order('id').range(from, from + 999);
+      if (error) throw new Error(error.message);
+      rows.push(...data.map(x => ({ day: x.tx_date.slice(0, 10), amount: Number(x.amount), currency: x.currency })));
+      if (data.length < 1000) break;
+    }
+    return mpTbankShotMissing(ops, rows);
+  };
+  const list = os => os.map(o => `${o.day} ${o.what} ${o.amount} ${o.currency}`).join('; ');
+  let out = await missing(), added = 0, failed = '';
+  if (out.length) {
+    say(`${ops.length} operation(s) read, ${out.length} not in the database yet: asking T-Bank for them…`);
+    const before = out.length;
+    try {
+      await mpCallEdge('sync-tbank', {});
+      mpImportedSinceRefresh = true;
+      out = await missing();
+      added = before - out.length;
+    } catch (err) { failed = err.message; }
+  }
+  // the days a report holds: what the screenshot has otherwise is said, the report stays
+  const { data: rep } = await sb.from('statement_uploads').select('period_to').eq('kind', 'tbank_broker_xlsx')
+    .not('period_to', 'is', null).order('period_to', { ascending: false }).limit(1);
+  const repEnd = rep?.[0]?.period_to ?? '';
+  const inReport = out.filter(o => o.day <= repEnd), absent = out.filter(o => o.day > repEnd);
+  say([`T-Investments screenshot: ${ops.length} operation(s), ${days[0]} – ${days[days.length - 1]}`,
+    `${ops.length - out.length - added} already in the database${added ? `, ${added} added` : ''}`,
+    ...(failed ? [`T-Bank's sync failed: ${failed}`] : []),
+    ...(inReport.length ? [`not found in the broker report's days (to ${repEnd}), the report stays as it is: ${list(inReport)}`] : []),
+    ...(absent.length ? [`NOT in the database: ${list(absent)}`] : []), ...notes].join('. ') + '.');
+}
+
 async function mpImportFiles(files) {
   const listEl = document.getElementById('mp_any_csv_status');
   files = [...files];
@@ -2104,6 +2216,8 @@ async function mpImportFiles(files) {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) { listEl.textContent = 'Sign in first.'; return; }
   if (!mpImportRunning) listEl.textContent = '';
+  const shots = files.filter(f => /\.(png|jpe?g|webp)$/i.test(f.name));
+  if (shots.length) files = files.filter(f => !shots.includes(f));
   // PDFs, read here: Raiffeisen's, Alfa-Bank's, T-Bank's and Sber's statements -- each its own
   // CSV of the statement's days --, MyMagti's payment history (a receipt CSV) and Wolt's receipts (an order's two put together, one receipt CSV)
   const pdfs = files.filter(f => /\.pdf$/i.test(f.name));
@@ -2316,7 +2430,12 @@ async function mpImportFiles(files) {
     listEl.appendChild(line);
     mpImportQueue.push({ file, msg });
   }
-  if (mpImportRunning) return;
+  const readShots = async () => {
+    const line = document.createElement('div');
+    listEl.appendChild(line);
+    try { await mpTbankShots(shots, t => { line.textContent = t; }); } catch (err) { line.textContent = `Screenshot: ${err.message}`; }
+  };
+  if (mpImportRunning) { if (shots.length) await readShots(); return; }
   mpImportRunning = true;
   try {
     while (mpImportQueue.length) {
@@ -2324,6 +2443,8 @@ async function mpImportFiles(files) {
       msg.textContent = 'uploading…';
       await mpImportOneFile(file, msg, session);
     }
+    // after the files: a report among them may have the operations
+    if (shots.length) await readShots();
   } finally {
     mpImportRunning = false;
     mpRenderLatestSources();
@@ -2399,7 +2520,7 @@ const MP_ACCOUNT_SOURCE = {
   Freedom24: 'Cash movements synced every morning through the Tradernet API (Freedom24 automatic sync, below the uploads); or the cash-movement table (tradernet_table.xlsx) without a filter -- it must keep the «Сделка» rows. Shares credited as gifts: web cabinet → Отчёты брокера → JSON, from 28.04.2026 to today. Upload as is.',
   'Ziraat Bank': 'Ziraat internet banking → account activity (Hesap Hareketleri) → Excel (.xlsx). Upload as is.',
   Raiffeisen: 'Raiffeisen statements (PDF) → to Claude, who adds them to the combined Raiffeisen CSV.',
-  'T-Bank': 'Broker and ЦФА: synced every morning through the T-Invest API (T-Bank broker automatic sync, below the uploads); or T-Investments → reports → broker report (.xlsx) / the Atomyze report, upload as is. Cards, credit card, current and savings accounts, deposit: «Справка о движении средств» (PDF, Russian or English) for each contract, uploaded as is (all together: a transfer between them is named by the other statement); metal account → to Claude.',
+  'T-Bank': 'Broker and ЦФА: synced every morning through the T-Invest API (T-Bank broker automatic sync, below the uploads), a screenshot of the app\'s operations checks and syncs at once; or T-Investments → reports → broker report (.xlsx) / the Atomyze report, upload as is. Cards, credit card, current and savings accounts, deposit: «Справка о движении средств» (PDF, Russian or English) for each contract, uploaded as is (all together: a transfer between them is named by the other statement); metal account → to Claude.',
   Sber: 'Broker: SberBank Online → Инвестиции → account → Отчёты и справки → broker report (.html, one per month), upload as is. Cards, credit card, savings account, deposits: Выписки и справки → PDF (Russian or English), uploaded as is.',
   Alfa: 'Alfa-Online → statements of the current, salary and Alfa-Account (PDF), uploaded as is; broker account: Alfa-Investments → broker report (XML), uploaded as is.',
   'Yandex Bank': 'Yandex Bank app → statement for each contract (current account, «Сейв») (PDF) → to Claude.',
