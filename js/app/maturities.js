@@ -1149,8 +1149,11 @@ async function mpRenderMaturities() {
   const pies = document.getElementById('mat_pies');
   // the first pie's money: the Russian infrastructure's bonds, deposits and
   // money-market funds by what they hold; the target -- w_CNY by USD/RUB
-  const { data: ruRows } = await sb.from('portfolio_value_usd_by_account').select('value_usd, underlying_currency, instrument_type')
+  // (without Ozon's roubles, kept for the days in Russia: as on the Charts tab)
+  await mpCushionEnsure().catch(() => {});
+  const { data: ruAllRows } = await sb.from('portfolio_value_usd_by_account').select('account, currency, value_usd, underlying_currency, instrument_type')
     .eq('infra_region', 'ru').in('instrument_type', ['bond', 'deposit', 'liquid']).gt('quantity', 0);
+  const ruRows = (ruAllRows || []).filter(r => !mpIsTripMoney(r));
   const pieRub = (ruRows || []).filter(r => (r.underlying_currency || 'RUB') === 'RUB').reduce((t, r) => t + Number(r.value_usd || 0), 0);
   const pieCny = (ruRows || []).filter(r => (r.underlying_currency || 'RUB') !== 'RUB').reduce((t, r) => t + Number(r.value_usd || 0), 0);
   const pieLiquid = (ruRows || []).filter(r => r.instrument_type === 'liquid' && (r.underlying_currency || 'RUB') === 'RUB').reduce((t, r) => t + Number(r.value_usd || 0), 0);

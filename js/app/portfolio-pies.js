@@ -825,8 +825,16 @@ async function mpRenderPortfolioPies() {
     .reduce((s, r) => s + r.value_usd, 0);
   const ruLiquidFactor = ruLiquid > 0 ? Math.max(0, (ruLiquid + ruCredit) / ruLiquid) : 1;
   const ruValue = r => (r.instrument_type === 'liquid' && r.value_usd > 0 ? r.value_usd * ruLiquidFactor : r.value_usd);
-  const ruBondsCurrent = priced
-    .filter(r => r.infra_region === 'ru' && ['bond', 'deposit', 'liquid'].includes(r.instrument_type))
+  // Ozon's roubles, kept for the days in Russia, are in neither chart (the user, 24.12.2026), as on the Charts tab:
+  // counted as bonds here they asked for 21 000 ₽ of stocks while chart 8 had too many (26.12.2026). By account: taken
+  // off its ticker's sum, after the credit cards
+  await mpCushionEnsure().catch(() => {});
+  const { data: byAccount } = await mpOnce('portfolio_value_usd_by_account', () => sb.from('portfolio_value_usd_by_account').select('*'));
+  const tripByTicker = {};
+  (byAccount || []).filter(mpIsTripMoney).forEach(r => { tripByTicker[r.ticker] = (tripByTicker[r.ticker] || 0) + Number(r.value_usd); });
+  const bondDepositRows = priced.filter(r => r.infra_region === 'ru' && ['bond', 'deposit', 'liquid'].includes(r.instrument_type))
+    .map(r => (tripByTicker[r.ticker] ? { ...r, value_usd: Math.max(0, r.value_usd - tripByTicker[r.ticker]) } : r));
+  const ruBondsCurrent = bondDepositRows
     .reduce((s, r) => s + ruValue(r), 0);
   const allocRaw = DATA.ruAllocTargetRaw;
   if (allocRaw) {
@@ -849,7 +857,6 @@ async function mpRenderPortfolioPies() {
   // instrument_type='bond' rows (Revolut money-market funds, Revolut
   // deposits) would inflate "non-RUB" with holdings this chart was never
   // meant to cover.
-  const bondDepositRows = priced.filter(r => ['bond', 'deposit', 'liquid'].includes(r.instrument_type) && r.infra_region === 'ru');
   const rubCurrent = bondDepositRows.filter(r => r.underlying_currency === 'RUB').reduce((s, r) => s + ruValue(r), 0);
   const nonRubCurrent = bondDepositRows.filter(r => r.underlying_currency !== 'RUB').reduce((s, r) => s + ruValue(r), 0);
   if (DATA.currentWCny !== undefined && DATA.currentWCny !== null) {
