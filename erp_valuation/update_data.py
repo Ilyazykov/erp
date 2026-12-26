@@ -305,9 +305,9 @@ ANNUAL_METRICS = {
     'YDEX_revenue': ('YDEX', 'revenue'),  # YDEX also needs revenue for Layer 2
 }
 
-def fetch_annual_metric(ticker, metric):
-    """Returns list of (year, value) — annual data from Smart-Lab chart page."""
-    url = f"https://smart-lab.ru/q/{ticker}/MSFO/{metric}/"
+def fetch_annual_metric(ticker, metric, standard='MSFO'):
+    """Returns list of (year, value) — annual data from Smart-Lab chart page (IFRS; standard='RSBU': Russian standards)."""
+    url = f"https://smart-lab.ru/q/{ticker}/{standard}/{metric}/"
     html = fetch_url(url)
     m = re.search(r"'diagram'\s*:\s*(\{)", html)
     if not m:

@@ -29,7 +29,8 @@ WEIGHTS = {
 }
 
 SHARES = {
-    'SBER': 21586948000, 'ROSN': 10598177817, 'VTBR': 12927766416,
+    # Sber's both classes: 1 bn preferred ones in it, at about the same price
+    'SBER': 22586948000, 'ROSN': 10598177817, 'VTBR': 12927766416,
     'YDEX': 396012957,   'T':    2682747860,   'OZON': 208992107,
     'DOMRF': 179900000,
     'GMKN': 15286339700, 'PLZL': 1360694001, 'IRAO': 104400000000,

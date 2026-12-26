@@ -36,6 +36,8 @@ near(worst(ey.erp, 'erp'), 0, 'every month as composite_valuation.py: ERP', 2e-3
 const one = [{ date: '2026-03', A_yield: '10', ofz10y: '15' }];
 near(ctx.erp([['A', 50], ['R', 25], ['E', 25]], one, [], [{ ticker: 'R', date: '2026-03', metric: 'Revenue', yield_pct: '300' },
   { ticker: 'E', date: '2026-03', metric: 'EY', yield_pct: '40' }]).erp[0], 5, 'a revenue yield is not an earnings yield');
+near(ctx.erp([['R', 50], ['P', 50]], one, [], [{ ticker: 'R', date: '2026-03', metric: 'Revenue', yield_pct: '300', ey_pct: '20' },
+  { ticker: 'P', date: '2026-03', metric: 'EY', yield_pct: '107', ey_pct: '16' }]).erp[0], 3, "ey_pct first: the whole company's");
 
 // zscore_weights.py's allocation_split
 near(ctx.split(18.9513, 1.9053), 21.0310, 'the split past the threshold');

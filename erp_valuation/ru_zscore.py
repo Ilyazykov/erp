@@ -16,10 +16,14 @@ are scaled by it. A share issue in the window biases it (the earlier caps at tod
 quality_inputs.json's share_history gives the count before it (ELFV 2026); Segezha 2024 and VK still lack theirs.
 A year's one-off items (quality_inputs.json one_off) are taken out of its net income.
 
+ey_pct is every company's earnings yield, whatever its Z goes by: the page adds them up into the portfolio's (the RU ERP
+tab). Its market cap is the whole company's, the ordinary and the preferred shares each at their own price: a preferred
+share's earnings yield by its own class alone was 107% for LSNGP (26.12.2026).
+
 Outputs:
     data/prices_<TICKER>.csv   (via update_data.update_prices)
     data/ru_annual.csv         (ticker, metric, year, value_bln)
-    data/ru_zscore.csv         (ticker, date, metric, yield_pct, z_score)
+    data/ru_zscore.csv         (ticker, date, metric, yield_pct, z_score, ey_pct)
 
 Run:
     python erp_valuation/ru_zscore.py
@@ -68,7 +72,15 @@ FCF = {"LKOH", "GAZP", "NVTK", "SNGSP", "TRNFP", "CHMF", "NLMK", "MTLR", "RUAL",
 REV = {"SMLT", "LSRG", "ETLN", "POSI", "ASTR", "AFKS", "SGZH", "CNRU"}
 TICKERS = {t: ("fcf" if t in FCF else "revenue" if t in REV else "net_income")
            for t in QI["ru"] if t not in SCORED}
+# no IFRS figures for some years (Surgutneftegas: 2021, 2024, 2025): net income by the Russian standards there
+RAS_GAPS = {"SNGSP"}
 LABEL = {"net_income": "EY", "fcf": "FCF", "revenue": "Revenue"}
+
+
+def other_class(t: str) -> str | None:
+    """The company's other share class traded on MOEX (quality_inputs.json moex_classes): LSNGP -> LSNG."""
+    classes = QI["moex_classes"].get(t)
+    return next((c for c in classes if c != t), None) if isinstance(classes, list) else None
 
 
 def smartlab_key(t: str) -> str:
@@ -79,8 +91,15 @@ def share_counts() -> dict[str, float]:
     """Each share's count now on MOEX's main board, bn."""
     url = ("https://iss.moex.com/iss/engines/stock/markets/shares/boards/TQBR/securities.json"
            "?iss.meta=off&iss.only=securities&securities.columns=SECID,ISSUESIZE")
-    with open_url(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=30) as r:
-        rows = json.loads(r.read())["securities"]["data"]
+    for attempt in range(4):   # MOEX sometimes doesn't answer (25.12.2026: the whole day's run failed on it)
+        try:
+            with open_url(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=30) as r:
+                rows = json.loads(r.read())["securities"]["data"]
+            break
+        except OSError:
+            if attempt == 3:
+                raise
+            time.sleep(5)
     return {sec: n / 1e9 for sec, n in rows if n}
 
 
@@ -100,6 +119,16 @@ def update_annual() -> dict[tuple[str, str], list[tuple[int, float]]]:
             print(f"  {t} {metric}: {len(got)} years")
         except Exception as e:
             print(f"  {t} {metric}: {e} -- the stored years kept")
+        # net income for ey_pct, where the Z goes by another figure
+        if metric != "net_income":
+            try:
+                ni = {year: v for year, v in ud.fetch_annual_metric(smartlab_key(t), "net_income") if v is not None}
+                if t in RAS_GAPS and ni:
+                    ras = ud.fetch_annual_metric(smartlab_key(t), "net_income", "RSBU")
+                    ni = {**{year: v for year, v in ras if v is not None and year > min(ni)}, **ni}
+                old.setdefault((t, "net_income"), {}).update({year: float(v) for year, v in ni.items()})
+            except Exception as e:
+                print(f"  {t} net_income: {e} -- the stored years kept")
         # the share count at each year's end, mln (an issue or a buyback in the window: see main)
         try:
             for year, v in ud.fetch_annual_metric(smartlab_key(t), "number_of_shares"):
@@ -141,9 +170,13 @@ def main() -> int:
     for t in TICKERS:
         ud.update_prices(t)
         time.sleep(0.2)
+    shares = share_counts()
+    for t in TICKERS:
+        if other_class(t):
+            ud.update_prices(other_class(t))
+            time.sleep(0.2)
     print("Smart-Lab annual figures...")
     annual = update_annual()
-    shares = share_counts()
     today = date.today()
     months, (y, m) = [], (2019, 1)
     while (y, m) <= (today.year, today.month):
@@ -152,11 +185,13 @@ def main() -> int:
     out = []
     for t, metric in TICKERS.items():
         closes, n = month_closes(t), shares.get(t)
-        figs = annual.get((t, metric), [])
+        figs, profits = annual.get((t, metric), []), annual.get((t, "net_income"), [])
         # a year's one-off items out (quality_inputs.json one_off: ELFV's 2025 impairment reversal, 4.55 bn of its 10.7)
         cut = QI.get("one_off", {}).get(t, {})
-        if metric == "net_income" and cut:
-            figs = [(yr, v - cut.get(str(yr), {}).get("net_income", 0)) for yr, v in figs]
+        if cut:
+            profits = [(yr, v - cut.get(str(yr), {}).get("net_income", 0)) for yr, v in profits]
+            if metric == "net_income":
+                figs = profits
         # the count of each month: today's for all of them made the caps before an issue too high (Segezha's
         # five-fold issue of 2025: Z 1.74 instead of 0.02). A change dated to the month by hand first
         # (quality_inputs.json share_history: ELFV's 35.4 bn until 04.2026); else the count at the end of the
@@ -178,19 +213,29 @@ def main() -> int:
         if not closes or not n or not figs:
             print(f"  {t}: no data ({'prices' if not closes else 'shares' if not n else metric})")
             continue
-        series = []
+        # the other class: today's count, each month's price (Transneft's isn't traded: moex_classes' scale, the
+        # preferred's price)
+        other, classes = other_class(t), QI["moex_classes"].get(t)
+        other_n = n * (classes["scale"] - 1) if isinstance(classes, dict) else shares.get(other, 0)
+        other_closes = month_closes(other) if other else {}
+        series, eys = [], []
         for (yy, mm) in months:
             as_of = today if (yy, mm) == (today.year, today.month) else date(yy, mm, monthrange(yy, mm)[1])
             price = closes.get((yy, mm))
             # a year's report from the March after it
             val = next((v for yr, v in reversed(figs) if date(yr + 1, 3, 1) <= as_of), None)
             series.append(100 * val / (price * count_in(yy, mm)) if price and val is not None else None)
+            # a profit older than the year before last says nothing of now: none
+            profit = next((v for yr, v in reversed(profits) if date(yr + 1, 3, 1) <= as_of and yr >= yy - 2), None)
+            cap = price and price * count_in(yy, mm) + (other_closes.get((yy, mm)) or price) * other_n
+            eys.append(100 * profit / cap if cap and profit is not None else None)
         z = rolling_zscore(series, window=36)
-        for (yy, mm), yv, zv in zip(months, series, z):
+        for (yy, mm), yv, zv, ey in zip(months, series, z, eys):
             out.append({"ticker": t, "date": f"{yy}-{mm:02d}", "metric": LABEL[metric],
-                        "yield_pct": round(yv, 4) if yv is not None else "", "z_score": round(zv, 4) if zv is not None else ""})
+                        "yield_pct": round(yv, 4) if yv is not None else "", "z_score": round(zv, 4) if zv is not None else "",
+                        "ey_pct": round(ey, 4) if ey is not None else ""})
     with (DATA / "ru_zscore.csv").open("w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=["ticker", "date", "metric", "yield_pct", "z_score"])
+        w = csv.DictWriter(f, fieldnames=["ticker", "date", "metric", "yield_pct", "z_score", "ey_pct"])
         w.writeheader()
         w.writerows(out)
     last = {}

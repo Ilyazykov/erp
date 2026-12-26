@@ -24,7 +24,7 @@ WEIGHTS = {
 }
 
 SHARES = {
-    'SBER':  21586948000,
+    'SBER':  22586948000,  # both classes: 1 bn preferred ones in it, at about the same price
     'ROSN':  10598177817,
     'VTBR':  12927766416,
     'YDEX':  396012957,

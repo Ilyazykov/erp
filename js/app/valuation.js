@@ -938,11 +938,11 @@ function byBaseMonthly(baseList, rows, suffix, others) {
     return w ? sum / w : null;
   });
 }
-// The portfolio's earnings yield by the base and its gap to the OFZ. ru_zscore.csv has some stocks by revenue or free
-// cash flow only (about 1.5% of the base, 26.12.2026): no earnings yield, left out
+// The portfolio's earnings yield by the base and its gap to the OFZ. ru_zscore.csv: ey_pct (the whole company's), not
+// yield_pct, which is by revenue or free cash flow for some
 function erpByBase(baseList, rows, vkcoRows, ruZ) {
   const portYield = byBaseMonthly(baseList, rows, '_yield', [...(vkcoRows || []).map(r => ['VKCO', r.date, r.earnings_yield]),
-    ...(ruZ || []).filter(r => r.metric === 'EY').map(r => [r.ticker, r.date, r.yield_pct])]);
+    ...(ruZ || []).map(r => [r.ticker, r.date, r.ey_pct ?? (r.metric === 'EY' ? r.yield_pct : null)])]);
   return { portYield, erp: rows.map((r, i) => { const o = val(r.ofz10y); return portYield[i] == null || !(o > 0) ? null : portYield[i] - o; }) };
 }
 function erpZByBase(baseList, rows, vkcoRows, ruZ) {
