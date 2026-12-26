@@ -434,15 +434,15 @@ const MONEY_MARKET_FUND_ISINS = new Set(['IE000H9J0QX4', 'IE0002RUHW32', 'IE000A
 // name-based heuristics (e.g. matching "облигации") miss cases like SBBY
 // ("БПИФ Фонд Инструменты в юанях" -- no "bond" in the name at all, but
 // it's a bond fund) and would need constant upkeep as new funds list.
-const MOEX_BOND_ETF_TICKERS = new Set(['TBRU', 'SAFE', 'SBMM', 'AKMB', 'AKMM', 'TLCB', 'SBBY', 'AMNY', 'AKGP', 'AKMC']);
+const MOEX_BOND_ETF_TICKERS = new Set(['TBRU', 'SAFE', 'SBMM', 'AKMB', 'AKMM', 'TLCB', 'SBBY', 'AMNY', 'AKGP', 'AKMC', 'SBCN']);
 
 // Of those, the money-market ones -- withdrawable at any time without loss,
 // so they go to the "liquid assets" column (instrument_type 'liquid',
 // asset_class 'money_market_fund', same as Revolut's funds) instead of
 // 'bond'. User-confirmed: SBMM (Первая Сберегательный), AKMM (Альфа
 // Денежный рынок), AMNY (АТОН Накопительный в юанях), AKMC (Альфа-Капитал
-// Денежный рынок Юани). SAFE / TBRU / AKMB / TLCB / SBBY / AKGP stay bonds.
-const MOEX_MONEY_MARKET_ETF_TICKERS = new Set(['SBMM', 'AKMM', 'AMNY', 'AKMC']);
+// Денежный рынок Юани); SBCN (Первая Сберегательный в юанях) as SBMM. SAFE / TBRU / AKMB / TLCB / SBBY / AKGP stay bonds.
+const MOEX_MONEY_MARKET_ETF_TICKERS = new Set(['SBMM', 'AKMM', 'AMNY', 'AKMC', 'SBCN']);
 
 // MOEX gold funds -- gold, wherever it's counted (user's rule, 23.11.2026): T-Capital's TGLD.
 const MOEX_GOLD_ETF_TICKERS = new Set(['TGLD']);
@@ -464,7 +464,7 @@ function moexFundAssetClass(ticker: string): string {
 // quote. User-confirmed list. AKGP (Альфа-Капитал Управляемые валютные
 // облигации -- replacement bonds in dollars / euros and yuan bonds) and AKMC
 // count as yuan too: Alfa's yuan side (30.10.2026).
-const UNDERLYING_CURRENCY_BY_TICKER: Record<string, string> = { SBBY: 'CNY', TLCB: 'CNY', AMNY: 'CNY', AKGP: 'CNY', AKMC: 'CNY' };
+const UNDERLYING_CURRENCY_BY_TICKER: Record<string, string> = { SBBY: 'CNY', TLCB: 'CNY', AMNY: 'CNY', AKGP: 'CNY', AKMC: 'CNY', SBCN: 'CNY' };
 
 function classifyTicker(ticker: string): TickerClass {
   const t = ticker.toUpperCase();

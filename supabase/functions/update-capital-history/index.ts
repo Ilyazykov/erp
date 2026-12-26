@@ -369,6 +369,11 @@ Deno.serve(async (req) => {
     // five years of its history, as a held one's
     const fiveYears = new Date(Date.now() - 5 * 365 * 86400_000).toISOString().slice(0, 10);
     const targetOnly = new Set<string>();
+    // A security held or once held had its history from its first deal only (SBCN, bought 24.12.2026: an empty chart),
+    // less than one never bought: now the same -- a bond a year, the rest five
+    const deal = new Map(since);
+    for (const r of mpRows ?? []) if (since.has(r.ticker) && (r.source === 'moex_iss' || ['us_stock', 'western_etf'].includes(r.asset_class)))
+      note(r.ticker, /^moex_(ofz|bond)$/.test(r.asset_class) ? new Date(Date.now() - 365 * 86400_000).toISOString().slice(0, 10) : fiveYears);
     for (const r of mpRows ?? []) if (['moex_share_or_etf', 'us_stock'].includes(r.asset_class) && !since.has(r.ticker)) { note(r.ticker, fiveYears); targetOnly.add(r.ticker); }
     // ...and every bond the Bonds & deposits tab may recommend (moex_bond_lists: the OFZ, the yuan ones), held or not
     // (02.12.2026: ОФЗ 26241, recommended, not bought -- its chart had nothing): a year of it
@@ -403,6 +408,7 @@ Deno.serve(async (req) => {
     // run; nothing else was priced from 26.10.2026 on.
     const lastDay = new Map<string, string>();
     const backfill = new Set<string>();
+    const earlier = new Map<string, string>();   // backfilled before its first deal only: ticker -> the first day stored
     for (const t of since.keys()) {
       const { data } = await db.from('price_history').select('day').eq('ticker', t).order('day', { ascending: false }).limit(1);
       if (data?.[0]) lastDay.set(t, data[0].day);
@@ -420,6 +426,10 @@ Deno.serve(async (req) => {
         if (targetOnly.has(t) && recentOnly && first > addDays(since.get(t)!, 30)) {
           await db.from('price_history').delete().eq('ticker', t);
           lastDay.delete(t);
+        } else if (!targetOnly.has(t) && !recentOnly && first > addDays(since.get(t)!, 30) && first >= addDays(deal.get(t)!, -10)) {
+          // fetched from its first deal: the time before it too, once (then it starts earlier than the deal)
+          backfill.add(t);
+          earlier.set(t, first);
         } else if (!targetOnly.has(t) && recentOnly && first > since.get(t)!) {
           // A security just bought has the same (ОФЗ 29019, 26242, 26254, bought 30.11.2026: today's price
           // alone, and today's day stored made the run skip it): its history from its first deal, the days
@@ -630,7 +640,10 @@ Deno.serve(async (req) => {
         await db.from('price_sources').update({ real_gap_from: [...(src?.real_gap_from ?? sources.get(ticker)?.real_gap_from ?? []), hole] }).eq('ticker', ticker);
       }
       const rows = [];
+      // (the days stored since its first deal stay as they are, but for the last ones)
+      const had = newest.has(ticker) ? earlier.get(ticker) : undefined, upTo = had ? addDays(newest.get(ticker)!, -OVERLAP_DAYS) : '';
       for (const p of points) {
+        if (had && p.day >= had && p.day < upTo) continue;
         const rate = await fxOn(p.currency, p.day);
         // where the price came from: MOEX (shares or bonds), Yahoo, Bybit, or a constant
         const source = src.source.startsWith('moex') ? 'moex' : src.source;

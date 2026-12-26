@@ -160,7 +160,7 @@ const MP_ASSET_MARKS = {
   IE0002RUHW32: '💧🇬🇧', IE000AZVL3K0: '💧🇪🇺', IE000H9J0QX4: '💧🇺🇸',
   // the Russian money-market funds: in roubles Sber's SBMM and Alfa-Capital's
   // AKMM, in yuan Alfa-Capital's AKMC
-  SBMM: '💧🇷🇺', AKMM: '💧🇷🇺', AKMC: '💧🇨🇳',
+  SBMM: '💧🇷🇺', AKMM: '💧🇷🇺', AKMC: '💧🇨🇳', SBCN: '💧🇨🇳',
   CSPX: '📈🇺🇸', VUAA: '📈🇺🇸',
   // the Moscow Exchange index fund (T-Capital's TMOS)
   TMOS: '📈🇷🇺',
@@ -180,7 +180,7 @@ const MP_FUND_NAMES_RU = {
   TRND: 'Т-Капитал Трендовые акции', TUSD: 'Т-Капитал Вечный портфель (USD)', TBIO: 'Т-Капитал БиоТех', TSOX: 'Т-Капитал Полупроводники',
   TSPX: 'Т-Капитал США 50', AKFN: 'Альфа Индекс финансов', AKGP: 'Альфа Управляемые валютные облигации', AKMB: 'Альфа Управляемые облигации',
   AKME: 'Альфа Управляемые акции', AKMM: 'Альфа Денежный рынок', AMNY: 'АТОН Накопительный в юанях',
-  SAFE: 'Сбер Консервативный', SBBY: 'Сбер Инструменты в юанях', SBMM: 'Сбер Сберегательный',
+  SAFE: 'Сбер Консервативный', SBBY: 'Сбер Инструменты в юанях', SBMM: 'Сбер Сберегательный', SBCN: 'Сбер Сберегательный в юанях',
   T: 'Т-Технологии',   // not AT&T (the funds' lists' T): the MOEX one, bought in roubles
 };
 // Blocked securities (price_freezes: worth 0 from the day they froze) get a

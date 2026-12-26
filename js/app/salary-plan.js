@@ -408,7 +408,7 @@ function mpSalaryDeltas(c, plan) {
         { ...ruStock, account: e.account, ticker: b.ticker, asset_class: 'moex_bond', instrument_type: 'bond', underlying_currency: ccy });
       const f = x.fund;
       // (a money-market fund -- AKMC -- is liquid assets, as update-market-prices classes it)
-      const mm = ['AKMC', 'AMNY', 'SBMM', 'AKMM'].includes(f && f.ticker);
+      const mm = ['AKMC', 'AMNY', 'SBMM', 'AKMM', 'SBCN'].includes(f && f.ticker);
       if (f) spread(f.usd, ru.filter(r => r.ticker === f.ticker && r.account === e.account),
         { ...ruStock, account: e.account, ticker: f.ticker, asset_class: mm ? 'money_market_fund' : 'moex_bond_etf', instrument_type: mm ? 'liquid' : 'bond', underlying_currency: ccy });
     }
