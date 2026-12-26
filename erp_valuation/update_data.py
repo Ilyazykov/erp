@@ -144,40 +144,45 @@ def update_prices(ticker):
 
 # ── 2. OFZ 10Y from CBR ZCYC ─────────────────────────────────────────────────
 
+def parse_zcyc(html, date_str):
+    """The 10-year yield from the CBR's page, by the table's "10.00" column. None if the page is for another day (a
+    field it doesn't know: it shows the latest one) or has no curve that day (a holiday)."""
+    if f'name="UniDbQuery.To" value="{date_str}"' not in html:
+        return None
+    rows = [[re.sub(r'<[^>]+>', '', c).strip().replace(',', '.') for c in re.findall(r'<t[dh][^>]*>(.*?)</t[dh]>', row, re.DOTALL)]
+            for row in re.findall(r'<tr[^>]*>(.*?)</tr>', html, re.DOTALL)]
+    for head, vals in zip(rows, rows[1:]):
+        if '10.00' in head and len(vals) == len(head):
+            try:
+                return float(vals[head.index('10.00')])
+            except ValueError:
+                return None
+    return None
+
 def fetch_ofz_for_date(d):
-    """Fetch OFZ 10Y yield from CBR ZCYC for given date. Returns float or None."""
-    url = "https://cbr.ru/hd_base/zcyc_params/zcyc/"
-    date_str = d.strftime("%d.%m.%Y")
-    data = urllib.parse.urlencode({
-        'DateFrom': date_str,
-        'DateTo':   date_str,
-        'vintage':  '0',
-    }).encode()
-    req = urllib.request.Request(url, data=data, headers={
-        'User-Agent': 'Mozilla/5.0',
-        'Content-Type': 'application/x-www-form-urlencoded',
-        'Referer': 'https://cbr.ru/',
-    })
-    try:
-        with urllib.request.urlopen(req, timeout=15) as r:
-            html = r.read().decode('utf-8', errors='replace')
-        # Parse 10Y value from ZCYC table (maturity=10)
-        rows = re.findall(r'<tr[^>]*>(.*?)</tr>', html, re.DOTALL)
-        for row in rows:
-            cells = re.findall(r'<td[^>]*>(.*?)</td>', row, re.DOTALL)
-            cells = [re.sub(r'<[^>]+>', '', c).strip().replace(',', '.') for c in cells]
-            if len(cells) >= 2:
-                try:
-                    if abs(float(cells[0]) - 10.0) < 0.01:
-                        return float(cells[1])
-                except ValueError:
-                    pass
-        # Fallback: look for 10-year point in JSON-like structure
-        m = re.search(r'"10[,\.]0+"?\s*[,:]?\s*"?([\d,\.]+)"?', html)
-        if m:
-            return float(m.group(1).replace(',', '.'))
-    except Exception:
-        pass
+    """OFZ 10Y yield from the CBR's zero-coupon curve on the date, on a holiday the last one before it. Float or None.
+
+    Till 26.12.2026 it read the page's chart, once the CBR changed its form: the next column's heading, 15.00 (years),
+    was stored as the yield from August 2026 on, and the stocks' signal went by it."""
+    for back in range(12):
+        date_str = (d - timedelta(days=back)).strftime("%d.%m.%Y")
+        data = urllib.parse.urlencode({'UniDbQuery.Posted': 'True', 'UniDbQuery.To': date_str}).encode()
+        for _ in range(3):
+            req = urllib.request.Request("https://www.cbr.ru/hd_base/zcyc_params/zcyc/", data=data, headers={
+                'User-Agent': 'Mozilla/5.0',
+                'Content-Type': 'application/x-www-form-urlencoded',
+            })
+            try:
+                with urllib.request.urlopen(req, timeout=15) as r:
+                    html = r.read().decode('utf-8', errors='replace')
+                break
+            except Exception:
+                time.sleep(1)
+        else:
+            return None   # the CBR doesn't answer
+        val = parse_zcyc(html, date_str)
+        if val is not None:
+            return val
     return None
 
 def update_ofz():
