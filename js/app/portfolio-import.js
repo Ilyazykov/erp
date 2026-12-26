@@ -2263,6 +2263,17 @@ async function mpImportFiles(files) {
         files.push(f);
       }
       // Alfa-Bank's account statements: each its bank CSV, named by its period
+      // Alfa-Investments' broker reports
+      const alfaBroker = docs.filter(d => alfaIsReport(d.rows.slice(0, 12).map(r => r.cells.map(c => c.s).join(' ')).join(' ')));
+      docs = docs.filter(d => !alfaBroker.includes(d));
+      for (const d of alfaBroker) {
+        const f = new File([], d.name);
+        try { f.mpAlfa = alfaPdfReport(d.rows, d.name); files.push(f); } catch (err) {
+          const rl = document.createElement('div');
+          rl.textContent = err.message;
+          listEl.appendChild(rl);
+        }
+      }
       const alfa = docs.filter(d => mpIsAlfaPdf(d.rows));
       const alfaInvest = docs.filter(d => !alfa.includes(d) && mpIsAlfaInvestReport(d.rows));
       docs = docs.filter(d => !alfa.includes(d) && !alfaInvest.includes(d));
@@ -2420,6 +2431,9 @@ async function mpImportFiles(files) {
       line.textContent = `${pdfs.length} PDF(s): ${error.message}`;
     }
   }
+  // Alfa-Investments' reports by their first day: one may start where another ends
+  const alfaFrom = f => f.mpAlfa?.from || (/\.(xml|xlsx)$/i.test(f.name) && alfaNamePeriod(f.name)?.[0]) || '';
+  files.sort((a, b) => alfaFrom(a).localeCompare(alfaFrom(b)));
   for (const file of files) {
     const line = document.createElement('div');
     const name = document.createElement('b');
@@ -2522,7 +2536,7 @@ const MP_ACCOUNT_SOURCE = {
   Raiffeisen: 'Raiffeisen statements (PDF) → to Claude, who adds them to the combined Raiffeisen CSV.',
   'T-Bank': 'Broker and ЦФА: synced every morning through the T-Invest API (T-Bank broker automatic sync, below the uploads), a screenshot of the app\'s operations checks and syncs at once; or T-Investments → reports → broker report (.xlsx) / the Atomyze report, upload as is. Cards, credit card, current and savings accounts, deposit: «Справка о движении средств» (PDF, Russian or English) for each contract, uploaded as is (all together: a transfer between them is named by the other statement); metal account → to Claude.',
   Sber: 'Broker: SberBank Online → Инвестиции → account → Отчёты и справки → broker report (.html, one per month), upload as is. Cards, credit card, savings account, deposits: Выписки и справки → PDF (Russian or English), uploaded as is.',
-  Alfa: 'Alfa-Online → statements of the current, salary and Alfa-Account (PDF), uploaded as is; broker account: Alfa-Investments → broker report (XML), uploaded as is.',
+  Alfa: 'Alfa-Online → statements of the current, salary and Alfa-Account (PDF), uploaded as is; broker account: Alfa-Investments → broker report (XML, xlsx or PDF), uploaded as is.',
   'Yandex Bank': 'Yandex Bank app → statement for each contract (current account, «Сейв») (PDF) → to Claude.',
   'Ozon Bank': 'Ozon Bank app → Ещё → Получить справку → О движении средств → language → основной / накопительный / кредитная карта (PDF, one each), uploaded as is.',
   'TBC Bank': 'tbconline.ge → Transactions / the account → statement (CSV or PDF, English or Georgian), one for each account and currency (GEL, EUR, My Safe); keep the file name of a CSV. Upload as is.',
@@ -3558,52 +3572,221 @@ async function mpMoexBy(q, field) {
   mpMoexIds.set(key, hit);
   return hit;
 }
-async function alfaXmlToCsvs(text, fileName) {
-  const doc = new DOMParser().parseFromString(text.replace(/^﻿/, ''), 'application/xml');
+// The report comes as XML, xlsx or PDF (26.12.2026), the same tables in each: a reader per format gives
+// { acct, from, to, positions: [{ isin, name, begin, end }], deals, ops: [{ day, type, comment, ccy, amount }], begin, end }
+// (begin / end: the money by currency), alfaReportCsvs makes the CSVs of it. The money must add up from the report's
+// opening to its closing balance: one read wrong isn't loaded.
+const alfaNum = v => Number(String(v ?? '').replace(/\s/g, '').replace(',', '.')) || 0;
+const alfaIso = d => { const [dd, mm, yy] = String(d).trim().slice(0, 10).split('.'); return `${yy}-${mm}-${dd}`; };
+const alfaText = v => String(v ?? '').replace(/\s+/g, ' ').trim();
+// "... (01.10.26-25.12.26).xml" -> [from, to]
+function alfaNamePeriod(name) {
+  const d = [...String(name).matchAll(/(\d{2})\.(\d{2})\.(\d{2})(?!\d)/g)].map(m => `20${m[3]}-${m[2]}-${m[1]}`);
+  return d.length > 1 ? [d[0], d[d.length - 1]] : null;
+}
+function alfaXmlReport(text, fileName) {
+  const doc = new DOMParser().parseFromString(text.replace(/^\uFEFF/, ''), 'application/xml');
   if (doc.getElementsByTagName('parsererror').length) throw new Error(`${fileName}: not readable as XML`);
   const all = (el, name) => Array.from(el.getElementsByTagNameNS('*', name));
-  const iso = d => { const [dd, mm, yy] = d.trim().slice(0, 10).split('.'); return `${yy}-${mm}-${dd}`; };
-  const num = v => Number(String(v ?? '').replace(',', '.')) || 0;
-  const r2 = x => Math.round(x * 100) / 100;
-  const q = v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v);
   const tradesEl = all(doc, 'Trades')[0];
   const deals = (tradesEl ? all(tradesEl, 'Details') : []).map(d => ({
-    no: (d.getAttribute('trade_no') || '').trim().split(/\s+/)[0], date: iso(d.getAttribute('db_time') || ''),
+    no: (d.getAttribute('trade_no') || '').trim().split(/\s+/)[0], date: alfaIso(d.getAttribute('db_time') || ''),
     acct: (d.getAttribute('acc_code') || '').split('-')[0], isin: d.getAttribute('isin_reg'), name: d.getAttribute('p_name'),
-    qty: num(d.getAttribute('qty')), price: num(d.getAttribute('Price')), sum: num(d.getAttribute('summ_trade')),
-    nkd: num(d.getAttribute('summ_nkd')), fee: num(d.getAttribute('bank_tax')), ccy: d.getAttribute('curr_calc') || 'RUB',
+    qty: alfaNum(d.getAttribute('qty')), price: alfaNum(d.getAttribute('Price')), sum: alfaNum(d.getAttribute('summ_trade')),
+    nkd: alfaNum(d.getAttribute('summ_nkd')), fee: alfaNum(d.getAttribute('bank_tax')), ccy: d.getAttribute('curr_calc') || 'RUB',
   }));
   const acct = deals[0]?.acct || all(doc, 'Textbox11').map(e => (e.getAttribute('acc_code') || '').split('-')[0]).find(Boolean)
     || fileName.match(/\d{6,}/)?.[0];
   if (!acct) throw new Error(`${fileName}: the account number isn't in the report`);
-  const dealOf = new Map(deals.map(d => [d.no, d]));
   // the money: per settlement day, each operation's amount by currency
   const ops = [];
   for (const sd of all(doc, 'settlement_date')) {
     const day = (sd.getAttribute('settlement_date') || '').slice(0, 10);
     for (const ot of all(sd, 'oper_type')) {
-      const type = (ot.getAttribute('oper_type') || '').trim();
+      const type = alfaText(ot.getAttribute('oper_type'));
       for (const cm of all(ot, 'comment')) {
-        const comment = (cm.getAttribute('comment') || '').trim();
+        const comment = alfaText(cm.getAttribute('comment'));
         for (const pc of all(cm, 'p_code').filter(e => e.hasAttribute('volume')))
-          ops.push({ day, type, comment, ccy: pc.getAttribute('p_code') || 'RUB', amount: r2(num(pc.getAttribute('volume'))) });
+          ops.push({ day, type, comment, ccy: pc.getAttribute('p_code') || 'RUB', amount: alfaNum(pc.getAttribute('volume')) });
       }
     }
   }
+  // the opening and closing money: <p_code1 p_code1= volume1=>, <p_code2 p_code2= volume2=> (looked for as p_code / volume
+  // till 26.12.2026: a report was counted from 0, the broker's balance 161.27 RUB short from November's on)
+  const money = (name, n) => {
+    const out = {};
+    for (const e of all(doc, name).flatMap(x => all(x, `p_code${n}`)).filter(x => x.hasAttribute(`volume${n}`))) {
+      const c = e.getAttribute(`p_code${n}`) || 'RUB';
+      out[c] = (out[c] || 0) + alfaNum(e.getAttribute(`volume${n}`));
+    }
+    return out;
+  };
+  const positions = all(doc, 'Details').filter(d => d.getAttribute('ISIN1') && d.hasAttribute('income_rest'))
+    .map(d => ({ isin: d.getAttribute('ISIN1'), name: alfaText(d.getAttribute('active_name')), begin: alfaNum(d.getAttribute('income_rest')), end: alfaNum(d.getAttribute('real_rest')) }));
+  // the XML doesn't say its period: the file's name does, else its operations
+  const days = ops.map(o => o.day).sort();
+  const [from, to] = alfaNamePeriod(fileName) || [days[0], days[days.length - 1]];
+  if (!from) throw new Error(`${fileName}: the report's period isn't known (keep the file's name)`);
+  return { acct, from, to, positions, deals, ops, begin: money('money_volume_begin', 1), end: money('money_volume_end', 2) };
+}
+const ALFA_ISIN = /^[A-Z]{2}[A-Z0-9]{9}\d$/;
+const ALFA_CCY = /^(RUB|USD|EUR|CNY|HKD|GBP|CHF|TRY|KZT|AED|GLD|SLV)$/;
+const alfaIsNum = v => /^-?\s?\d[\d\s]*(?:[.,]\d+)?$/.test(v);
+// A deal's row in the xlsx and the PDF, its cells in order: no., day made, day settled, place, ISIN, name, quantity,
+// price, sum, currency, the bank's fee
+function alfaDealRow(cells) {
+  const at = cells.findIndex(c => ALFA_ISIN.test(c));
+  const ccyAt = cells.findIndex((c, i) => i > at && ALFA_CCY.test(c));
+  if (at < 2 || ccyAt < 0 || !/^\d{6,}/.test(cells[0])) return null;
+  const day = cells.slice(1, at).find(c => /^\d{2}\.\d{2}\.\d{4}/.test(c));
+  const nums = [];
+  let i = ccyAt - 1;
+  while (i > at && alfaIsNum(cells[i]) && nums.length < 3) nums.unshift(cells[i--]);
+  if (!day || nums.length < 3) return null;
+  return { no: cells[0].split(/\s+/)[0], date: alfaIso(day), isin: cells[at], name: cells.slice(at + 1, i + 1).join(' '),
+    qty: alfaNum(nums[0]), price: alfaNum(nums[1]), sum: alfaNum(nums[2]), nkd: 0, fee: alfaNum(String(cells[ccyAt + 1] ?? '').match(/^[\d\s]+[.,]\d+/)?.[0]), ccy: cells[ccyAt] };
+}
+const alfaSection = t => /Динамика позиций за период/.test(t) ? 'positions' : /^(Завершенные|Незавершенные) сделки/.test(t) ? 'deals'
+  : /Движение денежных средств за период/.test(t) ? 'money' : /Неторговые операции с ценными бумагами/.test(t) ? 'other' : null;
+const alfaIsReport = t => /Отч[её]т брокера/.test(t) && /Ген\. соглашение/.test(t);
+function alfaHead(text, fileName) {
+  const acct = text.match(/№\s*(\d{6,})\s+от/)?.[1], p = text.match(/(\d{2}\.\d{2}\.\d{4})\s*-\s*(\d{2}\.\d{2}\.\d{4})/);
+  if (!acct || !p) throw new Error(`${fileName}: the account number / period isn't in the report`);
+  return { acct, from: alfaIso(p[1]), to: alfaIso(p[2]), positions: [], deals: [], ops: [], begin: {}, end: {} };
+}
+// xlsx: the sheets' rows as { column: text } (mpXlsxRows)
+function alfaXlsxReport(rows, fileName) {
+  const rep = alfaHead(rows.slice(0, 12).map(r => Object.values(r).join(' ')).join('\n'), fileName);
+  const serial = v => new Date((Math.floor(Number(v)) - 25569) * 86400000).toISOString().slice(0, 10);
+  let sec = null, cols = null, mode = null, ccys = null, day = null;
+  for (const r of rows) {
+    const cells = Object.values(r), text = cells.join(' ');
+    const next = alfaSection(text);
+    if (next) { sec = next; cols = mode = ccys = null; continue; }
+    const colOf = re => Object.keys(r).filter(k => re.test(r[k]));
+    if (sec === 'positions') {
+      if (colOf(/^Инструмент$/).length) { const q = colOf(/^кол-во/); cols = { name: colOf(/^Актив/)[0], begin: q[0], end: q[1] }; continue; }
+      if (!cols) continue;
+      const last = rep.positions[rep.positions.length - 1];
+      if (r[cols.name] && alfaIsNum(r[cols.begin] || '') && alfaIsNum(r[cols.end] || ''))
+        rep.positions.push({ isin: null, name: r[cols.name], begin: alfaNum(r[cols.begin]), end: alfaNum(r[cols.end]) });
+      else if (last && !last.isin && ALFA_ISIN.test(r[cols.name] || '')) last.isin = r[cols.name];
+    } else if (sec === 'deals') {
+      const d = alfaDealRow(cells);
+      if (d) rep.deals.push(d);
+    } else if (sec === 'money') {
+      if (/На начало периода/.test(text)) { mode = 'begin'; ccys = null; continue; }
+      if (/На конец периода/.test(text)) { mode = 'end'; ccys = null; continue; }
+      const typeCol = colOf(/^Наименование операции$/)[0];
+      if (typeCol) { mode = 'ops'; ccys = null; cols = { type: typeCol, comment: colOf(/^Комментарий$/)[0], day: colOf(/^Дата$/)[0] }; continue; }
+      if (/В том числе|Итого:/.test(text)) { mode = null; continue; }
+      if (!mode) continue;
+      if (!ccys) { const c = colOf(ALFA_CCY); if (c.length) ccys = c.map(k => [k, r[k]]); continue; }
+      if (mode === 'ops') {
+        if (r[cols.day]) day = serial(r[cols.day]);
+        if (r[cols.type]) for (const [k, ccy] of ccys) if (alfaIsNum(r[k] || ''))
+          rep.ops.push({ day, type: r[cols.type], comment: r[cols.comment] || '', ccy, amount: alfaNum(r[k]) });
+      } else {
+        for (const [k, ccy] of ccys) if (alfaIsNum(r[k] || '')) rep[mode][ccy] = (rep[mode][ccy] || 0) + alfaNum(r[k]);
+        mode = null;
+      }
+    }
+  }
+  return rep;
+}
+// PDF: mpPdfRows' rows. Names, comments and a deal's number wrap onto the lines under theirs
+function alfaPdfReport(rows, fileName) {
+  const rep = alfaHead(rows.slice(0, 12).map(r => r.cells.map(c => c.s).join(' ')).join('\n'), fileName);
+  let sec = null, mode = null, day = null, op = null, pos = null, deal = null, nameX = 0, commentX = 0;
+  for (const row of rows) {
+    const cs = row.cells.map(c => ({ x: c.x, s: alfaText(c.s) })), cells = cs.map(c => c.s), text = cells.join(' ');
+    // each page's header and footer
+    if (/^(Отчетный период|Ген\. соглашение|Уполномоченное лицо|Страница \d+)|М\.А\. |^\d{2}\.\d{2}\.\d{4} \d{1,2}:\d{2}:\d{2}$/.test(text)) continue;
+    const next = alfaSection(text);
+    if (next) { sec = next; mode = op = pos = deal = null; continue; }
+    const nums = cells.filter(alfaIsNum);
+    if (sec === 'positions') {
+      if (/Инструмент/.test(text)) { nameX = cs.find(c => /^Актив/.test(c.s))?.x || 0; continue; }
+      if (/Стоимость всех позиций/.test(text)) { sec = null; continue; }
+      if (!nameX) continue;
+      const own = cs.filter(c => c.x >= nameX - 5 && !alfaIsNum(c.s));
+      if (nums.length >= 5 && own.length) {
+        pos = { isin: null, name: own[0].s, begin: alfaNum(nums[0]), end: alfaNum(nums[2]) };
+        rep.positions.push(pos);
+      } else if (pos && !pos.isin) {
+        const isin = cells.find(c => ALFA_ISIN.test(c));
+        if (isin) pos.isin = isin;
+        else if (own.length && own[0].x < nameX + 20) pos.name += ` ${own[0].s}`;
+      }
+    } else if (sec === 'deals') {
+      if (/^⁶/.test(text)) { deal = null; continue; }
+      const d = alfaDealRow(cells);
+      if (d) {
+        deal = { d, x: cs[cells.findIndex(c => ALFA_ISIN.test(c)) + 1].x };
+        rep.deals.push(d);
+      } else if (deal) { const c = cs.find(x => Math.abs(x.x - deal.x) < 3); if (c) deal.d.name += ` ${c.s}`; }
+    } else if (sec === 'money') {
+      const other = cells.find(c => ALFA_CCY.test(c) && c !== 'RUB');
+      if (other) throw new Error(`${fileName}: money in ${other} -- upload the XML or the xlsx instead`);
+      if (/На начало периода/.test(text)) { mode = 'begin'; continue; }
+      if (/На конец периода/.test(text)) { mode = 'end'; op = null; continue; }
+      const head = cs.find(c => c.s === 'Комментарий');
+      if (head) { mode = 'ops'; commentX = head.x; continue; }
+      if (/В том числе|Итого:/.test(text)) { mode = op = null; continue; }
+      if (mode === 'ops') {
+        // an operation starts with its time (the day's first one with the date)
+        const first = /^(?:\d{2}\.\d{2}\.\d{4} )?\d{1,2}:\d{2}:\d{2}(?= |$)/.test(text);
+        if (/^\d{2}\.\d{2}\.\d{4}/.test(text)) day = alfaIso(text);
+        const type = cs.filter(c => c.x < commentX - 5 && !/^[\d.: ]*[.:][\d.: ]*$/.test(c.s));
+        const rest = cs.filter(c => c.x >= commentX - 5 && !alfaIsNum(c.s) && !/^\d{6,}-\d{3}$/.test(c.s));
+        if (first) {
+          const sum = cs.find(c => c.x > commentX && /^-?\s?\d[\d ]*,\d{2}$/.test(c.s));
+          if (!sum || !day) throw new Error(`${fileName}: an operation's sum or day not read (${text})`);
+          op = { day, type: '', comment: '', ccy: 'RUB', amount: alfaNum(sum.s) };
+          rep.ops.push(op);
+        }
+        if (op) {
+          op.type = alfaText(`${op.type} ${type.map(c => c.s).join(' ')}`);
+          op.comment = alfaText(`${op.comment} ${rest.map(c => c.s).join(' ')}`);
+        }
+      } else if (mode && nums.length) { rep[mode].RUB = (rep[mode].RUB || 0) + alfaNum(nums[0]); mode = null; }
+    }
+  }
+  return rep;
+}
+async function alfaReportCsvs(rep, fileName) {
+  const { acct, deals, positions } = rep;
+  const r2 = x => Math.round(x * 100) / 100;
+  const q = v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v);
+  const ops = rep.ops.map(o => ({ ...o, amount: r2(o.amount) }));
+  for (const c of new Set([...Object.keys(rep.begin), ...Object.keys(rep.end), ...ops.map(o => o.ccy)])) {
+    const sum = r2((rep.begin[c] || 0) + ops.filter(o => o.ccy === c).reduce((s, o) => s + o.amount, 0));
+    if (Math.abs(sum - (rep.end[c] || 0)) > 0.005) throw new Error(`${fileName}: the money adds up to ${sum} ${c}, the report's closing balance is ${r2(rep.end[c] || 0)} -- not loaded`);
+  }
+  const dealOf = new Map(deals.map(d => [d.no, d]));
   // a deal's money on the deal's day (as its trade); its accrued interest
   // follows the deal of the same paper that day
-  let lastDeal = new Map();
+  const lastDeal = new Map(), settled = new Map();
   for (const o of ops) {
-    const no = o.type.match(/по сделке (\d+)/)?.[1];
-    if (no && dealOf.has(no)) { o.date = dealOf.get(no).date; if (/^Расчеты/.test(o.type)) { lastDeal.set(`${o.day}|${o.comment}`, o.date); dealOf.get(no).sign = Math.sign(o.amount); } }
-    else if (/^НКД по сделке/.test(o.type)) o.date = lastDeal.get(`${o.day}|${o.comment}`) || o.day;
-    else o.date = o.day;
+    const no = o.type.match(/по сделке (\d+)/)?.[1], key = `${o.day}|${o.comment}`;
+    if (/^Расчеты/.test(o.type) && no && !dealOf.has(no)) throw new Error(`${fileName}: deal ${no} is in the money, not among the deals -- not loaded`);
+    if (no && dealOf.has(no)) {
+      const d = dealOf.get(no);
+      o.date = d.date;
+      if (/^Расчеты/.test(o.type)) {
+        lastDeal.set(key, o.date);
+        d.sign = Math.sign(o.amount);
+        settled.set(key, [...(settled.get(key) || []), d]);
+      }
+    } else if (/^НКД по сделке/.test(o.type)) {
+      o.date = lastDeal.get(key) || o.day;
+      // the xlsx and the PDF have a deal's accrued interest only here, the paper's deals in their order
+      const d = (settled.get(key) || []).find(x => !x.nkd);
+      if (d) d.nkd = Math.abs(o.amount);
+    } else o.date = o.day;
   }
   const opsSorted = ops.map((o, i) => ({ ...o, i })).sort((a, b) => a.date.localeCompare(b.date) || a.i - b.i);
-  const begin = {};
-  for (const pc of all(doc, 'money_volume_begin_Collection').flatMap(e => all(e, 'p_code')).filter(e => e.hasAttribute('volume')))
-    begin[pc.getAttribute('p_code') || 'RUB'] = num(pc.getAttribute('volume'));
-  const bal = { ...begin };
+  const bal = { ...rep.begin };
   const cash = ['bank,account_number,product,currency,date,time,card,description,amount,balance,source_file',
     ...opsSorted.map(o => {
       bal[o.ccy] = r2((bal[o.ccy] || 0) + o.amount);
@@ -3611,23 +3794,22 @@ async function alfaXmlToCsvs(text, fileName) {
     })].join('\n');
   // the deals, then the payouts per unit held that day
   const out = [];
-  const held = {};
   for (const d of [...deals].sort((a, b) => a.date.localeCompare(b.date))) {
     if (!d.sign) continue;   // not settled within the report
     const m = await mpMoexBy(d.isin, 'isin');
     const ticker = m?.secid || d.isin, bond = /bond/.test(m?.type || '') || d.nkd > 0;
     // a sale's quantity comes negative; else the side by the deal's cash
     const side = d.qty < 0 || (!d.qty && d.sign > 0) ? 'sell' : d.qty > 0 ? 'buy' : d.sign < 0 ? 'buy' : 'sell';
-    d.qty = Math.abs(d.qty);
-    const price = bond ? r2((d.sum - d.nkd) / d.qty) : d.price;
-    held[ticker] = (held[ticker] || 0) + (side === 'buy' ? d.qty : -d.qty);
-    out.push({ date: d.date, row: ['Alfa', acct, d.date, side, ticker, d.name, d.qty, price, d.ccy, d.nkd ? r2(d.nkd / d.qty) : '', d.fee || '',
-      (side === 'buy' ? -d.sum : d.sum).toFixed(2), '', fileName], ticker, side, qty: d.qty });
+    const qty = Math.abs(d.qty);
+    const price = bond ? r2((d.sum - d.nkd) / qty) : d.price;
+    out.push({ date: d.date, isin: d.isin, side, qty, row: ['Alfa', acct, d.date, side, ticker, d.name, qty, price, d.ccy, d.nkd ? r2(d.nkd / qty) : '', d.fee || '',
+      (side === 'buy' ? -d.sum : d.sum).toFixed(2), '', fileName] });
   }
-  const heldOn = (ticker, date) => out.filter(t => t.ticker === ticker && t.date <= date && (t.side === 'buy' || t.side === 'sell'))
-    .reduce((s, t) => s + (t.side === 'buy' ? t.qty : -t.qty), 0);
-  const nameOf = ticker => out.find(t => t.ticker === ticker)?.row[5];
+  // held at the report's start, and its deals since (one made before it and settled in it isn't in the opening holding)
+  const heldOn = (isin, date) => (positions.find(p => p.isin === isin)?.begin || 0)
+    + out.filter(t => t.isin === isin && t.date <= date).reduce((s, t) => s + (t.side === 'buy' ? t.qty : -t.qty), 0);
   let unknown = 0;
+  const payouts = [];
   for (const o of opsSorted) {
     if (o.amount <= 0 || o.type !== 'Перевод') continue;
     const coupon = o.comment.match(/погашение купона (\S+) .*?д\.ф\.(\d{2})\.(\d{2})\.(\d{2})/);
@@ -3637,16 +3819,100 @@ async function alfaXmlToCsvs(text, fileName) {
     if (!reg) continue;
     const m = await mpMoexBy(reg, 'regnumber');
     if (!m) { unknown++; continue; }
-    const units = heldOn(m.secid, o.date) || 1;
+    const units = heldOn(m.isin, o.date) || 1;
     const side = div || coupon ? 'dividend' : /частичное/i.test(part[1]) ? 'amortisation' : 'repayment';
     const label = div ? 'дивиденды' : coupon ? 'купон' : 'погашение';
-    out.push({ date: o.date, row: ['Alfa', acct, o.date, side, m.secid, `${nameOf(m.secid) || m.shortname} (${label})`, o.amount,
+    const name = positions.find(p => p.isin === m.isin)?.name || out.find(t => t.isin === m.isin)?.row[5] || m.shortname;
+    payouts.push({ date: o.date, row: ['Alfa', acct, o.date, side, m.secid, `${name} (${label})`, o.amount,
       Math.round(o.amount / units * 1e6) / 1e6, o.ccy, '', '', o.amount.toFixed(2), coupon ? `20${coupon[4]}-${coupon[3]}-${coupon[2]}` : '', fileName] });
   }
-  out.sort((a, b) => a.date.localeCompare(b.date));
   const trades = ['broker,account_number,date,operation,ticker,name,quantity,price,currency,nkd,fee,amount,record_date,source_file',
-    ...out.map(t => t.row.map(q).join(','))].join('\n');
+    ...[...out, ...payouts].sort((a, b) => a.date.localeCompare(b.date)).map(t => t.row.map(q).join(','))].join('\n');
   return { cash, trades, unsettled: deals.filter(d => !d.sign).length, unknown };
+}
+// An .xlsx' rows on the page, as supabase/functions/_shared/xlsx_rows.ts has them: { column: text }, the sheets in order
+async function mpXlsxRows(buf) {
+  const v = new DataView(buf), u8 = new Uint8Array(buf), utf = new TextDecoder();
+  let e = buf.byteLength - 22;
+  while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('not readable as .xlsx');
+  const files = new Map();
+  for (let i = 0, p = v.getUint32(e + 16, true); i < v.getUint16(e + 10, true); i++) {
+    const name = utf.decode(u8.subarray(p + 46, p + 46 + v.getUint16(p + 28, true)));
+    files.set(name, { method: v.getUint16(p + 10, true), size: v.getUint32(p + 20, true), at: v.getUint32(p + 42, true) });
+    p += 46 + v.getUint16(p + 28, true) + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+  }
+  const read = async f => {
+    const start = f.at + 30 + v.getUint16(f.at + 26, true) + v.getUint16(f.at + 28, true), raw = u8.subarray(start, start + f.size);
+    if (!f.method) return utf.decode(raw);
+    return new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+  };
+  const plain = t => t.replace(/<[^>]+>/g, '').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+  const sharedName = [...files.keys()].find(n => /sharedStrings\.xml$/i.test(n));
+  const shared = sharedName ? [...(await read(files.get(sharedName))).matchAll(/<(?:\w+:)?si>([\s\S]*?)<\/(?:\w+:)?si>/g)].map(m => plain(m[1])) : [];
+  const no = n => Number(n.match(/(\d+)\.xml$/)[1]);
+  const out = [];
+  for (const name of [...files.keys()].filter(n => /^xl\/worksheets\/[^/]*\d+\.xml$/i.test(n)).sort((x, y) => no(x) - no(y))) {
+    for (const rm of (await read(files.get(name))).matchAll(/<(?:\w+:)?row\b(?:[^>]*\/>|[^>]*>([\s\S]*?)<\/(?:\w+:)?row>)/g)) {
+      const row = {};
+      for (const [, attrs, inner = ''] of (rm[1] || '').matchAll(/<(?:\w+:)?c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?c>)/g)) {
+        const col = attrs.match(/\br="([A-Z]+)\d+"/)?.[1], val = inner.match(/<(?:\w+:)?v>([\s\S]*?)<\/(?:\w+:)?v>/)?.[1];
+        const text = alfaText(val === undefined ? plain(inner) : /t="s"/.test(attrs) ? shared[Number(val)] ?? '' : plain(val));
+        if (col && text) row[col] = text;
+      }
+      if (Object.keys(row).length) out.push(row);
+    }
+  }
+  return out;
+}
+// An Alfa-Investments report into the database: the cash (import-bank-csv), then the deals and payouts (import-broker-csv)
+async function mpImportAlfaReport(rep, file, statusEl, session, format) {
+  const what = `Detected: Alfa-Investments broker report (${format}), account ${rep.acct}, ${rep.from} – ${rep.to}.`;
+  // days between the last report and this one: they'd be left without their deals, the estimates of them gone
+  const { data: done } = await sb.from('statement_uploads').select('period_to').eq('account', 'Alfa').like('file_name', `%${rep.acct}%`)
+    .not('period_to', 'is', null).order('period_to', { ascending: false }).limit(1);
+  const last = done?.[0]?.period_to;
+  if (last && Date.parse(rep.from) - Date.parse(last) > 86400000) {
+    statusEl.textContent = `${what} Not loaded: the last report ends ${last}, the days up to ${rep.from} are in none -- take one from ${last}.`;
+    return;
+  }
+  const conv = await alfaReportCsvs(rep, file.name);
+  // ?from=: a deal made before the report and settled in it is written on its own day, whose other rows stay
+  const post = async (fn, body) => {
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/${fn}`, { method: 'POST', body,
+      headers: { 'Authorization': `Bearer ${session.access_token}`, 'Content-Type': 'text/csv' } });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(`${fn} (HTTP ${res.status}): ${out.error || out.message || res.statusText}`);
+    return out;
+  };
+  const hasRows = csv => csv.split(/\r?\n/).slice(1).some(Boolean);
+  // noted as checked to the report's end, whatever its last operation's day
+  const log = () => sb.from('statement_uploads').insert({ account: 'Alfa', kind: 'broker_csv',
+    file_name: file.name.includes(rep.acct) ? file.name : `${rep.acct} ${file.name}`, period_from: rep.from, period_to: rep.to });
+  if (!hasRows(conv.cash) && !hasRows(conv.trades)) {
+    await log();
+    statusEl.textContent = `${what} No deals or money movements in it -- noted as checked to ${rep.to}.`;
+    return;
+  }
+  statusEl.textContent = `${what} Uploading the cash…`;
+  const cashRes = hasRows(conv.cash) ? await post(`import-bank-csv?from=${rep.from}`, conv.cash) : { imported: 0 };
+  statusEl.textContent = `${what} Uploading the deals and payouts…`;
+  // ?replace=1: the report is the record of its days -- the app-screenshot rows it covers go
+  const tradeRes = hasRows(conv.trades) ? await post(`import-broker-csv?replace=1&from=${rep.from}`, conv.trades) : {};
+  mpImportedSinceRefresh = true;
+  await log();
+  fetch(`${SUPABASE_URL}/functions/v1/sync-estimates`, { method: 'POST', body: '{}',
+    headers: { 'Authorization': `Bearer ${session.access_token}`, 'Content-Type': 'application/json' } }).catch(() => { /* the daily run */ });
+  statusEl.textContent = `${what} Cash: ${cashRes.imported ?? '?'} operations, ${Object.entries(rep.end).map(([c, x]) => `${x.toFixed(2)} ${c}`).join(', ') || '0'} at the end; `
+    + `deals and payouts: ${tradeRes.trades ?? 0} deals, ${tradeRes.payouts ?? 0} payouts`
+    + `${tradeRes.replaced ? `, ${tradeRes.replaced} older rows replaced` : ''}`
+    + `${conv.unsettled ? `; ${conv.unsettled} deal(s) not settled within the report left out` : ''}`
+    + `${conv.unknown ? `; ${conv.unknown} payout(s) whose paper MOEX doesn't know left out` : ''}.`;
+  mpRenderPortfolioPies();
+  mpRenderBrokerCurrency();
+  mpRenderBrokerAssetClass();
+  mpRenderBondByType();
 }
 
 async function mpImportOneFile(file, statusEl, session) {
@@ -3656,7 +3922,14 @@ async function mpImportOneFile(file, statusEl, session) {
     // as raw bytes; the Edge Function parses the workbook server-side.
     const isXlsx = /\.xlsx$/i.test(file.name);
     let kind, csvText;
+    // Alfa-Investments' broker report as a PDF, read with the other PDFs
+    if (file.mpAlfa) { await mpImportAlfaReport(file.mpAlfa, file, statusEl, session, 'PDF'); return; }
     if (isXlsx) {
+      const sheet = await mpXlsxRows(await file.arrayBuffer()).catch(() => []);
+      if (alfaIsReport(sheet.slice(0, 12).map(r => Object.values(r).join(' ')).join(' '))) {
+        await mpImportAlfaReport(alfaXlsxReport(sheet, file.name), file, statusEl, session, 'xlsx');
+        return;
+      }
       // Any .xlsx goes to import-xlsx, which tells T-Bank / Freedom24 /
       // Ziraat apart by the file's content and returns which it was.
       kind = 'xlsx';
@@ -3664,43 +3937,7 @@ async function mpImportOneFile(file, statusEl, session) {
       csvText = await file.text();
       // Alfa-Investments' broker report (XML): two of this project's CSVs, each to its importer
       if (/\.xml$/i.test(file.name) && /xmlns="MyBroker"/.test(csvText.slice(0, 2000))) {
-        statusEl.textContent = 'Detected: Alfa-Investments broker report (XML). Converting…';
-        const conv = await alfaXmlToCsvs(csvText, file.name);
-        const post = async (fn, body) => {
-          const res = await fetch(`${SUPABASE_URL}/functions/v1/${fn}`, { method: 'POST', body,
-            headers: { 'Authorization': `Bearer ${session.access_token}`, 'Content-Type': 'text/csv' } });
-          const out = await res.json().catch(() => ({}));
-          if (!res.ok) throw new Error(`${fn} (HTTP ${res.status}): ${out.error || out.message || res.statusText}`);
-          return out;
-        };
-        const hasRows = csv => csv.split(/\r?\n/).slice(1).some(Boolean);
-        // a report with no deals and no money (an account unused those days): nothing to
-        // import -- noted as checked to its end, from the name's "(dd.mm.yy-dd.mm.yy)"
-        if (!hasRows(conv.cash) && !hasRows(conv.trades)) {
-          const days = [...file.name.matchAll(/(\d{2})\.(\d{2})\.(\d{2})(?!\d)/g)].map(m => `20${m[3]}-${m[2]}-${m[1]}`);
-          if (days.length) await sb.from('statement_uploads').insert({ account: 'Alfa', kind: 'broker_csv', file_name: file.name, period_from: days[0], period_to: days[days.length - 1] });
-          statusEl.textContent = `Detected: Alfa-Investments broker report (XML). No deals or money movements in it${days.length ? ` -- noted as checked to ${days[days.length - 1]}` : ''}.`;
-          return;
-        }
-        statusEl.textContent = 'Detected: Alfa-Investments broker report (XML). Uploading the cash…';
-        const cashRes = hasRows(conv.cash) ? await post('import-bank-csv', conv.cash) : { imported: 0 };
-        statusEl.textContent = 'Detected: Alfa-Investments broker report (XML). Uploading the deals and payouts…';
-        // ?replace=1: the report is the record of its days -- the app-screenshot rows it covers go
-        const tradeRes = hasRows(conv.trades) ? await post('import-broker-csv?replace=1', conv.trades) : {};
-        mpImportedSinceRefresh = true;
-        mpLogUpload('bank_csv', file.name, conv.cash, cashRes);
-        mpLogUpload('broker_csv', file.name, conv.trades, tradeRes);
-        fetch(`${SUPABASE_URL}/functions/v1/sync-estimates`, { method: 'POST', body: '{}',
-          headers: { 'Authorization': `Bearer ${session.access_token}`, 'Content-Type': 'application/json' } }).catch(() => { /* the daily run */ });
-        statusEl.textContent = `Detected: Alfa-Investments broker report (XML). Cash: ${cashRes.imported ?? '?'} operations; `
-          + `deals and payouts: ${tradeRes.trades ?? 0} deals, ${tradeRes.payouts ?? 0} payouts`
-          + `${tradeRes.replaced ? `, ${tradeRes.replaced} older rows (app screenshots) replaced` : ''}`
-          + `${conv.unsettled ? `; ${conv.unsettled} deal(s) not settled within the report left out` : ''}`
-          + `${conv.unknown ? `; ${conv.unknown} payout(s) whose paper MOEX doesn't know left out` : ''}.`;
-        mpRenderPortfolioPies();
-        mpRenderBrokerCurrency();
-        mpRenderBrokerAssetClass();
-        mpRenderBondByType();
+        await mpImportAlfaReport(alfaXmlReport(csvText, file.name), file, statusEl, session, 'XML');
         return;
       }
       const headerLine = csvText.split(/\r\n|\r|\n/)[0] || '';

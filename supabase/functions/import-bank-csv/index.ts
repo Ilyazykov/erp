@@ -478,7 +478,7 @@ async function sberStandIns(db: any, userId: string): Promise<number> {
 // (tbank_debit_card_since_2026-09-01.csv) touches only those dates.
 // deno-lint-ignore no-explicit-any
 async function dropStale(db: any, userId: string, table: 'bank_transactions' | 'trades', dateCol: 'tx_date' | 'trade_date',
-  rows: { external_source: string; external_id: string; day: string }[]): Promise<number> {
+  rows: { external_source: string; external_id: string; day: string }[], since = ''): Promise<number> {
   const bySource = new Map<string, { ids: Set<string>; from: string; to: string }>();
   for (const r of rows) {
     const g = bySource.get(r.external_source) ?? { ids: new Set<string>(), from: r.day, to: r.day };
@@ -487,6 +487,8 @@ async function dropStale(db: any, userId: string, table: 'bank_transactions' | '
     if (r.day > g.to) g.to = r.day;
     bySource.set(r.external_source, g);
   }
+  // the report starts here: rows of its first days it doesn't have go too
+  if (since) for (const g of bySource.values()) g.from = since;
   let dropped = 0;
   for (const [src, g] of bySource) {
     const from = dateCol === 'tx_date' ? `${g.from}T00:00:00Z` : g.from;
@@ -711,6 +713,19 @@ Deno.serve(async (req) => {
 
     // Untimed rows (Yandex Save) -> 00:00:SS by in-day order.
     const untimedSeq = new Map<string, number>();
+    // ?from= (Alfa-Investments' reports): the report's first day. A deal made before it and settled in it is written on
+    // its own day: the other rows of that day (an earlier report's) stay, and it goes after them.
+    const since = new URL(req.url).searchParams.get('from') ?? '';
+    if (since && !/^\d{4}-\d{2}-\d{2}$/.test(since)) return new Response(JSON.stringify({ error: 'from: a day' }), { status: 400, headers: corsHeaders });
+    for (const key of since ? new Set(csvRows.filter(r => r.date < since).map(r => `${r.bank}:${r.accountNumber}:${r.date}`)) : []) {
+      const mine = csvRows.filter(r => `${r.bank}:${r.accountNumber}:${r.date}` === key);
+      const { data, error } = await supabase.from('bank_transactions').select('tx_date, amount, description').eq('user_id', user.id)
+        .eq('external_source', `${mine[0].bank.toLowerCase().replace(/[^a-z0-9]+/g, '_')}_csv:${mine[0].accountNumber}`)
+        .gte('tx_date', `${mine[0].date}T00:00:00Z`).lte('tx_date', `${mine[0].date}T23:59:59.999Z`);
+      if (error) return new Response(JSON.stringify({ error: error.message }), { status: 500, headers: corsHeaders });
+      const others = (data ?? []).filter(t => !mine.some(r => r.description === t.description && r.amount === Number(t.amount)));
+      if (others.length) untimedSeq.set(key, Math.max(...others.map(t => new Date(t.tx_date).getUTCSeconds())) + 1);
+    }
     const rows = [];
     const depositRows = [];
     const dupSeen = new Map<string, number>();
@@ -791,9 +806,9 @@ Deno.serve(async (req) => {
       imported = count ?? rows.length;
     }
 
-    const carriedLabels = await carryLabels(supabase, user.id, rows, timedIds);
+    const carriedLabels = await carryLabels(supabase, user.id, rows.filter(r => r.tx_date.slice(0, 10) >= since), timedIds);
     const droppedStale = await dropStale(supabase, user.id, 'bank_transactions', 'tx_date',
-      rows.map(r => ({ external_source: r.external_source, external_id: r.external_id, day: r.tx_date.slice(0, 10) })));
+      rows.map(r => ({ external_source: r.external_source, external_id: r.external_id, day: r.tx_date.slice(0, 10) })).filter(r => r.day >= since), since);
 
     // a statement (not the holds' own file) settles the bank's holds
     let settledPending = 0;

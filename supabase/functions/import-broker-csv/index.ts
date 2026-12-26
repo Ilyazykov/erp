@@ -135,9 +135,11 @@ Deno.serve(async (req) => {
     let replaced = 0;
     if (new URL(req.url).searchParams.get('replace') === '1') {
       const spans = new Map<string, { broker: string; acct: string; from: string; to: string; ids: Set<string> }>();
-      for (const r of rows) {
+      // &from=: the report's first day -- a deal made before it and settled in it leaves the other rows of its day
+      const since = new URL(req.url).searchParams.get('from') ?? '';
+      for (const r of rows.filter(x => x.trade_date >= since)) {
         const acct = r.external_id.split(':')[0];
-        const g = spans.get(`${r.account}|${acct}`) ?? { broker: r.account, acct, from: r.trade_date, to: r.trade_date, ids: new Set<string>() };
+        const g = spans.get(`${r.account}|${acct}`) ?? { broker: r.account, acct, from: since || r.trade_date, to: r.trade_date, ids: new Set<string>() };
         g.ids.add(r.external_id);
         if (r.trade_date < g.from) g.from = r.trade_date;
         if (r.trade_date > g.to) g.to = r.trade_date;
