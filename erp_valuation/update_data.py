@@ -185,9 +185,26 @@ def fetch_ofz_for_date(d):
             return val
     return None
 
+def refresh_ofz(rows, today, fetch):
+    """The current month's yield brought to today's, the month before's to its last day (the last run of a month may
+    miss it): the stocks' prices are the month's last ones too. Every month in the file is by its last day (all of them
+    recounted 27.12.2026; its date is still the first workday). No answer from the CBR: kept. How many changed."""
+    changed = 0
+    for r in rows[-2:]:
+        y, m = int(r['date'][:4]), int(r['date'][5:7])
+        month_end = date(y + m // 12, m % 12 + 1, 1) - timedelta(days=1)
+        val = fetch(min(today, month_end))
+        if val and str(round(val, 4)) != str(r['ofz10y_pct']):
+            print(f"  OFZ {r['date'][:7]}: {r['ofz10y_pct']} -> {val:.2f}%")
+            r['ofz10y_pct'] = round(val, 4)
+            changed += 1
+    return changed
+
 def update_ofz():
     path = f"{DATA_DIR}/ofz10y_monthly.csv"
     existing = read_csv(path)
+    if refresh_ofz(existing, date.today(), fetch_ofz_for_date):
+        write_csv(path, ['date', 'ofz10y_pct'], existing)
     existing_dates = {r['date'] for r in existing}
     last = max(existing_dates) if existing_dates else '2019-01-01'
 

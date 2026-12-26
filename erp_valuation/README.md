@@ -45,7 +45,7 @@ Earnings Yield = TTM Net Income / Market Cap для всех тикеров.
 | `../data/prices_*.csv` | MOEX ISS |
 | `../data/quarterly_ni.csv` | Smart-Lab (`/q/{TICKER}/MSFO/net_income/`) |
 | `../data/annual_extra.csv` | Smart-Lab (FCF, Revenue — годовые) |
-| `../data/ofz10y_monthly.csv` | ЦБ РФ ZCYC (10Y точка кривой) |
+| `../data/ofz10y_monthly.csv` | ЦБ РФ ZCYC (10Y точка кривой), на последний день месяца, текущий - на сегодня |
 
 ## Корпоративные события
 
