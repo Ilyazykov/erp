@@ -29,7 +29,10 @@
 //     wallet_transactions estimated = true;
 //   - banks' regular charges set in recurring_charges (migration ...115, e.g.
 //     Raiffeisen's package fee and insurance): on their day each month --
-//     bank_transactions 'estimate_fee:<account>'.
+//     bank_transactions 'estimate_fee:<account>';
+//   - Sber's deals settling after their agreement's latest report (T+1): the
+//     money they take or bring, on the deal's day, as the shares are held
+//     from it (sber_unsettled_deals, migration ...357) -- 'estimate_broker:'.
 
 import { earnPositions, recomputeExchange, type BalanceRow, type ExchangeWallet } from './exchange_balances.ts';
 import { money, tinvest } from './tinvest.ts';
@@ -53,7 +56,7 @@ const yearDays = (day: string) => { const y = Number(day.slice(0, 4)); return (y
 const monthEnd = (day: string) => new Date(Date.UTC(Number(day.slice(0, 4)), Number(day.slice(5, 7)), 0)).toISOString().slice(0, 10);
 
 type Trade = { account: string; ticker: string; side: string; quantity: number; price: number; trade_date: string; currency: string; note: string | null; external_id: string | null };
-type Cash = { account: string; contract: string; currency: string; day: string; amount: number; desc: string; source?: string; product?: string | null };
+type Cash = { account: string; contract: string; currency: string; day: string; amount: number; desc: string; source?: string; product?: string | null; note?: string };
 
 // deno-lint-ignore no-explicit-any
 async function statementEnd(db: any, userId: string, account: string, kinds: string[]): Promise<string> {
@@ -453,6 +456,17 @@ async function telegramEstimates(db: any, userId: string, until: string) {
   return rewards;
 }
 
+// deno-lint-ignore no-explicit-any
+async function unsettledDeals(db: any, userId: string): Promise<Cash[]> {
+  const { data, error } = await db.rpc('sber_unsettled_deals', { p_user: userId });
+  if (error) throw new Error(error.message);
+  return (data ?? []).map((d: Record<string, string>) => ({
+    account: 'Sber', contract: d.agreement, currency: d.currency, day: d.day, amount: Number(d.amount),
+    desc: `ESTIMATED: ${d.side} ${d.ticker} (deal ${d.deal_id.split(':')[2]})`,
+    note: `ESTIMATED: settles ${d.settles}, until the broker report of that day`,
+  }));
+}
+
 // One user's estimates, rebuilt from scratch.
 // deno-lint-ignore no-explicit-any
 export async function rebuildEstimates(db: any, userId: string, until = addDays(new Date().toISOString().slice(0, 10), -1)) {
@@ -462,6 +476,7 @@ export async function rebuildEstimates(db: any, userId: string, until = addDays(
   // ...and the term deposits paying at their end (migration ...293's day: no daily accrual)
   { const term = await termDepositEstimates(db, userId, until); deposits.trades.push(...term.trades); deposits.skipped.push(...term.skipped); }
   const fees = await feeEstimates(db, userId, until);
+  const unsettled = await unsettledDeals(db, userId);
 
   const { error: tDel } = await db.from('trades').delete().eq('user_id', userId).in('external_source', [ESTIMATE_SOURCE.bond, ESTIMATE_SOURCE.dividend, ESTIMATE_SOURCE.deposit]);
   if (tDel) throw new Error(tDel.message);
@@ -483,7 +498,7 @@ export async function rebuildEstimates(db: any, userId: string, until = addDays(
   // the coupons' / dividends' money on each brokerage account and the banks'
   // charges, a running balance per source and currency from 0
   const bal: Record<string, number> = {};
-  const cash = [...bonds.cash, ...dividends.cash, ...fees].sort((p, q) => p.day.localeCompare(q.day)).map((c, i) => {
+  const cash = [...bonds.cash, ...dividends.cash, ...fees, ...unsettled].sort((p, q) => p.day.localeCompare(q.day)).map((c, i) => {
     const src = c.source ?? `${ESTIMATE_SOURCE.brokerCash}${c.contract}`;
     const k = `${src}|${c.currency}`;
     bal[k] = round2((bal[k] ?? 0) + c.amount);
@@ -491,7 +506,7 @@ export async function rebuildEstimates(db: any, userId: string, until = addDays(
     return { user_id: userId, account: c.account, tx_date: at, booked_at: at, description: c.desc, counterparty: null,
       amount: c.amount, currency: c.currency, category: null, balance_after: bal[k], synthetic: false, synthetic_kind: null,
       product: c.source ? (c.product ?? null) : 'brokerage_cash',
-      note: c.source ? 'ESTIMATED: a regular charge (recurring_charges), until the statement' : 'ESTIMATED: by the MOEX schedule / the declared dividend, until the broker report',
+      note: c.note ?? (c.source ? 'ESTIMATED: a regular charge (recurring_charges), until the statement' : 'ESTIMATED: by the MOEX schedule / the declared dividend, until the broker report'),
       external_source: src, external_id: `est:${c.day}:${c.currency}:${c.amount}:${c.desc}` };
   });
   if (cash.length) {
@@ -501,7 +516,7 @@ export async function rebuildEstimates(db: any, userId: string, until = addDays(
 
   const telegram = await telegramEstimates(db, userId, until);
   return {
-    until, bond_payments: bonds.cash.length, dividends: dividends.cash.length, deposit_interest: deposits.trades.length, charges: fees.length, telegram_rewards: telegram,
+    until, bond_payments: bonds.cash.length, dividends: dividends.cash.length, deposit_interest: deposits.trades.length, charges: fees.length, unsettled_deals: unsettled.length, telegram_rewards: telegram,
     ...(bonds.skipped.length || dividends.skipped.length || deposits.skipped.length
       ? { skipped: [...bonds.skipped, ...dividends.skipped, ...deposits.skipped] } : {}),
   };

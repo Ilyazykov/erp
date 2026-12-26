@@ -14,7 +14,8 @@
 //   trades (external_source 'sber_broker_html')
 //     - deals: buy / sell, price as reported (a bond's in % of a 1000
 //       nominal, from the deal's amount -- right after an amortisation), NKD,
-//       fee_tax = broker + exchange commission;
+//       fee_tax = broker + exchange commission, settle_plan = the settlement day
+//       (its money, when no report reaches that day yet: _shared/estimates.ts);
 //     - payouts from the money table, matched to a security by the name in
 //       the description: "Выплата купонов <name>" / "Выплата дивидендов
 //       <name>" / "Зачисление д/с (купон по <name>)" -> 'dividend',
@@ -150,7 +151,7 @@ function parse(doc: string) {
     trades.push({
       ticker: ticker(r[4]), side, quantity: qty, price, trade_date: date, currency: r[5] || 'RUB',
       fee_tax: round(num(r[11]) + num(r[12]), 2), fee_currency: r[5] || 'RUB', nkd: num(r[10]) || null, exchange: 'MOEX',
-      note: `${r[3]} (сделка ${r[13]}, ${r[2]})`, external_id: `${agreement}:deal:${r[13]}`,
+      note: `${r[3]} (сделка ${r[13]}, ${r[2]})`, external_id: `${agreement}:deal:${r[13]}`, settle_plan: settles,
     });
   }
 
@@ -174,7 +175,7 @@ function parse(doc: string) {
     const code = isin ? (byIsin.get(isin) ?? isin) : name ? byName.get(name)!.code : null;
     if (!code) continue;
     trades.push({
-      ticker: ticker(code), side: kind, quantity: op.amount, price: op.amount, trade_date: op.date, currency: op.ccy,
+      ticker: ticker(code), side: kind, quantity: op.amount, price: op.amount, trade_date: op.date, currency: op.ccy, settle_plan: null,
       fee_tax: null, fee_currency: null, nkd: null, exchange: 'MOEX', note: d.slice(0, 500),
       external_id: uniq(`${agreement}:income:${op.date}:${code}:${op.amount}`),
     });
@@ -186,7 +187,7 @@ function parse(doc: string) {
     if (Math.abs(diff) < 1e-9) continue;
     adjustments.push({
       ticker: ticker(byIsin.get(isin) ?? isin), side: diff > 0 ? 'buy' : 'sell', quantity: Math.abs(diff), price: 0,
-      trade_date: periodEnd, currency: 'RUB', fee_tax: null, fee_currency: null, nkd: null, exchange: 'MOEX',
+      trade_date: periodEnd, currency: 'RUB', settle_plan: null, fee_tax: null, fee_currency: null, nkd: null, exchange: 'MOEX',
       note: 'Movement without a deal per the portfolio table (redemption / transfer); the report gives no date',
       external_id: `${agreement}:adjust:${isin}:${periodEnd}`,
     });
