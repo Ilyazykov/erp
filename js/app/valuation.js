@@ -804,13 +804,7 @@ function ruErpCharts(rows, eyRows, vkcoRows, vkcoRevenueRows, vkcoPredicted) {
   const eyDates = eyRows.map(r => r.date + '-01');
   const eySeries = key => eyRows.map(r => val(r[key]));
 
-  const layer1 = [
-    jsSeries(dates, portYield, 'Portfolio EY (all tickers)', '#4da8c8', { width: 2 }),
-    jsSeries(dates, ofz10y, 'OFZ 10Y', '#f0b429', { width: 2 }),
-    jsSeries(dates, erp, 'ERP (EY − OFZ)', '#3dd68c', { width: 2.5 }),
-    erpFill(dates, erp, true),
-    erpFill(dates, erp, false),
-  ];
+  const layer1 = ruErpSeries(dates, portYield, ofz10y, erp);
 
   const layer1Individual = [
     jsSeries(eyDates, eySeries('SBER_ey'), 'SBER EY%', '#4da8c8'),
@@ -906,6 +900,15 @@ function ruErpCharts(rows, eyRows, vkcoRows, vkcoRevenueRows, vkcoPredicted) {
   return { layer1, layer1Individual, revYield, fcfYield, vkcoRevenueV2, layer2Rebal, layer2Alloc };
 }
 
+function ruErpSeries(dates, portYield, ofz10y, erp) {
+  return [
+    jsSeries(dates, portYield, 'Portfolio EY', '#4da8c8', { width: 2 }),
+    jsSeries(dates, ofz10y, 'OFZ 10Y', '#f0b429', { width: 2 }),
+    jsSeries(dates, erp, 'ERP (EY − OFZ)', '#3dd68c', { width: 2.5 }),
+    erpFill(dates, erp, true),
+    erpFill(dates, erp, false),
+  ];
+}
 function ruErpZSeries(dates, portZ, ofzZ, erpZ) {
   return [
     // the decision's line is the green one: its two parts thin and faded (02.12.2026)
@@ -923,18 +926,28 @@ let ruRaw = null;
 // base has moved on since. Here every month's Portfolio Z is the current base's: the Z of each of its stocks that has
 // one that month (the funds have none), weighted by the base. ERP Z = it less OFZ Z, a gap between two months filled
 // evenly, as composite_valuation.py does.
-function erpZByBase(baseList, rows, vkcoRows, ruZ) {
-  const other = {};   // ticker -> month -> Z: the ones composite_valuation.csv doesn't have
-  (vkcoRows || []).forEach(r => { (other.VKCO ??= {})[r.date] = val(r.z_score); });
-  (ruZ || []).forEach(r => { (other[r.ticker] ??= {})[r.date] = val(r.z_score); });
-  const portZ = rows.map(r => {
+function byBaseMonthly(baseList, rows, suffix, others) {
+  const other = {};   // ticker -> month -> value: the ones composite_valuation.csv doesn't have
+  others.forEach(([t, month, v]) => { (other[t] ??= {})[month] = val(v); });
+  return rows.map(r => {
     let sum = 0, w = 0;
     for (const [t, b] of baseList) {
-      const z = `${t}_z` in r ? val(r[`${t}_z`]) : other[t]?.[r.date] ?? null;
-      if (z != null && b > 0) { sum += b * z; w += b; }
+      const v = t + suffix in r ? val(r[t + suffix]) : other[t]?.[r.date] ?? null;
+      if (v != null && b > 0) { sum += b * v; w += b; }
     }
     return w ? sum / w : null;
   });
+}
+// The portfolio's earnings yield by the base and its gap to the OFZ. ru_zscore.csv has some stocks by revenue or free
+// cash flow only (about 1.5% of the base, 26.12.2026): no earnings yield, left out
+function erpByBase(baseList, rows, vkcoRows, ruZ) {
+  const portYield = byBaseMonthly(baseList, rows, '_yield', [...(vkcoRows || []).map(r => ['VKCO', r.date, r.earnings_yield]),
+    ...(ruZ || []).filter(r => r.metric === 'EY').map(r => [r.ticker, r.date, r.yield_pct])]);
+  return { portYield, erp: rows.map((r, i) => { const o = val(r.ofz10y); return portYield[i] == null || !(o > 0) ? null : portYield[i] - o; }) };
+}
+function erpZByBase(baseList, rows, vkcoRows, ruZ) {
+  const portZ = byBaseMonthly(baseList, rows, '_z', [...(vkcoRows || []).map(r => ['VKCO', r.date, r.z_score]),
+    ...(ruZ || []).map(r => [r.ticker, r.date, r.z_score])]);
   const erpZ = rows.map((r, i) => { const o = val(r.ofz_z); return portZ[i] == null || o == null ? null : portZ[i] - o; });
   for (let i = 1; i < erpZ.length; i++) {
     if (erpZ[i] != null || erpZ[i - 1] == null) continue;
@@ -955,6 +968,8 @@ function ruAllocByBase(baseList) {
   const { rows, vkcoRows, ruZ, targetAllocationData: a, allocHistRows } = ruRaw;
   const { portZ, erpZ } = erpZByBase(baseList, rows, vkcoRows, ruZ);
   const dates = rows.map(r => r.date + '-01');
+  const { portYield, erp } = erpByBase(baseList, rows, vkcoRows, ruZ);
+  DATA.layer1 = ruErpSeries(dates, portYield, rows.map(r => val(r.ofz10y)), erp);
   DATA.layer2_alloc = ruErpZSeries(dates, portZ, rows.map(r => val(r.ofz_z)), erpZ);
   const byMonth = Object.fromEntries(rows.map((r, i) => [r.date, erpZ[i]]));
   DATA.ruAllocHistory = ruAllocHistorySeries((allocHistRows || []).map(r => byMonth[r.date] == null ? r
@@ -991,6 +1006,7 @@ function ruZRows() {
 // their base. That's the goal base; what the target goes by is the month base stepped toward it (baseApply)
 async function ruApplySelection() {
   if (!DATA || !ruRaw) return;
+  if (!ruRaw.ruZ) ruRaw.ruZ = await fetchCsv(`${DATA_DIR}/ru_zscore.csv`).catch(() => []);
   // the checkbox off: the fixed base of target_weights.json, as before the step
   if (!baseStepOn('ru')) {
     RU_SECTORS = RU_SECTORS_BASE;
@@ -1003,7 +1019,6 @@ async function ruApplySelection() {
   }
   if (!qualityData) qualityData = await (await fetch('data/quality_rating.json', { cache: 'no-cache' })).json();
   await qrLoadBase();
-  if (!ruRaw.ruZ) ruRaw.ruZ = await fetchCsv(`${DATA_DIR}/ru_zscore.csv`).catch(() => []);
   const c = qrCompute(qualityData);
   const funds = ruRaw.targetWeightsData.weights.filter(r => RU_SECTORS_BASE.Funds.includes(r.ticker)).map(r => [r.ticker, r.base]);
   const fundTotal = funds.reduce((a, [, w]) => a + w, 0);

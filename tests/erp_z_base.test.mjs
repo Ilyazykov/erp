@@ -9,7 +9,7 @@ const src = read('js/app/valuation.js');
 const pick = n => src.match(new RegExp(`^function ${n}\\([^]*?\\n}\\n`, 'm'))[0];
 const ctx = { val: v => (v === '' || v == null ? null : Number(v)) };
 vm.createContext(ctx);
-vm.runInContext(`${pick('erpZByBase')}${pick('allocSplit')}this.z = erpZByBase; this.split = allocSplit;`, ctx);
+vm.runInContext(`${pick('byBaseMonthly')}${pick('erpByBase')}${pick('erpZByBase')}${pick('allocSplit')}this.erp = erpByBase; this.z = erpZByBase; this.split = allocSplit;`, ctx);
 const near = (a, b, what, eps = 1e-3) => { assert.ok(Math.abs(a - b) < eps, `${what}: ${a}, not ${b}`); console.log('ok  ', what); };
 
 // weights, a fund without a Z, a company from ru_zscore.csv, a month without OFZ filled in between
@@ -29,6 +29,13 @@ const real = csv('data/composite_valuation.csv'), all = ctx.z(py, real, [], []);
 const worst = (mine, key) => Math.max(...real.map((x, i) => (x[key] === '' ? (mine[i] == null ? 0 : 9) : Math.abs(mine[i] - Number(x[key])))));
 near(worst(all.portZ, 'portfolio_z'), 0, 'every month as composite_valuation.py: Portfolio Z', 2e-3);
 near(worst(all.erpZ, 'composite_erp_z'), 0, 'every month as composite_valuation.py: ERP Z', 2e-3);
+
+const ey = ctx.erp(py, real, [], []);
+near(worst(ey.portYield, 'portfolio_yield'), 0, 'every month as composite_valuation.py: Portfolio EY', 2e-3);
+near(worst(ey.erp, 'erp'), 0, 'every month as composite_valuation.py: ERP', 2e-3);
+const one = [{ date: '2026-03', A_yield: '10', ofz10y: '15' }];
+near(ctx.erp([['A', 50], ['R', 25], ['E', 25]], one, [], [{ ticker: 'R', date: '2026-03', metric: 'Revenue', yield_pct: '300' },
+  { ticker: 'E', date: '2026-03', metric: 'EY', yield_pct: '40' }]).erp[0], 5, 'a revenue yield is not an earnings yield');
 
 // zscore_weights.py's allocation_split
 near(ctx.split(18.9513, 1.9053), 21.0310, 'the split past the threshold');
