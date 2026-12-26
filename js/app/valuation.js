@@ -777,6 +777,9 @@ async function usAllocHistoryChart() {
 // the same for the Russian portfolio: rate-based base, composite Z
 async function ruAllocHistoryChart() {
   const ruAllocHistRows = await fetchCsv(`${DATA_DIR}/ru_allocation_history.csv`).catch(() => []);
+  return { ruAllocHistRows, ...ruAllocHistorySeries(ruAllocHistRows) };
+}
+function ruAllocHistorySeries(ruAllocHistRows) {
   const ruAllocHistDates = ruAllocHistRows.map(r => r.date + '-01');
   const ruAllocHistory = ruAllocHistRows.length ? [
     Object.assign(jsSeries(ruAllocHistDates, ruAllocHistRows.map(r => val(r.rate_stocks)), 'Base: by CBR key rate alone', '#a78bfa', { width: 1.5, dash: 'dot' }), {
@@ -899,17 +902,76 @@ function ruErpCharts(rows, eyRows, vkcoRows, vkcoRevenueRows, vkcoPredicted) {
     ),
   ];
 
-  const layer2Alloc = [
-    // the decision's line is the green one: its two parts thin and faded (02.12.2026)
-    jsSeries(dates, series('portfolio_z'), 'Portfolio Z', '#4da8c8', { width: 1.2, opacity: 0.45 }),
-    jsSeries(dates, series('ofz_z'), 'OFZ Z', '#f0b429', { width: 1.2, opacity: 0.45 }),
-    jsSeries(dates, series('composite_erp_z'), 'Composite ERP Z (Port − OFZ)', '#3dd68c', { width: 3 }),
-  ];
+  const layer2Alloc = ruErpZSeries(dates, series('portfolio_z'), series('ofz_z'), series('composite_erp_z'));
   return { layer1, layer1Individual, revYield, fcfYield, vkcoRevenueV2, layer2Rebal, layer2Alloc };
+}
+
+function ruErpZSeries(dates, portZ, ofzZ, erpZ) {
+  return [
+    // the decision's line is the green one: its two parts thin and faded (02.12.2026)
+    jsSeries(dates, portZ, 'Portfolio Z', '#4da8c8', { width: 1.2, opacity: 0.45 }),
+    jsSeries(dates, ofzZ, 'OFZ Z', '#f0b429', { width: 1.2, opacity: 0.45 }),
+    jsSeries(dates, erpZ, 'Composite ERP Z (Port − OFZ)', '#3dd68c', { width: 3 }),
+  ];
 }
 
 let usRaw = null;
 let ruRaw = null;
+
+// ---- Portfolio Z and ERP Z by the current base (26.12.2026) ----
+// composite_valuation.py weighs the tickers' Z by weights of its own, written in it once (SBER 43%, YDEX 26%); the
+// base has moved on since. Here every month's Portfolio Z is the current base's: the Z of each of its stocks that has
+// one that month (the funds have none), weighted by the base. ERP Z = it less OFZ Z, a gap between two months filled
+// evenly, as composite_valuation.py does.
+function erpZByBase(baseList, rows, vkcoRows, ruZ) {
+  const other = {};   // ticker -> month -> Z: the ones composite_valuation.csv doesn't have
+  (vkcoRows || []).forEach(r => { (other.VKCO ??= {})[r.date] = val(r.z_score); });
+  (ruZ || []).forEach(r => { (other[r.ticker] ??= {})[r.date] = val(r.z_score); });
+  const portZ = rows.map(r => {
+    let sum = 0, w = 0;
+    for (const [t, b] of baseList) {
+      const z = `${t}_z` in r ? val(r[`${t}_z`]) : other[t]?.[r.date] ?? null;
+      if (z != null && b > 0) { sum += b * z; w += b; }
+    }
+    return w ? sum / w : null;
+  });
+  const erpZ = rows.map((r, i) => { const o = val(r.ofz_z); return portZ[i] == null || o == null ? null : portZ[i] - o; });
+  for (let i = 1; i < erpZ.length; i++) {
+    if (erpZ[i] != null || erpZ[i - 1] == null) continue;
+    const j = erpZ.findIndex((z, k) => k > i && z != null);
+    if (j < 0) break;
+    erpZ[i] = erpZ[i - 1] + (erpZ[j] - erpZ[i - 1]) / (j - i + 1);
+  }
+  return { portZ, erpZ };
+}
+// zscore_weights.py's allocation_split: past |Z| 1.5 the shares move toward 4.1 pp, one side's gain the other's loss
+function allocSplit(baseStocks, z) {
+  if (z == null || Math.abs(z) <= 1.5) return baseStocks;
+  const s = 1 / (1 + Math.exp(-4.4 * (Math.abs(z) - 1.5))), shift = 4.1 * (1 - 4 * s * (1 - s));
+  return z > 0 ? baseStocks + Math.min(shift, 100 - baseStocks) : baseStocks - Math.min(shift, baseStocks);
+}
+// The stocks / bonds target (target_allocation.json's fields) and the ERP tab's charts by that base
+function ruAllocByBase(baseList) {
+  const { rows, vkcoRows, ruZ, targetAllocationData: a, allocHistRows } = ruRaw;
+  const { portZ, erpZ } = erpZByBase(baseList, rows, vkcoRows, ruZ);
+  const dates = rows.map(r => r.date + '-01');
+  DATA.layer2_alloc = ruErpZSeries(dates, portZ, rows.map(r => val(r.ofz_z)), erpZ);
+  const byMonth = Object.fromEntries(rows.map((r, i) => [r.date, erpZ[i]]));
+  DATA.ruAllocHistory = ruAllocHistorySeries((allocHistRows || []).map(r => byMonth[r.date] == null ? r
+    : { ...r, target_stocks: allocSplit(val(r.rate_stocks), byMonth[r.date]) })).ruAllocHistory;
+  const z = erpZ.filter(x => x != null).pop() ?? null, stocks = allocSplit(a.base_stocks, z);
+  return { ...a, z, signal: z == null ? 'n/a' : z > 1.5 ? 'buy' : z < -1.5 ? 'trim' : 'neutral', target_stocks: stocks, target_bonds: 100 - stocks,
+    stocks_adjustment: stocks - a.base_stocks, bonds_adjustment: a.base_stocks - stocks };
+}
+// ruTargetCharts' results into DATA: the tickers' targets and the split, both by the same base
+function ruApplyTargets(tw, baseList) {
+  const ruT = ruTargetCharts(tw, ruAllocByBase(baseList), ruRaw.fundSectors);
+  Object.assign(DATA, { targetWeights: ruT.targetWeights, targetWeightsLayout: ruT.targetWeightsLayout,
+    ruSectors: ruT.ruSectors, ruSectorsLayout: ruT.ruSectorsLayout, ruTargetWeightsRaw: ruT.twRows,
+    allocTarget: ruT.allocTargetTrace, allocTargetLayout: ruT.allocTargetLayout, ruAllocTargetRaw: { base: ruT.allocBase, target: ruT.allocTarget } });
+  if (rendered.layer2r) renderChart('layer2r');
+  if (rendered.layer2a) renderChart('layer2a');
+}
 // each Russian ticker's latest Z-score, as calc_target_weights.py reads it: the last month with any (composite_valuation.csv),
 // VKCO's from vkco_zscore.csv; as us_zscore.csv-like rows for usTargetFromBase
 function ruZRows() {
@@ -934,10 +996,7 @@ async function ruApplySelection() {
     RU_SECTORS = RU_SECTORS_BASE;
     if (typeof ruBasketRefresh === 'function') ruBasketRefresh();
     BASE_STEP.ru.goal = null;
-    const ruT = ruTargetCharts(ruRaw.targetWeightsData, ruRaw.targetAllocationData, ruRaw.fundSectors);
-    Object.assign(DATA, { targetWeights: ruT.targetWeights, targetWeightsLayout: ruT.targetWeightsLayout,
-      ruSectors: ruT.ruSectors, ruSectorsLayout: ruT.ruSectorsLayout, ruTargetWeightsRaw: ruT.twRows });
-    if (rendered.layer2r) renderChart('layer2r');
+    ruApplyTargets(ruRaw.targetWeightsData, ruRaw.targetWeightsData.weights.map(r => [r.ticker, r.base]));
     baseFixUi('ru');
     if (mpIsSignedIn) mpRenderPortfolioPies();
     return;
@@ -1097,10 +1156,7 @@ function baseApply(kind) {
   const gm = Object.fromEntries(st.goal), gs = st.goal.reduce((a, [, w]) => a + w, 0) || 100;
   tw.weights.forEach(r => { r.goal = (gm[r.ticker] || 0) / gs * 100; });
   if (kind === 'ru') {
-    const ruT = ruTargetCharts(tw, ruRaw.targetAllocationData, ruRaw.fundSectors);
-    Object.assign(DATA, { targetWeights: ruT.targetWeights, targetWeightsLayout: ruT.targetWeightsLayout,
-      ruSectors: ruT.ruSectors, ruSectorsLayout: ruT.ruSectorsLayout, ruTargetWeightsRaw: ruT.twRows });
-    if (rendered.layer2r) renderChart('layer2r');
+    ruApplyTargets(tw, list);
   } else {
     const usT = usTargetCharts(tw, usRaw.usTargetAllocationData);
     Object.assign(DATA, { usTargetWeights: usT.usTargetWeights, usTargetWeightsLayout: usT.usTargetWeightsLayout,
@@ -1618,6 +1674,7 @@ async function loadData() {
   ruRaw = { rows, vkcoRows, targetWeightsData, targetAllocationData };
   const usHist = await usAllocHistoryChart();
   const ruHist = await ruAllocHistoryChart();
+  ruRaw.allocHistRows = ruHist.ruAllocHistRows;
   const ru = ruErpCharts(rows, eyRows, vkcoRows, vkcoRevenueRows, vkcoPredicted);
   const usZscore = usZscoreChart(usZscoreRows);
   const us = usErpCharts(usErpRows, damodaranErpRows);
