@@ -3566,9 +3566,9 @@ async function mpMoexBy(q, field) {
   if (mpMoexIds.has(key)) return mpMoexIds.get(key);
   // no answer isn't "no such paper": asked again, then the report isn't loaded (its coupon would be left out)
   let res = null;
-  for (let i = 0; i < 3 && !res?.securities; i++)
+  for (let i = 0; i < 4 && !res?.securities; i++)
     res = await mpMoexFetch(`https://iss.moex.com/iss/securities.json?iss.meta=off&q=${encodeURIComponent(q)}&securities.columns=secid,isin,regnumber,shortname,type,is_traded`,
-      { signal: AbortSignal.timeout(32000) }).then(r => r.json()).catch(() => null);
+      { signal: AbortSignal.timeout(15000) }).then(r => r.json()).catch(() => null);
   if (!res?.securities) throw new Error(`MOEX doesn't answer about ${q} -- not loaded, try again later`);
   const rows = (res.securities.data || []).map(([secid, isin, regnumber, shortname, type, traded]) => ({ secid, isin, regnumber, shortname, type, traded }));
   const exact = rows.filter(r => r[field] === q);

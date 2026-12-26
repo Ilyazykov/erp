@@ -70,7 +70,7 @@ eq(p.positions.filter(q => q.isin), x.positions.filter(q => q.isin), 'PDF: the s
 const fresh = () => new Function('mpMoexFetch', `${code}; return alfaReportCsvs;`)(moex);
 silent = 2;
 eq((await fresh()(x, 'r')).trades, cx.trades, 'MOEX silent twice: asked again');
-silent = 3;
+silent = 4;
 eq(await fresh()(x, 'r').then(() => 'loaded', e => /MOEX doesn't answer/.test(e.message)), true, 'MOEX silent: not loaded, no paper left out');
 x.ops.pop();
 eq(await F.csvs(x, 'r').then(() => 'loaded', e => /adds up to 579 RUB.*609 -- not loaded/.test(e.message)), true, 'a row lost: refused');

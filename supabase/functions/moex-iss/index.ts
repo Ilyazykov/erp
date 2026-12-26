@@ -18,11 +18,18 @@ Deno.serve(async (req) => {
     return new Response(JSON.stringify({ error: 'Not an ISS path' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
   }
   // now and then MOEX doesn't answer at all (26.12.2026: the function was killed after 148 s): asked again, over a new connection
+  // (a whole board's list takes it a minute or two: one long try)
+  const ask = async (ms: number) => {
+    const res = await ruFetch(`https://iss.moex.com${u}`, { signal: AbortSignal.timeout(ms) });
+    return { res, body: await res.arrayBuffer() };
+  };
   let failed: unknown;
-  for (const ms of [5000, 8000, 15000]) {
+  for (const ms of /^\/iss\/engines\/.*\/boards\/\w+\/securities\.json/.test(u) ? [130000] : [5000, 8000, 15000]) {
+    let timer: number | undefined;
     try {
-      const res = await ruFetch(`https://iss.moex.com${u}`, { signal: AbortSignal.timeout(ms) });
-      const body = await res.arrayBuffer();
+      // a limit of its own too: a connection that hangs didn't heed the fetch's (migration 278)
+      const { res, body } = await Promise.race([ask(ms),
+        new Promise<never>((_, no) => { timer = setTimeout(() => no(new Error(`no answer in ${ms} ms`)), ms + 500); })]);
       return new Response(body, {
         status: res.status,
         headers: { ...corsHeaders, 'Content-Type': res.headers.get('content-type') || 'application/json' },
@@ -30,6 +37,8 @@ Deno.serve(async (req) => {
     } catch (err) {
       failed = err;
       ruReconnect();
+    } finally {
+      clearTimeout(timer);
     }
   }
   return new Response(JSON.stringify({ error: String(failed) }), { status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
