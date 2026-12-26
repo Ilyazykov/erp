@@ -6,7 +6,9 @@ import { readFileSync } from 'node:fs';
 const src = readFileSync(new URL('../js/app/portfolio-import.js', import.meta.url), 'utf8');
 const code = src.slice(src.indexOf('const mpMoexIds'), src.indexOf('async function mpImportAlfaReport'));
 const BOND = ['SU1', 'RU000A1000B1', '11111RMFS', 'ОФЗ 11111', 'ofz_bond', 1], FUND = ['FNDX', 'RU000A1000F2', '', 'Фонд', 'ppif', 1];
+let silent = 0;   // MOEX's next answers that don't come
 const moex = async u => {
+  if (silent > 0) { silent--; throw new Error('timeout'); }
   const q = new URL(u).searchParams.get('q');
   return { json: async () => ({ securities: { data: [BOND, FUND].filter(r => r[1] === q || r[2] === q) } }) };
 };
@@ -65,6 +67,11 @@ eq(cx.trades.split('\n').slice(1), [
 eq(cp.cash, cx.cash, 'PDF: the same cash');
 eq(cp.trades, cx.trades, 'PDF: the same deals and payouts');
 eq(p.positions.filter(q => q.isin), x.positions.filter(q => q.isin), 'PDF: the same holdings, a name on two lines, over a page break');
+const fresh = () => new Function('mpMoexFetch', `${code}; return alfaReportCsvs;`)(moex);
+silent = 2;
+eq((await fresh()(x, 'r')).trades, cx.trades, 'MOEX silent twice: asked again');
+silent = 3;
+eq(await fresh()(x, 'r').then(() => 'loaded', e => /MOEX doesn't answer/.test(e.message)), true, 'MOEX silent: not loaded, no paper left out');
 x.ops.pop();
 eq(await F.csvs(x, 'r').then(() => 'loaded', e => /adds up to 579 RUB.*609 -- not loaded/.test(e.message)), true, 'a row lost: refused');
 eq(F.period('Брокерский 10000001 (01.10.26-25.12.26).xml'), ['2026-10-01', '2026-12-25'], "the XML's period from its name");

@@ -7,12 +7,12 @@ const SUPABASE_ANON_KEY = 'sb_publishable_C21SGa0MVRBIUg7RG0zpNA_bk0k_Khr';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // MOEX ISS through the edge function moex-iss: since 23.11.2026 iss.moex.com's certificate is the
 // Russian root's, which the browser won't take -- fetched directly, every request failed
-async function mpMoexFetch(url) {
+async function mpMoexFetch(url, opts = {}) {
   const { data: { session } } = await sb.auth.getSession();
   const u = String(url).replace(/^https:\/\/iss\.moex\.com/, '');
   // (from Frankfurt: from eu-west-1 the connection to MOEX hangs, 28.11.2026)
   return fetch(`${SUPABASE_URL}/functions/v1/moex-iss?forceFunctionRegion=eu-central-1&u=${encodeURIComponent(u)}`,
-    { headers: session ? { Authorization: `Bearer ${session.access_token}` } : {} });
+    { ...opts, headers: session ? { Authorization: `Bearer ${session.access_token}` } : {} });
 }
 
 document.getElementById('btn_login').addEventListener('click', async () => {
@@ -3564,9 +3564,13 @@ const mpMoexIds = new Map();
 async function mpMoexBy(q, field) {
   const key = `${field}:${q}`;
   if (mpMoexIds.has(key)) return mpMoexIds.get(key);
-  const res = await mpMoexFetch(`https://iss.moex.com/iss/securities.json?iss.meta=off&q=${encodeURIComponent(q)}&securities.columns=secid,isin,regnumber,shortname,type,is_traded`)
-    .then(r => r.json()).catch(() => null);
-  const rows = (res?.securities?.data || []).map(([secid, isin, regnumber, shortname, type, traded]) => ({ secid, isin, regnumber, shortname, type, traded }));
+  // no answer isn't "no such paper": asked again, then the report isn't loaded (its coupon would be left out)
+  let res = null;
+  for (let i = 0; i < 3 && !res?.securities; i++)
+    res = await mpMoexFetch(`https://iss.moex.com/iss/securities.json?iss.meta=off&q=${encodeURIComponent(q)}&securities.columns=secid,isin,regnumber,shortname,type,is_traded`,
+      { signal: AbortSignal.timeout(32000) }).then(r => r.json()).catch(() => null);
+  if (!res?.securities) throw new Error(`MOEX doesn't answer about ${q} -- not loaded, try again later`);
+  const rows = (res.securities.data || []).map(([secid, isin, regnumber, shortname, type, traded]) => ({ secid, isin, regnumber, shortname, type, traded }));
   const exact = rows.filter(r => r[field] === q);
   const hit = exact.find(r => r.traded) || exact[0] || null;
   mpMoexIds.set(key, hit);
@@ -3877,6 +3881,7 @@ async function mpImportAlfaReport(rep, file, statusEl, session, format) {
     statusEl.textContent = `${what} Not loaded: the last report ends ${last}, the days up to ${rep.from} are in none -- take one from ${last}.`;
     return;
   }
+  statusEl.textContent = `${what} Looking its papers up on MOEX…`;
   const conv = await alfaReportCsvs(rep, file.name);
   // ?from=: a deal made before the report and settled in it is written on its own day, whose other rows stay
   const post = async (fn, body) => {

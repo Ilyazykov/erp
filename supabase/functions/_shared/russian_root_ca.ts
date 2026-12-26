@@ -49,6 +49,10 @@ EYVMxjh8zNbFuoc7fzvvrFILLe7ifvEIUqSVIC/AzplM/Jxw7buXFeGP1qVCBEHq
 // fetch for a host whose certificate chains to the Russian root (iss.moex.com):
 // the default roots plus this one, for these requests only.
 let ruClient: Deno.HttpClient | null = null;
+// the next ruFetch connects anew (a kept connection gone silent would hang the retry too)
+export function ruReconnect(): void {
+  ruClient = null;
+}
 export function ruFetch(url: string, init: RequestInit = {}): Promise<Response> {
   ruClient ??= Deno.createHttpClient({ caCerts: [RUSSIAN_TRUSTED_ROOT_CA] });
   return fetch(url, { ...init, client: ruClient } as RequestInit);
