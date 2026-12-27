@@ -1,7 +1,7 @@
 # USD/RUB Weight Report
 
-**Date:** 2026-12-26
-**Updated:** 2026-12-26 17:37:09 UTC
+**Date:** 2026-12-27
+**Updated:** 2026-12-27 17:58:32 UTC
 
 - Current USD/RUB rate (x): **81.9040**
 - 365-day average USD/RUB rate (m): **79.3164**
