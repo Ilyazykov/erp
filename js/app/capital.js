@@ -170,6 +170,12 @@ async function mpRenderCapitalTypes(ccy, conv) {
   if (!pct && buckets.some(b => b.negative < -0.5)) {
     traces.push(area('negative', 'debt beyond assets 🔻', buckets.map((b, i) => conv(days[i], b.negative)), 'debt'));
   }
+  // the hover's first line: the day's total, net of the debt left over (the hover lists the traces last to first)
+  if (!pct) {
+    traces.push({ x: days, y: days.map(() => 0), name: 'Total', type: 'scatter', mode: 'lines', line: { width: 0, color: 'rgba(0,0,0,0)' }, showlegend: false,
+      customdata: days.map((_, i) => traces.reduce((sum, t) => sum + (Number(t.y[i]) || 0), 0)),
+      hovertemplate: `<b>${money.replace('%{y:', '%{customdata:')}</b><extra><b>Total</b></extra>` });
+  }
   const layout = mpCapitalLayout(ccy, { hovermode: 'x unified' });
   layout.xaxis = Object.assign({}, layout.xaxis, { griddash: 'dot' });
   await mpDrawAreas(el, traces, layout, pct);
