@@ -10,6 +10,9 @@ const MP_TRIP_HOME_CATS = ['Rent & housing', 'Nizhny flat bills', 'Bills & utili
 // within MP_TRIP_AHEAD_DAYS after (one bought on another trip stays that trip's)
 const MP_TRIP_AHEAD_CATS = ['Flights', 'Hotels', 'Visas', 'Other travel', 'Travel public transport', 'Travel entertainment'];
 const MP_TRIP_AHEAD_DAYS = 60;
+// ... and a bank's or a broker's own fee (a deal's commission, an account's upkeep, a transfer's): not the trip's,
+// whatever its day (the user, 28.12.2026). Of Fees only what was lost on an exchange is -- but a broker's exchange.
+const mpTripBankFee = r => r.category === 'Fees' && !/^Lost on the exchange: (?!Сделка)/.test(r.description || '');
 // A trip is marked as not all recorded (the user, 18.12.2026) when cash taken out before it went
 // somewhere unknown -- cash in (an ATM, a transfer collected) within MP_TRIP_CASH_BEFORE days before
 // it or on it, then "Unidentified cash spending" in that currency from its start to a week after (the
@@ -437,7 +440,7 @@ function mpTripsSpend(trips, rows, periods = [], moves = new Map(), legs = new M
       if (out.has(id)) out.get(id).push({ ...r, moved: true });
       continue;
     }
-    if (MP_TRIP_HOME_CATS.includes(r.category) || zone.has(r) || out.visasLeft.includes(r)) continue;
+    if (MP_TRIP_HOME_CATS.includes(r.category) || mpTripBankFee(r) || zone.has(r) || out.visasLeft.includes(r)) continue;
     // what a home expense lost on its exchange (a row of Fees, the payment's own id) is home's too
     if (/^Lost on the exchange/.test(r.description || '') && homePaid.has(`${r.external_source}|${r.external_id}`)) continue;
     const tt = ticketTrips(r);

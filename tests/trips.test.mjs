@@ -178,6 +178,14 @@ check("cash taken out at a TBC machine at home on the day of the flight: its fee
     [{ start_day: '2026-10-19', end_day: null, place: 'Georgia' }]);
   assert.deepEqual(plain(spend.get(1)).map(r => r.description.split('-> ')[1]), ['4.9 GBP', '250.00 TRY']);
 });
+check("a bank's or a broker's own fee is no trip's, unless put in by hand; a loss on the exchange is", () => {
+  const gb = { id: 1, title: 'United Kingdom', country: 'GB', start_day: '2026-12-17', end_day: '2026-12-30' };
+  const R = (external_id, description, currency = 'RUB') => ({ day: '2026-12-24', description, category: 'Fees', usd: 1, amount: 1, currency, account: 'Alfa', external_source: 'a', external_id });
+  const spend = mpTripsSpend([gb], [R('1', 'Комиссия по сделке 18582711310: по сделке с ПАО Банк ВТБ'), R('2', 'IBU-Maintenance Fees'), R('3', 'Transfer fee'),
+    R('4', 'Lost on the exchange: Сделка: Конвертация валюты 1100.04 EUR → 1281.15 USD'), R('5', 'Lost on the exchange: Exchanged to GBP -> 420.12 GBP', 'EUR')],
+    [], new Map([['a|3', 1]]));
+  assert.deepEqual(plain(spend.get(1)).map(r => r.external_id).sort(), ['3', '5']);
+});
 check("paid at home (the life period's country) on a trip's last day: no trip's", () => {
   const gb = { id: 1, country: 'GB', start_day: '2019-01-07', end_day: '2019-01-07' };
   const R = (description, category) => ({ day: '2019-01-07', description, category, usd: 10, amount: 10, currency: 'EUR', account: 'T-Bank' });
