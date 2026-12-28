@@ -841,7 +841,20 @@ async function mpLoadTrips() {
 // (a Russian Railways ticket's in Moscow's; Paris, London, Helsinki by their names), else not shown
 const MP_TRIP_PLACE_TZ = [[/Париж|Paris/i, 'Europe/Paris'], [/Лондон|London/i, 'Europe/London'],
   [/Хельсинки|Helsinki|Турку|Turku/i, 'Europe/Helsinki'], [/Иваново/i, 'Europe/Moscow']];
-function mpTripLegTz(l, place) {
+// ...an airport's by its code; one not here -- its time not shown
+const MP_AIRPORT_TZ = Object.fromEntries(Object.entries({
+  'Europe/Moscow': 'AER DME GOJ GRV KRR LED MCX ROV SVO VKO', 'Europe/Saratov': 'GSV', 'Europe/Kaliningrad': 'KGD', 'Asia/Yekaterinburg': 'SVX', 'Asia/Vladivostok': 'VVO',
+  'America/New_York': 'FLL JFK MIA', 'America/Chicago': 'IAH ORD', 'America/Los_Angeles': 'LAS LAX SFO',
+  'Europe/Istanbul': 'ADB ASR AYT ESB IST NAV SAW', 'Europe/London': 'EDI LGW LHR LTN STN', 'Asia/Kolkata': 'AGR BOM CCU DEL JAI', 'Asia/Tbilisi': 'BUS KUT TBS',
+  'Asia/Almaty': 'ALA CIT NQZ', 'Europe/Belgrade': 'BEG INI', 'Europe/Zurich': 'GVA ZRH', 'Asia/Shanghai': 'PEK PVG', 'Europe/Berlin': 'MUC TXL', 'Asia/Amman': 'AMM AQJ',
+  'Asia/Seoul': 'GMP ICN', 'Asia/Bangkok': 'DMK HKT', 'Asia/Tashkent': 'SKD TAS', 'Europe/Prague': 'PRG', 'Asia/Nicosia': 'LCA', 'Europe/Athens': 'ATH', 'Asia/Hong_Kong': 'HKG',
+  'Europe/Budapest': 'BUD', 'Asia/Makassar': 'DPS', 'Asia/Jerusalem': 'TLV', 'Europe/Minsk': 'MSQ', 'Europe/Rome': 'FCO', 'Asia/Yerevan': 'EVN', 'Asia/Bishkek': 'BSZ',
+  'Asia/Phnom_Penh': 'SAI', 'Europe/Tirane': 'TIA', 'Europe/Sarajevo': 'SJJ', 'Europe/Podgorica': 'TGD', 'Europe/Skopje': 'SKP', 'Asia/Macau': 'MFM', 'Asia/Kuala_Lumpur': 'KUL',
+  'Asia/Manila': 'MNL', 'Asia/Dubai': 'AUH', 'Asia/Baku': 'GYD', 'Europe/Stockholm': 'ARN', 'Asia/Singapore': 'SIN', 'Europe/Bratislava': 'BTS', 'Asia/Ho_Chi_Minh': 'SGN',
+  'Asia/Dushanbe': 'DYU', 'Africa/Cairo': 'CAI', 'Europe/Madrid': 'BCN', 'Europe/Helsinki': 'HEL', 'Europe/Paris': 'ORY',
+}).flatMap(([tz, codes]) => codes.split(' ').map(c => [c, tz])));
+function mpTripLegTz(l, place, iata) {
+  if (iata) return MP_AIRPORT_TZ[iata] || null;
   const z = MP_TRIP_PLACE_TZ.find(([re]) => re.test(place || ''));
   return z ? z[1] : /^rzd/.test(l.source || '') ? 'Europe/Moscow' : null;
 }
@@ -859,7 +872,7 @@ function mpTripTicketsHtml(legs) {
   const end = (iata, city, place) => (iata ? `${city ? `${e(city)} ` : ''}<b>${e(iata)}</b>` : e(place || '?'));
   const rows = legs.map(l => {
     mpTripsLegs.set(mpTripLegKey(l), l);
-    const dep = mpTripLegTime(l.departs_at, mpTripLegTz(l, l.from_place)), arr = mpTripLegTime(l.arrives_at, mpTripLegTz(l, l.to_place));
+    const dep = mpTripLegTime(l.departs_at, mpTripLegTz(l, l.from_place, l.from_iata)), arr = mpTripLegTime(l.arrives_at, mpTripLegTz(l, l.to_place, l.to_iata));
     return {
       Date: `${icon[l.mode] || ''} ${dep ? dep.day : `${l.day.slice(8)}.${l.day.slice(5, 7)}`}.${l.day.slice(0, 4)}`,
       From: end(l.from_iata, l.from_city, l.from_place),
