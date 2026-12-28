@@ -8,7 +8,8 @@
 // 1. The key rate per day since 17.09.2013 (cbr.ru, its rate on a day
 //    carried over to the days till the next change), every day of it kept in
 //    key_rates -- the job runs daily for it; the odds (2-5) on {"odds": true},
-//    the monthly job, or while key_rate_odds is empty.
+//    the monthly job, or while key_rate_odds is empty. Georgia's rate
+//    (cb_rates_monthly, from the NBG) daily too.
 // 2. Per 1 pp bucket of the rate (4-5%, 5-6%, ...): of its days, the share
 //    whose rate a year later is higher / lower / the same; the same two and
 //    three years later. A day counts in a horizon only if that later day has
@@ -254,10 +255,18 @@ Deno.serve(async (req) => {
       const { error } = await db.from('key_rates').upsert(days.slice(i, i + 1000));
       if (error) throw new Error(error.message);
     }
+    // Georgia's too, daily (28.12.2026: monthly, the rise of 16.12 waited for 01.01); a failure there leaves the rest be
+    let nbg: number | string | null = null;
+    try {
+      const ge = [...await nbgRates()].map(([m, rate]) => ({ country: 'GE', month: `${m}-01`, rate }));
+      const { error } = await db.from('cb_rates_monthly').upsert(ge);
+      if (error) throw new Error(error.message);
+      nbg = ge.at(-1)!.rate;
+    } catch (err) { nbg = String(err); console.warn(`NBG: ${(err as Error).message}`); }
     const daily = days.map(d => d.rate);
     const now = daily.at(-1)!;
     const { count } = await db.from('key_rate_odds').select('rate_from', { count: 'exact', head: true });
-    if (!wantOdds && count) return json({ key_rate: now, days: days.length });
+    if (!wantOdds && count) return json({ key_rate: now, days: days.length, nbg });
     // 2. per bucket and horizon: [up, down, same, days]
     const buckets = new Map<number, { counts: Map<number, number[]>; rateSum: number; days: number }>();
     daily.forEach((r, i) => {
@@ -316,10 +325,6 @@ Deno.serve(async (req) => {
     });
     // every country's (22.11.2026): a currency's rate chart shows its central bank's rate under it
     const monthly = [...bis].flatMap(([country, series]) => [...series].map(([m, rate]) => ({ country, month: `${m}-01`, rate })));
-    // ...and Georgia's from its central bank (a failure there leaves the rest be)
-    try {
-      for (const [m, rate] of await nbgRates()) monthly.push({ country: 'GE', month: `${m}-01`, rate });
-    } catch (err) { console.warn(`NBG: ${(err as Error).message}`); }
     for (let i = 0; i < monthly.length; i += 1000) {
       const { error: mErr } = await db.from('cb_rates_monthly').upsert(monthly.slice(i, i + 1000));
       if (mErr) throw new Error(mErr.message);
@@ -328,7 +333,7 @@ Deno.serve(async (req) => {
     if (delLadder) throw new Error(delLadder.message);
     const { error: ladderErr } = await db.from('key_rate_horizon_odds').insert(ladder);
     if (ladderErr) throw new Error(ladderErr.message);
-    return json({ key_rate: now, buckets: out.length, odds: out.map(r => `${r.rate_from}-${r.rate_to}%: ${r.floaters_pct}%`),
+    return json({ key_rate: now, nbg, buckets: out.length, odds: out.map(r => `${r.rate_from}-${r.rate_to}%: ${r.floaters_pct}%`),
       trend: trendRows.map(t => `${t.trend_from}..${t.trend_to} of range, position ${t.position}: x${t.odds_ratio}`) });
   } catch (e) {
     return json({ error: String(e) }, 500);
