@@ -124,6 +124,9 @@ function mpGridOverAreas(el) {
 async function mpDrawAreas(el, traces, layout, pct) {
   layout.yaxis = Object.assign({}, layout.yaxis, { griddash: 'dot' },
     pct ? { title: '% of the total', tickformat: '.0f', ticksuffix: '%', tickprefix: '', range: [0, 100], autorange: false } : {});
+  // the zoom stays when a box is ticked or the data comes anew (the user, 28.12.2026); the y one only in the same unit
+  layout.xaxis = Object.assign({}, layout.xaxis, { uirevision: 'zoom' });
+  layout.yaxis.uirevision = String(layout.yaxis.title?.text ?? layout.yaxis.title);
   await Plotly.react(el, traces, layout, CONFIG);
   mpGridOverAreas(el);
   if (!el.mpGridBound) {
