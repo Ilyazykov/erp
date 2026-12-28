@@ -146,6 +146,7 @@ for (const d of days) {
   T.capital_daily_by_account.push({ user_id: UID, day: d, accounts: { IBKR: p(0.3), Sber: p(0.2), 'T-Bank': p(0.15), Revolut: p(0.15), Bybit: p(0.1), 'Crypto.com': p(0.1) }, real_estate: 120000 });
   T.investment_daily.push({ user_id: UID, day: d, value_usd: r2(cap * 0.9), invested_usd: r2(inv), income_usd: r2(inv * 0.05), value_rub: r2(cap * 0.9 * 90), invested_rub: r2(inv * 90), income_rub: r2(inv * 4.5) });
 }
+T.capital_daily_cash = T.capital_daily_total.map(({ user_id, day }) => ({ user_id, day, rows: [['Ziraat Bank', 'cash', 'USD', 'CASH:USD:', 900], ['Bank of Cyprus', 'cash', 'EUR', 'CASH:EUR:', 1500], ['Revolut', 'liquid', 'EUR', 'IE000AZVL3K0', 2500]] }));
 T.capital_daily = [];
 for (const d of range('2025-01-01', '2026-11-20', 30)) for (const r of T.portfolio_value_usd_by_account) T.capital_daily.push({ user_id: UID, day: d, account: r.account, ticker: r.ticker, instrument_type: r.instrument_type, currency: r.currency, value_usd: r2(r.value_usd * (0.7 + rnd() * 0.4)) });
 T.capital_ever_held = T.portfolio_value_usd_by_account.map(r => ({ user_id: UID, account: r.account, currency: r.currency, instrument_type: r.instrument_type, ticker: r.ticker }));

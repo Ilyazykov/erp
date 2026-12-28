@@ -133,6 +133,42 @@ async function mpDrawAreas(el, traces, layout, pct) {
     });
   }
 }
+// The emergency fund and the daily spending of each day (28.12.2026), by today's rules (mpWithCushion): the
+// fund's queue, the budget as it stood that day. Before TBC (28.10.2026) the money to live on was on the
+// accounts of the time -- in this order, after the trip's own: Cyprus, Serbia, cash, the Russian cards.
+const MP_SPENDING_BEFORE_TBC = ['Bank of Cyprus', 'Revolut', 'Raiffeisen', 'UniCredit', 'cash', 'T-Bank', 'Sber', 'YooMoney']
+  .map(account => ({ account, instrument_type: 'cash', currency: '' }));
+let mpReserveLoading = null;
+// -> [{ day, rows, pots }], loaded once a box is on
+function mpReserveDays() {
+  return mpReserveLoading = mpReserveLoading || (async () => {
+    const [days, inputs] = await Promise.all([
+      mpFetchAll(() => sb.from('capital_daily_cash').select('day, rows').order('day')), mpSpendingInputs(null), mpCushionEnsure()]);
+    const { salaryDays, takenDays, spentDays, trips } = inputs;
+    const tbcFrom = days.find(d => d.rows.some(r => r[0] === 'TBC Bank'))?.day || '9999-12-31';
+    let n = 0;   // spentDays up to the day
+    return days.map(({ day, rows }) => {
+      while (n < spentDays.length && spentDays[n].day <= day) n++;
+      const budget = mpSpendingAt({ today: day, trips, spentDays: spentDays.slice(Math.max(0, n - 430), n),
+        salaryDays: salaryDays.filter(d => d <= day), takenDays: takenDays.filter(d => d <= day) });
+      return { day,
+        // a Russian broker's cash (CASH:RUB: with no account named) isn't spending money
+        rows: rows.filter(r => !(['T-Bank', 'Sber'].includes(r[0]) && /^CASH:[A-Z]+:(brokerage_cash)?$/.test(r[3])))
+          .map(([account, instrument_type, currency, ticker, usd]) => ({ account, instrument_type, currency, ticker, value_usd: Number(usd) })),
+        pots: (budget?.pots || []).map(p => (day < tbcFrom ? { ...p, sources: [...mpSpendingSourcesOf(p.ccy), ...MP_SPENDING_BEFORE_TBC] } : p)) };
+    });
+  })().catch(e => { mpReserveLoading = null; throw e; });
+}
+// The day's buckets with the fund / the spending money moved out of cash and liquid assets: the total stays
+function mpTakeReserves(bucket, d, on) {
+  const out = { ...bucket, cushion: 0, spending: 0 };
+  for (const r of d ? mpWithCushion(d.rows, { ...on, pots: d.pots }) : []) {
+    if (!r.from_type) continue;
+    const take = Math.min(out[r.from_type], r.value_usd);   // no more than the credit cards' debt left of it
+    out[r.from_type] -= take; out[r.instrument_type] += take;
+  }
+  return out;
+}
 async function mpRenderCapitalTypes(ccy, conv) {
   const el = document.getElementById('plot_capital_types');
   if (!mpCapitalTypeRows) {
@@ -142,7 +178,19 @@ async function mpRenderCapitalTypes(ccy, conv) {
   }
   if (!mpCapitalTypeRows.length) return;
   const days = mpCapitalTypeRows.map(r => r.day);
-  const buckets = mpCapitalTypeRows.map(mpCapitalTypeBuckets);
+  let buckets = mpCapitalTypeRows.map(mpCapitalTypeBuckets);
+  const box = id => document.getElementById(id).checked;
+  const status = document.getElementById('capital_types_status');
+  status.textContent = '';
+  if (box('capital_types_cushion') || box('capital_types_spending')) {
+    try {
+      if (!mpReserveLoading) status.textContent = 'Loading…';
+      const byDay = new Map((await mpReserveDays()).map(d => [d.day, d]));
+      const on = { cushion: box('capital_types_cushion'), spending: box('capital_types_spending') };
+      buckets = buckets.map((b, i) => mpTakeReserves(b, byDay.get(days[i]), on));
+      status.textContent = '';
+    } catch (e) { status.textContent = e.message; }
+  }
   const pct = document.getElementById('capital_types_pct').checked;
   const withRe = document.getElementById('capital_types_re').checked;
   const money = pct ? '%{y:.1f}%' : ccy === 'RUB' ? '%{y:,.0f} ₽' : '$%{y:,.0f}';
@@ -159,9 +207,12 @@ async function mpRenderCapitalTypes(ccy, conv) {
   const order = document.getElementById('capital_types_dep').checked
     ? ['bond', 'gold', 'crypto', 'stock', 'deposit', 'liquid', 'cash']
     : ['deposit', 'bond', 'gold', 'crypto', 'stock', 'liquid', 'cash'];
+  // the fund, steady, under the liquid assets; the spending money, a saw from salary to salary, on top
+  if (box('capital_types_cushion')) order.splice(order.indexOf('liquid'), 0, 'cushion');
+  if (box('capital_types_spending')) order.push('spending');
   const series = [];
   if (withRe) series.push(['real_estate', MP_ASSET_CLASS_LABELS.real_estate, mpCapitalTypeRows.map(r => conv(r.day, r.real_estate))]);
-  for (const t of order) series.push([t, MP_ASSET_CLASS_LABELS[t], buckets.map((b, i) => conv(days[i], b[t]))]);
+  for (const t of order) series.push([t, MP_ASSET_CLASS_LABELS[t], buckets.map((b, i) => conv(days[i], b[t] || 0))]);
   // as %: each type's share of the day's holdings (the debt left over, if
   // any, isn't a holding -- it's not drawn then)
   const totals = days.map((_, i) => series.reduce((a, [, , ys]) => a + Math.max(0, ys[i]), 0));
@@ -182,11 +233,13 @@ async function mpRenderCapitalTypes(ccy, conv) {
 }
 try {
   document.getElementById('capital_types_pct').checked = localStorage.getItem('mp_capital_types_pct') === '1';
+  for (const k of ['cushion', 'spending']) document.getElementById(`capital_types_${k}`).checked = localStorage.getItem(`mp_capital_types_${k}`) === '1';
   document.getElementById('capital_types_dep').checked = localStorage.getItem('mp_capital_types_dep') !== '0';
 } catch { /* no storage */ }
-for (const id of ['capital_types_re', 'capital_types_pct', 'capital_types_dep']) {
+for (const id of ['capital_types_re', 'capital_types_pct', 'capital_types_dep', 'capital_types_cushion', 'capital_types_spending']) {
   document.getElementById(id).addEventListener('change', () => {
     mpSave('mp_capital_types_pct', document.getElementById('capital_types_pct').checked ? '1' : '0');
+    for (const k of ['cushion', 'spending']) mpSave(`mp_capital_types_${k}`, document.getElementById(`capital_types_${k}`).checked ? '1' : '0');
     mpSave('mp_capital_types_dep', document.getElementById('capital_types_dep').checked ? '1' : '0');
     if (mpIsSignedIn) mpRenderCapitalTypes(mpCapitalCcy(), mpCapitalConverter(mpCapitalCcy()));
   });
