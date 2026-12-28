@@ -33,8 +33,13 @@ function mpRidesByRow(rows) {
 const mpRideClock = (at, approx) => (at ? `${approx ? '~' : ''}${at.slice(11, 16)}` : '');
 // a payment's time when its statement gives none: its first leg's start (TfL charges with no time)
 const mpRideTime = legs => (legs?.[0]?.departs_at ? { at: legs[0].departs_at.slice(11, 16), ts: legs[0].departs_at, approx: !!legs[0].departs_approx } : null);
-// a leg that starts elsewhere than the one before ended (there and back in one payment): its start is named too
-const mpRideNewStart = (legs, i) => !i || legs[i].stops[0].name !== legs[i - 1].stops.at(-1).name;
+// a leg that starts elsewhere than the one before ended (there and back in one payment): its start is named too.
+// The same line again from the same stop is the way back, not a change: nobody changes to the line they are on
+const mpRideNewStart = (legs, i) => {
+  if (!i) return true;
+  const a = legs[i - 1], b = legs[i];
+  return b.stops[0].name !== a.stops.at(-1).name || (!!b.line && b.line === a.line && b.mode === a.mode);
+};
 // the legs by journey: there, and back
 function mpRideJourneys(legs) {
   const out = [];

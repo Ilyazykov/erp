@@ -23,6 +23,10 @@ assert.match(html, /🚇 A → B<\/div><div>🚌 337 → Air &lt;port>/);
 const back = { ...bus, seq: 2, mode: 'metro', line: null, stops: [S('C', 41.7, 44.81), S('A', 41.7, 44.7)] };
 assert.match(ctx.mpRideHtml([metro, back], 'b', '1'), /data-journey="0"><div>🚇 A → B<\/div><\/div><div data-journey="1"[^>]*><div>🚇 C → A<\/div>/);
 assert.deepEqual(plain(ctx.mpRideJourneys([metro, bus, back]).map(j => j.length)), [2, 1]);
+// there and back by one line from the same stop: two journeys; another line from there: a change
+const boat = (a, b, line = 'Uber Boat') => ({ mode: 'ferry', line, stops: [{ name: a }, { name: b }] });
+assert.deepEqual(plain(ctx.mpRideJourneys([boat('W', 'N'), boat('N', 'E')]).map(j => j.length)), [1, 1]);
+assert.deepEqual(plain(ctx.mpRideJourneys([boat('W', 'N'), boat('N', 'E', 'RB1')]).map(j => j.length)), [2]);
 assert.match(html, /class="exp-ride" data-src="b" data-xid="1"/);
 assert.deepEqual(plain(ctx.mpRidePoints(metro)), [[41.7, 44.7], [41.71, 44.75], [41.7, 44.8]]);
 assert.equal(ctx.mpRidePoints(bus).length, 3);
