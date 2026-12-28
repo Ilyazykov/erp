@@ -134,10 +134,21 @@ async function mpDrawAreas(el, traces, layout, pct) {
   }
 }
 // The emergency fund and the daily spending of each day (28.12.2026), by today's rules (mpWithCushion): the
-// fund's queue, the budget as it stood that day. Before TBC (28.10.2026) the money to live on was on the
-// accounts of the time -- in this order, after the trip's own: Cyprus, Serbia, cash, the Russian cards.
-const MP_SPENDING_BEFORE_TBC = ['Bank of Cyprus', 'Revolut', 'Raiffeisen', 'UniCredit', 'cash', 'T-Bank', 'Sber', 'YooMoney']
-  .map(account => ({ account, instrument_type: 'cash', currency: '' }));
+// fund's queue, the budget as it stood that day. Before TBC (28.10.2026) the money to live on is where it was
+// really paid from: the accounts and currencies of the food, transport and housing from that salary to the next,
+// the most used first (the user, 28.12.2026) -- the account, then its savings in that currency. Not Bank of
+// Cyprus: till it was emptied all its money was the fund, the first in its queue (the user, 28.12.2026).
+const MP_FUND_BEFORE_TBC = [{ account: 'Bank of Cyprus', instrument_type: 'cash', currency: '' }];
+function mpSpendingCards(spentDays, since, until) {
+  const cards = {};
+  for (const d of spentDays) {
+    if (d.day < since || d.day >= until) continue;
+    for (const [k, usd] of Object.entries(d.cards)) cards[k] = (cards[k] || 0) + usd;
+  }
+  return Object.entries(cards).filter(([k, usd]) => usd > 0 && !MP_FUND_BEFORE_TBC.some(f => k.startsWith(`${f.account}|`)))
+    .sort((a, b) => b[1] - a[1])
+    .flatMap(([k]) => ['cash', 'liquid'].map(instrument_type => ({ account: k.split('|')[0], instrument_type, currency: k.split('|')[1] })));
+}
 let mpReserveLoading = null;
 // -> [{ day, rows, pots }], loaded once a box is on
 function mpReserveDays() {
@@ -147,22 +158,32 @@ function mpReserveDays() {
     const { salaryDays, takenDays, spentDays, trips } = inputs;
     const tbcFrom = days.find(d => d.rows.some(r => r[0] === 'TBC Bank'))?.day || '9999-12-31';
     let n = 0;   // spentDays up to the day
+    const cardsOf = new Map();   // the budget's start -> its sources
+    const cards = since => {
+      if (!cardsOf.has(since)) {
+        const [y, m] = since.split('-').map(Number);
+        // to the next salary; before the first on record a budget is a calendar month
+        const next = since < (salaryDays.at(-1) || '9999') ? new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10) : salaryDays.filter(d => d > since).at(-1) || '9999-12-31';
+        cardsOf.set(since, mpSpendingCards(spentDays, since, next));
+      }
+      return cardsOf.get(since);
+    };
     return days.map(({ day, rows }) => {
       while (n < spentDays.length && spentDays[n].day <= day) n++;
       const budget = mpSpendingAt({ today: day, trips, spentDays: spentDays.slice(Math.max(0, n - 430), n),
         salaryDays: salaryDays.filter(d => d <= day), takenDays: takenDays.filter(d => d <= day) });
       return { day,
-        // a Russian broker's cash (CASH:RUB: with no account named) isn't spending money
-        rows: rows.filter(r => !(['T-Bank', 'Sber'].includes(r[0]) && /^CASH:[A-Z]+:(brokerage_cash)?$/.test(r[3])))
+        // a Russian broker's money (CASH:RUB: with no account named, a money-market fund) isn't spending money
+        rows: rows.filter(r => !(['T-Bank', 'Sber'].includes(r[0]) && (r[1] === 'liquid' ? !r[3].startsWith('SAVINGS:') : /^CASH:[A-Z]+:(brokerage_cash)?$/.test(r[3]))))
           .map(([account, instrument_type, currency, ticker, usd]) => ({ account, instrument_type, currency, ticker, value_usd: Number(usd) })),
-        pots: (budget?.pots || []).map(p => (day < tbcFrom ? { ...p, sources: [...mpSpendingSourcesOf(p.ccy), ...MP_SPENDING_BEFORE_TBC] } : p)) };
+        pots: !budget ? [] : day < tbcFrom ? [{ ccy: '', usd: budget.usd, sources: cards(budget.since) }] : budget.pots };
     });
   })().catch(e => { mpReserveLoading = null; throw e; });
 }
 // The day's buckets with the fund / the spending money moved out of cash and liquid assets: the total stays
 function mpTakeReserves(bucket, d, on) {
   const out = { ...bucket, cushion: 0, spending: 0 };
-  for (const r of d ? mpWithCushion(d.rows, { ...on, pots: d.pots }) : []) {
+  for (const r of d ? mpWithCushion(d.rows, { ...on, pots: d.pots, queue: [...MP_FUND_BEFORE_TBC, ...mpCushionSources] }) : []) {
     if (!r.from_type) continue;
     const take = Math.min(out[r.from_type], r.value_usd);   // no more than the credit cards' debt left of it
     out[r.from_type] -= take; out[r.instrument_type] += take;

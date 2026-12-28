@@ -176,7 +176,8 @@ function mpSpendingPots({ since, until, today, trips, perDay, dailySpent, housin
 // { usd, pots, monthly, spent, since, until } once loaded (mpCushionEnsure); usd 0 when it can't be told
 let mpSpending = { usd: 0, monthly: 0, spent: 0, since: null };
 // The budget as it stood on `today`: salaryDays, takenDays (off RemotePass) -- latest first, none after `today`;
-// spentDays: [{ day, daily, housing }] in USD (food and transport / housing), none after `today`; trips: [{ ccy,
+// spentDays: [{ day, daily, housing, cards }] in USD (food and transport / housing; cards: 'account|currency' it was
+// paid from -> USD), none after `today`; trips: [{ ccy,
 // start_day, end_day }]. null when there's no whole month on record
 function mpSpendingAt({ today, salaryDays, takenDays, spentDays, trips }) {
   const now = new Date(`${today}T00:00:00Z`);
@@ -220,14 +221,16 @@ async function mpSpendingInputs(from) {
   const [sal, taken, spent, trips] = await Promise.all([
     mpFetchAll(() => since(sb.from('bank_transactions').select('tx_date').eq('category', 'salary'), 'tx_date').order('tx_date', { ascending: false }).order('id')),
     mpFetchAll(() => since(sb.from('bank_transactions').select('tx_date').eq('account', 'RemotePass').lt('amount', 0), 'tx_date').order('tx_date', { ascending: false }).order('id')),
-    mpFetchAll(() => since(sb.from('expenses').select('day, usd, category').eq('counted', true).in('category', cats), 'day').order('id')),
+    mpFetchAll(() => since(sb.from('expenses').select('day, usd, category, account, currency').eq('counted', true).in('category', cats), 'day').order('id')),
     mpFetchAll(() => since(sb.from('trips').select('title, country, start_day, end_day, hidden'), 'end_day').order('start_day')),
   ]);
   const daysOf = rows => [...new Set(rows.map(r => r.tx_date.slice(0, 10)))];
   const byDay = new Map();
   for (const r of spent) {
-    const d = byDay.get(r.day) || { day: r.day, daily: 0, housing: 0 };
+    const d = byDay.get(r.day) || { day: r.day, daily: 0, housing: 0, cards: {} };
     d[groups[r.category] === 'Housing' ? 'housing' : 'daily'] += Number(r.usd) || 0;
+    const card = `${r.account}|${r.currency}`;
+    d.cards[card] = (d.cards[card] || 0) + (Number(r.usd) || 0);
     byDay.set(r.day, d);
   }
   return { salaryDays: daysOf(sal), takenDays: daysOf(taken), spentDays: [...byDay.values()].sort((a, b) => (a.day < b.day ? -1 : 1)),
@@ -266,8 +269,8 @@ const mpTripMoneyUsd = rows => rows.filter(mpIsTripMoney).reduce((a, r) => a + N
 // rows -> the rows with the fund's part moved to 'cushion'; .taken: [{ src, usd }] per source,
 // .emptied: "account instrument_type" cells the fund took whole (shown as a grey 0)
 // opts: { spending, cushion } -- each on by default (the table has a switch for each); trip: the roubles' pot is all of Ozon's;
-// pots: another day's, each with its sources if they aren't today's (the Capital tab)
-function mpWithCushion(rows, { spending = true, cushion = true, trip = false, pots: given = null } = {}) {
+// pots: another day's, each with its sources if they aren't today's (the Capital tab); queue: the fund's sources
+function mpWithCushion(rows, { spending = true, cushion = true, trip = false, pots: given = null, queue = mpCushionSources } = {}) {
   let out = rows.slice();
   // the day-to-day money first, then the fund from what's left
   const take = (sources, total, type) => {
@@ -292,11 +295,11 @@ function mpWithCushion(rows, { spending = true, cushion = true, trip = false, po
   const pots = !spending ? [] : (given || mpSpending.pots || [{ ccy: 'GEL', usd: mpSpending.usd }])
     .map(p => ({ ...p, usd: trip && p.ccy === 'RUB' ? Math.max(p.usd, mpTripMoneyUsd(rows)) : p.usd, sources: p.sources || mpSpendingSourcesOf(p.ccy) }));
   const spent = pots.flatMap(p => take(p.sources, p.usd, 'spending'));
-  const taken = cushion ? take(mpCushionSources, MP_CUSHION_USD, 'cushion') : [];
+  const taken = cushion ? take(queue, MP_CUSHION_USD, 'cushion') : [];
   const left = new Set(out.filter(r => !['cushion', 'spending'].includes(r.instrument_type) && Number(r.value_usd) > 0.005).map(r => `${r.account} ${r.instrument_type}`));
   out.taken = taken;
   out.spent = spent;
-  out.emptied = new Set(rows.filter(r => Number(r.value_usd) > 0 && [...(cushion ? mpCushionSources : []), ...pots.flatMap(p => p.sources)].some(src => mpCushionMatch(src, r)))
+  out.emptied = new Set(rows.filter(r => Number(r.value_usd) > 0 && [...(cushion ? queue : []), ...pots.flatMap(p => p.sources)].some(src => mpCushionMatch(src, r)))
     .map(r => `${r.account} ${r.instrument_type}`).filter(k => !left.has(k)));
   return out;
 }
