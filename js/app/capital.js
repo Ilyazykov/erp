@@ -165,6 +165,25 @@ function mpSpendingCards(spentDays, since, until) {
     .sort((a, b) => b[1] - a[1])
     .flatMap(([k]) => ['cash', 'liquid'].map(instrument_type => ({ account: k.split('|')[0], instrument_type, currency: k.split('|')[1] })));
 }
+// A budget that is over (the user, 28.12.2026): not a forecast but what was really spent from that salary to the
+// next, less what's spent by the day -- nothing left on the eve of the next salary. starts: the budgets' first
+// days, in order; spentDays in order. -> day => { usd, since, next }, or null in the budget still running
+function mpSpentBudgets(starts, spentDays) {
+  const left = new Map();   // since -> [[day, what's spent after it until the next salary], ...] latest first
+  return day => {
+    const i = starts.findLastIndex(s => s <= day), since = starts[i], next = starts[i + 1];
+    if (!next) return null;
+    if (!left.has(since)) {
+      let usd = 0;
+      const steps = [];
+      for (const d of spentDays.filter(x => x.day > since && x.day < next).reverse()) { steps.push([d.day, usd]); usd += d.daily + d.housing; }
+      left.set(since, { steps, all: usd });
+    }
+    const { steps, all } = left.get(since);
+    const at = steps.find(([d]) => d <= day);
+    return { usd: Math.max(0, at ? at[1] : all), since, next };
+  };
+}
 let mpReserveLoading = null;
 // -> [{ day, rows, pots }], loaded once a box is on
 function mpReserveDays() {
@@ -176,24 +195,23 @@ function mpReserveDays() {
     const tbcFrom = days.find(d => d.rows.some(r => r[0] === 'TBC Bank'))?.day || '9999-12-31';
     let n = 0;   // spentDays up to the day
     const cardsOf = new Map();   // the budget's start -> its sources
-    const cards = since => {
-      if (!cardsOf.has(since)) {
-        const [y, m] = since.split('-').map(Number);
-        // to the next salary; before the first on record a budget is a calendar month
-        const next = since < (salaryDays.at(-1) || '9999') ? new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10) : salaryDays.filter(d => d > since).at(-1) || '9999-12-31';
-        cardsOf.set(since, mpSpendingCards(spentDays, since, next));
-      }
+    const cards = (since, next = '9999-12-31') => {
+      if (!cardsOf.has(since)) cardsOf.set(since, mpSpendingCards(spentDays, since, next));
       return cardsOf.get(since);
     };
+    // each budget's start, as it was on the day; before the first salary on record a budget is a calendar month
+    const starts = [...new Set(days.map(({ day }) => mpSpendingSince(salaryDays.filter(d => d <= day), takenDays.filter(d => d <= day)) || `${day.slice(0, 7)}-01`))].sort();
+    const over = mpSpentBudgets(starts, spentDays);
     return days.map(({ day, rows }) => {
       while (n < spentDays.length && spentDays[n].day <= day) n++;
-      const budget = mpSpendingAt({ today: day, trips, spentDays: spentDays.slice(Math.max(0, n - 430), n),
+      const past = over(day);
+      const budget = past || mpSpendingAt({ today: day, trips, spentDays: spentDays.slice(Math.max(0, n - 430), n),
         salaryDays: salaryDays.filter(d => d <= day), takenDays: takenDays.filter(d => d <= day) });
       return { day,
         // a Russian broker's money (CASH:RUB: with no account named, a money-market fund) isn't spending money
         rows: rows.filter(r => !(['T-Bank', 'Sber'].includes(r[0]) && (r[1] === 'liquid' ? !r[3].startsWith('SAVINGS:') : /^CASH:[A-Z]+:(brokerage_cash)?$/.test(r[3]))))
           .map(([account, instrument_type, currency, ticker, usd]) => ({ account, instrument_type, currency, ticker, value_usd: Number(usd) })),
-        pots: !budget ? [] : day < tbcFrom ? [{ ccy: '', usd: budget.usd, sources: cards(budget.since) }] : budget.pots };
+        pots: !budget ? [] : past ? [{ ccy: '', usd: past.usd, sources: cards(past.since, past.next) }] : day < tbcFrom ? [{ ccy: '', usd: budget.usd, sources: cards(budget.since) }] : budget.pots };
     });
   })().catch(e => { mpReserveLoading = null; throw e; });
 }

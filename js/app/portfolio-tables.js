@@ -219,7 +219,8 @@ async function mpSpendingInputs(from) {
   const cats = Object.keys(groups).filter(c => ['Food', 'Transport', 'Housing'].includes(groups[c]));
   const since = (q, col) => (from ? q.gte(col, from) : q);
   const [sal, taken, spent, trips] = await Promise.all([
-    mpFetchAll(() => since(sb.from('bank_transactions').select('tx_date').eq('category', 'salary'), 'tx_date').order('tx_date', { ascending: false }).order('id')),
+    // open banking gives no category: a payroll by its name (Wheely's last, 29.10.2026)
+    mpFetchAll(() => since(sb.from('bank_transactions').select('tx_date').gt('amount', 0).or('category.eq.salary,description.ilike.*payroll*'), 'tx_date').order('tx_date', { ascending: false }).order('id')),
     mpFetchAll(() => since(sb.from('bank_transactions').select('tx_date').eq('account', 'RemotePass').lt('amount', 0), 'tx_date').order('tx_date', { ascending: false }).order('id')),
     mpFetchAll(() => since(sb.from('expenses').select('day, usd, category, account, currency').eq('counted', true).in('category', cats), 'day').order('id')),
     mpFetchAll(() => since(sb.from('trips').select('title, country, start_day, end_day, hidden'), 'end_day').order('start_day')),

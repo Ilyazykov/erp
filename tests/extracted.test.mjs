@@ -93,6 +93,15 @@ check('mpExpBarBuckets: rolling months end today, stop at the first day', () => 
   assert.equal(r.bucket('2026-10-21'), '-1 month');
   assert.equal(r.bucket('2026-10-22'), 'this month');
 });
+check('the daily spending of a past salary: what was spent till the next one, nothing left on its eve', () => {
+  const c = vm.createContext({});
+  vm.runInContext(pick('capital.js', ['mpSpentBudgets']) + '\nglobalThis.f = mpSpentBudgets;', c);
+  const d = (day, daily, housing = 0) => ({ day, daily, housing });
+  const at = c.f(['2026-07-30', '2026-08-28'], [d('2026-07-30', 7), d('2026-08-01', 100, 900), d('2026-08-10', 50), d('2026-08-12', -20), d('2026-08-27', 30), d('2026-08-28', 40)]);
+  const usd = day => at(day).usd;
+  assert.deepEqual(['2026-07-30', '2026-07-31', '2026-08-01', '2026-08-10', '2026-08-12', '2026-08-26', '2026-08-27'].map(usd), [1060, 1060, 60, 10, 30, 30, 0]);
+  assert.equal(at('2026-08-28'), null);   // the budget still running: the forecast
+});
 check('the emergency fund by day: the banks\' money before Turkey, none till Cyprus, the queue after', () => {
   const c = vm.createContext({ mpSpending: {} });
   vm.runInContext([pick('portfolio-tables.js', ['MP_CUSHION_USD', 'mpWithCushion']),
