@@ -107,7 +107,7 @@ check('the emergency fund by day: the banks\' money before Turkey, none till the
   vm.runInContext([pick('portfolio-tables.js', ['MP_CUSHION_USD', 'mpWithCushion']),
     readFileSync(new URL('../js/app/portfolio-tables.js', import.meta.url), 'utf8').match(/^const mpCushionMatch = [^]*?;\n/m)[0],
     "const mpCushionSources = [{ account: 'Wise', instrument_type: 'cash', currency: '' }, { account: 'Revolut', instrument_type: 'cash', currency: '' }];",
-    pick('capital.js', ['MP_FUND_BEFORE_TBC', 'MP_FUND_TURKEY_FROM', 'MP_FUND_SALARY_FROM', 'MP_FUND_GEORGIA_FROM', 'MP_FUND_RAIFFEISEN_TILL', 'MP_FUND_NOT_BANKS', 'mpFundOn', 'mpTakeReserves'])].join('\n') + '\nglobalThis.take = mpTakeReserves;', c);
+    pick('capital.js', ['MP_FUND_BEFORE_TBC', 'MP_FUND_TURKEY_FROM', 'MP_FUND_SALARY_FROM', 'MP_FUND_REVOLUT_FROM', 'MP_FUND_RAIFFEISEN_TILL', 'MP_FUND_NOT_BANKS', 'mpFundOn', 'mpTakeReserves'])].join('\n') + '\nglobalThis.take = mpTakeReserves;', c);
   const cash = (account, value_usd) => ({ account, instrument_type: 'cash', currency: 'RUB', value_usd });
   const on = (day, rows, boxes) => {
     const all = rows.reduce((n, r) => n + r.value_usd, 0);
@@ -128,8 +128,8 @@ check('the emergency fund by day: the banks\' money before Turkey, none till the
   assert.deepEqual(on('2025-07-16', cy, both), [0, 1000]);
   assert.deepEqual(on('2025-07-17', cy, both), [10000, 1000]);
   const rev = [cash('Wise', 2000), cash('Revolut', 5000), cash('T-Bank', 2000)];
-  assert.deepEqual(on('2026-10-18', rev, both), [2000, 1000]);
-  assert.deepEqual(on('2026-10-19', rev, both), [7000, 1000]);
+  assert.deepEqual(on('2026-10-04', rev, both), [2000, 1000]);
+  assert.deepEqual(on('2026-10-05', rev, both), [7000, 1000]);
   // the wallet's dollars and euros (not dinars), Raiffeisen's euros while its card worked
   const of = (account, currency, value_usd) => ({ account, instrument_type: 'cash', currency, value_usd });
   const hand = [cash('Wise', 2000), cash('T-Bank', 1000), of('cash', 'USD', 400), of('cash', 'EUR', 90), of('cash', 'RSD', 30), of('Raiffeisen', 'EUR', 140)];
