@@ -4,6 +4,8 @@ const MP_RIDE_MODES = {
   metro: ['🚇', '#e5382c'], bus: ['🚌', '#2e9e6b'], tram: ['🚊', '#d08700'], train: ['🚆', '#7a5cd6'],
   ferry: ['⛴️', '#2f7fd1'], taxi: ['🚕', '#c79a00'], car: ['🚗', '#5b6675'], walk: ['🚶', '#5b6675'],
 };
+// from door to door, with no stops to count
+const MP_RIDE_BY_ROAD = new Set(['taxi', 'car']);
 // the lines' official colours: TfL's colour standard, Issue 11 (content.tfl.gov.uk, tfl-colour-standard.pdf);
 // Thameslink's as OpenStreetMap has it. A line not here: its mode's
 const MP_RIDE_LINES = {
@@ -122,14 +124,14 @@ async function mpOpenRide(all, day, journey = 0, view = null) {
   const km = l => mpRideKm(mpRidePoints(l)).toFixed(1);
   const row = l => `<div><span style="display:inline-block;width:26px;height:5px;border-radius:3px;vertical-align:middle;background:${mpRideColour(l, byMode)};box-shadow:0 0 0 1px #ffffffb3"></span> ${MP_RIDE_MODES[l.mode][0]} ${mpEscapeHtml(l.line || '')}
     ${mpEscapeHtml(l.stops[0].name)} ${mpRideClock(l.departs_at, l.departs_approx)} → ${mpEscapeHtml(l.stops.at(-1).name)} ${mpRideClock(l.arrives_at, l.arrives_approx)}
-    <span class="muted">· ${km(l)} km · ${l.stops.length - 1} stop${l.stops.length === 2 ? '' : 's'}</span></div>`;
+    <span class="muted">· ${km(l)} km${MP_RIDE_BY_ROAD.has(l.mode) ? '' : ` · ${l.stops.length - 1} stop${l.stops.length === 2 ? '' : 's'}`}</span></div>`;
   const rows = journeys.length === 1 ? legs.map(row).join('') : journeys.map(j => `<div data-journey style="cursor:pointer;margin-top:4px;padding:3px 8px;border-radius:6px;border:1px solid ${j === legs ? '#58a6ff' : '#30363d'};opacity:${j === legs ? 1 : 0.6}">${j.map(row).join('')}</div>`).join('');
   dlg.map?.remove();
   dlg.map = null;
   dlg.innerHTML = `<div style="display:flex;justify-content:space-between;gap:12px;align-items:start"><div style="font-size:14px;line-height:1.6"><b>${mpEscapeHtml(day)}</b>${rows}</div>
     <button type="button" data-close aria-label="Close">✕</button></div>
     <div data-map style="height:min(62vh,560px);margin:10px 0;border-radius:6px;background:#0d1117"></div>
-    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px"><a href="https://www.google.com/maps/dir/?api=1&origin=${first.lat},${first.lng}&destination=${last.lat},${last.lng}&travelmode=transit" target="_blank" rel="noopener" style="color:#58a6ff">Open in Google Maps</a>
+    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px"><a href="https://www.google.com/maps/dir/?api=1&origin=${first.lat},${first.lng}&destination=${last.lat},${last.lng}&travelmode=${legs.every(l => MP_RIDE_BY_ROAD.has(l.mode)) ? 'driving' : 'transit'}" target="_blank" rel="noopener" style="color:#58a6ff">Open in Google Maps</a>
     <span style="display:flex;gap:14px">${journeys.length > 1 ? `<label style="cursor:pointer"><input type="checkbox" data-ride-keep${mpRideRefit() ? '' : ' checked'}> keep map position</label>` : ''}
     ${all.some(l => MP_RIDE_LINES[l.line]) ? `<label style="cursor:pointer"><input type="checkbox" data-ride-lines${byMode ? '' : ' checked'}> line colours</label>` : ''}</span></div>`;
   const keep = dlg.querySelector('[data-ride-keep]');
