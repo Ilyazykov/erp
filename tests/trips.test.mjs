@@ -781,6 +781,8 @@ check('the way into a country and out of it is Travel, the rides within it Publi
   assert.equal(mpTripIsWay(pt('2025-10-26', 'Transport for London'), mk), false);
   assert.equal(mpTripIsWay(pt('2026-10-11', 'SNCF'), fr), false);
   assert.equal(mpTripIsWay(pt('2026-12-15', 'Refund'), fr, true), true);
+  // the fee kept of a ticket handed back
+  assert.equal(mpTripIsWay({ ...pt('2026-12-07', 'Not refunded: ticket'), category: 'Mistakes' }, fr, true), false);
 });
 console.log(failed ? `${failed} failed` : 'all ok');
 process.exit(failed ? 1 : 0);

@@ -93,6 +93,29 @@ check('mpExpBarBuckets: rolling months end today, stop at the first day', () => 
   assert.equal(r.bucket('2026-10-21'), '-1 month');
   assert.equal(r.bucket('2026-10-22'), 'this month');
 });
+check('the emergency fund by day: the banks\' money before Turkey, none till Cyprus, the queue after', () => {
+  const c = vm.createContext({ mpSpending: {} });
+  vm.runInContext([pick('portfolio-tables.js', ['MP_CUSHION_USD', 'mpWithCushion']),
+    readFileSync(new URL('../js/app/portfolio-tables.js', import.meta.url), 'utf8').match(/^const mpCushionMatch = [^]*?;\n/m)[0],
+    "const mpCushionSources = [{ account: 'Wise', instrument_type: 'cash', currency: '' }];",
+    pick('capital.js', ['MP_FUND_BEFORE_TBC', 'MP_FUND_TURKEY_FROM', 'MP_FUND_CYPRUS_FROM', 'MP_FUND_NOT_BANKS', 'mpFundOn', 'mpTakeReserves'])].join('\n') + '\nglobalThis.take = mpTakeReserves;', c);
+  const cash = (account, value_usd) => ({ account, instrument_type: 'cash', currency: 'RUB', value_usd });
+  const on = (day, rows, boxes) => {
+    const all = rows.reduce((n, r) => n + r.value_usd, 0);
+    const b = c.take({ cash: all, liquid: 0 }, { day, rows, pots: [{ ccy: '', usd: 1000, sources: [{ account: 'T-Bank', instrument_type: 'cash', currency: '' }] }] }, boxes);
+    assert.equal(b.cash + b.cushion + b.spending, all);
+    return [b.cushion, b.spending];
+  };
+  const both = { cushion: true, spending: true };
+  const ru = [cash('T-Bank', 9000), cash('Sber', 4000), cash('cash', 500), cash('Binance', 100)];
+  assert.deepEqual(on('2022-03-03', ru, both), [12000, 1000]);
+  assert.deepEqual(on('2022-03-03', ru, { cushion: true, spending: false }), [12000, 0]);
+  assert.deepEqual(on('2022-03-03', ru, { cushion: false, spending: true }), [0, 1000]);
+  assert.deepEqual(on('2022-03-04', ru, both), [0, 1000]);
+  const cy = [cash('Bank of Cyprus', 3000), cash('Wise', 9000), cash('T-Bank', 2000)];
+  assert.deepEqual(on('2025-06-15', cy, both), [0, 1000]);
+  assert.deepEqual(on('2025-06-16', cy, both), [10000, 1000]);
+});
 check('mpExpBarBuckets: a month too short takes its last day (31.03 back one month: 28.02)', () => {
   ctx.mpExpRollingDays.clear();
   ctx.mpExpBarBuckets(true, 'month_td', '12', '2026-03-31', '2026-01-01');

@@ -33,7 +33,7 @@ function setup() {
   const asked = {}, broken = new Set();
   const sb = { from: table => {
     const preds = []; let rng = [0, 999];
-    const q = { select: () => q, order: () => q, not: () => q, or: () => q, eq: () => q,
+    const q = { select: () => q, order: () => q, not: () => q, or: () => q, eq: () => q, is: () => q,
       gte: (c, v) => { preds.push(r => r[c] >= v); return q; }, lte: (c, v) => { preds.push(r => r[c] <= v); return q; },
       range: (a, b) => { rng = [a, b]; return q; },
       then: (ok, bad) => new Promise(res => setTimeout(() => {

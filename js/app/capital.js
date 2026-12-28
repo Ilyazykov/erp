@@ -139,6 +139,17 @@ async function mpDrawAreas(el, traces, layout, pct) {
 // the most used first (the user, 28.12.2026) -- the account, then its savings in that currency. Not Bank of
 // Cyprus: till it was emptied all its money was the fund, the first in its queue (the user, 28.12.2026).
 const MP_FUND_BEFORE_TBC = [{ account: 'Bank of Cyprus', instrument_type: 'cash', currency: '' }];
+// Which fund there was on a day (the user, 28.12.2026): before the move to Turkey all the money in the banks (not at
+// a broker, not in the wallet) but the spending money; from there to Cyprus none; then the queue, up to its $10,000
+const MP_FUND_TURKEY_FROM = '2022-03-04';
+const MP_FUND_CYPRUS_FROM = '2025-06-16';
+const MP_FUND_NOT_BANKS = ['cash', 'Binance'];
+function mpFundOn(day, rows) {
+  if (day >= MP_FUND_CYPRUS_FROM) return { queue: [...MP_FUND_BEFORE_TBC, ...mpCushionSources], fund: MP_CUSHION_USD };
+  if (day >= MP_FUND_TURKEY_FROM) return { queue: [], fund: 0 };
+  return { queue: [...new Set(rows.map(r => r.account))].filter(a => !MP_FUND_NOT_BANKS.includes(a)).map(account => ({ account, instrument_type: 'cash', currency: '' })),
+    fund: Infinity, lessSpending: true };
+}
 function mpSpendingCards(spentDays, since, until) {
   const cards = {};
   for (const d of spentDays) {
@@ -183,8 +194,10 @@ function mpReserveDays() {
 // The day's buckets with the fund / the spending money moved out of cash and liquid assets: the total stays
 function mpTakeReserves(bucket, d, on) {
   const out = { ...bucket, cushion: 0, spending: 0 };
-  for (const r of d ? mpWithCushion(d.rows, { ...on, pots: d.pots, queue: [...MP_FUND_BEFORE_TBC, ...mpCushionSources] }) : []) {
-    if (!r.from_type) continue;
+  const f = d && mpFundOn(d.day, d.rows);
+  // the spending money isn't the fund's before Turkey, its box ticked or not
+  for (const r of d ? mpWithCushion(d.rows, { cushion: on.cushion, spending: on.spending || !!f.lessSpending, pots: d.pots, queue: f.queue, fund: f.fund }) : []) {
+    if (!r.from_type || !on[r.instrument_type]) continue;
     const take = Math.min(out[r.from_type], r.value_usd);   // no more than the credit cards' debt left of it
     out[r.from_type] -= take; out[r.instrument_type] += take;
   }
@@ -228,10 +241,10 @@ async function mpRenderCapitalTypes(ccy, conv) {
   const order = document.getElementById('capital_types_dep').checked
     ? ['bond', 'gold', 'crypto', 'stock', 'deposit', 'liquid', 'cash']
     : ['deposit', 'bond', 'gold', 'crypto', 'stock', 'liquid', 'cash'];
-  // the fund, steady, under the liquid assets; the spending money, a saw from salary to salary, on top
-  if (box('capital_types_cushion')) order.splice(order.indexOf('liquid'), 0, 'cushion');
+  // the fund at the very bottom (the user, 28.12.2026); the spending money, a saw from salary to salary, on top
   if (box('capital_types_spending')) order.push('spending');
   const series = [];
+  if (box('capital_types_cushion')) series.push(['cushion', MP_ASSET_CLASS_LABELS.cushion, buckets.map((b, i) => conv(days[i], b.cushion || 0))]);
   if (withRe) series.push(['real_estate', MP_ASSET_CLASS_LABELS.real_estate, mpCapitalTypeRows.map(r => conv(r.day, r.real_estate))]);
   for (const t of order) series.push([t, MP_ASSET_CLASS_LABELS[t], buckets.map((b, i) => conv(days[i], b[t] || 0))]);
   // as %: each type's share of the day's holdings (the debt left over, if

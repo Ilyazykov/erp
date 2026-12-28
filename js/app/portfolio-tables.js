@@ -269,8 +269,8 @@ const mpTripMoneyUsd = rows => rows.filter(mpIsTripMoney).reduce((a, r) => a + N
 // rows -> the rows with the fund's part moved to 'cushion'; .taken: [{ src, usd }] per source,
 // .emptied: "account instrument_type" cells the fund took whole (shown as a grey 0)
 // opts: { spending, cushion } -- each on by default (the table has a switch for each); trip: the roubles' pot is all of Ozon's;
-// pots: another day's, each with its sources if they aren't today's (the Capital tab); queue: the fund's sources
-function mpWithCushion(rows, { spending = true, cushion = true, trip = false, pots: given = null, queue = mpCushionSources } = {}) {
+// pots: another day's, each with its sources if they aren't today's (the Capital tab); queue: the fund's sources, fund: how much it takes
+function mpWithCushion(rows, { spending = true, cushion = true, trip = false, pots: given = null, queue = mpCushionSources, fund = MP_CUSHION_USD } = {}) {
   let out = rows.slice();
   // the day-to-day money first, then the fund from what's left
   const take = (sources, total, type) => {
@@ -295,7 +295,7 @@ function mpWithCushion(rows, { spending = true, cushion = true, trip = false, po
   const pots = !spending ? [] : (given || mpSpending.pots || [{ ccy: 'GEL', usd: mpSpending.usd }])
     .map(p => ({ ...p, usd: trip && p.ccy === 'RUB' ? Math.max(p.usd, mpTripMoneyUsd(rows)) : p.usd, sources: p.sources || mpSpendingSourcesOf(p.ccy) }));
   const spent = pots.flatMap(p => take(p.sources, p.usd, 'spending'));
-  const taken = cushion ? take(queue, MP_CUSHION_USD, 'cushion') : [];
+  const taken = cushion ? take(queue, fund, 'cushion') : [];
   const left = new Set(out.filter(r => !['cushion', 'spending'].includes(r.instrument_type) && Number(r.value_usd) > 0.005).map(r => `${r.account} ${r.instrument_type}`));
   out.taken = taken;
   out.spent = spent;

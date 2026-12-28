@@ -49,6 +49,7 @@ const MP_EXP_CATS = [
   ['Relationships', '💝', '#ff6b9d'],
   ['Government & taxes', '🏛', '#8b949e'],
   ['Fees', '🏦', '#6e7681'],
+  ['Mistakes', '🤦', '#a04040'],
   ['Transfers to people', '👥', '#f85149'],
   ['Cash', '💵', '#d0d7de'],
   ['Other', '•', '#4b5560'],
@@ -162,7 +163,7 @@ async function mpExpLoadRefs() {
     page(() => sb.from('trip_expense_moves').select('external_source, external_id, trip_id').order('created_at')).catch(() => []),
     page(() => sb.from('travel_leg_payments').select('tx_source, tx_external_id, kind, leg:travel_legs(day, trip_id, shared_trip_id, from_iata, to_iata)').eq('kind', 'payment').order('id')).catch(() => []),
     page(() => sb.from('airports').select('iata, country').order('iata')).catch(() => []),
-    page(() => sb.from('travel_legs').select('day, mode, from_iata, to_iata').order('day').order('id')).catch(() => []),
+    page(() => sb.from('travel_legs').select('day, mode, from_iata, to_iata').is('refunded_at', null).order('day').order('id')).catch(() => []),
     // a ride's legs (migration ...348): none yet or no table -- its place and where it went alone
     page(() => sb.from('ride_legs').select('tx_source, tx_external_id, seq, mode, line, stops, path, departs_at, departs_approx, arrives_at, arrives_approx').order('id')).catch(() => []),
     // the hotels' stays (migration ...349): a hotel's payment is its stay's trip's

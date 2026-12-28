@@ -639,8 +639,9 @@ const MP_TRIP_WAY = 'Travel';
 // (the train Paris - Luxembourg, in both trips), and a coach or a ferry on the day the trip begins or
 // ends (Skopje - Tirana, Macau - Hong Kong); the rides within the country stay Public transport
 const MP_TRIP_COACH = /flixbus|avtobuska stanica|\b(bus|ferry) .+ -> /i;
-const mpTripIsWay = (r, t, hasTicket) => r.category === 'Flights' || !!hasTicket || r.shareOf === MP_TRIP_THERE_AND_BACK
-  || (r.category === 'Travel public transport' && MP_TRIP_COACH.test(r.description || '') && (r.day === t.start_day || r.day === t.end_day));
+// (what wasn't given back for a ticket handed back, Mistakes: no ticket)
+const mpTripIsWay = (r, t, hasTicket) => r.category !== 'Mistakes' && (r.category === 'Flights' || !!hasTicket || r.shareOf === MP_TRIP_THERE_AND_BACK
+  || (r.category === 'Travel public transport' && MP_TRIP_COACH.test(r.description || '') && (r.day === t.start_day || r.day === t.end_day)));
 // the pie's colours are the Expenses chart's (the user, 21.12.2026): a hotel is the trip's housing, the
 // souvenirs its shopping; the tickets and the visas stay Travel's purple. The icons are the category's own
 const MP_TRIP_COLOR_OF = { [MP_TRIP_WAY]: 'Flights', Hotels: 'Rent & housing', 'Travel souvenirs': 'Gifts' };
@@ -739,7 +740,8 @@ async function mpLoadTrips() {
       .catch(() => mpFetchAll(() => since(sb.from('trip_signals').select('day, travel, currency, country')).order('day')));
     // the tickets set a found trip's days: the flight in begins it, the flight out ends it (London
     // 17 - 30 Dec 2026, by the easyJet in and the flight to Istanbul out)
-    const legs = await mpFetchAll(() => sb.from('travel_legs').select('id, day, mode, from_iata, to_iata, from_place, to_place, trip_id, passenger').order('day').order('id')).catch(() => []);
+    // (not those handed back: no ride, not on the map)
+    const legs = await mpFetchAll(() => sb.from('travel_legs').select('id, day, mode, from_iata, to_iata, from_place, to_place, trip_id, passenger').is('refunded_at', null).order('day').order('id')).catch(() => []);
     const countryOf = new Map(airports.map(a => [a.iata, a.country]));
     const { insert, update, remove } = mpTripsMerge(mpTripsByTickets(mpTripsFind(signals, periods), legs, countryOf, periods), kept);
     for (const { id, ...days } of update) {
@@ -1981,7 +1983,7 @@ function mpDrawTrips() {
     const byDay = (a, b) => (when(a) > when(b) ? -1 : when(a) < when(b) ? 1 : 0);
     // a ticket (its legs in travel_legs) opens onto them
     const tkey = r => `${r.external_source}|${r.external_id}`;
-    const tickets = r => mpTripsData.ticketsOf?.get(tkey(r));
+    const tickets = r => (r.category === 'Mistakes' ? null : mpTripsData.ticketsOf?.get(tkey(r)));
     // ... a hotel onto its stay (hotel_stays)
     const hotels = r => mpTripsData.staysOf?.get(tkey(r));
     const opens = r => tickets(r) || hotels(r);
