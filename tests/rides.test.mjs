@@ -38,4 +38,10 @@ assert.equal(ctx.mpRideColour({ mode: 'metro', line: 'Jubilee' }, true), ctx.mpR
 assert.notEqual(ctx.mpRideColour({ mode: 'bus', line: '337' }, true), ctx.mpRideColour({ mode: 'metro', line: 'Jubilee' }, true));
 assert.deepEqual(plain(ctx.mpRideTime([{ departs_at: '2026-12-17T22:55:00+00:00', departs_approx: true }])), { at: '22:55', ts: '2026-12-17T22:55:00+00:00', approx: true });
 assert.equal(ctx.mpRideTime([{ departs_at: null }]), null);
+// a taxi goes from door to door: no stops to count, Google's way by car
+const src = read('rides.js');
+assert.match(src, /MP_RIDE_BY_ROAD\.has\(l\.mode\) \? '' : ` · \$\{l\.stops\.length - 1\} stop/);
+assert.match(src, /every\(l => MP_RIDE_BY_ROAD\.has\(l\.mode\)\) \? 'driving' : 'transit'/);
+const taxi = { mode: 'taxi', line: null, stops: [S('Home', 35.16, 33.36), S('Airport', 34.87, 33.6)] };
+assert.match(ctx.mpRideHtml([taxi], 'r', '1'), /🚕 Home → Airport<\/div>/);
 console.log('ok   rides');
