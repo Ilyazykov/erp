@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21",
+ "updated": "2026-12-28",
  "weights": {
   "ru": {
    "roce": 0.2,
@@ -9766,7 +9766,7 @@
   },
   "VEEV": {
    "ceo": "Mr. Peter P. Gassner",
-   "insiders": 8.52
+   "insiders": 8.53
   },
   "MSFT": {
    "ceo": "Mr. Satya Nadella",
@@ -9898,7 +9898,7 @@
   },
   "FICO": {
    "ceo": "Mr. William J. Lansing J.D.",
-   "insiders": 2.94
+   "insiders": 2.93
   },
   "HOOD": {
    "ceo": "Mr. Vladimir Tenev",
@@ -9954,7 +9954,7 @@
   },
   "AI": {
    "ceo": "Mr. Francois Jackow",
-   "insiders": 2.31
+   "insiders": 2.32
   },
   "GIVN": {
    "ceo": "Mr. Christian Stammkoetter",
@@ -10002,7 +10002,7 @@
   },
   "SO": {
    "ceo": "Mr. Christopher C. Womack",
-   "insiders": 0.1
+   "insiders": 0.09
   },
   "AMT": {
    "ceo": "Mr. Steven O. Vondran J.D.",
@@ -10010,7 +10010,7 @@
   },
   "SOFI": {
    "ceo": "Mr. Anthony J. Noto",
-   "insiders": 1.47
+   "insiders": 1.49
   },
   "XYZ": {
    "ceo": null,
@@ -10034,7 +10034,7 @@
   },
   "AVGO": {
    "ceo": "Mr. Hock Eng Tan",
-   "insiders": 1.96
+   "insiders": 1.95
   },
   "MU": {
    "ceo": "Mr. Sanjay Mehrotra",
@@ -10078,7 +10078,7 @@
   },
   "AMAT": {
    "ceo": "Mr. Gary E. Dickerson",
-   "insiders": 0.4
+   "insiders": 0.37
   },
   "KLAC": {
    "ceo": "Mr. Richard P. Wallace",
@@ -10122,7 +10122,7 @@
   },
   "CRWD": {
    "ceo": "Mr. George R. Kurtz",
-   "insiders": 1.34
+   "insiders": 1.32
   },
   "SNDK": {
    "ceo": "Mr. David V. Goeckeler",
@@ -10202,7 +10202,7 @@
   },
   "TSEM": {
    "ceo": "Mr. Russell C. Ellwanger",
-   "insiders": 0.37
+   "insiders": 0.36
   },
   "AZN": {
    "ceo": "Mr. Pascal Claude Roland Soriot D.V.M., M.B.A.",
@@ -10283,20 +10283,20 @@
  },
  "cbr": {
   "SBER": {
-   "ratio": 13.459,
-   "date": "2026-11-01"
+   "ratio": 13.519,
+   "date": "2026-12-01"
   },
   "VTBR": {
-   "ratio": 10.035,
-   "date": "2026-11-01"
+   "ratio": 9.833,
+   "date": "2026-12-01"
   },
   "T": {
-   "ratio": 13.382,
-   "date": "2026-11-01"
+   "ratio": 13.346,
+   "date": "2026-12-01"
   },
   "DOMRF": {
-   "ratio": 12.044,
-   "date": "2026-11-01"
+   "ratio": 12.416,
+   "date": "2026-12-01"
   }
  },
  "events": {
@@ -10306,12 +10306,6 @@
     "date": "2026-12-09",
     "text": "8-K 5.02: Chief Executive Officer Compensation Jen-Hsun Huang, the Company's President and Chief Executive Officer, resigned on November 11, 2026 due to his violations of the Company's Code of Conduct and Conflict of Interest Policy.",
     "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000100/nvda-20261207.htm"
-   },
-   {
-    "kind": "mgmt",
-    "date": "2026-11-23",
-    "text": "8-K 5.02: On November 22, 2026, the Board of Directors of NVIDIA Corporation reinstated Jen-Hsun Huang as NVIDIA's President, Chief Executive Officer and member of the Board of Directors, effective immediately.",
-    "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000090/nvda-20261122.htm"
    }
   ],
   "META": [],
@@ -10469,20 +10463,7 @@
     "url": "https://smart-lab.ru/blog/1388838.php"
    }
   ],
-  "CNRU": [
-   {
-    "kind": "mgmt",
-    "date": "2026-11-25",
-    "text": "Леван Назаров подтвердил приобретение около 20% акций ЦИАН — Ъ",
-    "url": "https://smart-lab.ru/blog/1379638.php"
-   },
-   {
-    "kind": "mgmt",
-    "date": "2026-11-24",
-    "text": "Т-Технологии направили в ЦИАН оферту на выкуп до 100% акций компании по цене 993,05 руб за акцию",
-    "url": "https://smart-lab.ru/blog/1378920.php"
-   }
-  ],
+  "CNRU": [],
   "DOMRF": [],
   "IRAO": [],
   "NMTP": [],
@@ -10520,32 +10501,7 @@
    }
   ],
   "RTKM": [],
-  "LSRG": [
-   {
-    "kind": "mgmt",
-    "date": "2026-11-24",
-    "text": "ЛСР установила цену выкупа акций при делистинге на уровне 710,2 руб. — компания",
-    "url": "https://smart-lab.ru/blog/1379066.php"
-   },
-   {
-    "kind": "mgmt",
-    "date": "2026-11-24",
-    "text": "ЛСР объяснила обсуждение делистинга: присутствие акций на бирже «не дает ощутимых преимуществ» — РБК Инвестиции",
-    "url": "https://smart-lab.ru/blog/1379061.php"
-   },
-   {
-    "kind": "mgmt",
-    "date": "2026-11-24",
-    "text": "📉 Акции ЛСР теряют 6,5% после сообщения о том, что СД рассмотрит вопрос о делистинге акций",
-    "url": "https://smart-lab.ru/blog/1378997.php"
-   },
-   {
-    "kind": "mgmt",
-    "date": "2026-11-24",
-    "text": "СД ЛСР сегодня рассмотрит вопрос о делистинге",
-    "url": "https://smart-lab.ru/blog/1378994.php"
-   }
-  ],
+  "LSRG": [],
   "AFLT": [
    {
     "kind": "mgmt",
@@ -10557,927 +10513,927 @@
  },
  "prices": {
   "NVDA": {
-   "mcap": 3430.0801,
+   "mcap": 3370.2001,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "META": {
-   "mcap": 1861.2503,
+   "mcap": 1862.784,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "CPRT": {
-   "mcap": 28.6127,
+   "mcap": 29.6527,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "VEEV": {
-   "mcap": 44.4395,
+   "mcap": 45.5892,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "MSFT": {
-   "mcap": 3455.7054,
+   "mcap": 3458.1559,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "GOOGL": {
-   "mcap": 3638.4704,
+   "mcap": 3553.5805,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "ASML": {
-   "mcap": 537.6772,
+   "mcap": 532.5278,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "TSM": {
-   "mcap": 1848.0958,
+   "mcap": 1785.0802,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "COST": {
-   "mcap": 457.0864,
+   "mcap": 468.2251,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "VRTX": {
-   "mcap": 134.1645,
+   "mcap": 132.7625,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "MNST": {
-   "mcap": 85.9739,
+   "mcap": 86.9527,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "ANET": {
-   "mcap": 289.5213,
+   "mcap": 295.9267,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "MEDP": {
-   "mcap": 17.9585,
+   "mcap": 18.148,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "ODFL": {
-   "mcap": 34.8156,
+   "mcap": 35.478,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "PAYC": {
-   "mcap": 10.8604,
+   "mcap": 11.2056,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "AAPL": {
-   "mcap": 4964.9927,
+   "mcap": 5001.8318,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "V": {
-   "mcap": 807.2135,
+   "mcap": 834.7213,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "MA": {
-   "mcap": 576.0348,
+   "mcap": 595.6492,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "ADBE": {
-   "mcap": 79.5252,
+   "mcap": 80.7395,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "LLY": {
-   "mcap": 1168.8534,
+   "mcap": 1201.9001,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "KO": {
-   "mcap": 397.8829,
+   "mcap": 408.6807,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "MCO": {
-   "mcap": 82.1842,
+   "mcap": 83.8774,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "FAST": {
-   "mcap": 59.0287,
+   "mcap": 60.2735,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "ISRG": {
-   "mcap": 147.4588,
+   "mcap": 152.1281,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "FTNT": {
-   "mcap": 141.3875,
+   "mcap": 148.6318,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "IBKR": {
-   "mcap": 141.2314,
+   "mcap": 138.846,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "UI": {
-   "mcap": 49.4051,
+   "mcap": 50.3691,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "REGN": {
-   "mcap": 106.8554,
+   "mcap": 108.3906,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "GRMN": {
-   "mcap": 54.1686,
+   "mcap": 54.9837,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "TSLA": {
-   "mcap": 1563.9482,
+   "mcap": 1512.0884,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "AMZN": {
-   "mcap": 2900.8404,
+   "mcap": 2957.3933,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "SPGI": {
-   "mcap": 134.7716,
+   "mcap": 136.5893,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "JPM": {
-   "mcap": 812.6165,
+   "mcap": 826.1203,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "WMT": {
-   "mcap": 957.3034,
+   "mcap": 985.8495,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "BKNG": {
-   "mcap": 113.4888,
+   "mcap": 112.6782,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "MSCI": {
-   "mcap": 45.4361,
+   "mcap": 46.7295,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "FICO": {
-   "mcap": 13.2818,
+   "mcap": 13.627,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "HOOD": {
-   "mcap": 67.798,
+   "mcap": 66.6409,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "HD": {
-   "mcap": 328.8372,
+   "mcap": 330.2891,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "BRK-B": {
-   "mcap": 1226.9316,
+   "mcap": 1253.8382,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "XOM": {
-   "mcap": 633.5644,
+   "mcap": 657.2035,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "INTC": {
-   "mcap": 305.5859,
+   "mcap": 303.2207,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "NEE": {
-   "mcap": 172.7656,
+   "mcap": 176.6876,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "CAT": {
-   "mcap": 265.2742,
+   "mcap": 268.5163,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "LIN": {
-   "mcap": 228.6064,
+   "mcap": 234.4128,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "NBIS": {
-   "mcap": 29.4411,
+   "mcap": 26.8416,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "PSA": {
-   "mcap": 60.3593,
+   "mcap": 61.1782,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "AEP": {
-   "mcap": 67.5565,
+   "mcap": 69.2801,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "ADI": {
-   "mcap": 175.8873,
+   "mcap": 173.556,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "ECL": {
-   "mcap": 84.6802,
+   "mcap": 86.0966,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "AI": {
-   "mcap": 114.8423,
+   "mcap": 118.1484,
    "ccy": "EUR",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "GIVN": {
-   "mcap": 38.7254,
+   "mcap": 39.3069,
    "ccy": "CHF",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "SHINETSU": {
-   "mcap": 10249.0702,
+   "mcap": 10003.8764,
    "ccy": "JPY",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "GE": {
-   "mcap": 360.769,
+   "mcap": 371.5933,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "PLD": {
-   "mcap": 125.7633,
+   "mcap": 129.6329,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "JNJ": {
-   "mcap": 612.4484,
+   "mcap": 624.9859,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "ABBV": {
-   "mcap": 508.6227,
+   "mcap": 519.0782,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "PG": {
-   "mcap": 401.1387,
+   "mcap": 408.0457,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "SHEL": {
-   "mcap": 266.4259,
+   "mcap": 274.9923,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "CVX": {
-   "mcap": 395.6321,
+   "mcap": 414.0756,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "SHW": {
-   "mcap": 82.2861,
+   "mcap": 83.5617,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "DUK": {
-   "mcap": 97.7325,
+   "mcap": 101.2295,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "SO": {
-   "mcap": 106.9839,
+   "mcap": 110.3428,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "AMT": {
-   "mcap": 92.0942,
+   "mcap": 95.002,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "SOFI": {
-   "mcap": 17.151,
+   "mcap": 17.053,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "XYZ": {
-   "mcap": 45.5447,
+   "mcap": 44.6288,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "SPCX": {
-   "mcap": 2056.6484,
+   "mcap": 2091.8913,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "FCX": {
-   "mcap": 73.6983,
+   "mcap": 73.153,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "EQIX": {
-   "mcap": 104.1209,
+   "mcap": 106.5184,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "ANT": {
-   "mcap": 1880.1519,
+   "mcap": 2076.3075,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "AVGO": {
-   "mcap": 1877.0434,
+   "mcap": 1905.5536,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "MU": {
-   "mcap": 902.0384,
+   "mcap": 835.7746,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "AMD": {
-   "mcap": 827.1192,
+   "mcap": 780.165,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "CSCO": {
-   "mcap": 515.2977,
+   "mcap": 521.2705,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "PLTR": {
-   "mcap": 496.2602,
+   "mcap": 496.6698,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "BAC": {
-   "mcap": 323.2058,
+   "mcap": 325.3449,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "WFC": {
-   "mcap": 234.5346,
+   "mcap": 238.9173,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "MS": {
-   "mcap": 263.7324,
+   "mcap": 261.8646,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "GS": {
-   "mcap": 236.9721,
+   "mcap": 235.1809,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "C": {
-   "mcap": 182.6684,
+   "mcap": 184.1746,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "LRCX": {
-   "mcap": 236.4993,
+   "mcap": 226.9744,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "AMAT": {
-   "mcap": 247.0006,
+   "mcap": 235.9238,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "KLAC": {
-   "mcap": 188.8318,
+   "mcap": 180.8121,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "MRK": {
-   "mcap": 336.0376,
+   "mcap": 340.6093,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "UNH": {
-   "mcap": 310.2567,
+   "mcap": 317.2279,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "NFLX": {
-   "mcap": 259.1913,
+   "mcap": 266.1926,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "PANW": {
-   "mcap": 397.0685,
+   "mcap": 409.8555,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "PM": {
-   "mcap": 280.1839,
+   "mcap": 290.1905,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "RTX": {
-   "mcap": 277.7486,
+   "mcap": 284.3676,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "ORCL": {
-   "mcap": 380.6894,
+   "mcap": 366.1537,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "GEV": {
-   "mcap": 217.1226,
+   "mcap": 213.8922,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "TXN": {
-   "mcap": 270.5674,
+   "mcap": 267.3052,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "CRWD": {
-   "mcap": 261.9005,
+   "mcap": 265.3478,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "SNDK": {
-   "mcap": 100.8945,
+   "mcap": 98.6008,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "TMO": {
-   "mcap": 268.3146,
+   "mcap": 269.5707,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "AMGN": {
-   "mcap": 255.8998,
+   "mcap": 257.7497,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "IBM": {
-   "mcap": 266.4107,
+   "mcap": 266.6186,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "CRM": {
-   "mcap": 125.37,
+   "mcap": 123.583,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "VZ": {
-   "mcap": 207.8309,
+   "mcap": 213.4675,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "APH": {
-   "mcap": 196.2692,
+   "mcap": 193.8222,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "MRVL": {
-   "mcap": 154.6895,
+   "mcap": 142.7711,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "STX": {
-   "mcap": 139.3436,
+   "mcap": 137.7791,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "DIS": {
-   "mcap": 222.4282,
+   "mcap": 231.1477,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "PEP": {
-   "mcap": 187.5132,
+   "mcap": 193.7751,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "ABT": {
-   "mcap": 183.1355,
+   "mcap": 186.7861,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "MCD": {
-   "mcap": 199.5924,
+   "mcap": 203.9506,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "GILD": {
-   "mcap": 193.5238,
+   "mcap": 205.5985,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "SAMSUNG": {
-   "mcap": 1208613.7292,
+   "mcap": 1163681.392,
    "ccy": "KRW",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "HSBA": {
-   "mcap": 203.5766,
+   "mcap": 209.972,
    "ccy": "GBP",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "ROG": {
-   "mcap": 328.7456,
+   "mcap": 335.2791,
    "ccy": "CHF",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "SKHYNIX": {
-   "mcap": 879351.1344,
+   "mcap": 799666.5391,
    "ccy": "KRW",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "NOVN": {
-   "mcap": 240.2329,
+   "mcap": 248.4673,
    "ccy": "CHF",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "TSEM": {
-   "mcap": 16.317,
+   "mcap": 14.6966,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "AZN": {
-   "mcap": 211.6082,
+   "mcap": 215.8267,
    "ccy": "GBP",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "NESN": {
-   "mcap": 217.7127,
+   "mcap": 224.169,
    "ccy": "CHF",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "SIE": {
-   "mcap": 197.4349,
+   "mcap": 202.4405,
    "ccy": "EUR",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "SAP": {
-   "mcap": 218.791,
+   "mcap": 221.1917,
    "ccy": "EUR",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "SAN": {
-   "mcap": 149.3602,
+   "mcap": 154.143,
    "ccy": "EUR",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "SU": {
-   "mcap": 136.5174,
+   "mcap": 139.2201,
    "ccy": "EUR",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "ALV": {
-   "mcap": 173.612,
+   "mcap": 181.2966,
    "ccy": "EUR",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "TTE": {
-   "mcap": 169.2847,
+   "mcap": 173.6891,
    "ccy": "EUR",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "RR": {
-   "mcap": 120.0466,
+   "mcap": 122.0477,
    "ccy": "GBP",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "BBVA": {
-   "mcap": 115.5445,
+   "mcap": 118.8691,
    "ccy": "EUR",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "UBSG": {
-   "mcap": 113.6649,
+   "mcap": 115.5134,
    "ccy": "CHF",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "TENCENT": {
-   "mcap": 3146.2098,
+   "mcap": 3167.8207,
    "ccy": "HKD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "ABBN": {
-   "mcap": 124.8261,
+   "mcap": 126.7382,
    "ccy": "CHF",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "IBE": {
-   "mcap": 155.3326,
+   "mcap": 158.9172,
    "ccy": "EUR",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "UCG": {
-   "mcap": 120.3267,
+   "mcap": 122.7689,
    "ccy": "EUR",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "SAF": {
-   "mcap": 132.7055,
+   "mcap": 136.6718,
    "ccy": "EUR",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "ULVR": {
-   "mcap": 107.593,
+   "mcap": 110.0586,
    "ccy": "GBP",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "NOVO": {
-   "mcap": 1187.0346,
+   "mcap": 1247.1347,
    "ccy": "DKK",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   },
   "KSPI": {
-   "mcap": 16.8431,
+   "mcap": 16.9409,
    "ccy": "USD",
-   "date": "2026-12-21"
+   "date": "2026-12-28"
   }
  },
  "caps_ru": {
-  "ABIO": 3.5687,
-  "ABRD": 12.1738,
-  "AFKS": 65.263,
-  "AFLT": 127.9006,
-  "AKRN": 571.5738,
-  "ALRS": 139.4188,
+  "ABIO": 3.3538,
+  "ABRD": 11.5205,
+  "AFKS": 61.1424,
+  "AFLT": 125.2368,
+  "AKRN": 562.3845,
+  "ALRS": 138.2404,
   "AMEZ": 26.4641,
-  "APRI": 15.1477,
-  "APTK": 44.4549,
-  "AQUA": 26.5915,
-  "ARSA": 0.7479,
-  "ASSB": 2.1244,
-  "ASTR": 35.364,
-  "AVAN": 35.4273,
-  "BANE": 170.9105,
-  "BANEP": 22.9815,
-  "BAZA": 25.0404,
-  "BELU": 30.513,
-  "BISVP": 0.3787,
-  "BLNG": 8.165,
-  "BRZL": 7.4349,
-  "BSPB": 101.4581,
-  "BSPBP": 0.5718,
-  "BTBR": 22.6037,
-  "CARM": 1.8906,
-  "CBOM": 326.1402,
-  "CHGZ": 2.4897,
-  "CHKZ": 7.0225,
-  "CHMF": 461.2479,
-  "CHMK": 9.8495,
-  "CNRU": 65.0102,
-  "CNTL": 1.233,
-  "CNTLP": 0.2171,
-  "DATA": 20.2977,
-  "DELI": 4.0621,
-  "DIAS": 12.7785,
-  "DIOD": 0.6112,
-  "DOMRF": 377.8742,
-  "DVEC": 23.8196,
-  "DZRD": 0.3846,
-  "DZRDP": 0.095,
-  "EELT": 4.1496,
-  "ELFV": 20.3447,
-  "ELMT": 39.6918,
-  "ENPG": 173.4475,
-  "ETLN": 14.0189,
-  "EUTR": 0.4217,
-  "EVRZ": 160.0633,
-  "FEES": 125.0761,
-  "FESH": 210.9849,
-  "FIXR": 61.34,
-  "FLOT": 167.7696,
-  "GAZA": 7.4266,
-  "GAZAP": 0.3924,
+  "APRI": 12.8833,
+  "APTK": 48.3922,
+  "AQUA": 26.0466,
+  "ARSA": 0.7293,
+  "ASSB": 2.2327,
+  "ASTR": 36.393,
+  "AVAN": 32.5221,
+  "BANE": 172.7586,
+  "BANEP": 21.8197,
+  "BAZA": 23.5818,
+  "BELU": 30.5382,
+  "BISVP": 0.3696,
+  "BLNG": 7.705,
+  "BRZL": 7.5754,
+  "BSPB": 101.9983,
+  "BSPBP": 0.5668,
+  "BTBR": 21.9834,
+  "CARM": 1.7068,
+  "CBOM": 345.321,
+  "CHGZ": 2.3184,
+  "CHKZ": 6.1822,
+  "CHMF": 464.2637,
+  "CHMK": 9.3436,
+  "CNRU": 66.7811,
+  "CNTL": 1.223,
+  "CNTLP": 0.2127,
+  "DATA": 19.0326,
+  "DELI": 3.983,
+  "DIAS": 12.3795,
+  "DIOD": 0.613,
+  "DOMRF": 382.2275,
+  "DVEC": 25.2835,
+  "DZRD": 0.3829,
+  "DZRDP": 0.0973,
+  "EELT": 3.9289,
+  "ELFV": 19.2228,
+  "ELMT": 37.719,
+  "ENPG": 172.4573,
+  "ETLN": 13.7683,
+  "EUTR": 0.2865,
+  "EVRZ": 176.2313,
+  "FEES": 132.5255,
+  "FESH": 194.3398,
+  "FIXR": 45.63,
+  "FLOT": 166.0121,
+  "GAZA": 7.2414,
+  "GAZAP": 0.3757,
   "GAZC": 148.5265,
-  "GAZP": 2120.91,
+  "GAZP": 2137.9549,
   "GAZS": 173.261,
   "GAZT": 819.8138,
-  "GCHE": 149.3816,
-  "GECO": 1.2411,
-  "GEMA": 1.1854,
-  "GEMC": 61.8,
-  "GLRX": 7.4267,
-  "GMKN": 1554.315,
-  "GTRK": 2.1689,
-  "HEAD": 111.3092,
-  "HIMCP": 2.6821,
-  "HNFG": 9.6177,
-  "HYDR": 206.4286,
-  "IGST": 2.8506,
-  "IGSTP": 0.726,
-  "INCB": 8.4264,
-  "IRAO": 234.8478,
-  "IRKT": 189.4461,
-  "IVAT": 4.94,
-  "JNOS": 19.3433,
-  "JNOSP": 3.2892,
-  "KAZT": 57.6719,
-  "KAZTP": 1.0512,
-  "KBSB": 17.387,
-  "KCHE": 21.977,
-  "KCHEP": 0.1464,
-  "KFBA": 60.1824,
-  "KGKC": 3.9185,
-  "KGKCP": 0.4922,
-  "KLSB": 1.8398,
-  "KLVZ": 0.7147,
-  "KMAZ": 35.8565,
-  "KMEZ": 3.9152,
-  "KOGK": 5.8129,
-  "KRKN": 7.0687,
-  "KRKNP": 1.4711,
-  "KRKOP": 0.7663,
-  "KROT": 10.4159,
-  "KROTP": 0.7505,
-  "KRSB": 11.3248,
-  "KRSBP": 3.2244,
-  "KUZB": 0.5626,
-  "KZOS": 66.9418,
-  "KZOSP": 1.3754,
-  "LEAS": 81.78,
-  "LENT": 209.9332,
-  "LIFE": 0.6452,
-  "LKOH": 3731.4286,
-  "LMBZ": 9.6083,
-  "LPSB": 9.1058,
-  "LSNG": 99.5578,
-  "LSNGP": 32.3441,
-  "LSRG": 90.2133,
-  "LVHK": 1.125,
-  "MAGE": 1.0344,
-  "MAGEP": 0.2906,
-  "MAGN": 200.0764,
-  "MBNK": 31.8601,
-  "MDMG": 91.1867,
-  "MFGS": 25.9629,
-  "MFGSP": 6.5618,
-  "MGKL": 0.2746,
-  "MGNT": 163.1091,
+  "GCHE": 147.0172,
+  "GECO": 1.1583,
+  "GEMA": 1.1571,
+  "GEMC": 59.0095,
+  "GLRX": 7.1608,
+  "GMKN": 1620.0463,
+  "GTRK": 1.9994,
+  "HEAD": 111.5451,
+  "HIMCP": 2.5305,
+  "HNFG": 9.2618,
+  "HYDR": 215.4134,
+  "IGST": 2.8026,
+  "IGSTP": 0.6993,
+  "INCB": 8.6634,
+  "IRAO": 233.856,
+  "IRKT": 192.0974,
+  "IVAT": 5.465,
+  "JNOS": 18.7091,
+  "JNOSP": 3.1648,
+  "KAZT": 56.2239,
+  "KAZTP": 1.0223,
+  "KBSB": 17.8694,
+  "KCHE": 22.8514,
+  "KCHEP": 0.1556,
+  "KFBA": 62.8617,
+  "KGKC": 3.7471,
+  "KGKCP": 0.426,
+  "KLSB": 1.9176,
+  "KLVZ": 0.6337,
+  "KMAZ": 34.5128,
+  "KMEZ": 3.9453,
+  "KOGK": 5.4527,
+  "KRKN": 6.9939,
+  "KRKNP": 1.4462,
+  "KRKOP": 0.7748,
+  "KROT": 9.7799,
+  "KROTP": 0.7417,
+  "KRSB": 11.4797,
+  "KRSBP": 3.194,
+  "KUZB": 0.5356,
+  "KZOS": 67.1203,
+  "KZOSP": 1.4399,
+  "LEAS": 83.4,
+  "LENT": 214.5146,
+  "LIFE": 0.5813,
+  "LKOH": 3508.6722,
+  "LMBZ": 9.9403,
+  "LPSB": 9.2613,
+  "LSNG": 99.0464,
+  "LSNGP": 32.4373,
+  "LSRG": 64.6824,
+  "LVHK": 1.0376,
+  "MAGE": 1.0065,
+  "MAGEP": 0.2833,
+  "MAGN": 203.5404,
+  "MBNK": 31.1283,
+  "MDMG": 92.0582,
+  "MFGS": 25.7639,
+  "MFGSP": 6.2312,
+  "MGKL": 0.2639,
+  "MGNT": 145.8861,
   "MGNZ": 2.9631,
-  "MGTS": 114.1429,
-  "MGTSP": 22.4643,
-  "MISB": 5.7147,
-  "MISBP": 0.457,
-  "MOEX": 357.3723,
-  "MRKC": 27.9989,
-  "MRKK": 88.2847,
-  "MRKP": 63.9447,
-  "MRKS": 43.2831,
-  "MRKU": 53.9446,
-  "MRKV": 37.8028,
-  "MRKY": 47.4212,
-  "MRKZ": 12.7108,
-  "MRSB": 1.267,
-  "MSNG": 47.3415,
-  "MSRS": 83.0943,
-  "MSTT": 18.8661,
-  "MTLR": 14.2947,
-  "MTLRP": 4.3986,
-  "MTSS": 333.2301,
-  "MVID": 7.5323,
-  "NAUK": 4.6451,
-  "NFAZ": 1.3264,
-  "NKHP": 22.3746,
-  "NKNC": 60.5832,
-  "NKNCP": 7.6995,
-  "NKSH": 1.9151,
-  "NLMK": 353.7203,
-  "NMTP": 119.7961,
-  "NNSB": 8.074,
-  "NNSBP": 1.2443,
-  "NSVZ": 3.0304,
-  "NVTK": 2749.3751,
-  "OGKB": 26.6966,
-  "OMZZP": 22.99,
-  "OZON": 680.8376,
-  "OZPH": 49.0196,
-  "PAZA": 10.6617,
-  "PHOR": 614.607,
+  "MGTS": 112.8676,
+  "MGTSP": 20.3544,
+  "MISB": 5.7634,
+  "MISBP": 0.4559,
+  "MOEX": 365.3169,
+  "MRKC": 28.6913,
+  "MRKK": 92.8121,
+  "MRKP": 62.0401,
+  "MRKS": 39.7276,
+  "MRKU": 52.3359,
+  "MRKV": 37.2002,
+  "MRKY": 49.2211,
+  "MRKZ": 12.3851,
+  "MRSB": 1.2159,
+  "MSNG": 45.7913,
+  "MSRS": 84.5068,
+  "MSTT": 17.6808,
+  "MTLR": 13.9534,
+  "MTLRP": 4.579,
+  "MTSS": 330.3325,
+  "MVID": 7.5772,
+  "NAUK": 4.5861,
+  "NFAZ": 1.2902,
+  "NKHP": 20.9551,
+  "NKNC": 59.7776,
+  "NKNCP": 7.3228,
+  "NKSH": 1.8833,
+  "NLMK": 356.1176,
+  "NMTP": 116.8108,
+  "NNSB": 8.2307,
+  "NNSBP": 1.1975,
+  "NSVZ": 2.999,
+  "NVTK": 2742.3916,
+  "OGKB": 26.9963,
+  "OMZZP": 22.715,
+  "OZON": 732.8851,
+  "OZPH": 49.1131,
+  "PAZA": 10.4109,
+  "PHOR": 603.3405,
   "PIKK": 359.3106,
-  "PLZL": 1112.5034,
-  "PMSB": 14.9117,
-  "PMSBP": 4.8593,
-  "POSI": 86.0977,
-  "PRFN": 2.0572,
-  "PRMB": 3.7,
-  "PRMD": 94.69,
-  "RAGR": 58.8864,
-  "RASP": 70.2349,
-  "RBCM": 2.6581,
-  "RDRB": 2.7383,
-  "RENI": 35.5781,
-  "RGSS": 87.3275,
-  "RKKE": 18.0889,
-  "RNFT": 20.059,
-  "ROLO": 8.6343,
-  "ROSN": 3319.3493,
-  "ROST": 0.9555,
-  "RTGZ": 3.8237,
-  "RTKM": 125.7717,
-  "RTKMP": 8.215,
-  "RTSB": 19.631,
-  "RTSBP": 1.1331,
-  "RUAL": 302.4929,
-  "RUSI": 5.0031,
-  "RZSB": 7.1187,
-  "SAGO": 7.4834,
-  "SAGOP": 0.7736,
-  "SARE": 3.5272,
-  "SAREP": 0.5988,
-  "SBER": 5840.9964,
-  "SBERP": 271.15,
-  "SELG": 29.8082,
-  "SFIN": 26.0713,
-  "SGZH": 46.4424,
-  "SIBN": 2311.3836,
-  "SLEN": 6.029,
-  "SMLT": 12.9994,
-  "SNGS": 527.8516,
-  "SNGSP": 327.566,
-  "SOFL": 22.8881,
-  "SPBE": 17.562,
-  "STSB": 3.0841,
-  "STSBP": 1.051,
-  "SVAV": 10.0283,
-  "SVCB": 224.3742,
-  "SVET": 0.1889,
-  "SVETP": 0.0351,
-  "T": 725.415,
-  "TASB": 1.7701,
-  "TASBP": 0.1678,
-  "TATN": 1199.1514,
-  "TATNP": 80.6724,
-  "TGKA": 16.4426,
-  "TGKB": 6.2638,
-  "TGKBP": 0.1038,
-  "TGKN": 4.359,
-  "TNSE": 46.6087,
-  "TORS": 2.5895,
-  "TORSP": 0.2716,
-  "TRMK": 57.5729,
-  "TRNFP": 150.7296,
-  "TTLK": 12.1625,
-  "TUZA": 0.679,
-  "UGLD": 117.3153,
-  "UKUZ": 32.8233,
-  "UNAC": 278.8802,
-  "UNKL": 1.8472,
-  "UPRO": 61.3149,
-  "URKZ": 11.0429,
-  "USBN": 48.042,
-  "UTAR": 65.6957,
-  "UWGN": 51.4923,
-  "VEON-RX": 137.1316,
-  "VGSB": 4.2027,
-  "VGSBP": 0.7768,
-  "VJGZ": 37.5391,
-  "VJGZP": 6.0948,
-  "VKCO": 131.5388,
-  "VLHZ": 0.5827,
-  "VRSB": 9.2088,
-  "VRSBP": 2.2086,
-  "VSEH": 37.325,
-  "VSMO": 229.2072,
+  "PLZL": 1082.8403,
+  "PMSB": 14.3033,
+  "PMSBP": 4.639,
+  "POSI": 87.1375,
+  "PRFN": 1.9851,
+  "PRMB": 3.35,
+  "PRMD": 100.7994,
+  "RAGR": 56.758,
+  "RASP": 69.0366,
+  "RBCM": 2.5046,
+  "RDRB": 2.6613,
+  "RENI": 35.7564,
+  "RGSS": 86.6422,
+  "RKKE": 18.1626,
+  "RNFT": 19.956,
+  "ROLO": 8.1303,
+  "ROSN": 3306.6315,
+  "ROST": 0.9424,
+  "RTGZ": 3.7515,
+  "RTKM": 123.572,
+  "RTKMP": 8.0473,
+  "RTSB": 19.4277,
+  "RTSBP": 1.1442,
+  "RUAL": 318.2937,
+  "RUSI": 4.6107,
+  "RZSB": 6.9159,
+  "SAGO": 7.7096,
+  "SAGOP": 0.7973,
+  "SARE": 3.4202,
+  "SAREP": 0.6115,
+  "SBER": 5898.8494,
+  "SBERP": 272.86,
+  "SELG": 28.634,
+  "SFIN": 25.799,
+  "SGZH": 42.7552,
+  "SIBN": 2305.694,
+  "SLEN": 6.0402,
+  "SMLT": 12.0326,
+  "SNGS": 521.9568,
+  "SNGSP": 316.4751,
+  "SOFL": 25.1761,
+  "SPBE": 16.7649,
+  "STSB": 3.097,
+  "STSBP": 0.9842,
+  "SVAV": 9.7921,
+  "SVCB": 226.2881,
+  "SVET": 0.1836,
+  "SVETP": 0.034,
+  "T": 716.401,
+  "TASB": 1.5809,
+  "TASBP": 0.1508,
+  "TATN": 1181.2861,
+  "TATNP": 79.8906,
+  "TGKA": 16.0341,
+  "TGKB": 6.3732,
+  "TGKBP": 0.0998,
+  "TGKN": 4.1417,
+  "TNSE": 46.472,
+  "TORS": 2.368,
+  "TORSP": 0.2745,
+  "TRMK": 52.6927,
+  "TRNFP": 144.9454,
+  "TTLK": 12.0791,
+  "TUZA": 0.6576,
+  "UGLD": 114.1519,
+  "UKUZ": 31.1604,
+  "UNAC": 288.6926,
+  "UNKL": 1.8052,
+  "UPRO": 57.9733,
+  "URKZ": 11.1524,
+  "USBN": 43.3962,
+  "UTAR": 63.169,
+  "UWGN": 52.5384,
+  "VEON-RX": 135.3825,
+  "VGSB": 4.2826,
+  "VGSBP": 0.8171,
+  "VJGZ": 36.8154,
+  "VJGZP": 5.8478,
+  "VKCO": 130.3071,
+  "VLHZ": 0.7528,
+  "VRSB": 8.8157,
+  "VRSBP": 2.2759,
+  "VSEH": 37.575,
+  "VSMO": 221.1365,
   "VSYD": 27.5905,
-  "VSYDP": 0.3344,
-  "VTBR": 671.5328,
-  "WTCM": 15.8118,
-  "WTCMP": 2.0088,
-  "WUSH": 2.7344,
-  "X5": 534.727,
-  "YAKG": 25.4691,
-  "YDEX": 1256.8063,
-  "YKEN": 3.0461,
-  "YKENP": 0.3012,
-  "YRSB": 10.2176,
-  "YRSBP": 0.8361,
-  "ZAYM": 12.425,
-  "ZILL": 14.0313,
-  "ZVEZ": 2.4167
+  "VSYDP": 0.337,
+  "VTBR": 675.2172,
+  "WTCM": 16.115,
+  "WTCMP": 1.9796,
+  "WUSH": 2.7846,
+  "X5": 516.1242,
+  "YAKG": 24.5182,
+  "YDEX": 1258.3939,
+  "YKEN": 3.3008,
+  "YKENP": 0.3212,
+  "YRSB": 9.909,
+  "YRSBP": 0.7933,
+  "ZAYM": 12.175,
+  "ZILL": 13.7786,
+  "ZVEZ": 2.3324
  },
  "profit": {
   "MDMG": {
@@ -12567,10 +12523,10 @@
    "ccy": "RUB",
    "basis": "ROE",
    "capital": {
-    "ratio": 13.459,
+    "ratio": 13.519,
     "min": 10.0,
     "what": "N1.0 of the bank (Bank of Russia, form 135)",
-    "date": "2026-11-01",
+    "date": "2026-12-01",
     "source": "https://www.cbr.ru/banking_sector/credit/coinfo/f135/?regnum=1481",
     "cbr_regnum": 1481
    },
@@ -12658,7 +12614,7 @@
    ],
    "scores": {
     "roce": 9.9615,
-    "debt": 9.3163,
+    "debt": 9.3655,
     "mgmt": 3.8,
     "moat": 9.1,
     "debt_by_hand": false,
@@ -12676,12 +12632,12 @@
    "sector": "Financials",
    "value": {
     "metric": "E/P",
-    "mcap": 6112.1464,
-    "ev": 6112.1464,
-    "yield": 27.928
+    "mcap": 6171.7094,
+    "ev": 6171.7094,
+    "yield": 27.6585
    },
-   "total": 82.0974,
-   "total_strict": 78.4974
+   "total": 82.1713,
+   "total_strict": 78.5713
   },
   {
    "ticker": "MDMG",
@@ -12785,9 +12741,9 @@
    "sector": "Health care",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 91.1867,
-    "ev": 91.5567,
-    "yield": 11.796
+    "mcap": 92.0582,
+    "ev": 92.4282,
+    "yield": 11.6847
    },
    "total": 80.1143
   },
@@ -12810,10 +12766,10 @@
    "ccy": "RUB",
    "basis": "ROE",
    "capital": {
-    "ratio": 13.382,
+    "ratio": 13.346,
     "min": 10.0,
     "what": "N1.0 of the bank (Bank of Russia, form 135)",
-    "date": "2026-11-01",
+    "date": "2026-12-01",
     "source": "https://www.cbr.ru/banking_sector/credit/coinfo/f135/?regnum=2673",
     "cbr_regnum": 2673
    },
@@ -12878,7 +12834,7 @@
    ],
    "scores": {
     "roce": 10.0,
-    "debt": 9.2479,
+    "debt": 9.2139,
     "mgmt": 4.0,
     "moat": 7.2,
     "debt_by_hand": false,
@@ -12902,11 +12858,11 @@
    "sector": "Financials",
    "value": {
     "metric": "E/P",
-    "mcap": 725.415,
-    "ev": 725.415,
-    "yield": 24.3998
+    "mcap": 716.401,
+    "ev": 716.401,
+    "yield": 24.7068
    },
-   "total": 79.5218
+   "total": 79.4707
   },
   {
    "ticker": "GEMC",
@@ -13010,9 +12966,9 @@
    "sector": "Health care",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 61.8,
-    "ev": 56.05,
-    "yield": 16.0214
+    "mcap": 59.0095,
+    "ev": 53.2595,
+    "yield": 16.8608
    },
    "total": 78.2516
   },
@@ -13108,18 +13064,7 @@
     "politics": 6.0,
     "profit": 10.0
    },
-   "signals": [
-    {
-     "kind": "mgmt",
-     "text": "2026-11-25: Леван Назаров подтвердил приобретение около 20% акций ЦИАН — Ъ",
-     "url": "https://smart-lab.ru/blog/1379638.php"
-    },
-    {
-     "kind": "mgmt",
-     "text": "2026-11-24: Т-Технологии направили в ЦИАН оферту на выкуп до 100% акций компании по цене 993,05 руб за акцию",
-     "url": "https://smart-lab.ru/blog/1378920.php"
-    }
-   ],
+   "signals": [],
    "profit": {
     "ltm": 3.57,
     "last": 0.895,
@@ -13129,9 +13074,9 @@
    "sector": "Internet & telecom",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 65.0102,
-    "ev": 58.8902,
-    "yield": 4.6357
+    "mcap": 66.7811,
+    "ev": 60.6611,
+    "yield": 4.5004
    },
    "total": 74.3878
   },
@@ -13245,9 +13190,9 @@
    "sector": "Internet & telecom",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 1256.8063,
-    "ev": 1209.1063,
-    "yield": 14.3577
+    "mcap": 1258.3939,
+    "ev": 1210.6939,
+    "yield": 14.3389
    },
    "total": 73.3765
   },
@@ -13376,9 +13321,9 @@
    "sector": "Consumer",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 534.727,
-    "ev": 763.227,
-    "yield": 21.0684
+    "mcap": 516.1242,
+    "ev": 744.6242,
+    "yield": 21.5948
    },
    "total": 72.6484,
    "total_strict": 69.0484
@@ -13485,11 +13430,122 @@
    "sector": "Internet & telecom",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 111.3092,
-    "ev": 96.6092,
-    "yield": 19.6669
+    "mcap": 111.5451,
+    "ev": 96.8451,
+    "yield": 19.6189
    },
    "total": 72.1247
+  },
+  {
+   "ticker": "DOMRF",
+   "name": "DOM.RF",
+   "moat": [
+    "Monopoly",
+    "State institution: subsidised mortgages, securitisation"
+   ],
+   "kind": "ROE",
+   "ret": 21.6,
+   "debt": null,
+   "cash": null,
+   "net_debt": null,
+   "ebitda": null,
+   "nd_ebitda": null,
+   "year": "2025",
+   "debt_note": null,
+   "ccy": "RUB",
+   "basis": "ROE",
+   "capital": {
+    "ratio": 12.416,
+    "min": 10.0,
+    "what": "N1.0 of the bank (Bank of Russia, form 135)",
+    "date": "2026-12-01",
+    "source": "https://www.cbr.ru/banking_sector/credit/coinfo/f135/?regnum=2312",
+    "cbr_regnum": 2312
+   },
+   "mgmt_cells": [
+    [
+     "G",
+     "State company IPO"
+    ],
+    [
+     "R",
+     "Hired manager, minimal stake"
+    ],
+    [
+     "R",
+     "State"
+    ],
+    [
+     "R",
+     "State"
+    ],
+    [
+     "D",
+     "No history of hurting minorities"
+    ]
+   ],
+   "mgmt_src": "own",
+   "moat_cells": [
+    [
+     "G",
+     "Brand, patents, licence"
+    ],
+    [
+     "B",
+     "15+ years"
+    ],
+    [
+     "B",
+     "Monopoly"
+    ],
+    [
+     "Y",
+     "Regulated"
+    ]
+   ],
+   "politics_cells": [
+    [
+     "D",
+     "Strong gain"
+    ],
+    [
+     "B",
+     "Bank or heavy debt"
+    ],
+    [
+     "Y",
+     "Some gain"
+    ],
+    [
+     "B",
+     "Nobody comes back"
+    ]
+   ],
+   "scores": {
+    "roce": 9.8705,
+    "debt": 7.723,
+    "mgmt": 2.2,
+    "moat": 7.3,
+    "debt_by_hand": false,
+    "roce_by_hand": false,
+    "politics": 8.3,
+    "profit": 10.0
+   },
+   "signals": [],
+   "profit": {
+    "ltm": 112.7,
+    "last": 29.0,
+    "period": "2026Q3",
+    "src": "smart-lab"
+   },
+   "sector": "Financials",
+   "value": {
+    "metric": "E/P",
+    "mcap": 382.2275,
+    "ev": 382.2275,
+    "yield": 23.2061
+   },
+   "total": 72.0754
   },
   {
    "ticker": "MOEX",
@@ -13594,122 +13650,11 @@
    "sector": "Financials",
    "value": {
     "metric": "E/P",
-    "mcap": 357.3723,
-    "ev": 357.3723,
-    "yield": 16.1456
+    "mcap": 365.3169,
+    "ev": 365.3169,
+    "yield": 15.7945
    },
    "total": 70.7077
-  },
-  {
-   "ticker": "DOMRF",
-   "name": "DOM.RF",
-   "moat": [
-    "Monopoly",
-    "State institution: subsidised mortgages, securitisation"
-   ],
-   "kind": "ROE",
-   "ret": 21.6,
-   "debt": null,
-   "cash": null,
-   "net_debt": null,
-   "ebitda": null,
-   "nd_ebitda": null,
-   "year": "2025",
-   "debt_note": null,
-   "ccy": "RUB",
-   "basis": "ROE",
-   "capital": {
-    "ratio": 12.044,
-    "min": 10.0,
-    "what": "N1.0 of the bank (Bank of Russia, form 135)",
-    "date": "2026-11-01",
-    "source": "https://www.cbr.ru/banking_sector/credit/coinfo/f135/?regnum=2312",
-    "cbr_regnum": 2312
-   },
-   "mgmt_cells": [
-    [
-     "G",
-     "State company IPO"
-    ],
-    [
-     "R",
-     "Hired manager, minimal stake"
-    ],
-    [
-     "R",
-     "State"
-    ],
-    [
-     "R",
-     "State"
-    ],
-    [
-     "D",
-     "No history of hurting minorities"
-    ]
-   ],
-   "mgmt_src": "own",
-   "moat_cells": [
-    [
-     "G",
-     "Brand, patents, licence"
-    ],
-    [
-     "B",
-     "15+ years"
-    ],
-    [
-     "B",
-     "Monopoly"
-    ],
-    [
-     "Y",
-     "Regulated"
-    ]
-   ],
-   "politics_cells": [
-    [
-     "D",
-     "Strong gain"
-    ],
-    [
-     "B",
-     "Bank or heavy debt"
-    ],
-    [
-     "Y",
-     "Some gain"
-    ],
-    [
-     "B",
-     "Nobody comes back"
-    ]
-   ],
-   "scores": {
-    "roce": 9.8705,
-    "debt": 6.7378,
-    "mgmt": 2.2,
-    "moat": 7.3,
-    "debt_by_hand": false,
-    "roce_by_hand": false,
-    "politics": 8.3,
-    "profit": 10.0
-   },
-   "signals": [],
-   "profit": {
-    "ltm": 112.7,
-    "last": 29.0,
-    "period": "2026Q3",
-    "src": "smart-lab"
-   },
-   "sector": "Financials",
-   "value": {
-    "metric": "E/P",
-    "mcap": 377.8742,
-    "ev": 377.8742,
-    "yield": 23.4734
-   },
-   "total": 70.5976
   },
   {
    "ticker": "ASTR",
@@ -13818,9 +13763,9 @@
    "sector": "IT",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 35.364,
-    "ev": 37.464,
-    "yield": 16.7094
+    "mcap": 36.393,
+    "ev": 38.493,
+    "yield": 16.2627
    },
    "total": 68.1596
   },
@@ -13937,9 +13882,9 @@
    "sector": "Internet & telecom",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 333.2301,
-    "ev": 791.5301,
-    "yield": 19.5318
+    "mcap": 330.3325,
+    "ev": 788.6325,
+    "yield": 19.6036
    },
    "total": 67.449
   },
@@ -14045,9 +13990,9 @@
    "sector": "Industrials & transport",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 119.7961,
-    "ev": 76.9961,
-    "yield": 60.6524
+    "mcap": 116.8108,
+    "ev": 74.0108,
+    "yield": 63.0989
    },
    "total": 66.4958
   },
@@ -14153,9 +14098,9 @@
    "sector": "Health care",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 94.69,
-    "ev": 116.39,
-    "yield": 11.7708
+    "mcap": 100.7994,
+    "ev": 122.4994,
+    "yield": 11.1837
    },
    "total": 63.8772
   },
@@ -14261,9 +14206,9 @@
    "sector": "Metals & materials",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 1554.315,
-    "ev": 2226.315,
-    "yield": 14.8541
+    "mcap": 1620.0463,
+    "ev": 2292.0463,
+    "yield": 14.4282
    },
    "total": 63.6977
   },
@@ -14377,9 +14322,9 @@
    "sector": "Consumer",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 680.8376,
-    "ev": 381.5376,
-    "yield": 18.7138
+    "mcap": 732.8851,
+    "ev": 433.5851,
+    "yield": 16.4674
    },
    "total": 62.0829
   },
@@ -14485,9 +14430,9 @@
    "sector": "IT",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 86.0977,
-    "ev": 107.2977,
-    "yield": 8.6954
+    "mcap": 87.1375,
+    "ev": 108.3375,
+    "yield": 8.612
    },
    "total": 61.6612
   },
@@ -14593,8 +14538,8 @@
    "sector": "Oil & gas",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 855.4176,
-    "ev": -5111.5824,
+    "mcap": 838.4319,
+    "ev": -5128.5681,
     "yield": null
    },
    "total": 60.15
@@ -14701,9 +14646,9 @@
    "sector": "Internet & telecom",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 133.9867,
-    "ev": 679.9867,
-    "yield": 21.971
+    "mcap": 131.6193,
+    "ev": 677.6193,
+    "yield": 22.0478
    },
    "total": 58.6694
   },
@@ -14809,9 +14754,9 @@
    "sector": "Power",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 131.9019,
-    "ev": 111.2019,
-    "yield": 37.2296
+    "mcap": 131.4837,
+    "ev": 110.7837,
+    "yield": 37.3701
    },
    "total": 57.6294
   },
@@ -14917,9 +14862,9 @@
    "sector": "Health care",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 49.0196,
-    "ev": 63.3196,
-    "yield": 17.0563
+    "mcap": 49.1131,
+    "ev": 63.4131,
+    "yield": 17.0312
    },
    "total": 57.4936
   },
@@ -15025,9 +14970,9 @@
    "sector": "Power",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 27.9989,
-    "ev": 64.4989,
-    "yield": 35.3494
+    "mcap": 28.6913,
+    "ev": 65.1913,
+    "yield": 34.974
    },
    "total": 57.4743
   },
@@ -15133,9 +15078,9 @@
    "sector": "Metals & materials",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 1112.5034,
-    "ev": 1667.1034,
-    "yield": 25.0794
+    "mcap": 1082.8403,
+    "ev": 1637.4403,
+    "yield": 25.5338
    },
    "total": 56.1757
   },
@@ -15241,9 +15186,9 @@
    "sector": "Metals & materials",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 461.2479,
-    "ev": 482.9479,
-    "yield": 18.677
+    "mcap": 464.2637,
+    "ev": 485.9637,
+    "yield": 18.5611
    },
    "total": 53.8181
   },
@@ -15349,9 +15294,9 @@
    "sector": "Metals & materials",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 614.607,
-    "ev": 928.707,
-    "yield": 14.6009
+    "mcap": 603.3405,
+    "ev": 917.4405,
+    "yield": 14.7803
    },
    "total": 53.1534
   },
@@ -15457,9 +15402,9 @@
    "sector": "Consumer",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 44.4549,
-    "ev": 66.2549,
-    "yield": 15.0329
+    "mcap": 48.3922,
+    "ev": 70.1922,
+    "yield": 14.1896
    },
    "total": 53.064
   },
@@ -15482,10 +15427,10 @@
    "ccy": "RUB",
    "basis": "ROE",
    "capital": {
-    "ratio": 10.035,
+    "ratio": 9.833,
     "min": 10.0,
     "what": "N1.0 of the bank (Bank of Russia, form 135)",
-    "date": "2026-11-01",
+    "date": "2026-12-01",
     "source": "https://www.cbr.ru/banking_sector/credit/coinfo/f135/?regnum=1000",
     "cbr_regnum": 1000
    },
@@ -15550,7 +15495,7 @@
    ],
    "scores": {
     "roce": 6.6076,
-    "debt": 1.2419,
+    "debt": 0.9773,
     "mgmt": 0.6,
     "moat": 5.2,
     "debt_by_hand": false,
@@ -15574,11 +15519,11 @@
    "sector": "Financials",
    "value": {
     "metric": "E/P",
-    "mcap": 671.5328,
-    "ev": 671.5328,
-    "yield": 72.0292
+    "mcap": 675.2172,
+    "ev": 675.2172,
+    "yield": 71.6362
    },
-   "total": 52.978
+   "total": 52.5811
   },
   {
    "ticker": "NVTK",
@@ -15682,9 +15627,9 @@
    "sector": "Oil & gas",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 2749.3751,
-    "ev": 2710.1751,
-    "yield": 10.3683
+    "mcap": 2742.3916,
+    "ev": 2703.1916,
+    "yield": 10.3951
    },
    "total": 51.1943
   },
@@ -15790,9 +15735,9 @@
    "sector": "Metals & materials",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 353.7203,
-    "ev": 308.0203,
-    "yield": 24.4789
+    "mcap": 356.1176,
+    "ev": 310.4176,
+    "yield": 24.2899
    },
    "total": 50.2247
   },
@@ -15904,9 +15849,9 @@
    "sector": "Oil & gas",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 3731.4286,
-    "ev": 3452.8286,
-    "yield": 15.2513
+    "mcap": 3508.6722,
+    "ev": 3230.0722,
+    "yield": 16.303
    },
    "total": 46.8059
   },
@@ -16012,9 +15957,9 @@
    "sector": "Oil & gas",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 702.7617,
-    "ev": 417.8617,
-    "yield": 59.7566
+    "mcap": 675.7937,
+    "ev": 390.8937,
+    "yield": 63.8793
    },
    "total": 39.7217
   },
@@ -16127,9 +16072,9 @@
    "sector": "Industrials & transport",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 127.9006,
-    "ev": 663.4006,
-    "yield": 10.5818
+    "mcap": 125.2368,
+    "ev": 660.7368,
+    "yield": 10.6245
    },
    "total": 38.9005
   },
@@ -16225,28 +16170,7 @@
     "politics": 6.4,
     "profit": 0.0
    },
-   "signals": [
-    {
-     "kind": "mgmt",
-     "text": "2026-11-24: ЛСР установила цену выкупа акций при делистинге на уровне 710,2 руб. — компания",
-     "url": "https://smart-lab.ru/blog/1379066.php"
-    },
-    {
-     "kind": "mgmt",
-     "text": "2026-11-24: ЛСР объяснила обсуждение делистинга: присутствие акций на бирже «не дает ощутимых преимуществ» — РБК Инвестиции",
-     "url": "https://smart-lab.ru/blog/1379061.php"
-    },
-    {
-     "kind": "mgmt",
-     "text": "2026-11-24: 📉 Акции ЛСР теряют 6,5% после сообщения о том, что СД рассмотрит вопрос о делистинге акций",
-     "url": "https://smart-lab.ru/blog/1378997.php"
-    },
-    {
-     "kind": "mgmt",
-     "text": "2026-11-24: СД ЛСР сегодня рассмотрит вопрос о делистинге",
-     "url": "https://smart-lab.ru/blog/1378994.php"
-    }
-   ],
+   "signals": [],
    "profit": {
     "ltm": -44.2,
     "last": -57.6,
@@ -16256,9 +16180,9 @@
    "sector": "Real estate",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 90.2133,
-    "ev": 209.1133,
-    "yield": 28.1665
+    "mcap": 64.6824,
+    "ev": 183.5824,
+    "yield": 32.0837
    },
    "total": 34.2835
   },
@@ -16364,9 +16288,9 @@
    "sector": "Oil & gas",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 3319.3493,
-    "ev": 6954.3493,
-    "yield": 15.6305
+    "mcap": 3306.6315,
+    "ev": 6941.6315,
+    "yield": 15.6591
    },
    "total": 32.3315
   },
@@ -16472,9 +16396,9 @@
    "sector": "Consumer",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 163.1091,
-    "ev": 657.2091,
-    "yield": 20.2827
+    "mcap": 145.8861,
+    "ev": 639.9861,
+    "yield": 20.8286
    },
    "total": 28.7684
   },
@@ -16580,9 +16504,9 @@
    "sector": "Real estate",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 12.9994,
-    "ev": 386.1994,
-    "yield": 25.7898
+    "mcap": 12.0326,
+    "ev": 385.2326,
+    "yield": 25.8545
    },
    "total": 28.7538
   },
@@ -16688,9 +16612,9 @@
    "sector": "Oil & gas",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 2120.91,
-    "ev": 8225.91,
-    "yield": 15.9253
+    "mcap": 2137.9549,
+    "ev": 8242.9549,
+    "yield": 15.8924
    },
    "total": 28.7114
   },
@@ -16797,9 +16721,9 @@
    "sector": "Power",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 20.3447,
-    "ev": 39.7447,
-    "yield": 31.7854
+    "mcap": 19.2228,
+    "ev": 38.6228,
+    "yield": 32.7087
    },
    "total": 27.7198
   },
@@ -16911,9 +16835,9 @@
    "sector": "Real estate",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 14.0189,
-    "ev": 122.3189,
-    "yield": 20.7654
+    "mcap": 13.7683,
+    "ev": 122.0683,
+    "yield": 20.808
    },
    "total": 23.1381
   },
@@ -17019,8 +16943,8 @@
    "sector": "Power",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 234.8478,
-    "ev": -215.2522,
+    "mcap": 233.856,
+    "ev": -216.244,
     "yield": null
    },
    "total": 19.2713
@@ -17127,9 +17051,9 @@
    "sector": "Industrials & transport",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 65.263,
-    "ev": 1499.263,
-    "yield": 8.9377
+    "mcap": 61.1424,
+    "ev": 1495.1424,
+    "yield": 8.9624
    },
    "total": 19.1423
   },
@@ -17235,9 +17159,9 @@
    "sector": "Metals & materials",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 18.6933,
-    "ev": 264.9933,
-    "yield": -12.5286
+    "mcap": 18.5324,
+    "ev": 264.8324,
+    "yield": -12.5362
    },
    "total": 16.875
   },
@@ -17343,9 +17267,9 @@
    "sector": "Metals & materials",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 302.4929,
-    "ev": 924.7929,
-    "yield": 1.1354
+    "mcap": 318.2937,
+    "ev": 940.5937,
+    "yield": 1.1163
    },
    "total": 14.9003
   },
@@ -17451,9 +17375,9 @@
    "sector": "Internet & telecom",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 131.5388,
-    "ev": 213.5388,
-    "yield": -5.8069
+    "mcap": 130.3071,
+    "ev": 212.3071,
+    "yield": -5.8406
    },
    "total": 14.6032
   },
@@ -17559,9 +17483,9 @@
    "sector": "Metals & materials",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 46.4424,
-    "ev": 113.4424,
-    "yield": -44.6041
+    "mcap": 42.7552,
+    "ev": 109.7552,
+    "yield": -46.1026
    },
    "total": 14.5
   }
@@ -17652,10 +17576,10 @@
    "sector": "Communication Services",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 1861.2503,
-    "ev": 1863.5553,
-    "price_date": "2026-12-21",
-    "yield": 4.6737
+    "mcap": 1862.784,
+    "ev": 1865.089,
+    "price_date": "2026-12-28",
+    "yield": 4.6699
    },
    "total": 95.9658
   },
@@ -17739,11 +17663,6 @@
      "kind": "mgmt",
      "text": "2026-12-09: 8-K 5.02: Chief Executive Officer Compensation Jen-Hsun Huang, the Company's President and Chief Executive Officer, resigned on November 11, 2026 due to his violations of the Company's Code of Conduct and Conflict of Interest Policy.",
      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000100/nvda-20261207.htm"
-    },
-    {
-     "kind": "mgmt",
-     "text": "2026-11-23: 8-K 5.02: On November 22, 2026, the Board of Directors of NVIDIA Corporation reinstated Jen-Hsun Huang as NVIDIA's President, Chief Executive Officer and member of the Board of Directors, effective immediately.",
-     "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000090/nvda-20261122.htm"
     }
    ],
    "profit": {
@@ -17755,10 +17674,10 @@
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 3430.0801,
-    "ev": 3378.5641,
-    "price_date": "2026-12-21",
-    "yield": 4.1944
+    "mcap": 3370.2001,
+    "ev": 3318.6841,
+    "price_date": "2026-12-28",
+    "yield": 4.27
    },
    "total": 94.0184
   },
@@ -17847,10 +17766,10 @@
    "sector": "Industrials",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 28.6127,
-    "ev": 24.2112,
-    "price_date": "2026-12-21",
-    "yield": 6.8257
+    "mcap": 29.6527,
+    "ev": 25.2513,
+    "price_date": "2026-12-28",
+    "yield": 6.5446
    },
    "total": 93.4987
   },
@@ -17939,10 +17858,10 @@
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 125.37,
-    "ev": 132.981,
-    "price_date": "2026-12-21",
-    "yield": 6.7055
+    "mcap": 123.583,
+    "ev": 131.194,
+    "price_date": "2026-12-28",
+    "yield": 6.7968
    },
    "total": 91.8743
   },
@@ -18054,10 +17973,10 @@
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 3455.7054,
-    "ev": 3435.8804,
-    "price_date": "2026-12-21",
-    "yield": 4.9182
+    "mcap": 3458.1559,
+    "ev": 3438.3309,
+    "price_date": "2026-12-28",
+    "yield": 4.9147
    },
    "total": 91.7858,
    "total_strict": 89.0858
@@ -18147,10 +18066,10 @@
    "sector": "Health Care",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 44.4395,
-    "ev": 37.9746,
-    "price_date": "2026-12-21",
-    "yield": 2.4131
+    "mcap": 45.5892,
+    "ev": 39.1242,
+    "price_date": "2026-12-28",
+    "yield": 2.3422
    },
    "total": 91.35
   },
@@ -18239,10 +18158,10 @@
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 496.2602,
-    "ev": 489.3124,
-    "price_date": "2026-12-21",
-    "yield": 0.289
+    "mcap": 496.6698,
+    "ev": 489.722,
+    "price_date": "2026-12-28",
+    "yield": 0.2887
    },
    "total": 91.35
   },
@@ -18331,10 +18250,10 @@
    "sector": "Financials",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 807.2135,
-    "ev": 815.2015,
-    "price_date": "2026-12-21",
-    "yield": 3.5391
+    "mcap": 834.7213,
+    "ev": 842.7093,
+    "price_date": "2026-12-28",
+    "yield": 3.4236
    },
    "total": 90.3368
   },
@@ -18423,10 +18342,10 @@
    "sector": "Financials",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 576.0348,
-    "ev": 584.1368,
-    "price_date": "2026-12-21",
-    "yield": 3.304
+    "mcap": 595.6492,
+    "ev": 603.7512,
+    "price_date": "2026-12-28",
+    "yield": 3.1967
    },
    "total": 90.1898
   },
@@ -18538,10 +18457,10 @@
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 188.8318,
-    "ev": 190.0811,
-    "price_date": "2026-12-21",
-    "yield": 3.0989
+    "mcap": 180.8121,
+    "ev": 182.0614,
+    "price_date": "2026-12-28",
+    "yield": 3.2354
    },
    "total": 89.9915,
    "total_strict": 88.1915
@@ -18654,10 +18573,10 @@
    "sector": "Communication Services",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 3638.4704,
-    "ev": 3570.9184,
-    "price_date": "2026-12-21",
-    "yield": 4.4684
+    "mcap": 3553.5805,
+    "ev": 3486.0285,
+    "price_date": "2026-12-28",
+    "yield": 4.5772
    },
    "total": 89.8331,
    "total_strict": 88.0331
@@ -18747,10 +18666,10 @@
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 4964.9927,
-    "ev": 4988.3817,
-    "price_date": "2026-12-21",
-    "yield": 3.1686
+    "mcap": 5001.8318,
+    "ev": 5025.2208,
+    "price_date": "2026-12-28",
+    "yield": 3.1454
    },
    "total": 88.9395
   },
@@ -18839,10 +18758,10 @@
    "sector": "Consumer Staples",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 85.9739,
-    "ev": 83.2087,
-    "price_date": "2026-12-21",
-    "yield": 2.9076
+    "mcap": 86.9527,
+    "ev": 84.1875,
+    "price_date": "2026-12-28",
+    "yield": 2.8738
    },
    "total": 88.7721
   },
@@ -18931,10 +18850,10 @@
    "sector": "Consumer Discretionary",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 2900.8404,
-    "ev": 2930.7984,
-    "price_date": "2026-12-21",
-    "yield": 3.3979
+    "mcap": 2957.3933,
+    "ev": 2987.3513,
+    "price_date": "2026-12-28",
+    "yield": 3.3336
    },
    "total": 88.5857
   },
@@ -19046,10 +18965,10 @@
    "sector": "Consumer Discretionary",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 113.4888,
-    "ev": 115.5788,
-    "price_date": "2026-12-21",
-    "yield": 7.3102
+    "mcap": 112.6782,
+    "ev": 114.7682,
+    "price_date": "2026-12-28",
+    "yield": 7.3618
    },
    "total": 87.5126,
    "total_strict": 85.7126
@@ -19139,10 +19058,10 @@
    "sector": "Health Care",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 134.1645,
-    "ev": 129.5869,
-    "price_date": "2026-12-21",
-    "yield": 3.5933
+    "mcap": 132.7625,
+    "ev": 128.1849,
+    "price_date": "2026-12-28",
+    "yield": 3.6326
    },
    "total": 86.8116
   },
@@ -19231,10 +19150,10 @@
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 827.1192,
-    "ev": 820.4142,
-    "price_date": "2026-12-21",
-    "yield": 0.5206
+    "mcap": 780.165,
+    "ev": 773.46,
+    "price_date": "2026-12-28",
+    "yield": 0.5522
    },
    "total": 86.3838
   },
@@ -19346,10 +19265,10 @@
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 236.4993,
-    "ev": 234.6547,
-    "price_date": "2026-12-21",
-    "yield": 3.588
+    "mcap": 226.9744,
+    "ev": 225.1297,
+    "price_date": "2026-12-28",
+    "yield": 3.7398
    },
    "total": 85.3248,
    "total_strict": 83.5248
@@ -19462,10 +19381,10 @@
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 247.0006,
-    "ev": 245.4776,
-    "price_date": "2026-12-21",
-    "yield": 3.8863
+    "mcap": 235.9238,
+    "ev": 234.4008,
+    "price_date": "2026-12-28",
+    "yield": 4.07
    },
    "total": 85.303,
    "total_strict": 83.503
@@ -19578,10 +19497,10 @@
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 196.2692,
-    "ev": 200.337,
-    "price_date": "2026-12-21",
-    "yield": 2.9792
+    "mcap": 193.8222,
+    "ev": 197.89,
+    "price_date": "2026-12-28",
+    "yield": 3.0161
    },
    "total": 84.148,
    "total_strict": 82.348
@@ -19671,10 +19590,10 @@
    "sector": "Industrials",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 265.2742,
-    "ev": 266.9312,
-    "price_date": "2026-12-21",
-    "yield": 4.5116
+    "mcap": 268.5163,
+    "ev": 270.1733,
+    "price_date": "2026-12-28",
+    "yield": 4.4575
    },
    "total": 83.8651
   },
@@ -19786,10 +19705,10 @@
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 515.2977,
-    "ev": 528.9127,
-    "price_date": "2026-12-21",
-    "yield": 3.3047
+    "mcap": 521.2705,
+    "ev": 534.8855,
+    "price_date": "2026-12-28",
+    "yield": 3.2678
    },
    "total": 83.5998,
    "total_strict": 81.7998
@@ -19881,10 +19800,10 @@
    "sector": "Financials",
    "value": {
     "metric": "E/P",
-    "mcap": 263.7324,
-    "ev": 634.2704,
-    "price_date": "2026-12-21",
-    "yield": 6.3932
+    "mcap": 261.8646,
+    "ev": 632.4026,
+    "price_date": "2026-12-28",
+    "yield": 6.4388
    },
    "total": 83.3657
   },
@@ -19973,10 +19892,10 @@
    "sector": "Financials",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 82.1842,
-    "ev": 87.0872,
-    "price_date": "2026-12-21",
-    "yield": 3.9168
+    "mcap": 83.8774,
+    "ev": 88.7804,
+    "price_date": "2026-12-28",
+    "yield": 3.8421
    },
    "total": 83.2242
   },
@@ -20088,10 +20007,10 @@
    "sector": "Health Care",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 1168.8534,
-    "ev": 1204.0884,
-    "price_date": "2026-12-21",
-    "yield": 2.4663
+    "mcap": 1201.9001,
+    "ev": 1237.1351,
+    "price_date": "2026-12-28",
+    "yield": 2.4004
    },
    "total": 83.0363,
    "total_strict": 81.2363
@@ -20181,10 +20100,10 @@
    "sector": "Consumer Staples",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 401.1387,
-    "ev": 426.2227,
-    "price_date": "2026-12-21",
-    "yield": 4.9866
+    "mcap": 408.0457,
+    "ev": 433.1297,
+    "price_date": "2026-12-28",
+    "yield": 4.9071
    },
    "total": 83.0122
   },
@@ -20273,10 +20192,10 @@
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 175.8873,
-    "ev": 180.8996,
-    "price_date": "2026-12-21",
-    "yield": 1.6749
+    "mcap": 173.556,
+    "ev": 178.5682,
+    "price_date": "2026-12-28",
+    "yield": 1.6967
    },
    "total": 82.5441
   },
@@ -20365,10 +20284,10 @@
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 1877.0434,
-    "ev": 1926.0014,
-    "price_date": "2026-12-21",
-    "yield": 1.3468
+    "mcap": 1905.5536,
+    "ev": 1954.5116,
+    "price_date": "2026-12-28",
+    "yield": 1.3271
    },
    "total": 82.3907
   },
@@ -20457,10 +20376,10 @@
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 289.5213,
-    "ev": 278.7783,
-    "price_date": "2026-12-21",
-    "yield": 1.3832
+    "mcap": 295.9267,
+    "ev": 285.1837,
+    "price_date": "2026-12-28",
+    "yield": 1.3521
    },
    "total": 82.199
   },
@@ -20549,10 +20468,10 @@
    "sector": "Communication Services",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 259.1913,
-    "ev": 264.5918,
-    "price_date": "2026-12-21",
-    "yield": 5.1018
+    "mcap": 266.1926,
+    "ev": 271.593,
+    "price_date": "2026-12-28",
+    "yield": 4.9703
    },
    "total": 81.7624
   },
@@ -20641,10 +20560,10 @@
    "sector": "Financials",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 45.5447,
-    "ev": 42.5471,
-    "price_date": "2026-12-21",
-    "yield": 7.1583
+    "mcap": 44.6288,
+    "ev": 41.6313,
+    "price_date": "2026-12-28",
+    "yield": 7.3158
    },
    "total": 81.5117
   },
@@ -20733,10 +20652,10 @@
    "sector": "Financials",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 134.7716,
-    "ev": 146.5526,
-    "price_date": "2026-12-21",
-    "yield": 4.4448
+    "mcap": 136.5893,
+    "ev": 148.3703,
+    "price_date": "2026-12-28",
+    "yield": 4.3904
    },
    "total": 81.1185
   },
@@ -20825,10 +20744,10 @@
    "sector": "Industrials",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 10.8604,
-    "ev": 10.5807,
-    "price_date": "2026-12-21",
-    "yield": 5.8862
+    "mcap": 11.2056,
+    "ev": 10.9259,
+    "price_date": "2026-12-28",
+    "yield": 5.7002
    },
    "total": 81.0889
   },
@@ -20940,10 +20859,10 @@
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 139.3436,
-    "ev": 141.4976,
-    "price_date": "2026-12-21",
-    "yield": 2.8085
+    "mcap": 137.7791,
+    "ev": 139.9331,
+    "price_date": "2026-12-28",
+    "yield": 2.8399
    },
    "total": 80.5294,
    "total_strict": 78.7294
@@ -21033,10 +20952,10 @@
    "sector": "Consumer Staples",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 457.0864,
-    "ev": 444.3614,
-    "price_date": "2026-12-21",
-    "yield": 2.7896
+    "mcap": 468.2251,
+    "ev": 455.5001,
+    "price_date": "2026-12-28",
+    "yield": 2.7214
    },
    "total": 80.5148
   },
@@ -21125,10 +21044,10 @@
    "sector": "Consumer Staples",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 397.8829,
-    "ev": 427.5689,
-    "price_date": "2026-12-21",
-    "yield": 4.1285
+    "mcap": 408.6807,
+    "ev": 438.3667,
+    "price_date": "2026-12-28",
+    "yield": 4.0268
    },
    "total": 80.2595
   },
@@ -21217,10 +21136,10 @@
    "sector": "Health Care",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 183.1355,
-    "ev": 188.0565,
-    "price_date": "2026-12-21",
-    "yield": 4.764
+    "mcap": 186.7861,
+    "ev": 191.7071,
+    "price_date": "2026-12-28",
+    "yield": 4.6733
    },
    "total": 79.971
   },
@@ -21309,10 +21228,10 @@
    "sector": "Health Care",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 612.4484,
-    "ev": 640.2794,
-    "price_date": "2026-12-21",
-    "yield": 5.2402
+    "mcap": 624.9859,
+    "ev": 652.8169,
+    "price_date": "2026-12-28",
+    "yield": 5.1396
    },
    "total": 79.5833
   },
@@ -21395,10 +21314,10 @@
    "sector": "Financials",
    "value": {
     "metric": "E/P",
-    "mcap": 141.2314,
-    "ev": 136.2874,
-    "price_date": "2026-12-21",
-    "yield": 0.6967
+    "mcap": 138.846,
+    "ev": 133.902,
+    "price_date": "2026-12-28",
+    "yield": 0.7087
    },
    "total": 79.4786
   },
@@ -21489,10 +21408,10 @@
    "sector": "Financials",
    "value": {
     "metric": "E/P",
-    "mcap": 812.6165,
-    "ev": 1312.5985,
-    "price_date": "2026-12-21",
-    "yield": 7.0203
+    "mcap": 826.1203,
+    "ev": 1326.1023,
+    "price_date": "2026-12-28",
+    "yield": 6.9055
    },
    "total": 79.3122
   },
@@ -21581,10 +21500,10 @@
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 141.3875,
-    "ev": 138.8013,
-    "price_date": "2026-12-21",
-    "yield": 1.6587
+    "mcap": 148.6318,
+    "ev": 146.0456,
+    "price_date": "2026-12-28",
+    "yield": 1.5764
    },
    "total": 79.071
   },
@@ -21673,10 +21592,10 @@
    "sector": "Health Care",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 17.9585,
-    "ev": 17.5751,
-    "price_date": "2026-12-21",
-    "yield": 3.0437
+    "mcap": 18.148,
+    "ev": 17.7646,
+    "price_date": "2026-12-28",
+    "yield": 3.0112
    },
    "total": 79.0348
   },
@@ -21765,10 +21684,10 @@
    "sector": "Industrials",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 34.8156,
-    "ev": 34.7355,
-    "price_date": "2026-12-21",
-    "yield": 3.9199
+    "mcap": 35.478,
+    "ev": 35.3979,
+    "price_date": "2026-12-28",
+    "yield": 3.8466
    },
    "total": 78.804
   },
@@ -21880,10 +21799,10 @@
    "sector": "Consumer Discretionary",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 54.1686,
-    "ev": 51.5956,
-    "price_date": "2026-12-21",
-    "yield": 3.6361
+    "mcap": 54.9837,
+    "ev": 52.4107,
+    "price_date": "2026-12-28",
+    "yield": 3.5796
    },
    "total": 78.5823,
    "total_strict": 76.7823
@@ -21973,10 +21892,10 @@
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 49.4051,
-    "ev": 48.8738,
-    "price_date": "2026-12-21",
-    "yield": 2.4255
+    "mcap": 50.3691,
+    "ev": 49.8379,
+    "price_date": "2026-12-28",
+    "yield": 2.3786
    },
    "total": 78.2887
   },
@@ -22088,10 +22007,10 @@
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 154.6895,
-    "ev": 156.841,
-    "price_date": "2026-12-21",
-    "yield": 2.0717
+    "mcap": 142.7711,
+    "ev": 144.9226,
+    "price_date": "2026-12-28",
+    "yield": 2.242
    },
    "total": 78.2336,
    "total_strict": 76.4336
@@ -22204,10 +22123,10 @@
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 13.2818,
-    "ev": 18.3422,
-    "price_date": "2026-12-21",
-    "yield": 7.2149
+    "mcap": 13.627,
+    "ev": 18.6873,
+    "price_date": "2026-12-28",
+    "yield": 7.0816
    },
    "total": 78.2309,
    "total_strict": 76.4309
@@ -22297,10 +22216,10 @@
    "sector": "Financials",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 45.4361,
-    "ev": 51.2343,
-    "price_date": "2026-12-21",
-    "yield": 3.3262
+    "mcap": 46.7295,
+    "ev": 52.5277,
+    "price_date": "2026-12-28",
+    "yield": 3.2443
    },
    "total": 77.556
   },
@@ -22389,10 +22308,10 @@
    "sector": "Materials",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 228.6064,
-    "ev": 251.6194,
-    "price_date": "2026-12-21",
-    "yield": 3.7203
+    "mcap": 234.4128,
+    "ev": 257.4258,
+    "price_date": "2026-12-28",
+    "yield": 3.6364
    },
    "total": 77.3842
   },
@@ -22486,10 +22405,10 @@
    "sector": "Industrials",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 217.1226,
-    "ev": 208.9806,
-    "price_date": "2026-12-21",
-    "yield": 0.6647
+    "mcap": 213.8922,
+    "ev": 205.7502,
+    "price_date": "2026-12-28",
+    "yield": 0.6751
    },
    "total": 75.7711
   },
@@ -22583,10 +22502,10 @@
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 79.5252,
-    "ev": 79.5782,
-    "price_date": "2026-12-21",
-    "yield": 11.3059
+    "mcap": 80.7395,
+    "ev": 80.7925,
+    "price_date": "2026-12-28",
+    "yield": 11.1359
    },
    "total": 75.7271
   },
@@ -22677,10 +22596,10 @@
    "sector": "Financials",
    "value": {
     "metric": "E/P",
-    "mcap": 236.9721,
-    "ev": 623.1221,
-    "price_date": "2026-12-21",
-    "yield": 7.2481
+    "mcap": 235.1809,
+    "ev": 621.3309,
+    "price_date": "2026-12-28",
+    "yield": 7.3033
    },
    "total": 75.6952
   },
@@ -22769,10 +22688,10 @@
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 270.5674,
-    "ev": 279.7344,
-    "price_date": "2026-12-21",
-    "yield": 2.2353
+    "mcap": 267.3052,
+    "ev": 276.4722,
+    "price_date": "2026-12-28",
+    "yield": 2.2617
    },
    "total": 75.3093
   },
@@ -22855,10 +22774,10 @@
    "sector": "Financials",
    "value": {
     "metric": "E/P",
-    "mcap": 67.798,
-    "ev": 68.973,
-    "price_date": "2026-12-21",
-    "yield": 2.7774
+    "mcap": 66.6409,
+    "ev": 67.8159,
+    "price_date": "2026-12-28",
+    "yield": 2.8256
    },
    "total": 74.6273
   },
@@ -22947,10 +22866,10 @@
    "sector": "Health Care",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 106.8554,
-    "ev": 100.9561,
-    "price_date": "2026-12-21",
-    "yield": 5.2245
+    "mcap": 108.3906,
+    "ev": 102.4913,
+    "price_date": "2026-12-28",
+    "yield": 5.1463
    },
    "total": 74.1192
   },
@@ -23039,10 +22958,10 @@
    "sector": "Industrials",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 59.0287,
-    "ev": 59.1938,
-    "price_date": "2026-12-21",
-    "yield": 2.8064
+    "mcap": 60.2735,
+    "ev": 60.4386,
+    "price_date": "2026-12-28",
+    "yield": 2.7486
    },
    "total": 73.5722
   },
@@ -23131,10 +23050,10 @@
    "sector": "Materials",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 82.2861,
-    "ev": 95.0215,
-    "price_date": "2026-12-21",
-    "yield": 4.0025
+    "mcap": 83.5617,
+    "ev": 96.2971,
+    "price_date": "2026-12-28",
+    "yield": 3.9494
    },
    "total": 73.1471
   },
@@ -23223,10 +23142,10 @@
    "sector": "Industrials",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 277.7486,
-    "ev": 309.8196,
-    "price_date": "2026-12-21",
-    "yield": 3.411
+    "mcap": 284.3676,
+    "ev": 316.4386,
+    "price_date": "2026-12-28",
+    "yield": 3.3397
    },
    "total": 73.0315
   },
@@ -23338,10 +23257,10 @@
    "sector": "Consumer Staples",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 187.5132,
-    "ev": 227.8842,
-    "price_date": "2026-12-21",
-    "yield": 4.9872
+    "mcap": 193.7751,
+    "ev": 234.1461,
+    "price_date": "2026-12-28",
+    "yield": 4.8538
    },
    "total": 72.8939,
    "total_strict": 71.0939
@@ -23431,10 +23350,10 @@
    "sector": "Consumer Staples",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 280.1839,
-    "ev": 324.1469,
-    "price_date": "2026-12-21",
-    "yield": 4.7716
+    "mcap": 290.1905,
+    "ev": 334.1535,
+    "price_date": "2026-12-28",
+    "yield": 4.6287
    },
    "total": 72.497
   },
@@ -23546,10 +23465,10 @@
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 902.0384,
-    "ev": 863.7834,
-    "price_date": "2026-12-21",
-    "yield": 11.5512
+    "mcap": 835.7746,
+    "ev": 797.5196,
+    "price_date": "2026-12-28",
+    "yield": 12.5109
    },
    "total": 72.4235,
    "total_strict": 70.6235
@@ -23639,10 +23558,10 @@
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 380.6894,
-    "ev": 504.9844,
-    "price_date": "2026-12-21",
-    "yield": 4.7829
+    "mcap": 366.1537,
+    "ev": 490.4487,
+    "price_date": "2026-12-28",
+    "yield": 4.9247
    },
    "total": 72.266
   },
@@ -23731,10 +23650,10 @@
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 266.4107,
-    "ev": 298.1607,
-    "price_date": "2026-12-21",
-    "yield": 4.1129
+    "mcap": 266.6186,
+    "ev": 298.3686,
+    "price_date": "2026-12-28",
+    "yield": 4.11
    },
    "total": 72.0807
   },
@@ -23823,10 +23742,10 @@
    "sector": "Materials",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 84.6802,
-    "ev": 93.0315,
-    "price_date": "2026-12-21",
-    "yield": 3.0679
+    "mcap": 86.0966,
+    "ev": 94.4479,
+    "price_date": "2026-12-28",
+    "yield": 3.0219
    },
    "total": 71.4343
   },
@@ -23915,10 +23834,10 @@
    "sector": "Health Care",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 336.0376,
-    "ev": 370.8116,
-    "price_date": "2026-12-21",
-    "yield": 6.0473
+    "mcap": 340.6093,
+    "ev": 375.3833,
+    "price_date": "2026-12-28",
+    "yield": 5.9736
    },
    "total": 71.3092
   },
@@ -24030,10 +23949,10 @@
    "sector": "Health Care",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 268.3146,
-    "ev": 297.5946,
-    "price_date": "2026-12-21",
-    "yield": 2.9325
+    "mcap": 269.5707,
+    "ev": 298.8507,
+    "price_date": "2026-12-28",
+    "yield": 2.9202
    },
    "total": 71.2856,
    "total_strict": 69.4856
@@ -24123,10 +24042,10 @@
    "sector": "Consumer Staples",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 957.3034,
-    "ev": 1013.6714,
-    "price_date": "2026-12-21",
-    "yield": 3.1833
+    "mcap": 985.8495,
+    "ev": 1042.2175,
+    "price_date": "2026-12-28",
+    "yield": 3.0961
    },
    "total": 70.6102
   },
@@ -24215,10 +24134,10 @@
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 100.8945,
-    "ev": 96.3095,
-    "price_date": "2026-12-21",
-    "yield": 13.5916
+    "mcap": 98.6008,
+    "ev": 94.0158,
+    "price_date": "2026-12-28",
+    "yield": 13.9232
    },
    "total": 70.3149
   },
@@ -24402,10 +24321,10 @@
    "sector": "Health Care",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 255.8998,
-    "ev": 301.3748,
-    "price_date": "2026-12-21",
-    "yield": 3.8925
+    "mcap": 257.7497,
+    "ev": 303.2247,
+    "price_date": "2026-12-28",
+    "yield": 3.8687
    },
    "total": 68.0434,
    "total_strict": 66.2434
@@ -24495,10 +24414,10 @@
    "sector": "Communication Services",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 222.4282,
-    "ev": 263.0672,
-    "price_date": "2026-12-21",
-    "yield": 6.127
+    "mcap": 231.1477,
+    "ev": 271.7867,
+    "price_date": "2026-12-28",
+    "yield": 5.9304
    },
    "total": 67.8323
   },
@@ -24587,10 +24506,10 @@
    "sector": "Consumer Discretionary",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 199.5924,
-    "ev": 253.6324,
-    "price_date": "2026-12-21",
-    "yield": 4.9201
+    "mcap": 203.9506,
+    "ev": 257.9906,
+    "price_date": "2026-12-28",
+    "yield": 4.837
    },
    "total": 67.0846
   },
@@ -24679,10 +24598,10 @@
    "sector": "Consumer Discretionary",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 328.8372,
-    "ev": 392.7982,
-    "price_date": "2026-12-21",
-    "yield": 5.3498
+    "mcap": 330.2891,
+    "ev": 394.2501,
+    "price_date": "2026-12-28",
+    "yield": 5.3301
    },
    "total": 66.1548
   },
@@ -24777,9 +24696,9 @@
    "sector": "Utilities",
    "value": {
     "metric": "EBITDA/EV",
-    "mcap": 172.7656,
-    "ev": 265.5726,
-    "price_date": "2026-12-21",
+    "mcap": 176.6876,
+    "ev": 269.4946,
+    "price_date": "2026-12-28",
     "yield": null
    },
    "total": 65.6237
@@ -24875,9 +24794,9 @@
    "sector": "Utilities",
    "value": {
     "metric": "EBITDA/EV",
-    "mcap": 106.9839,
-    "ev": 179.4199,
-    "price_date": "2026-12-21",
+    "mcap": 110.3428,
+    "ev": 182.7788,
+    "price_date": "2026-12-28",
     "yield": null
    },
    "total": 65.2948
@@ -24961,10 +24880,10 @@
    "sector": "Financials",
    "value": {
     "metric": "E/P",
-    "mcap": 1226.9316,
-    "ev": 982.7016,
-    "price_date": "2026-12-21",
-    "yield": 5.4582
+    "mcap": 1253.8382,
+    "ev": 1009.6082,
+    "price_date": "2026-12-28",
+    "yield": 5.341
    },
    "total": 64.3643
   },
@@ -25058,10 +24977,10 @@
    "sector": "Industrials",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 360.769,
-    "ev": 368.872,
-    "price_date": "2026-12-21",
-    "yield": 2.9395
+    "mcap": 371.5933,
+    "ev": 379.6963,
+    "price_date": "2026-12-28",
+    "yield": 2.8557
    },
    "total": 64.0916
   },
@@ -25156,9 +25075,9 @@
    "sector": "Utilities",
    "value": {
     "metric": "EBITDA/EV",
-    "mcap": 67.5565,
-    "ev": 116.6475,
-    "price_date": "2026-12-21",
+    "mcap": 69.2801,
+    "ev": 118.3711,
+    "price_date": "2026-12-28",
     "yield": null
    },
    "total": 63.8975
@@ -25271,10 +25190,10 @@
    "sector": "Health Care",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 310.2567,
-    "ev": 360.5247,
-    "price_date": "2026-12-21",
-    "yield": 5.1866
+    "mcap": 317.2279,
+    "ev": 367.4959,
+    "price_date": "2026-12-28",
+    "yield": 5.0882
    },
    "total": 62.3235,
    "total_strict": 60.5235
@@ -25366,10 +25285,10 @@
    "sector": "Financials",
    "value": {
     "metric": "E/P",
-    "mcap": 234.5346,
-    "ev": 427.5696,
-    "price_date": "2026-12-21",
-    "yield": 9.098
+    "mcap": 238.9173,
+    "ev": 431.9523,
+    "price_date": "2026-12-28",
+    "yield": 8.9311
    },
    "total": 60.7868
   },
@@ -25459,10 +25378,10 @@
    "sector": "Communication Services",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 207.8309,
-    "ev": 370.4259,
-    "price_date": "2026-12-21",
-    "yield": 7.9276
+    "mcap": 213.4675,
+    "ev": 376.0625,
+    "price_date": "2026-12-28",
+    "yield": 7.8088
    },
    "total": 57.8326
   },
@@ -25553,10 +25472,10 @@
    "sector": "Financials",
    "value": {
     "metric": "E/P",
-    "mcap": 323.2058,
-    "ev": 689.1098,
-    "price_date": "2026-12-21",
-    "yield": 9.4395
+    "mcap": 325.3449,
+    "ev": 691.2489,
+    "price_date": "2026-12-28",
+    "yield": 9.3774
    },
    "total": 56.5704
   },
@@ -25645,10 +25564,10 @@
    "sector": "Health Care",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 508.6227,
-    "ev": 570.8617,
-    "price_date": "2026-12-21",
-    "yield": 1.6624
+    "mcap": 519.0782,
+    "ev": 581.3172,
+    "price_date": "2026-12-28",
+    "yield": 1.6325
    },
    "total": 52.8862
   },
@@ -25737,10 +25656,10 @@
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 397.0685,
-    "ev": 396.4975,
-    "price_date": "2026-12-21",
-    "yield": 0.1352
+    "mcap": 409.8555,
+    "ev": 409.2845,
+    "price_date": "2026-12-28",
+    "yield": 0.131
    },
    "total": 51.2842
   },
@@ -25835,9 +25754,9 @@
    "sector": "Utilities",
    "value": {
     "metric": "EBITDA/EV",
-    "mcap": 97.7325,
-    "ev": 188.3565,
-    "price_date": "2026-12-21",
+    "mcap": 101.2295,
+    "ev": 191.8535,
+    "price_date": "2026-12-28",
     "yield": null
    },
    "total": 50.584
@@ -25928,9 +25847,9 @@
    "sector": "Real Estate",
    "value": {
     "metric": "EBITDA/EV",
-    "mcap": 60.3593,
-    "ev": 70.2951,
-    "price_date": "2026-12-21",
+    "mcap": 61.1782,
+    "ev": 71.1139,
+    "price_date": "2026-12-28",
     "yield": null
    },
    "total": 46.4891
@@ -26020,10 +25939,10 @@
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 261.9005,
-    "ev": 257.4904,
-    "price_date": "2026-12-21",
-    "yield": -0.0384
+    "mcap": 265.3478,
+    "ev": 260.9377,
+    "price_date": "2026-12-28",
+    "yield": -0.0379
    },
    "total": 46.2
   },
@@ -26113,9 +26032,9 @@
    "sector": "Real Estate",
    "value": {
     "metric": "EBITDA/EV",
-    "mcap": 92.0942,
-    "ev": 135.5833,
-    "price_date": "2026-12-21",
+    "mcap": 95.002,
+    "ev": 138.4911,
+    "price_date": "2026-12-28",
     "yield": null
    },
    "total": 43.8799
@@ -26205,10 +26124,10 @@
    "sector": "Consumer Discretionary",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 1563.9482,
-    "ev": 1534.6082,
-    "price_date": "2026-12-21",
-    "yield": 0.366
+    "mcap": 1512.0884,
+    "ev": 1482.7484,
+    "price_date": "2026-12-28",
+    "yield": 0.3788
    },
    "total": 40.6364
   },
@@ -26298,10 +26217,10 @@
    "sector": "Financials",
    "value": {
     "metric": "E/P",
-    "mcap": 17.151,
-    "ev": 19.0856,
-    "price_date": "2026-12-21",
-    "yield": 2.8064
+    "mcap": 17.053,
+    "ev": 18.9876,
+    "price_date": "2026-12-28",
+    "yield": 2.8225
    },
    "total": 40.6232
   },
@@ -26391,9 +26310,9 @@
    "sector": "Real Estate",
    "value": {
     "metric": "EBITDA/EV",
-    "mcap": 104.1209,
-    "ev": 123.6199,
-    "price_date": "2026-12-21",
+    "mcap": 106.5184,
+    "ev": 126.0174,
+    "price_date": "2026-12-28",
     "yield": null
    },
    "total": 39.9042
@@ -26483,10 +26402,10 @@
    "sector": "Health Care",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 193.5238,
-    "ev": 208.8468,
-    "price_date": "2026-12-21",
-    "yield": 5.1808
+    "mcap": 205.5985,
+    "ev": 220.9215,
+    "price_date": "2026-12-28",
+    "yield": 4.8977
    },
    "total": 38.6704
   },
@@ -26577,10 +26496,10 @@
    "sector": "Financials",
    "value": {
     "metric": "E/P",
-    "mcap": 182.6684,
-    "ev": 550.3734,
-    "price_date": "2026-12-21",
-    "yield": 7.8317
+    "mcap": 184.1746,
+    "ev": 551.8796,
+    "price_date": "2026-12-28",
+    "yield": 7.7676
    },
    "total": 38.4976
   },
@@ -26669,10 +26588,10 @@
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 16.317,
-    "ev": 15.3266,
-    "price_date": "2026-12-21",
-    "yield": 1.5923
+    "mcap": 14.6966,
+    "ev": 13.7062,
+    "price_date": "2026-12-28",
+    "yield": 1.7805
    },
    "total": 37.9255
   },
@@ -26762,9 +26681,9 @@
    "sector": "Real Estate",
    "value": {
     "metric": "EBITDA/EV",
-    "mcap": 125.7633,
-    "ev": 160.2981,
-    "price_date": "2026-12-21",
+    "mcap": 129.6329,
+    "ev": 164.1678,
+    "price_date": "2026-12-28",
     "yield": null
    },
    "total": 33.5551
@@ -26854,10 +26773,10 @@
    "sector": "Materials",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 73.6983,
-    "ev": 80.3663,
-    "price_date": "2026-12-21",
-    "yield": 8.3878
+    "mcap": 73.153,
+    "ev": 79.821,
+    "price_date": "2026-12-28",
+    "yield": 8.4451
    },
    "total": 32.9527
   },
@@ -26946,10 +26865,10 @@
    "sector": "Energy",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 633.5644,
-    "ev": 666.4204,
-    "price_date": "2026-12-21",
-    "yield": 6.283
+    "mcap": 657.2035,
+    "ev": 690.0595,
+    "price_date": "2026-12-28",
+    "yield": 6.0677
    },
    "total": 32.7101
   },
@@ -27038,10 +26957,10 @@
    "sector": "Energy",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 395.6321,
-    "ev": 430.0931,
-    "price_date": "2026-12-21",
-    "yield": 4.8734
+    "mcap": 414.0756,
+    "ev": 448.5366,
+    "price_date": "2026-12-28",
+    "yield": 4.673
    },
    "total": 28.7701
   },
@@ -27130,10 +27049,10 @@
    "sector": "Communication Services",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 2056.6484,
-    "ev": 2055.2194,
-    "price_date": "2026-12-21",
-    "yield": -0.1106
+    "mcap": 2091.8913,
+    "ev": 2090.4623,
+    "price_date": "2026-12-28",
+    "yield": -0.1088
    },
    "total": 24.6
   },
@@ -27223,10 +27142,10 @@
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 1880.1519,
-    "ev": 1901.6689,
-    "price_date": "2026-12-21",
-    "yield": -0.345
+    "mcap": 2076.3075,
+    "ev": 2097.8245,
+    "price_date": "2026-12-28",
+    "yield": -0.3127
    },
    "total": 12.15
   },
@@ -27315,10 +27234,10 @@
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 29.4411,
-    "ev": 30.6611,
-    "price_date": "2026-12-21",
-    "yield": 0.2456
+    "mcap": 26.8416,
+    "ev": 28.0616,
+    "price_date": "2026-12-28",
+    "yield": 0.2683
    },
    "total": 10.825
   },
@@ -27407,10 +27326,10 @@
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 305.5859,
-    "ev": 314.7549,
-    "price_date": "2026-12-21",
-    "yield": 0.8413
+    "mcap": 303.2207,
+    "ev": 312.3897,
+    "price_date": "2026-12-28",
+    "yield": 0.8477
    },
    "total": 6.107
   }
@@ -27501,10 +27420,10 @@
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 502.1367,
-    "ev": 493.2057,
-    "price_date": "2026-12-21",
-    "yield": 2.3366
+    "mcap": 499.0318,
+    "ev": 490.1008,
+    "price_date": "2026-12-28",
+    "yield": 2.3514
    },
    "total": 92.4419
   },
@@ -27593,10 +27512,10 @@
    "sector": "Industrials",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 120.0466,
-    "ev": 118.2706,
-    "price_date": "2026-12-21",
-    "yield": 6.119
+    "mcap": 122.0477,
+    "ev": 120.2717,
+    "price_date": "2026-12-28",
+    "yield": 6.0172
    },
    "total": 87.6337
   },
@@ -27685,10 +27604,10 @@
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 218.791,
-    "ev": 216.495,
-    "price_date": "2026-12-21",
-    "yield": 4.971
+    "mcap": 221.1917,
+    "ev": 218.8957,
+    "price_date": "2026-12-28",
+    "yield": 4.9165
    },
    "total": 87.6228
   },
@@ -27777,10 +27696,10 @@
    "sector": "Industrials",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 132.7055,
-    "ev": 131.1265,
-    "price_date": "2026-12-21",
-    "yield": 7.9343
+    "mcap": 136.6718,
+    "ev": 135.0928,
+    "price_date": "2026-12-28",
+    "yield": 7.7014
    },
    "total": 86.0999
   },
@@ -27869,10 +27788,10 @@
    "sector": "Industrials",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 144.0369,
-    "ev": 146.5059,
-    "price_date": "2026-12-21",
-    "yield": 4.3036
+    "mcap": 146.5347,
+    "ev": 149.0037,
+    "price_date": "2026-12-28",
+    "yield": 4.2314
    },
    "total": 83.9719
   },
@@ -27961,10 +27880,10 @@
    "sector": "Health Care",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 328.7456,
-    "ev": 346.4606,
-    "price_date": "2026-12-21",
-    "yield": 5.2875
+    "mcap": 335.2791,
+    "ev": 352.9941,
+    "price_date": "2026-12-28",
+    "yield": 5.1896
    },
    "total": 82.1632
   },
@@ -28079,10 +27998,10 @@
    "sector": "Financials",
    "value": {
     "metric": "E/P",
-    "mcap": 173.612,
-    "ev": -391.215,
-    "price_date": "2026-12-21",
-    "yield": 6.2064
+    "mcap": 181.2966,
+    "ev": -383.5304,
+    "price_date": "2026-12-28",
+    "yield": 5.9433
    },
    "total": 81.2603,
    "total_strict": 79.4603
@@ -28172,10 +28091,10 @@
    "sector": "Industrials",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 197.4349,
-    "ev": 221.1329,
-    "price_date": "2026-12-21",
-    "yield": 6.3713
+    "mcap": 202.4405,
+    "ev": 226.1385,
+    "price_date": "2026-12-28",
+    "yield": 6.2303
    },
    "total": 80.8571
   },
@@ -28264,10 +28183,10 @@
    "sector": "Industrials",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 136.5174,
-    "ev": 149.7634,
-    "price_date": "2026-12-21",
-    "yield": 4.4871
+    "mcap": 139.2201,
+    "ev": 152.4661,
+    "price_date": "2026-12-28",
+    "yield": 4.4075
    },
    "total": 80.2665
   },
@@ -28356,10 +28275,10 @@
    "sector": "Materials",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 114.8423,
-    "ev": 124.8062,
-    "price_date": "2026-12-21",
-    "yield": 3.9783
+    "mcap": 118.1484,
+    "ev": 128.1123,
+    "price_date": "2026-12-28",
+    "yield": 3.8757
    },
    "total": 79.3622
   },
@@ -28472,10 +28391,10 @@
    "sector": "Financials",
    "value": {
     "metric": "E/P",
-    "mcap": 115.5445,
-    "ev": 204.8465,
-    "price_date": "2026-12-21",
-    "yield": 9.0969
+    "mcap": 118.8691,
+    "ev": 208.1711,
+    "price_date": "2026-12-28",
+    "yield": 8.8425
    },
    "total": 79.2716,
    "total_strict": 77.4716
@@ -28588,10 +28507,10 @@
    "sector": "Health Care",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 277.2048,
-    "ev": 301.0478,
-    "price_date": "2026-12-21",
-    "yield": 5.8117
+    "mcap": 287.2779,
+    "ev": 311.1209,
+    "price_date": "2026-12-28",
+    "yield": 5.6235
    },
    "total": 78.2226,
    "total_strict": 76.4226
@@ -28681,10 +28600,10 @@
    "sector": "Materials",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 38.7254,
-    "ev": 42.3994,
-    "price_date": "2026-12-21",
-    "yield": 3.3444
+    "mcap": 39.3069,
+    "ev": 42.9809,
+    "price_date": "2026-12-28",
+    "yield": 3.2991
    },
    "total": 77.5205
   },
@@ -28774,10 +28693,10 @@
    "sector": "Financials",
    "value": {
     "metric": "E/P",
-    "mcap": 149.3602,
-    "ev": 475.5722,
-    "price_date": "2026-12-21",
-    "yield": 9.4409
+    "mcap": 154.143,
+    "ev": 480.355,
+    "price_date": "2026-12-28",
+    "yield": 9.148
    },
    "total": 76.6
   },
@@ -28866,10 +28785,10 @@
    "sector": "Health Care",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 1187.0346,
-    "ev": 1291.0306,
-    "price_date": "2026-12-21",
-    "yield": 10.4372
+    "mcap": 1247.1347,
+    "ev": 1351.1307,
+    "price_date": "2026-12-28",
+    "yield": 9.9729
    },
    "total": 76.3155
   },
@@ -28981,10 +28900,10 @@
    "sector": "Health Care",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 270.3083,
-    "ev": 293.7383,
-    "price_date": "2026-12-21",
-    "yield": 4.7716
+    "mcap": 275.4164,
+    "ev": 298.8464,
+    "price_date": "2026-12-28",
+    "yield": 4.69
    },
    "total": 76.2987,
    "total_strict": 74.4987
@@ -29075,10 +28994,10 @@
    "sector": "Financials",
    "value": {
     "metric": "E/P",
-    "mcap": 120.3267,
-    "ev": 250.2647,
-    "price_date": "2026-12-21",
-    "yield": 9.0711
+    "mcap": 122.7689,
+    "ev": 252.7069,
+    "price_date": "2026-12-28",
+    "yield": 8.8907
    },
    "total": 75.8481
   },
@@ -29173,9 +29092,9 @@
    "sector": "Utilities",
    "value": {
     "metric": "EBITDA/EV",
-    "mcap": 155.3326,
-    "ev": 207.2126,
-    "price_date": "2026-12-21",
+    "mcap": 158.9172,
+    "ev": 210.7972,
+    "price_date": "2026-12-28",
     "yield": null
    },
    "total": 75.7718
@@ -29265,10 +29184,10 @@
    "sector": "Consumer Staples",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 128.3262,
-    "ev": 150.9112,
-    "price_date": "2026-12-21",
-    "yield": 6.4879
+    "mcap": 131.5971,
+    "ev": 154.1821,
+    "price_date": "2026-12-28",
+    "yield": 6.3503
    },
    "total": 71.7192
   },
@@ -29357,10 +29276,10 @@
    "sector": "Consumer Staples",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 217.7127,
-    "ev": 269.6347,
-    "price_date": "2026-12-21",
-    "yield": 4.6633
+    "mcap": 224.169,
+    "ev": 276.091,
+    "price_date": "2026-12-28",
+    "yield": 4.5543
    },
    "total": 66.4724
   },
@@ -29450,10 +29369,10 @@
    "sector": "Financials",
    "value": {
     "metric": "E/P",
-    "mcap": 260.0488,
-    "ev": 516.1878,
-    "price_date": "2026-12-21",
-    "yield": 8.5695
+    "mcap": 267.9452,
+    "ev": 524.0842,
+    "price_date": "2026-12-28",
+    "yield": 8.317
    },
    "total": 65.797
   },
@@ -29543,10 +29462,10 @@
    "sector": "Financials",
    "value": {
     "metric": "E/P",
-    "mcap": 131.1579,
-    "ev": 467.1999,
-    "price_date": "2026-12-21",
-    "yield": 5.9219
+    "mcap": 133.5565,
+    "ev": 469.5985,
+    "price_date": "2026-12-28",
+    "yield": 5.8155
    },
    "total": 57.5133
   },
@@ -29635,10 +29554,10 @@
    "sector": "Energy",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 181.2701,
-    "ev": 214.1771,
-    "price_date": "2026-12-21",
-    "yield": 11.6759
+    "mcap": 185.3436,
+    "ev": 218.2506,
+    "price_date": "2026-12-28",
+    "yield": 11.4579
    },
    "total": 38.4242
   },
@@ -29727,10 +29646,10 @@
    "sector": "Energy",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 266.4259,
-    "ev": 312.4389,
-    "price_date": "2026-12-21",
-    "yield": 11.0412
+    "mcap": 274.9923,
+    "ev": 321.0053,
+    "price_date": "2026-12-28",
+    "yield": 10.7466
    },
    "total": 33.247
   }
@@ -29822,10 +29741,10 @@
    "sector": "Financials",
    "value": {
     "metric": "E/P",
-    "mcap": 7816.1939,
-    "ev": 6228.3449,
-    "price_date": "2026-12-21",
-    "yield": 13.7302
+    "mcap": 7703.7101,
+    "ev": 6115.8611,
+    "price_date": "2026-12-28",
+    "yield": 13.9307
    },
    "total": 90.4995
   },
@@ -29937,10 +29856,10 @@
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 61018.5791,
-    "ev": 58955.0937,
-    "price_date": "2026-12-21",
-    "yield": 3.4841
+    "mcap": 58995.115,
+    "ev": 56931.6296,
+    "price_date": "2026-12-28",
+    "yield": 3.6079
    },
    "total": 85.301,
    "total_strict": 82.901
@@ -30030,10 +29949,10 @@
    "sector": "Materials",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 10249.0702,
-    "ev": 8825.2702,
-    "price_date": "2026-12-21",
-    "yield": 8.0586
+    "mcap": 10003.8764,
+    "ev": 8580.0764,
+    "price_date": "2026-12-28",
+    "yield": 8.2889
    },
    "total": 80.1005
   },
@@ -30122,10 +30041,10 @@
    "sector": "Communication Services",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 2689.3802,
-    "ev": 2669.0262,
-    "price_date": "2026-12-21",
-    "yield": 10.8918
+    "mcap": 2695.4986,
+    "ev": 2675.1446,
+    "price_date": "2026-12-28",
+    "yield": 10.8669
    },
    "total": 76.8357,
    "country_risk": {
@@ -30219,10 +30138,10 @@
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 879351.1344,
-    "ev": 868971.4704,
-    "price_date": "2026-12-21",
-    "yield": 5.9138
+    "mcap": 799666.5391,
+    "ev": 789286.8751,
+    "price_date": "2026-12-28",
+    "yield": 6.5108
    },
    "total": 75.9584
   },
@@ -30311,10 +30230,10 @@
    "sector": "Information Technology",
    "value": {
     "metric": "EBIT/EV",
-    "mcap": 1208613.7292,
-    "ev": 1108005.7542,
-    "price_date": "2026-12-21",
-    "yield": 4.5205
+    "mcap": 1163681.392,
+    "ev": 1063073.417,
+    "price_date": "2026-12-28",
+    "yield": 4.7116
    },
    "total": 51.4071
   }
