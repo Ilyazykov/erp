@@ -10,6 +10,8 @@ const MP_TRIP_HOME_CATS = ['Rent & housing', 'Nizhny flat bills', 'Bills & utili
 // within MP_TRIP_AHEAD_DAYS after (one bought on another trip stays that trip's)
 const MP_TRIP_AHEAD_CATS = ['Flights', 'Hotels', 'Visas', 'Other travel', 'Travel public transport', 'Travel entertainment'];
 const MP_TRIP_AHEAD_DAYS = 60;
+// Transport for London charges a day's rides the next morning: the trip there on that day or ended the day before
+const MP_TRIP_TFL = /transport for london|\btfl travel/i;
 // ... and a bank's or a broker's own fee (a deal's commission, an account's upkeep, a transfer's): not the trip's,
 // whatever its day (the user, 28.12.2026). Of Fees only what was lost on an exchange is -- but a broker's exchange.
 const mpTripBankFee = r => r.category === 'Fees' && !/^Lost on the exchange: (?!Сделка)/.test(r.description || '');
@@ -256,6 +258,17 @@ const MP_TRIP_VISA_ZONES = [[/UK Visas|Великобритан/i, 'GB'], [/US V
 const MP_TRIP_VISA_CENTRES = /VF SERVI[CS]ES|VFS Global|TLS ?[CK]ONTA[CK]T/i;
 const MP_TRIP_VISA_NEAR = 14;
 const MP_TRIP_THERE_AND_BACK = 'the way there and back';
+// The ride from home to the airport and back is the whole journey's (the user, 28.12.2026): shared equally by all its
+// trips, one right after another (Greece, France, Luxembourg, the UK). Known by the flight: paid by Revolut (its times
+// are in UTC, as the flights') in home's money within these hours before a flight out of home or after one back;
+// an airport shuttle, bought ahead, within a day before it
+const MP_TRIP_HOME_WAY = 'the way between home and the airport';
+const MP_TRIP_HOME_WAY_CATS = ['Taxi', 'Travel taxi', 'Public transport', 'Travel public transport'];
+const MP_TRIP_TO_AIRPORT_H = 5, MP_TRIP_FROM_AIRPORT_H = 7;
+const MP_TRIP_SHUTTLE = /airport shuttle|bumblebee transfers/i;
+// the flights as mpTripsSpend takes them
+const mpTripFlightTimes = (legs, countryOf) => legs.filter(l => l.mode === 'plane' && l.departs_at && l.arrives_at)
+  .map(l => ({ day: l.day, from: countryOf.get(l.from_iata) || null, to: countryOf.get(l.to_iata) || null, out: Date.parse(l.departs_at), in: Date.parse(l.arrives_at) }));
 const MP_TRIP_DAY_OUT_CATS = ['Travel public transport', 'Flights'];
 // a visa paid for a trip that didn't happen, by its expense note: in no trip
 const MP_TRIP_VISA_UNUSED = /поездки не было|no trip/i;
@@ -287,7 +300,7 @@ function mpTripStayLeg(h) {
 // from, to}: from/to the airports' countries), from travel_leg_payments (migration ...332): a ticket is
 // the trip its leg goes to, else the one it leaves (the flight home from London), not the next trip
 // after the day it was bought. A hotel's stays (mpTripStayLeg, migration ...349) are among them
-function mpTripsSpend(trips, rows, periods = [], moves = new Map(), legs = new Map()) {
+function mpTripsSpend(trips, rows, periods = [], moves = new Map(), legs = new Map(), flights = []) {
   const shown = trips.filter(t => !t.hidden);
   const moved = r => moves.has(`${r.external_source}|${r.external_id}`);
   const homePaid = new Set(rows.filter(r => MP_TRIP_HOME_CATS.includes(r.category)).map(r => `${r.external_source}|${r.external_id}`));
@@ -302,7 +315,33 @@ function mpTripsSpend(trips, rows, periods = [], moves = new Map(), legs = new M
   const homeTrips = shown.filter(t => t.country && t.country === homeOn(t.start_day) && mpTripMoney(t) !== mpTripCurrency(t.country));
   const homeTripOf = r => homeTrips.find(t => t.start_day <= r.day && t.end_day >= r.day && r.currency === mpTripMoney(t));
   const byStart = shown.filter(t => !homeTrips.includes(t)).sort((a, b) => (a.start_day < b.start_day ? -1 : a.start_day > b.start_day ? 1 : 0));
+  // the journey trip x is in: the trips out of home's country (home), each beginning by the day after another's end
+  const journey = (x, home) => {
+    const away = byStart.filter(o => o === x || o.country !== home), all = new Set([x]);
+    for (const a of all) {
+      for (const b of away) if (mpTripNum(b.start_day) <= mpTripNum(a.end_day) + 1 && mpTripNum(b.end_day) >= mpTripNum(a.start_day) - 1) all.add(b);
+    }
+    return Object.assign(away.filter(o => all.has(o)), { way: MP_TRIP_HOME_WAY });
+  };
+  const homeWayOf = r => {
+    if (!MP_TRIP_HOME_WAY_CATS.includes(r.category) || r.account !== 'Revolut' || !r.paid_at || MP_TRIP_TFL.test(r.description || '')) return null;
+    const at = Date.parse(r.paid_at), H = 36e5, n = mpTripNum;
+    for (const f of flights) {
+      const home = homeOn(f.day);
+      if (!home || f.from === f.to || r.currency !== mpTripCurrency(home)) continue;
+      const before = (f.out - at) / H, after = (at - f.in) / H;
+      const x = f.from === home && before >= 0 && before <= (MP_TRIP_SHUTTLE.test(r.description || '') ? 24 : MP_TRIP_TO_AIRPORT_H)
+        ? byStart.find(o => o.country !== home && n(o.start_day) - n(f.day) >= 0 && n(o.start_day) - n(f.day) <= 1)
+        : f.to === home && after >= 0 && after <= MP_TRIP_FROM_AIRPORT_H
+          ? byStart.filter(o => o.country !== home && Math.abs(n(o.end_day) - n(f.day)) <= 1).at(-1) : null;
+      if (x) return journey(x, home);
+    }
+    return null;
+  };
   const tripOf = r => {
+    const tfl = MP_TRIP_TFL.test(r.description || '')
+      && byStart.filter(x => x.country === 'GB' && x.start_day <= r.day && mpTripNum(x.end_day) + 1 >= mpTripNum(r.day)).at(-1);
+    if (tfl) return tfl;
     // paid in a country (its place's, else the code in its description): that country's trip of
     // the day's, of the next day's, or -- tickets, hotels -- of the ones up to MP_TRIP_AHEAD_DAYS on
     // (the New York hotel paid on the day in London)
@@ -312,7 +351,8 @@ function mpTripsSpend(trips, rows, periods = [], moves = new Map(), legs = new M
       // ... but the way to the airport (the ride's last stop) on the day a trip begins, or the evening before a
       // flight landing there the next day, is that trip's (Rustaveli - Tbilisi's airport, 17.12.2026)
       if (!r.toAirport) return null;
-      return byStart.find(x => x.start_day >= r.day && mpTripNum(x.start_day) - mpTripNum(r.day) <= 1) || null;
+      const first = byStart.find(x => x.start_day >= r.day && mpTripNum(x.start_day) - mpTripNum(r.day) <= 1);
+      return first ? journey(first, c) : null;
     }
     if (c) {
       const ahead = MP_TRIP_AHEAD_CATS.includes(r.category) ? MP_TRIP_AHEAD_DAYS : 1;
@@ -453,13 +493,14 @@ function mpTripsSpend(trips, rows, periods = [], moves = new Map(), legs = new M
       }
       continue;
     }
-    const t = homeTripOf(r) || tripOf(r);
+    const t = homeTripOf(r) || homeWayOf(r) || tripOf(r);
     // lari exchanged at TBC, living in Georgia, into money that isn't the trip's (dollars taken out in cash
     // before the flight to London): home's; into the trip's own, for a payment there, the trip's
     const into = r.account === 'TBC Bank' && homeOn(r.day) === 'GE' && (r.description || '').match(/^Lost on the exchange.* -> [\d.]+ ([A-Z]{3})$/)?.[1];
     if (into && t && !Array.isArray(t) && into !== mpTripMoney(t)) continue;
     if (Array.isArray(t)) {
-      for (const x of t) out.get(x.id).push({ ...r, amount: Number(r.amount) / 2, usd: (Number(r.usd) || 0) / 2, share: 2, shareOf: MP_TRIP_THERE_AND_BACK });
+      const k = t.length;
+      for (const x of t) out.get(x.id).push(k === 1 ? r : { ...r, amount: Number(r.amount) / k, usd: (Number(r.usd) || 0) / k, share: k, shareOf: t.way || MP_TRIP_THERE_AND_BACK });
     } else if (t) out.get(t.id).push(r);
   }
   // a day between two trips (left Paris, came to London): an expense paid in the next door trip's
@@ -744,7 +785,7 @@ async function mpLoadTrips() {
     // the tickets set a found trip's days: the flight in begins it, the flight out ends it (London
     // 17 - 30 Dec 2026, by the easyJet in and the flight to Istanbul out)
     // (not those handed back: no ride, not on the map)
-    const legs = await mpFetchAll(() => sb.from('travel_legs').select('id, day, mode, from_iata, to_iata, from_place, to_place, trip_id, passenger').is('refunded_at', null).order('day').order('id')).catch(() => []);
+    const legs = await mpFetchAll(() => sb.from('travel_legs').select('id, day, mode, from_iata, to_iata, from_place, to_place, trip_id, passenger, departs_at, arrives_at').is('refunded_at', null).order('day').order('id')).catch(() => []);
     const countryOf = new Map(airports.map(a => [a.iata, a.country]));
     const { insert, update, remove } = mpTripsMerge(mpTripsByTickets(mpTripsFind(signals, periods), legs, countryOf, periods), kept);
     for (const { id, ...days } of update) {
@@ -766,7 +807,9 @@ async function mpLoadTrips() {
     const spans = [];
     for (const t of [...shown].sort((a, b) => (a.start_day < b.start_day ? -1 : 1))) {
       const from = mpTripIso(mpTripNum(t.start_day) - MP_TRIP_AHEAD_DAYS), last = spans.at(-1);
-      if (last && from <= last.to) { if (t.end_day > last.to) last.to = t.end_day; } else spans.push({ from, to: t.end_day });
+      // to the day after it ends: the ride home from the airport at night, London's transport
+      const to = mpTripIso(mpTripNum(t.end_day) + 1);
+      if (last && from <= last.to) { if (to > last.to) last.to = to; } else spans.push({ from, to });
     }
     const ranges = spans.map(x => `and(day.gte.${x.from},day.lte.${x.to})`);
     const parts = await Promise.all(Array.from({ length: Math.ceil(ranges.length / 20) }, (_, i) =>
@@ -834,7 +877,7 @@ async function mpLoadTrips() {
     const groundRows = await mpFetchAll(() => sb.from('ground_routes').select('key, path, km, source')).catch(() => null);
     const groundRoutes = { rows: new Map((groundRows || []).map(w => [w.key, w])), off: !groundRows };
     mpTripsData = { trips, spend: mpTripsSpend(trips, [...byId.values()], periods,
-      new Map(movesRows.map(m => [`${m.external_source}|${m.external_id}`, m.trip_id])), legsOf), firstDay: first.data?.[0]?.day || '', ticketsOf, staysOf, receiptOf, rideOf: mpRidesByRow(rideLegs), cities,
+      new Map(movesRows.map(m => [`${m.external_source}|${m.external_id}`, m.trip_id])), legsOf, mpTripFlightTimes(legs, countryOf)), firstDay: first.data?.[0]?.day || '', ticketsOf, staysOf, receiptOf, rideOf: mpRidesByRow(rideLegs), cities,
       hasTransport: extras[has].includes('transport'), hasPartial: extras[has].includes('spend_partial'), periods, flights, tickets, groundRoutes };
     mpDrawTrips();
   } catch (error) {

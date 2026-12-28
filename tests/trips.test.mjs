@@ -178,6 +178,29 @@ check("cash taken out at a TBC machine at home on the day of the flight: its fee
     [{ start_day: '2026-10-19', end_day: null, place: 'Georgia' }]);
   assert.deepEqual(plain(spend.get(1)).map(r => r.description.split('-> ')[1]), ['4.9 GBP', '250.00 TRY']);
 });
+check('the ride from home to the airport and back: shared by all the trips of the journey, by the flights', () => {
+  const T = (id, country, start_day, end_day) => ({ id, title: country, country, start_day, end_day });
+  const trips = [T(9, 'HU', '2026-05-01', '2026-05-04'), T(1, 'GR', '2026-10-03', '2026-10-04'), T(2, 'FR', '2026-10-05', '2026-10-15'), T(3, 'LU', '2026-10-13', '2026-10-13'), T(4, 'GB', '2026-10-16', '2026-10-18')];
+  const F = (day, from, to, out, inn) => ({ day, from, to, out: Date.parse(out), in: Date.parse(inn) });
+  const flights = [F('2026-04-30', 'CY', 'HU', '2026-04-30T20:40Z', '2026-04-30T23:50Z'), F('2026-10-03', 'CY', 'GR', '2026-10-03T03:20Z', '2026-10-03T05:15Z'),
+    F('2026-10-18', 'GB', 'CY', '2026-10-18T17:05Z', '2026-10-18T21:40Z'), F('2026-10-19', 'CY', 'GE', '2026-10-19T20:55Z', '2026-10-19T22:45Z')];
+  const R = (id, paid_at, description = 'Bolt', currency = 'EUR', category = 'Taxi') => ({ external_source: 'r', external_id: id, day: paid_at.slice(0, 10), paid_at, description, category, usd: 8, amount: 8, currency, account: 'Revolut' });
+  const spend = mpTripsSpend(trips, [R('shuttle out', '2026-04-30T18:46Z', 'Kapnos Airport Shuttle'), R('ahead', '2026-10-02T13:00Z', 'Bumblebee Transfers'), R('out', '2026-10-03T01:21Z'),
+    R('shuttle', '2026-10-19T02:37Z', 'Kapnos Airport Shuttle', 'EUR', 'Public transport'), R('home', '2026-10-19T03:50Z'), R('moving', '2026-10-19T19:00Z'), R('shop', '2026-10-19T03:00Z', 'Shop', 'EUR', 'Groceries'),
+    R('london', '2026-10-18T14:00Z', 'Uber', 'GBP'), R('tfl', '2026-10-19T04:34Z', 'Transport for London', 'EUR', 'Public transport')],
+    [{ start_day: '2025-06-16', end_day: '2026-10-18', place: 'Cyprus' }, { start_day: '2026-10-19', end_day: null, place: 'Georgia' }], new Map(), new Map(), flights);
+  const got = id => plain(spend.get(id)).map(r => `${r.external_id} ${r.usd}`).sort();
+  assert.deepEqual(got(9), ['shuttle out 8']);
+  for (const id of [1, 2, 3]) assert.deepEqual(got(id), ['ahead 2', 'home 2', 'out 2', 'shuttle 2']);
+  assert.deepEqual(got(4), ['ahead 2', 'home 2', 'london 8', 'out 2', 'shuttle 2', 'tfl 8']);
+});
+check("London's transport, charged the morning after: the trip that ended the day before, not the next one", () => {
+  const gb = { id: 1, title: 'United Kingdom', country: 'GB', start_day: '2025-12-23', end_day: '2025-12-28' }, ru = { id: 2, title: 'Russia', country: 'RU', start_day: '2025-12-29', end_day: '2026-01-11' };
+  const R = (day, description, category = 'Public transport') => ({ day, description, category, usd: 1, amount: 1, currency: 'EUR', account: 'Revolut' });
+  const spend = mpTripsSpend([gb, ru], [R('2025-12-24', 'Transport for London'), R('2025-12-29', 'Transport for London'), R('2025-12-29', 'Lost on the exchange: Transport for London -> 2.00 GBP', 'Fees'),
+    R('2025-12-29', 'Metro'), R('2025-12-30', 'Tfl Travel Charge')], [{ start_day: '2025-06-16', end_day: null, place: 'Cyprus' }]);
+  assert.deepEqual([1, 2].map(id => spend.get(id).length), [3, 2]);
+});
 check("a bank's or a broker's own fee is no trip's, unless put in by hand; a loss on the exchange is", () => {
   const gb = { id: 1, title: 'United Kingdom', country: 'GB', start_day: '2026-12-17', end_day: '2026-12-30' };
   const R = (external_id, description, currency = 'RUB') => ({ day: '2026-12-24', description, category: 'Fees', usd: 1, amount: 1, currency, account: 'Alfa', external_source: 'a', external_id });
