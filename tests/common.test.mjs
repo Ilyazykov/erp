@@ -75,6 +75,23 @@ const edge = (session, reply) => load({
   sb: { auth: { getSession: async () => ({ data: { session } }) } },
   fetch: async (url, opts) => { calls.push([url, opts]); return { ok: reply.ok, statusText: 'Bad Request', json: async () => reply.body }; },
 });
+await check("a daily history by stretches of days: every day once, in order, the error passed on", async () => {
+  const ctx = load({});
+  const all = Array.from({ length: 3600 }, (_, i) => new Date(Date.parse('2017-05-15') + i * 864e5).toISOString().slice(0, 10));
+  let asked = 0;
+  const query = failFrom => { const p = []; const q = { gte: (c, v) => { p.push(d => d >= v); return q; }, lt: (c, v) => { p.push(d => d < v); return q; }, order: () => q,
+    range: async (a, b) => { asked++; const got = all.filter(d => p.every(f => f(d))).slice(a, b + 1);
+      return failFrom && got[0] >= failFrom ? { data: null, error: { message: 'busy' } } : { data: got.map(day => ({ day })), error: null }; } }; return q; };
+  const { rows, error } = await ctx.mpFetchDays(days => days(query()).order('day'));
+  assert.equal(error, null);
+  assert.equal(rows.map(r => r.day).join(), all.join());
+  assert.ok(asked <= 6);
+  assert.equal((await ctx.mpFetchDays(days => days(query('2022-01-01')).order('day'))).error.message, 'busy');
+  let loads = 0;
+  const once = () => ctx.mpLoadOnce('k', async () => ++loads);
+  assert.deepEqual(await Promise.all([once(), once()]), [1, 1]);
+  assert.equal(await once(), 2);
+});
 await check('mpCallEdge: POSTs the body as JSON with the user\'s token', async () => {
   calls.length = 0;
   const e = edge({ access_token: 'tok' }, { ok: true, body: { done: 1 } });

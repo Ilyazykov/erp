@@ -204,7 +204,7 @@ async function mpStaleDataReminders() {
   const ago = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.toISOString().slice(0, 10); };
   const fmt = d => new Date(d + 'T00:00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
   try {
-    const { data: cap } = await sb.from('capital_daily_total').select('day').order('day', { ascending: false }).limit(1);
+    const { data: cap } = await sb.from('capital_daily').select('day').order('day', { ascending: false }).limit(1);
     if (cap?.[0] && cap[0].day < ago(2)) out.push(`<div class="card-reminder urgent">⚠️ История капитала не обновлялась с <b>${fmt(cap[0].day)}</b> — ночной пересчёт (update-capital-history) не проходит</div>`);
     // held now, with a price source (deposits, cash and the like have none)
     const { data: held } = await sb.from('portfolio_value_usd').select('ticker, quantity');

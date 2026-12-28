@@ -22,6 +22,26 @@ async function mpFetchAll(build) {
   return rows;
 }
 
+// A daily history (a row a day, ready in capital_days): its stretches of days at once, not the pages
+// one after another (28.12.2026: Capital by broker took 34 s).
+// build(q => q with the days' filter) makes the query; { rows, error } as mpFetchAllRows.
+const MP_DAYS_FROM = '2019-10-01';   // the first stretch: all before it
+async function mpFetchDays(build) {
+  const cuts = [];
+  for (let t = Date.parse(MP_DAYS_FROM); t < Date.now(); t += 900 * 864e5) cuts.push(new Date(t).toISOString().slice(0, 10));
+  const parts = await Promise.all([null, ...cuts].map((from, i) => mpFetchAllRows(() => build(q => {
+    const since = from ? q.gte('day', from) : q;
+    return cuts[i] ? since.lt('day', cuts[i]) : since;
+  }))));
+  return { rows: parts.flatMap(p => p.rows), error: parts.find(p => p.error)?.error || null };
+}
+
+// One load at a time by its key: a tab opened again while it loads waits for the same one.
+const mpLoadsNow = {};
+function mpLoadOnce(key, load) {
+  return mpLoadsNow[key] = mpLoadsNow[key] || load().finally(() => { delete mpLoadsNow[key]; });
+}
+
 // POSTs `body` as JSON to the Edge Function `fn` as the signed-in user: its
 // answer, or an Error with the function's own message. `region`: the
 // x-region the function is to run in (Binance, Bybit and Revolut X refuse US

@@ -8,8 +8,8 @@ async function mpRenderCapital() {
   const el = document.getElementById('plot_capital');
   if (!mpCapitalRows) {
     status.textContent = 'Loading…';
-    const { rows, error } = await mpFetchAllRows(() => sb.from('capital_daily_total')
-      .select('day, capital_usd, real_estate_usd').order('day'));
+    const { rows, error } = await mpLoadOnce('capital', () => mpFetchDays(days => days(sb.from('capital_daily_total')
+      .select('day, capital_usd, real_estate_usd')).order('day')));
     if (error) { status.textContent = error.message; return; }
     mpCapitalRows = rows;
   }
@@ -143,12 +143,14 @@ async function mpDrawAreas(el, traces, layout, pct) {
 // Cyprus: till it was emptied all its money was the fund, the first in its queue (the user, 28.12.2026).
 const MP_FUND_BEFORE_TBC = [{ account: 'Bank of Cyprus', instrument_type: 'cash', currency: '' }];
 // Which fund there was on a day (the user, 28.12.2026): before the move to Turkey all the money in the banks (not at
-// a broker, not in the wallet) but the spending money; from there to Cyprus none; then the queue, up to its $10,000
+// a broker, not in the wallet) but the spending money; from there to Cyprus none; then the queue, up to its $10,000 --
+// Revolut in it only since the move to Georgia
 const MP_FUND_TURKEY_FROM = '2022-03-04';
 const MP_FUND_CYPRUS_FROM = '2025-06-16';
+const MP_FUND_GEORGIA_FROM = '2026-10-19';
 const MP_FUND_NOT_BANKS = ['cash', 'Binance'];
 function mpFundOn(day, rows) {
-  if (day >= MP_FUND_CYPRUS_FROM) return { queue: [...MP_FUND_BEFORE_TBC, ...mpCushionSources], fund: MP_CUSHION_USD };
+  if (day >= MP_FUND_CYPRUS_FROM) return { queue: [...MP_FUND_BEFORE_TBC, ...mpCushionSources.filter(s => s.account !== 'Revolut' || day >= MP_FUND_GEORGIA_FROM)], fund: MP_CUSHION_USD };
   if (day >= MP_FUND_TURKEY_FROM) return { queue: [], fund: 0 };
   return { queue: [...new Set(rows.map(r => r.account))].filter(a => !MP_FUND_NOT_BANKS.includes(a)).map(account => ({ account, instrument_type: 'cash', currency: '' })),
     fund: Infinity, lessSpending: true };
@@ -168,7 +170,8 @@ let mpReserveLoading = null;
 function mpReserveDays() {
   return mpReserveLoading = mpReserveLoading || (async () => {
     const [days, inputs] = await Promise.all([
-      mpFetchAll(() => sb.from('capital_daily_cash').select('day, rows').order('day')), mpSpendingInputs(null), mpCushionEnsure()]);
+      mpFetchDays(part => part(sb.from('capital_daily_cash').select('day, rows')).order('day'))
+        .then(({ rows, error }) => { if (error) throw new Error(error.message); return rows; }), mpSpendingInputs(null), mpCushionEnsure()]);
     const { salaryDays, takenDays, spentDays, trips } = inputs;
     const tbcFrom = days.find(d => d.rows.some(r => r[0] === 'TBC Bank'))?.day || '9999-12-31';
     let n = 0;   // spentDays up to the day
@@ -209,7 +212,7 @@ function mpTakeReserves(bucket, d, on) {
 async function mpRenderCapitalTypes(ccy, conv) {
   const el = document.getElementById('plot_capital_types');
   if (!mpCapitalTypeRows) {
-    const { rows, error } = await mpFetchAllRows(() => sb.from('capital_daily_by_type').select('*').order('day'));
+    const { rows, error } = await mpLoadOnce('capital_types', () => mpFetchDays(days => days(sb.from('capital_daily_by_type').select('*')).order('day')));
     if (error) { el.textContent = error.message; return; }
     mpCapitalTypeRows = rows;
   }
@@ -339,7 +342,8 @@ async function mpLoadExactMask() {
 // cash_csv:estimated: spending at its estimate, an inflow lowering the need by
 // its estimate); only the purely extrapolated rows stay out.
 let mpProvenCash = null;
-async function mpLoadProvenCash(cashOnDay) {
+// cashOn: () => a promise of day => the cash ledger's USD
+async function mpLoadProvenCash(cashOn) {
   const { data: cnt, error: e1 } = await sb.from('bank_transactions').select('tx_date')
     .like('external_source', 'cash_csv:%').eq('synthetic_kind', 'balance_snapshot').ilike('description', 'Cash on hand count%')
     .order('tx_date').limit(1);
@@ -350,12 +354,12 @@ async function mpLoadProvenCash(cashOnDay) {
     .like('external_source', 'cash_csv:%').lte('tx_date', countDay + 'T23:59:59Z').order('tx_date'));
   if (evError) throw evError;
   const rates = {};
-  for (const c of new Set(ev.map(r => r.currency))) {
-    if (c === 'USD') continue;
-    const { rows, error } = await mpFetchAllRows(() => sb.from('fx_history').select('day, usd_per_unit').eq('currency', c).order('day'));
+  await Promise.all([...new Set(ev.map(r => r.currency))].filter(c => c !== 'USD').map(async c => {
+    const { rows, error } = await mpFetchAllRows(() => sb.from('fx_history').select('day, usd_per_unit').eq('currency', c).lte('day', countDay).order('day'));
     if (error) throw error;
     rates[c] = rows.map(r => [r.day, Number(r.usd_per_unit)]);
-  }
+  }));
+  const cashOnDay = await cashOn();
   const usd = (c, day, a) => {
     if (c === 'USD') return a;
     const rs = rates[c] || [];
@@ -415,16 +419,23 @@ const MP_BROKER_FALLBACK_COLORS = ['#7b8494', '#c08457', '#6fa8ff', '#ff7eb6', '
 // how a day's value splits into exact, known at an approximate amount, and estimated.
 async function mpEnsureBrokerRows() {
   if (mpCapitalBrokerRows) return;
-  const { rows, error } = await mpFetchAllRows(() => sb.from('capital_daily_by_account').select('day, accounts, real_estate').order('day'));
-  if (error) throw error;
-  mpCapitalBrokerRows = rows;
+  await mpLoadOnce('brokers', async () => {
+    const { rows, error } = await mpFetchDays(days => days(sb.from('capital_daily_by_account').select('day, accounts, real_estate')).order('day'));
+    if (error) throw error;
+    mpCapitalBrokerRows = rows;
+  });
 }
+// the mask and the proven cash at once with the history itself (28.12.2026: one after another they were 20-odd requests)
 async function mpEnsureExactData(proven) {
-  if (!mpExactMask) mpExactMask = await mpLoadExactMask();
-  if (proven && !mpProvenCash) {
+  const cashOnDay = async () => {
+    await mpEnsureBrokerRows();
     const cashOn = new Map(mpCapitalBrokerRows.map(r => [r.day, Number((r.accounts || {}).cash || 0)]));
-    mpProvenCash = await mpLoadProvenCash(day => cashOn.get(day) || 0);
-  }
+    return day => cashOn.get(day) || 0;
+  };
+  await Promise.all([
+    mpExactMask || mpLoadOnce('exact_mask', async () => { mpExactMask = await mpLoadExactMask(); }),
+    !proven || mpProvenCash || mpLoadOnce('proven_cash', async () => { mpProvenCash = await mpLoadProvenCash(cashOnDay); }),
+  ]);
 }
 // the Total row of the broker tables: every bank and broker together, without real estate
 const MP_ALL_ACCOUNTS = '__all__';
@@ -609,8 +620,7 @@ async function mpOpenAccountChart(account) {
   const ownCurrency = !!homeCode || MP_ACCOUNT_RUB.has(account);
   const txFeed = mpAccountTxFeed(dlg, plot, account, ownCurrency ? null : { code: 'USD', conv: (_, usd) => usd });
   try {
-    await mpEnsureBrokerRows();
-    await mpEnsureExactData(account === 'cash');
+    await Promise.all([mpEnsureBrokerRows(), mpEnsureExactData(account === 'cash')]);
   } catch (error) { note.textContent = error.message; return; }
   // the split by currency, once more if the database was busy (a capital recount running); without it, one colour
   const loadSeries = () => mpAccountCurrencySeries(account).catch(() => null);
@@ -824,13 +834,16 @@ async function mpRenderCapitalBrokers() {
   const status = document.getElementById('brokers_status');
   const el = document.getElementById('plot_capital_brokers');
   const ccy = document.getElementById('brokers_ccy').value === 'RUB' ? 'RUB' : 'USD';
-  if (!mpCapitalBrokerRows) {
+  const mode = document.getElementById('brokers_exact').value;
+  const exact = mode !== 'all';
+  const proven = mode === 'proven' || mode === 'both';
+  const noRates = ccy === 'RUB' && !mpCapitalRub;
+  if (!mpCapitalBrokerRows || noRates || (exact && (!mpExactMask || (proven && !mpProvenCash)))) {
     status.textContent = 'Loading…';
-    try { await mpEnsureBrokerRows(); } catch (error) { status.textContent = error.message; return; }
-  }
-  if (ccy === 'RUB' && !mpCapitalRub) {
-    status.textContent = 'Loading RUB rates…';
-    try { mpCapitalRub = await mpLoadRubRates(); } catch (error) { status.textContent = error.message; return; }
+    try {
+      await Promise.all([mpEnsureBrokerRows(), exact && mpEnsureExactData(proven),
+        noRates && mpLoadRubRates().then(r => { mpCapitalRub = r; })]);
+    } catch (error) { status.textContent = error.message; return; }
   }
   if (!mpCapitalBrokerRows.length) { status.textContent = 'No history yet.'; return; }
   status.textContent = '';
@@ -838,14 +851,6 @@ async function mpRenderCapitalBrokers() {
   const rows = mpCapitalBrokerRows, days = rows.map(r => r.day);
   const pct = document.getElementById('brokers_pct').checked;
   const withRe = document.getElementById('brokers_re').checked;
-  const mode = document.getElementById('brokers_exact').value;
-  const exact = mode !== 'all';
-  const proven = mode === 'proven' || mode === 'both';
-  if (exact && (!mpExactMask || (proven && !mpProvenCash))) {
-    status.textContent = 'Loading…';
-    try { await mpEnsureExactData(proven); } catch (error) { status.textContent = error.message; return; }
-    status.textContent = '';
-  }
   const value = (a, r) => (mode === 'all' ? mpAccountFull(a, r) : mpAccountExact(a, r, proven));
   // accounts, the one holding money earliest at the bottom
   const first = new Map();
