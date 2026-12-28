@@ -143,16 +143,20 @@ async function mpDrawAreas(el, traces, layout, pct) {
 // Cyprus: till it was emptied all its money was the fund, the first in its queue (the user, 28.12.2026).
 const MP_FUND_BEFORE_TBC = [{ account: 'Bank of Cyprus', instrument_type: 'cash', currency: '' }];
 // Which fund there was on a day (the user, 28.12.2026): before the move to Turkey all the money in the banks (not at
-// a broker, not in the wallet) but the spending money; from there to Cyprus none; then the queue, up to its $10,000 --
-// Revolut in it only since the move to Georgia
+// a broker, not in the wallet) but the spending money; from there to the first salary on Cyprus none; then the queue, up to its $10,000 --
+// Revolut in it only since the move to Georgia; last in it the dollars and euros in the wallet and, while its card
+// worked, Raiffeisen's euros (UNSURE of the day: its last payment is of 30.03.2026)
 const MP_FUND_TURKEY_FROM = '2022-03-04';
-const MP_FUND_CYPRUS_FROM = '2025-06-16';
+const MP_FUND_SALARY_FROM = '2025-07-17';
 const MP_FUND_GEORGIA_FROM = '2026-10-19';
+const MP_FUND_RAIFFEISEN_TILL = '2026-03-31';
 const MP_FUND_NOT_BANKS = ['cash', 'Binance'];
 function mpFundOn(day, rows) {
-  if (day >= MP_FUND_CYPRUS_FROM) return { queue: [...MP_FUND_BEFORE_TBC, ...mpCushionSources.filter(s => s.account !== 'Revolut' || day >= MP_FUND_GEORGIA_FROM)], fund: MP_CUSHION_USD };
+  const cash = (account, currency) => ({ account, instrument_type: 'cash', currency });
+  if (day >= MP_FUND_SALARY_FROM) return { queue: [...MP_FUND_BEFORE_TBC, ...mpCushionSources.filter(s => s.account !== 'Revolut' || day >= MP_FUND_GEORGIA_FROM),
+    ...(day <= MP_FUND_RAIFFEISEN_TILL ? [cash('Raiffeisen', 'EUR')] : []), cash('cash', 'USD'), cash('cash', 'EUR')], fund: MP_CUSHION_USD };
   if (day >= MP_FUND_TURKEY_FROM) return { queue: [], fund: 0 };
-  return { queue: [...new Set(rows.map(r => r.account))].filter(a => !MP_FUND_NOT_BANKS.includes(a)).map(account => ({ account, instrument_type: 'cash', currency: '' })),
+  return { queue: [...new Set(rows.map(r => r.account))].filter(a => !MP_FUND_NOT_BANKS.includes(a)).map(account => cash(account, '')),
     fund: Infinity, lessSpending: true };
 }
 function mpSpendingCards(spentDays, since, until) {

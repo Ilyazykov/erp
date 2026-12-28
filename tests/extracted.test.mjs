@@ -102,12 +102,12 @@ check('the daily spending of a past salary: what was spent till the next one, no
   assert.deepEqual(['2026-07-30', '2026-07-31', '2026-08-01', '2026-08-10', '2026-08-12', '2026-08-26', '2026-08-27'].map(usd), [1060, 1060, 60, 10, 30, 30, 0]);
   assert.equal(at('2026-08-28'), null);   // the budget still running: the forecast
 });
-check('the emergency fund by day: the banks\' money before Turkey, none till Cyprus, the queue after', () => {
+check('the emergency fund by day: the banks\' money before Turkey, none till the first salary on Cyprus, the queue after', () => {
   const c = vm.createContext({ mpSpending: {} });
   vm.runInContext([pick('portfolio-tables.js', ['MP_CUSHION_USD', 'mpWithCushion']),
     readFileSync(new URL('../js/app/portfolio-tables.js', import.meta.url), 'utf8').match(/^const mpCushionMatch = [^]*?;\n/m)[0],
     "const mpCushionSources = [{ account: 'Wise', instrument_type: 'cash', currency: '' }, { account: 'Revolut', instrument_type: 'cash', currency: '' }];",
-    pick('capital.js', ['MP_FUND_BEFORE_TBC', 'MP_FUND_TURKEY_FROM', 'MP_FUND_CYPRUS_FROM', 'MP_FUND_GEORGIA_FROM', 'MP_FUND_NOT_BANKS', 'mpFundOn', 'mpTakeReserves'])].join('\n') + '\nglobalThis.take = mpTakeReserves;', c);
+    pick('capital.js', ['MP_FUND_BEFORE_TBC', 'MP_FUND_TURKEY_FROM', 'MP_FUND_SALARY_FROM', 'MP_FUND_GEORGIA_FROM', 'MP_FUND_RAIFFEISEN_TILL', 'MP_FUND_NOT_BANKS', 'mpFundOn', 'mpTakeReserves'])].join('\n') + '\nglobalThis.take = mpTakeReserves;', c);
   const cash = (account, value_usd) => ({ account, instrument_type: 'cash', currency: 'RUB', value_usd });
   const on = (day, rows, boxes) => {
     const all = rows.reduce((n, r) => n + r.value_usd, 0);
@@ -122,11 +122,16 @@ check('the emergency fund by day: the banks\' money before Turkey, none till Cyp
   assert.deepEqual(on('2022-03-03', ru, { cushion: false, spending: true }), [0, 1000]);
   assert.deepEqual(on('2022-03-04', ru, both), [0, 1000]);
   const cy = [cash('Bank of Cyprus', 3000), cash('Wise', 9000), cash('T-Bank', 2000)];
-  assert.deepEqual(on('2025-06-15', cy, both), [0, 1000]);
-  assert.deepEqual(on('2025-06-16', cy, both), [10000, 1000]);
+  assert.deepEqual(on('2025-07-16', cy, both), [0, 1000]);
+  assert.deepEqual(on('2025-07-17', cy, both), [10000, 1000]);
   const rev = [cash('Wise', 2000), cash('Revolut', 5000), cash('T-Bank', 2000)];
   assert.deepEqual(on('2026-10-18', rev, both), [2000, 1000]);
   assert.deepEqual(on('2026-10-19', rev, both), [7000, 1000]);
+  // the wallet's dollars and euros (not dinars), Raiffeisen's euros while its card worked
+  const of = (account, currency, value_usd) => ({ account, instrument_type: 'cash', currency, value_usd });
+  const hand = [cash('Wise', 2000), cash('T-Bank', 1000), of('cash', 'USD', 400), of('cash', 'EUR', 90), of('cash', 'RSD', 30), of('Raiffeisen', 'EUR', 140)];
+  assert.deepEqual(on('2026-03-31', hand, both), [2630, 1000]);
+  assert.deepEqual(on('2026-04-01', hand, both), [2490, 1000]);
 });
 check('mpExpBarBuckets: a month too short takes its last day (31.03 back one month: 28.02)', () => {
   ctx.mpExpRollingDays.clear();
