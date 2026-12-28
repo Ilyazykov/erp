@@ -142,8 +142,8 @@ async function mpDrawAreas(el, traces, layout, pct) {
 // the most used first (the user, 28.12.2026) -- the account, then its savings in that currency. Not Bank of
 // Cyprus: till it was emptied all its money was the fund, the first in its queue (the user, 28.12.2026).
 const MP_FUND_BEFORE_TBC = [{ account: 'Bank of Cyprus', instrument_type: 'cash', currency: '' }];
-// Which fund there was on a day (the user, 28.12.2026): before the move to Turkey all the money in the banks (not at
-// a broker, not in the wallet) but the spending money; from there to the first salary on Cyprus none; then the queue, up to its $10,000 --
+// Which fund there was on a day (the user, 28.12.2026): before the move to Turkey none, or with its box ticked all the money
+// in the banks (not at a broker, not in the wallet) but the spending money; from there to the first salary on Cyprus none; then the queue, up to its $10,000 --
 // Revolut in it only since the move to Georgia; last in it the dollars and euros in the wallet and, while its card
 // worked, Raiffeisen's euros (UNSURE of the day: its last payment is of 30.03.2026)
 const MP_FUND_TURKEY_FROM = '2022-03-04';
@@ -151,11 +151,11 @@ const MP_FUND_SALARY_FROM = '2025-07-17';
 const MP_FUND_GEORGIA_FROM = '2026-10-19';
 const MP_FUND_RAIFFEISEN_TILL = '2026-03-31';
 const MP_FUND_NOT_BANKS = ['cash', 'Binance'];
-function mpFundOn(day, rows) {
+function mpFundOn(day, rows, beforeTurkey = false) {
   const cash = (account, currency) => ({ account, instrument_type: 'cash', currency });
   if (day >= MP_FUND_SALARY_FROM) return { queue: [...MP_FUND_BEFORE_TBC, ...mpCushionSources.filter(s => s.account !== 'Revolut' || day >= MP_FUND_GEORGIA_FROM),
     ...(day <= MP_FUND_RAIFFEISEN_TILL ? [cash('Raiffeisen', 'EUR')] : []), cash('cash', 'USD'), cash('cash', 'EUR')], fund: MP_CUSHION_USD };
-  if (day >= MP_FUND_TURKEY_FROM) return { queue: [], fund: 0 };
+  if (day >= MP_FUND_TURKEY_FROM || !beforeTurkey) return { queue: [], fund: 0 };
   return { queue: [...new Set(rows.map(r => r.account))].filter(a => !MP_FUND_NOT_BANKS.includes(a)).map(account => cash(account, '')),
     fund: Infinity, lessSpending: true };
 }
@@ -222,7 +222,7 @@ function mpReserveDays() {
 // The day's buckets with the fund / the spending money moved out of cash and liquid assets: the total stays
 function mpTakeReserves(bucket, d, on) {
   const out = { ...bucket, cushion: 0, spending: 0 };
-  const f = d && mpFundOn(d.day, d.rows);
+  const f = d && mpFundOn(d.day, d.rows, on.beforeTurkey);
   // the spending money isn't the fund's before Turkey, its box ticked or not
   for (const r of d ? mpWithCushion(d.rows, { cushion: on.cushion, spending: on.spending || !!f.lessSpending, pots: d.pots, queue: f.queue, fund: f.fund }) : []) {
     if (!r.from_type || !on[r.instrument_type]) continue;
@@ -248,7 +248,7 @@ async function mpRenderCapitalTypes(ccy, conv) {
     try {
       if (!mpReserveLoading) status.textContent = 'Loading…';
       const byDay = new Map((await mpReserveDays()).map(d => [d.day, d]));
-      const on = { cushion: box('capital_types_cushion'), spending: box('capital_types_spending') };
+      const on = { cushion: box('capital_types_cushion'), spending: box('capital_types_spending'), beforeTurkey: box('capital_types_before_turkey') };
       buckets = buckets.map((b, i) => mpTakeReserves(b, byDay.get(days[i]), on));
       status.textContent = '';
     } catch (e) { status.textContent = e.message; }
@@ -295,13 +295,13 @@ async function mpRenderCapitalTypes(ccy, conv) {
 }
 try {
   document.getElementById('capital_types_pct').checked = localStorage.getItem('mp_capital_types_pct') === '1';
-  for (const k of ['cushion', 'spending']) document.getElementById(`capital_types_${k}`).checked = localStorage.getItem(`mp_capital_types_${k}`) === '1';
+  for (const k of ['cushion', 'before_turkey', 'spending']) document.getElementById(`capital_types_${k}`).checked = localStorage.getItem(`mp_capital_types_${k}`) === '1';
   document.getElementById('capital_types_dep').checked = localStorage.getItem('mp_capital_types_dep') !== '0';
 } catch { /* no storage */ }
-for (const id of ['capital_types_re', 'capital_types_pct', 'capital_types_dep', 'capital_types_cushion', 'capital_types_spending']) {
+for (const id of ['capital_types_re', 'capital_types_pct', 'capital_types_dep', 'capital_types_cushion', 'capital_types_before_turkey', 'capital_types_spending']) {
   document.getElementById(id).addEventListener('change', () => {
     mpSave('mp_capital_types_pct', document.getElementById('capital_types_pct').checked ? '1' : '0');
-    for (const k of ['cushion', 'spending']) mpSave(`mp_capital_types_${k}`, document.getElementById(`capital_types_${k}`).checked ? '1' : '0');
+    for (const k of ['cushion', 'before_turkey', 'spending']) mpSave(`mp_capital_types_${k}`, document.getElementById(`capital_types_${k}`).checked ? '1' : '0');
     mpSave('mp_capital_types_dep', document.getElementById('capital_types_dep').checked ? '1' : '0');
     if (mpIsSignedIn) mpRenderCapitalTypes(mpCapitalCcy(), mpCapitalConverter(mpCapitalCcy()));
   });

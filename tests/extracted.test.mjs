@@ -117,8 +117,11 @@ check('the emergency fund by day: the banks\' money before Turkey, none till the
   };
   const both = { cushion: true, spending: true };
   const ru = [cash('T-Bank', 9000), cash('Sber', 4000), cash('cash', 500), cash('Binance', 100)];
-  assert.deepEqual(on('2022-03-03', ru, both), [12000, 1000]);
-  assert.deepEqual(on('2022-03-03', ru, { cushion: true, spending: false }), [12000, 0]);
+  assert.deepEqual(on('2022-03-03', ru, { ...both, beforeTurkey: true }), [12000, 1000]);
+  assert.deepEqual(on('2022-03-03', ru, { cushion: true, spending: false, beforeTurkey: true }), [12000, 0]);
+  assert.deepEqual(on('2022-03-03', ru, { cushion: false, spending: true, beforeTurkey: true }), [0, 1000]);
+  // its own box not ticked: no fund before Turkey
+  assert.deepEqual(on('2022-03-03', ru, both), [0, 1000]);
   assert.deepEqual(on('2022-03-03', ru, { cushion: false, spending: true }), [0, 1000]);
   assert.deepEqual(on('2022-03-04', ru, both), [0, 1000]);
   const cy = [cash('Bank of Cyprus', 3000), cash('Wise', 9000), cash('T-Bank', 2000)];
