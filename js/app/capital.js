@@ -144,16 +144,16 @@ async function mpDrawAreas(el, traces, layout, pct) {
 const MP_FUND_BEFORE_TBC = [{ account: 'Bank of Cyprus', instrument_type: 'cash', currency: '' }];
 // Which fund there was on a day (the user, 28.12.2026): before the move to Turkey none, or with its box ticked all the money
 // in the banks (not at a broker, not in the wallet) but the spending money; from there to the first salary on Cyprus none; then the queue, up to its $10,000 --
-// Revolut in it only since the trip to France (the flight of 05.10.2026); last in it the dollars and euros in the wallet and, while its card
+// Revolut in it only since the trip to France (the flight of 05.10.2026) and on 25-27.05.2026, Bank of Cyprus' money gone to stocks till the salary; last in it the dollars and euros in the wallet and, while its card
 // worked, Raiffeisen's euros (UNSURE of the day: its last payment is of 30.03.2026)
 const MP_FUND_TURKEY_FROM = '2022-03-04';
 const MP_FUND_SALARY_FROM = '2025-07-17';
-const MP_FUND_REVOLUT_FROM = '2026-10-05';
+const MP_FUND_REVOLUT = [['2026-05-25', '2026-05-27'], ['2026-10-05', '9999-12-31']];
 const MP_FUND_RAIFFEISEN_TILL = '2026-03-31';
 const MP_FUND_NOT_BANKS = ['cash', 'Binance'];
 function mpFundOn(day, rows, beforeTurkey = false) {
   const cash = (account, currency) => ({ account, instrument_type: 'cash', currency });
-  if (day >= MP_FUND_SALARY_FROM) return { queue: [...MP_FUND_BEFORE_TBC, ...mpCushionSources.filter(s => s.account !== 'Revolut' || day >= MP_FUND_REVOLUT_FROM),
+  if (day >= MP_FUND_SALARY_FROM) return { queue: [...MP_FUND_BEFORE_TBC, ...mpCushionSources.filter(s => s.account !== 'Revolut' || MP_FUND_REVOLUT.some(([from, to]) => day >= from && day <= to)),
     ...(day <= MP_FUND_RAIFFEISEN_TILL ? [cash('Raiffeisen', 'EUR')] : []), cash('cash', 'USD'), cash('cash', 'EUR')], fund: MP_CUSHION_USD };
   if (day >= MP_FUND_TURKEY_FROM || !beforeTurkey) return { queue: [], fund: 0 };
   return { queue: [...new Set(rows.map(r => r.account))].filter(a => !MP_FUND_NOT_BANKS.includes(a)).map(account => cash(account, '')),
