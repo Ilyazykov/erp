@@ -184,8 +184,13 @@ function mpRideDialog() {
   }
   return dlg;
 }
-const mpRideTiles = map => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, referrerPolicy: 'strict-origin-when-cross-origin',
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
+// the map itself pale, for the ways and the places to stand out
+const mpRideTiles = map => {
+  map.getPane('tilePane').style.filter = 'saturate(0.35) opacity(0.65)';
+  map.getContainer().style.background = '#fff';
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, referrerPolicy: 'strict-origin-when-cross-origin',
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
+};
 // a payment's place (places: name, lat, lng, url, street, house, city) on the same map, a dot
 const mpPlaceName = p => p.name.split(' · ')[0];
 async function mpOpenPlace(p, day) {
