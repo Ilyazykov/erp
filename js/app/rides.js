@@ -206,6 +206,80 @@ async function mpOpenPlace(p, day) {
   L.circleMarker([p.lat, p.lng], { radius: 8, color: '#111', weight: 3, fillColor: '#e5382c', fillOpacity: 1 })
     .bindTooltip(`<b>${name}</b>`, { permanent: true, direction: 'right', offset: [9, 0] }).addTo(map);
 }
+// A trip's map: every place paid at, every ride and train in its country at once
+const MP_TRIP_MAP_KM = 100;  // a ride, a train's end this near one of the country's places is in the trip there
+// spots: [{p: place, icon, row}], rides: [{legs, row}], ways: [{pts, colour, what, row}] (the trains, by their
+// tickets). Those of the country only (the bus to Larnaca on the way to Budapest isn't Hungary's), a place's
+// payments under one dot; fit: the points to show at first (not London's end of the Eurostar)
+function mpTripMapData(country, spots, rides, ways) {
+  const inIt = spots.filter(s => s.p.country === country), kept = inIt.length ? inIt : spots;
+  const near = q => !inIt.length || inIt.some(s => mpRideKm([[s.p.lat, s.p.lng], q]) < MP_TRIP_MAP_KM);
+  const places = new Map();
+  for (const s of kept) {
+    const k = `${mpPlaceName(s.p)}|${s.p.lat.toFixed(4)}|${s.p.lng.toFixed(4)}`;
+    if (!places.has(k)) places.set(k, { p: s.p, icon: s.icon, rows: [] });
+    places.get(k).rows.push(s.row);
+  }
+  const here = rides.flatMap(r => mpRideJourneys(r.legs).map(legs => ({ legs, row: r.row })))
+    .filter(r => r.legs.some(l => l.stops.some(s => near([s.lat, s.lng]))));
+  const through = ways.filter(w => near(w.pts[0]) || near(w.pts.at(-1)));
+  return { places: [...places.values()], rides: here, ways: through,
+    fit: [...kept.map(s => [s.p.lat, s.p.lng]), ...here.flatMap(r => r.legs.flatMap(mpRidePoints)), ...through.flatMap(w => [w.pts[0], w.pts.at(-1)])].filter(near) };
+}
+async function mpOpenTripMap(title, d) {
+  const dlg = mpRideDialog(), e = v => mpEscapeHtml(String(v)), byMode = mpRideByMode();
+  const count = (n, one) => (n ? `${n} ${one}${n === 1 ? '' : 's'}` : '');
+  const cities = [...new Set(d.rides.map(r => mpRideMetro(r.legs)).filter(Boolean))];
+  dlg.map?.remove();
+  dlg.map = null;
+  dlg.innerHTML = `<div style="display:flex;justify-content:space-between;gap:12px;align-items:start"><div style="font-size:14px;line-height:1.6"><b>${e(title)}</b>
+    <div class="muted">${[count(d.places.length, 'place'), count(d.rides.length, 'ride'), count(d.ways.length, 'ticket')].filter(Boolean).join(' · ')}</div></div>
+    <button type="button" data-close aria-label="Close">✕</button></div>
+    <div data-map style="height:min(70vh,680px);margin:10px 0;border-radius:6px;background:#0d1117"></div>
+    ${cities.length ? `<div style="text-align:right;font-size:13px"><label style="cursor:pointer"><input type="checkbox" data-ride-whole${mpRideWhole() ? ' checked' : ''}> whole metro</label></div>` : ''}`;
+  if (!dlg.open) dlg.showModal();
+  mpTripsGlobeRun(true);
+  const box = dlg.querySelector('[data-map]');
+  try { await mpRideLeaflet(); } catch (err) { box.textContent = err.message; return; }
+  if (!dlg.open || !box.isConnected) return;
+  const map = dlg.map = L.map(box, { renderer: L.svg({ padding: 1 }) });
+  mpRideTiles(map);
+  map.fitBounds(L.latLngBounds(d.fit), { padding: [36, 36], maxZoom: 16 });
+  // what was paid: a line a payment
+  const paid = r => `<div style="white-space:nowrap">${e(r.day)} · ${e(mpShortDesc(r.description || ''))} · ${e(mpExpAmount(Number(r.amount), r.currency))}</div>`;
+  const info = html => [html, { maxWidth: 420, maxHeight: 260 }];
+  const line = (pts, color, width, look, words, row) => {
+    L.polyline(pts, { color: '#ffffff', weight: width + 3, opacity: 0.85, interactive: false }).addTo(map);
+    L.polyline(pts, { color, weight: width, dashArray: look }).addTo(map);
+    // (a wide unseen one over it: easy to hit)
+    L.polyline(pts, { color, weight: 16, opacity: 0 }).bindTooltip(words, { sticky: true }).bindPopup(...info(`${words}${paid(row)}`)).addTo(map);
+  };
+  for (const w of d.ways) line(w.pts, w.colour, 4, '10 6', `<div><b>${e(w.what)}</b></div>`, w.row);
+  for (const r of d.rides) {
+    const words = r.legs.map(l => `<div><b>${MP_RIDE_MODES[l.mode][0]} ${e(l.line || '')} ${e(l.stops[0].name)} → ${e(l.stops.at(-1).name)}</b></div>`).join('');
+    for (const l of r.legs) line(mpRidePoints(l), mpRideColour(l, byMode), 4, l.mode === 'walk' ? '2 8' : null, words, r.row);
+  }
+  for (const x of d.places) {
+    const name = `<b>${e(mpPlaceName(x.p))}</b>`;
+    L.marker([x.p.lat, x.p.lng], { icon: L.divIcon({ className: '', iconSize: [28, 28],
+      html: `<div style="width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid #e5382c;display:flex;align-items:center;justify-content:center;font-size:14px;box-shadow:0 1px 3px #0008">${x.icon}</div>` }) })
+      .bindTooltip(name, { direction: 'top', offset: [0, -12] }).bindPopup(...info(`${name}${x.rows.map(paid).join('')}`)).addTo(map);
+  }
+  const whole = dlg.querySelector('[data-ride-whole]');
+  let metros = null;
+  const showMetro = async () => {
+    try { metros ||= await Promise.all(cities.map(c => mpRideDrawMetro(map, c, byMode))); } catch (err) { console.warn(err); whole.checked = false; return; }
+    if (dlg.map !== map) return;
+    for (const m of metros) if (whole.checked) m.addTo(map); else m.remove();
+  };
+  if (whole) {
+    whole.onchange = () => {
+      try { localStorage.setItem(MP_RIDE_WHOLE, whole.checked ? '1' : '0'); } catch (err) { console.warn(err); }
+      showMetro();
+    };
+    if (whole.checked) showMetro();
+  }
+}
 // all: every leg of the payment; one journey of them on the map, the others a click away in the list
 // view: the map as it was, when it is to stay there
 async function mpOpenRide(all, day, journey = 0, view = null) {

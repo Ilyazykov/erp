@@ -194,6 +194,19 @@ check('the ride from home to the airport and back: shared by all the trips of th
   for (const id of [1, 2, 3]) assert.deepEqual(got(id), ['ahead 2', 'home 2', 'out 2', 'shuttle 2']);
   assert.deepEqual(got(4), ['ahead 2', 'home 2', 'london 8', 'out 2', 'shuttle 2', 'tfl 8']);
 });
+check('paid at home after the flight back: no trip\'s, though it is its last day', () => {
+  const gb = { id: 1, title: 'United Kingdom', country: 'GB', start_day: '2026-04-04', end_day: '2026-04-14' }, ru = { id: 2, title: 'Russia', country: 'RU', start_day: '2026-04-15', end_day: '2026-04-20' };
+  const F = (day, from, to, out, inn) => ({ day, from, to, out: Date.parse(out), in: Date.parse(inn) });
+  const flights = [F('2026-04-04', 'CY', 'GB', '2026-04-04T03:40Z', '2026-04-04T08:45Z'), F('2026-04-14', 'GB', 'GB', '2026-04-14T05:00Z', '2026-04-14T06:20Z'),
+    F('2026-04-14', 'GB', 'CY', '2026-04-14T11:55Z', '2026-04-14T16:40Z'), F('2026-04-15', 'CY', 'RU', '2026-04-15T06:00Z', '2026-04-15T10:00Z')];
+  const R = (id, paid_at, category = 'Groceries', currency = 'EUR') => ({ external_source: 'r', external_id: id, day: paid_at.slice(0, 10), paid_at, description: id, category, usd: 8, amount: 8, currency, account: 'Revolut' });
+  const spend = mpTripsSpend([gb, ru], [R('before', '2026-04-14T09:00Z'), R('Berezka', '2026-04-14T20:53Z'), R('taxi', '2026-04-14T19:00Z', 'Taxi'), R('pounds', '2026-04-14T20:00Z', 'Groceries', 'GBP'),
+    R('ticket', '2026-04-14T21:00Z', 'Flights'), R('next', '2026-04-15T07:00Z')], [{ start_day: '2025-06-16', end_day: null, place: 'Cyprus' }], new Map(), new Map(), flights);
+  const got = id => plain(spend.get(id)).map(r => r.external_id).sort();
+  assert.ok(![...got(1), ...got(2)].includes('Berezka'));
+  for (const id of ['before', 'pounds', 'taxi']) assert.ok(got(1).includes(id), id);
+  assert.ok(got(2).includes('next'));
+});
 check("London's transport, charged the morning after: the trip that ended the day before, not the next one", () => {
   const gb = { id: 1, title: 'United Kingdom', country: 'GB', start_day: '2025-12-23', end_day: '2025-12-28' }, ru = { id: 2, title: 'Russia', country: 'RU', start_day: '2025-12-29', end_day: '2026-01-11' };
   const R = (day, description, category = 'Public transport') => ({ day, description, category, usd: 1, amount: 1, currency: 'EUR', account: 'Revolut' });

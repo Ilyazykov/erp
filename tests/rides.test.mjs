@@ -9,7 +9,7 @@ const ctx = vm.createContext({ mpEscapeHtml: s => String(s).replace(/&/g, '&amp;
 const trips = read('trips.js');
 const fn = n => trips.match(new RegExp(`^function ${n}\\([^]*?\\n}\\n`, 'm'))[0];
 vm.runInContext(`${fn('mpTripPolyline')}${fn('mpTripUnpolyline')}${read('rides.js')}
-Object.assign(globalThis, { mpRidesByRow, mpRideHtml, mpRideJourneys, mpRideColour, mpRidePoints, mpRideKm, mpRideClock, mpRideTime, mpRideArrows, mpTripPolyline, mpTripUnpolyline, mpRideMetro, MP_RIDE_METROS, MP_RIDE_LINES });`, ctx);
+Object.assign(globalThis, { mpRidesByRow, mpRideHtml, mpRideJourneys, mpRideColour, mpRidePoints, mpRideKm, mpRideClock, mpRideTime, mpRideArrows, mpTripPolyline, mpTripUnpolyline, mpRideMetro, MP_RIDE_METROS, MP_RIDE_LINES, mpTripMapData });`, ctx);
 const plain = v => JSON.parse(JSON.stringify(v));
 const S = (name, lat, lng) => ({ name, lat, lng });
 const bus = { tx_source: 'b', tx_external_id: '1', seq: 2, mode: 'bus', line: '337', stops: [S('B', 41.7, 44.8), S(null, 41.7, 44.85), S('Air <port>', 41.7, 44.9)], path: null };
@@ -66,5 +66,21 @@ for (const [city, mid] of Object.entries(plain(ctx.MP_RIDE_METROS))) {
   }
   const cityOf = n => (/^(RER|Métro)/.test(n) ? 'paris' : /^[MH]\d$/.test(n) ? 'budapest' : 'london');
   for (const n of Object.keys(ctx.MP_RIDE_LINES).filter(n => cityOf(n) === city && n !== 'Thameslink')) assert.ok(d.lines.some(x => x.line === n), `${city}: ${n}`);
+}
+// a trip's map: its country's places, a place once with all its payments; the rides near them, a journey each;
+// a train in from abroad drawn, its far end not in the first view
+{
+  const p = (name, lat, lng, country) => ({ name, lat, lng, country }), at = (pl, day) => ({ p: pl, icon: 'x', row: { day } });
+  const gosh = p('Gosh', 47.5005, 19.0509, 'HU'), shop = p('Shop', 34.9, 33.6, 'CY');
+  const metro = { mode: 'metro', line: 'M1', stops: [S('A', 47.5175, 19.081), S('B', 47.4966, 19.0501)] };
+  const shuttle = { mode: 'bus', line: null, stops: [S('Nicosia', 35.16, 33.36), S('Larnaca', 34.87, 33.6)] };
+  const d = plain(ctx.mpTripMapData('HU', [at(gosh, '1'), at(gosh, '2'), at(shop, '3')], [{ legs: [metro, { ...metro }], row: { day: '2' } }, { legs: [shuttle], row: { day: '1' } }],
+    [{ pts: [[48.2, 16.37], [47.5, 19.08]], row: {} }]));
+  assert.deepEqual(d.places.map(x => [x.p.name, x.rows.map(r => r.day)]), [['Gosh', ['1', '2']]]);
+  assert.deepEqual(d.rides.map(r => r.legs.length), [1, 1]);
+  assert.equal(d.ways.length, 1);
+  assert.ok(d.fit.every(([lat, lng]) => ctx.mpRideKm([[47.5, 19.05], [lat, lng]]) < 100));
+  // none of its places known: all that's there
+  assert.equal(ctx.mpTripMapData('HU', [], [{ legs: [shuttle], row: {} }], []).rides.length, 1);
 }
 console.log('ok   rides');

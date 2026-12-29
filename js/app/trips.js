@@ -338,6 +338,17 @@ function mpTripsSpend(trips, rows, periods = [], moves = new Map(), legs = new M
     }
     return null;
   };
+  // paid at home once landed there (Berezka in Nicosia, the evening back from London, 14.4.2026): the last flight
+  // out of or into home's country before it was the one in, on that day or the day before. In no trip, though the
+  // day is the trip's last; the way from the airport is still the trip's (homeWayOf), and so is what is bought ahead
+  const backHome = r => {
+    const home = homeOn(r.day);
+    if (!home || r.account !== 'Revolut' || !r.paid_at || r.currency !== mpTripCurrency(home) || MP_TRIP_AHEAD_CATS.includes(r.category)) return false;
+    const at = Date.parse(r.paid_at);
+    const last = flights.filter(f => (f.from === home) !== (f.to === home) && (f.to === home ? f.in : f.out) <= at)
+      .sort((a, b) => a.out - b.out).at(-1);
+    return !!last && last.to === home && mpTripNum(r.day) - mpTripNum(last.day) <= 1;
+  };
   const tripOf = r => {
     const tfl = MP_TRIP_TFL.test(r.description || '')
       && byStart.filter(x => x.country === 'GB' && x.start_day <= r.day && mpTripNum(x.end_day) + 1 >= mpTripNum(r.day)).at(-1);
@@ -359,6 +370,7 @@ function mpTripsSpend(trips, rows, periods = [], moves = new Map(), legs = new M
       const there = byStart.filter(x => x.country === c && x.end_day >= r.day && mpTripNum(x.start_day) - mpTripNum(r.day) <= ahead);
       if (there.length) return there.filter(x => x.start_day <= r.day).at(-1) || there[0];
     }
+    if (backHome(r)) return null;
     const on = byStart.filter(x => x.start_day <= r.day && x.end_day >= r.day);
     let t = on.at(-1);
     // a day out of a longer trip (Luxembourg from Paris): what wasn't paid there is the longer one's
@@ -2013,12 +2025,32 @@ function mpDrawTrips() {
   const thisYearNow = new Date().toISOString().slice(0, 4);
   const thisYear = years.get(thisYearNow) || [];
   const listHidden = mpTripsListHidden();
+  // an open trip's map: its places, its rides, its tickets by land; null with none of them
+  const mapOf = new Map();
+  const mapData = x => {
+    const key = r => `${r.external_source}|${r.external_id}`, spots = [], rides = [], ways = new Map();
+    for (const row of [...x.rows, ...x.off]) {
+      const k = key(row), legs = mpTripsData.rideOf?.get(k), p = mpTripsData.spotOf?.get(k);
+      if (legs) rides.push({ legs, row });
+      else if (p) spots.push({ p, icon: mpTripMeta(row.category || '').icon, row });
+      for (const l of (row.category !== 'Mistakes' && mpTripsData.ticketsOf?.get(k)) || []) {
+        const ends = l.mode !== 'plane' && mpTripLegPoints(l);
+        if (!ends) continue;
+        ways.set(mpTripLegKey(l), { pts: mpTripGroundLine({ mode: l.mode, days: [l.day], ...ends }, mpTripsData.groundRoutes?.rows).pts,
+          colour: (MP_TRIP_ROUTE_LOOK[l.mode] || MP_TRIP_ROUTE_ANY)[0], what: `${MP_TRIP_RIDE_ICON[l.mode] || ''} ${ends.from.name} → ${ends.to.name}`, row: { ...row, day: l.day } });
+      }
+    }
+    const d = mpTripMapData(x.t.country, spots, rides, [...ways.values()]);
+    return d.fit.length ? d : null;
+  };
   const soFarIds = mpTripsLeftOut(MP_TRIP_SO_FAR_KEY);
   const detail = x0 => {
     // a trip still going, ticked: its pie as spent so far, the visa, flights, hotels by the days gone by
     const soFar = x0.f.soFar && soFarIds.has(x0.t.parent ?? x0.t.id);
     const x = soFar ? { ...x0, f: { ...x0.f, ...x0.f.soFar } } : x0;
     const total = x.f.usd || 1;
+    const map = mapData(x0);
+    if (map) mapOf.set(String(x.t.id), { t: x.t, map });
     // the time as the statement gives it (as the Expenses tab shows it); none for 00:00 -- no time there
     const at = r => { const t = (r.paid_at || '').slice(11, 16); return t && t !== '00:00' ? t : ''; };
     // ... then its ride's, "~" before a guess
@@ -2100,6 +2132,7 @@ function mpDrawTrips() {
             `<label style="cursor:pointer"><input type="checkbox" data-trip-leave-out="${cat}" data-trip-id="${x.t.parent ?? x.t.id}"${leftOut.get(cat).has(x.t.parent ?? x.t.id) ? ' checked' : ''}> ${words}</label>`).join('')}
           ${x0.f.soFar ? `<label style="cursor:pointer" title="The visa, flights, hotels and eSIM by the days gone by"><input type="checkbox" data-trip-so-far="${x.t.parent ?? x.t.id}"${soFar ? ' checked' : ''}> ${x.f.days} day${x.f.days === 1 ? "" : "s"} so far</label>` : ''}
           ${x.rows.length ? `<label style="cursor:pointer" title="The shades of one colour as one: food, transport, travel, fun, shopping"><input type="checkbox" data-trips-grouped${mpTripsGrouped() ? ' checked' : ''}> by group</label>` : ''}
+          ${map ? `<button class="btn" data-trip-map="${x.t.id}" title="All its places and routes on one map">Map</button>` : ''}
           <button class="btn" data-trip-edit="${x.t.parent ?? x.t.id}">Edit</button></span>
       </div>
       ${!x.rows.length ? `<table class="data-table"><tr><td>${x.t.end_day < firstDay ? `No expense data: the records start ${firstDay}` : 'No expense data for these days'}</td></tr></table>`
@@ -2236,6 +2269,13 @@ function mpDrawTrips() {
       e.stopPropagation();
       mpTripsPieCat = mpTripsPieCat === b.dataset.pieCat ? null : b.dataset.pieCat;
       mpDrawTrips();
+    };
+  });
+  el.querySelectorAll('[data-trip-map]').forEach(b => {
+    b.onclick = e => {
+      e.stopPropagation();
+      const { t, map } = mapOf.get(b.dataset.tripMap);
+      mpOpenTripMap(`${t.title || t.country} · ${t.start_day}${t.end_day === t.start_day ? '' : ` - ${t.end_day}`}`, map);
     };
   });
   el.querySelectorAll('[data-trip-edit]').forEach(b => { b.onclick = () => mpEditTrip(trips.find(t => t.id === Number(b.dataset.tripEdit))); });
