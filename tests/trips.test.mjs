@@ -365,6 +365,10 @@ check('routes: the cities inside a longer one in turn, then back to it; a one-da
     [{ day: '2015-08-05', from: { name: 'HEL', lat: 60.32, lng: 24.96 }, to: { name: 'ARN', lat: 59.65, lng: 17.92 } }], []);
   assert.deepEqual(plain(r3.ground).map(x => `${x.mode} ${x.from.name} - ${x.to.name}`),
     ['ship Stockholm - Turku', 'bus Turku - Helsinki', 'ship Helsinki - Tallinn', 'ship Tallinn - Helsinki']);
+  // the ferries' tickets are the trips' ships, by the same sea way
+  const sea = mpTripLegRoutes([{ day: '2015-08-05', mode: 'ferry', from_place: 'Стокгольм (Вяртахамнен)', to_place: 'Турку (порт)', trip_id: 3 },
+    { day: '2015-08-07', mode: 'ferry', from_place: 'Хельсинки (Катаянокка)', to_place: 'Таллин (терминал A)', trip_id: 3 }], []).tickets;
+  assert.deepEqual(plain(sea).map(x => `${x.mode} ${x.from.name} - ${x.to.name}`), ['ship Stockholm - Turku', 'ship Helsinki - Tallinn']);
   // a city with only the plane put in has no way on the ground, its trip's train not put in its place
   // (Shenzhen by train, then flown from Hong Kong to Shanghai: no train back to Hong Kong)
   const k = (id, trip_id, city, lat, lng, start_day, end_day, transport) => ({ id, trip_id, city, country: 'CN', lat, lng, start_day, end_day, transport });

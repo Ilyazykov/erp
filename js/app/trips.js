@@ -906,7 +906,7 @@ async function mpLoadTrips() {
 // A ticket's leg as its ticket shows it. The times are kept in UTC: shown in the place's own time
 // (a Russian Railways ticket's in Moscow's; Paris, London, Helsinki by their names), else not shown
 const MP_TRIP_PLACE_TZ = [[/Париж|Paris|Рошель|Rochelle/i, 'Europe/Paris'], [/Лондон|London/i, 'Europe/London'],
-  [/Хельсинки|Helsinki|Турку|Turku/i, 'Europe/Helsinki'], [/Иваново/i, 'Europe/Moscow']];
+  [/Хельсинки|Helsinki|Турку|Turku/i, 'Europe/Helsinki'], [/^Стокгольм/, 'Europe/Stockholm'], [/^Таллин/, 'Europe/Tallinn'], [/^Берлин/, 'Europe/Berlin'], [/Иваново/i, 'Europe/Moscow']];
 // ...an airport's by its code; one not here -- its time not shown
 const MP_AIRPORT_TZ = Object.fromEntries(Object.entries({
   'Europe/Moscow': 'AER DME GOJ GRV KRR LED MCX ROV SVO VKO', 'Europe/Saratov': 'GSV', 'Europe/Kaliningrad': 'KGD', 'Asia/Yekaterinburg': 'SVX', 'Asia/Vladivostok': 'VVO',
@@ -1204,7 +1204,7 @@ function mpTripLegRoutes(legs, airports) {
   const flights = legs.filter(f => f.mode === 'plane' && at.has(f.from_iata) && at.has(f.to_iata) && f.from_iata !== f.to_iata)
     .map(f => ({ day: f.day, trip_id: f.trip_id, from: { ...at.get(f.from_iata), code: f.from_iata }, to: { ...at.get(f.to_iata), code: f.to_iata } }));
   const tickets = legs.filter(f => f.mode !== 'plane' && mpTripStation(f.from_place) && mpTripStation(f.to_place))
-    .map(f => ({ day: f.day, mode: f.mode, trip_id: f.trip_id, passenger: f.passenger || (f.other ? 'other' : null),
+    .map(f => ({ day: f.day, mode: f.mode === 'ferry' ? 'ship' : f.mode, trip_id: f.trip_id, passenger: f.passenger || (f.other ? 'other' : null),
       from: { ...mpTripStation(f.from_place), code: f.from_place }, to: { ...mpTripStation(f.to_place), code: f.to_place } }))
     .filter(f => mpTripKm(f.from, f.to) >= 1);
   return { flights, tickets };
@@ -1351,7 +1351,8 @@ const MP_TRIP_STATIONS = [['Москва', 'Moscow', 55.7558, 37.6173], ['Ниж
   ['Ростов', 'Rostov-on-Don', 47.2357, 39.7015], ['Ртищево', 'Rtishchevo', 52.2611, 43.7868], ['Саранск', 'Saransk', 54.1838, 45.1749],
   ['Сочи', 'Sochi', 43.6028, 39.7342], ['Лондон', 'London', 51.5072, -0.1276], ['Париж', 'Paris', 48.8566, 2.3522], ['Ла-Рошель', 'La Rochelle', 46.1603, -1.1511],
   ['Иваново', 'Ivanovo', 57.0004, 40.9739], ['Архангельск', 'Arkhangelsk', 64.5401, 40.5433],
-  ['Ярославль', 'Yaroslavl', 57.6261, 39.8845], ['Турку', 'Turku', 60.4518, 22.2666], ['Хельсинки', 'Helsinki', 60.1699, 24.9384]];
+  ['Ярославль', 'Yaroslavl', 57.6261, 39.8845], ['Турку', 'Turku', 60.4518, 22.2666], ['Хельсинки', 'Helsinki', 60.1699, 24.9384],
+  ['Стокгольм', 'Stockholm', 59.3293, 18.0686], ['Таллин', 'Tallinn', 59.4370, 24.7536], ['Берлин', 'Berlin', 52.5200, 13.4050]];
 function mpTripStation(place) {
   const c = MP_TRIP_STATIONS.find(([ru]) => (place || '').startsWith(ru));
   return c ? { name: c[1], lat: c[2], lng: c[3] } : null;
@@ -1363,7 +1364,9 @@ const MP_TRIP_STATION_AT = [[/^Париж Северный/, 48.8804, 2.3550], [
   [/^Москва Курская/, 55.7574, 37.6609], [/^Москва Октябрьская/, 55.7765, 37.6551], [/^Москва Восточный/, 55.8030, 37.7473],
   [/^Нижний Новгород Московский/, 56.3218, 43.9460], [/^Санкт-Петербург.Главный/, 59.9294, 30.3623], [/^Санкт-Петербург.Ладожский/, 59.9325, 30.4400],
   [/^Санкт-Петербург.Финляндский/, 59.9574, 30.3572], [/^Ярославль-Главный/, 57.6257, 39.8355], [/^Краснодар 1/, 45.0182, 38.9891],
-  [/^Ростов-Главный/, 47.2183, 39.6904], [/^Ртищево 1/, 52.2603, 43.7885]];
+  [/^Ростов-Главный/, 47.2183, 39.6904], [/^Ртищево 1/, 52.2603, 43.7885],
+  [/^Хельсинки \(Катаянокка/, 60.1640, 24.9686], [/^Таллин \(терминал A/, 59.4439, 24.7603],
+  [/^Стокгольм \(Вяртахамнен/, 59.3510, 18.1144], [/^Турку \(порт/, 60.4353, 22.2194], [/^Берлин \(ZOB/, 52.5078, 13.2798], [/^Париж \(Галльени/, 48.8652, 2.4161]];
 function mpTripStationAt(place) {
   const s = MP_TRIP_STATION_AT.find(([re]) => re.test(place || ''));
   return s ? { lat: s[1], lng: s[2] } : null;
@@ -1763,7 +1766,7 @@ function mpTripVia(x) {
   if (fi(x.from) && ru(x.to)) return out(x.from, x.to);
   if (ru(x.from) && fi(x.to)) return out(x.to, x.from).reverse();
   if (x.mode !== 'train') {
-    for (const [p, q, via, km = 60] of x.mode === 'ship' || x.mode === 'boat' ? MP_TRIP_SEA_VIA : MP_TRIP_ROAD_VIA) {
+    for (const [p, q, via, km = 60] of ['ship', 'ferry', 'boat'].includes(x.mode) ? MP_TRIP_SEA_VIA : MP_TRIP_ROAD_VIA) {
       // the nearer end decides which way (Masada and Jerusalem, 52 km: each near both)
       const fwd = mpTripKm(x.from, p) + mpTripKm(x.to, q) <= mpTripKm(x.from, q) + mpTripKm(x.to, p);
       if (fwd && near(x.from, p, km) && near(x.to, q, km)) return via;
@@ -1950,6 +1953,7 @@ function mpTripGroundPoints(a, b) {
 // the car long dashes, the ferry dots
 const MP_TRIP_ROUTE_LOOK = { train: ['#f59e0b', 60, 10], bus: ['#34d399', 22, 18], car: ['#f472b6', 50, 25],
   ship: ['#38bdf8', 5, 12], boat: ['#38bdf8', 5, 12] };
+MP_TRIP_ROUTE_LOOK.ferry = MP_TRIP_ROUTE_LOOK.ship;  // (a ticket's mode, the trips' is ship)
 const MP_TRIP_ROUTE_ANY = ['#9ca3af', 20, 20];
 // the globe shared by a link (share.html): the routes always on, no trip to open, no money anywhere
 let mpTripsPublic = false;
