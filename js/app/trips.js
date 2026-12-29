@@ -1333,11 +1333,22 @@ function mpTripKm(a, b) {
   const r = Math.PI / 180, h = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lng - a.lng) * r / 2) ** 2;
   return 12742 * Math.asin(Math.min(1, Math.sqrt(h)));
 }
+// A country is lived in from the day its long rent is first paid (the user, 29.12.2026): the weeks there
+// before it are a trip (Turkey from 3 Mar 2022, the flat in Antalya from 7 May). The countries whose life
+// periods begin before the rent; the periods as home sees them, cut to it
+const MP_TRIP_RENT_FROM = { TR: '2022-05-07' };
+function mpTripHomePeriods(periods) {
+  return (periods || []).flatMap(p => {
+    const from = MP_TRIP_RENT_FROM[mpTripPlaceCountry(p.place)];
+    if (!from || p.start_day >= from) return [p];
+    return p.end_day && p.end_day < from ? [] : [{ ...p, start_day: from }];
+  });
+}
 // the city lived in on a day: that of a life period in a city lived in going then (the last begun);
-// before them all, Nizhny; none between them (moving: Russia left 3 Mar 2022, "Travelling", then
-// Antalya from the 25th): null, no way home drawn
+// before them all, Nizhny; none between them (moving: Russia left 3 Mar 2022, Antalya's flat from
+// 7 May): null, no way home drawn
 function mpTripHomeCity(periods, day) {
-  const all = periods || [];
+  const all = mpTripHomePeriods(periods);
   if (!all.length || all.every(p => p.start_day > day)) return { name: MP_TRIP_HOME_BEFORE_CITY[0], lat: MP_TRIP_HOME_BEFORE_CITY[1], lng: MP_TRIP_HOME_BEFORE_CITY[2] };
   const p = all.filter(p => MP_TRIP_LIVED_CITY[p.place] && p.start_day <= day && (!p.end_day || p.end_day >= day))
     .sort((a, b) => (a.start_day < b.start_day ? -1 : 1)).at(-1);
@@ -1348,7 +1359,7 @@ function mpTripHomeCity(periods, day) {
 // a city lived in any day from..to: a life period of it going then, or a city lived in before them
 // all (Balakhna, Nizhny) on a day before the first (Moscow not lived in yet in 2016)
 function mpTripLivedIn(periods, name, from, to) {
-  const all = periods || [];
+  const all = mpTripHomePeriods(periods);
   const first = all.map(p => p.start_day).sort()[0];
   if (MP_TRIP_LIVED_BEFORE.some(c => c[0] === name) && (!first || from < first)) return true;
   return all.some(p => MP_TRIP_LIVED_CITY[p.place]?.[0] === name && p.start_day <= to && (!p.end_day || p.end_day >= from));
@@ -2427,12 +2438,12 @@ const MP_TRIP_COUNTED = new Set(('VA ' +
   'ZA SS ES LK SD SR SE CH SY TJ TH TL TG TO TT TN TR TM TV UG UA AE GB TZ US UY UZ VU VE VN YE ZM ZW').split(' '));
 // The country lived in on a day: that of the last life period begun by then that began a life there,
 // MP_TRIP_LIVED_DAYS or more in it over the year from its start (the Moscow flat in 2019, not the USA
-// trip; Istanbul from March 2022, Antalya after it; not Batumi for a week in April 2022, though Georgia
+// trip; Turkey from its rent in May 2022, mpTripHomePeriods; not Batumi for a week in April 2022, though Georgia
 // was lived in years later). Left for good, it's home no more (Serbia in June 2025): null.
 // Before the periods begin, Russia (Apr 1991 - Mar 2022 in the travel app)
 const MP_TRIP_HOME_BEFORE = 'RU';
 function mpTripHomeOn(periods, day) {
-  const all = (periods || []).map(p => ({ c: mpTripPlaceCountry(p.place), from: mpTripNum(p.start_day), to: mpTripNum(p.end_day || '9999-12-31') })).filter(p => p.c);
+  const all = mpTripHomePeriods(periods).map(p => ({ c: mpTripPlaceCountry(p.place), from: mpTripNum(p.start_day), to: mpTripNum(p.end_day || '9999-12-31') })).filter(p => p.c);
   const n = mpTripNum(day);
   const daysFrom = (c, from) => all.filter(p => p.c === c)
     .reduce((s, p) => s + Math.max(0, Math.min(p.to, from + 364) - Math.max(p.from, from) + 1), 0);
