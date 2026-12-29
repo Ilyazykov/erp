@@ -906,7 +906,9 @@ async function mpLoadTrips() {
 // A ticket's leg as its ticket shows it. The times are kept in UTC: shown in the place's own time
 // (a Russian Railways ticket's in Moscow's; Paris, London, Helsinki by their names), else not shown
 const MP_TRIP_PLACE_TZ = [[/Париж|Paris|Рошель|Rochelle/i, 'Europe/Paris'], [/Лондон|London/i, 'Europe/London'],
-  [/Хельсинки|Helsinki|Турку|Turku/i, 'Europe/Helsinki'], [/^Стокгольм/, 'Europe/Stockholm'], [/^Таллин/, 'Europe/Tallinn'], [/^Берлин/, 'Europe/Berlin'], [/Иваново|^Москва \(Щёлковский/i, 'Europe/Moscow'], [/^Минск/, 'Europe/Minsk']];
+  [/Хельсинки|Helsinki|Турку|Turku/i, 'Europe/Helsinki'], [/^Стокгольм/, 'Europe/Stockholm'], [/^Таллин/, 'Europe/Tallinn'], [/^Берлин/, 'Europe/Berlin'], [/Иваново|^Москва|^Нижний Новгород|^Йошкар-Ола/i, 'Europe/Moscow'], [/^Минск/, 'Europe/Minsk'],
+  [/^Барселона|^Мадрид/, 'Europe/Madrid'], [/^Прага/, 'Europe/Prague'], [/^Варшава|^Гданьск/, 'Europe/Warsaw'], [/^Львов|^Киев/, 'Europe/Kiev'], [/^Рига/, 'Europe/Riga'],
+  [/^Вильнюс/, 'Europe/Vilnius'], [/^Калининград/, 'Europe/Kaliningrad'], [/^Тбилиси|^Батуми|^Кутаиси/, 'Asia/Tbilisi'], [/^Ереван/, 'Asia/Yerevan'], [/^Сараево/, 'Europe/Sarajevo'], [/^Белград/, 'Europe/Belgrade']];
 // ...an airport's by its code; one not here -- its time not shown
 const MP_AIRPORT_TZ = Object.fromEntries(Object.entries({
   'Europe/Moscow': 'AER DME GOJ GRV KRR LED MCX ROV SVO VKO', 'Europe/Saratov': 'GSV', 'Europe/Kaliningrad': 'KGD', 'Asia/Yekaterinburg': 'SVX', 'Asia/Vladivostok': 'VVO',
@@ -1353,7 +1355,11 @@ const MP_TRIP_STATIONS = [['Москва', 'Moscow', 55.7558, 37.6173], ['Ниж
   ['Иваново', 'Ivanovo', 57.0004, 40.9739], ['Архангельск', 'Arkhangelsk', 64.5401, 40.5433],
   ['Ярославль', 'Yaroslavl', 57.6261, 39.8845], ['Турку', 'Turku', 60.4518, 22.2666], ['Хельсинки', 'Helsinki', 60.1699, 24.9384],
   ['Стокгольм', 'Stockholm', 59.3293, 18.0686], ['Таллин', 'Tallinn', 59.4370, 24.7536], ['Берлин', 'Berlin', 52.5200, 13.4050],
-  ['Минск', 'Minsk', 53.9006, 27.5590]];
+  ['Минск', 'Minsk', 53.9006, 27.5590], ['Йошкар-Ола', 'Yoshkar-Ola', 56.6344, 47.8999], ['Барселона', 'Barcelona', 41.3874, 2.1686], ['Мадрид', 'Madrid', 40.4168, -3.7038],
+  ['Прага', 'Prague', 50.0755, 14.4378], ['Варшава', 'Warsaw', 52.2297, 21.0122], ['Львов', 'Lviv', 49.8397, 24.0297], ['Киев', 'Kyiv', 50.4501, 30.5234],
+  ['Рига', 'Riga', 56.9496, 24.1052], ['Вильнюс', 'Vilnius', 54.6872, 25.2797], ['Гданьск', 'Gdansk', 54.3520, 18.6466], ['Калининград', 'Kaliningrad', 54.7104, 20.4522],
+  ['Тбилиси', 'Tbilisi', 41.7151, 44.8271], ['Ереван', 'Yerevan', 40.1792, 44.4991], ['Батуми', 'Batumi', 41.6168, 41.6367], ['Кутаиси', 'Kutaisi', 42.2679, 42.6946],
+  ['Сараево', 'Sarajevo', 43.8563, 18.4131], ['Белград', 'Belgrade', 44.7866, 20.4489]];
 function mpTripStation(place) {
   const c = MP_TRIP_STATIONS.find(([ru]) => (place || '').startsWith(ru));
   return c ? { name: c[1], lat: c[2], lng: c[3] } : null;
@@ -1368,7 +1374,10 @@ const MP_TRIP_STATION_AT = [[/^Париж Северный/, 48.8804, 2.3550], [
   [/^Ростов-Главный/, 47.2183, 39.6904], [/^Ртищево 1/, 52.2603, 43.7885],
   [/^Хельсинки \(Катаянокка/, 60.1640, 24.9686], [/^Таллин \(терминал A/, 59.4439, 24.7603],
   [/^Стокгольм \(Вяртахамнен/, 59.3510, 18.1144], [/^Турку \(порт/, 60.4353, 22.2194], [/^Берлин \(ZOB/, 52.5078, 13.2798], [/^Париж \(Галльени/, 48.8652, 2.4161],
-  [/^Москва \(Щёлковский/, 55.8108, 37.8004], [/^Минск \(Центральный/, 53.8906, 27.5533]];
+  [/^Москва \(Щёлковский/, 55.8108, 37.8004], [/^Минск \(Центральный/, 53.8906, 27.5533],
+  [/^Прага \(Florenc/, 50.0895, 14.4401], [/^Варшава \(Zachodnia/, 52.2179, 20.9633], [/^Львов \(Стрыйская/, 49.7865, 24.0176], [/^Киев \(Центральный/, 50.4063, 30.5200],
+  [/^Москва \(ВДНХ/, 55.8212, 37.6442], [/^Рига \(Прагас/, 56.9449, 24.1138], [/^Вильнюс \(Sodų/, 54.6703, 25.2804], [/^Гданьск \(Podwale/, 54.3542, 18.6449],
+  [/^Калининград \(Железнодорожная/, 54.6936, 20.5025]];
 function mpTripStationAt(place) {
   const s = MP_TRIP_STATION_AT.find(([re]) => re.test(place || ''));
   return s ? { lat: s[1], lng: s[2] } : null;
