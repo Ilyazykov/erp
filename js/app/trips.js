@@ -2070,7 +2070,8 @@ function mpDrawTrips() {
         const ends = l.mode !== 'plane' && mpTripLegPoints(l);
         if (!ends) continue;
         ways.set(mpTripLegKey(l), { pts: mpTripTicketLine(l, ends, mpTripsData.groundRoutes?.rows),
-          colour: (MP_TRIP_ROUTE_LOOK[l.mode] || MP_TRIP_ROUTE_ANY)[0], what: `${MP_TRIP_RIDE_ICON[l.mode] || ''} ${ends.from.name} → ${ends.to.name}`, row: { ...row, day: l.day } });
+          colour: (MP_TRIP_ROUTE_LOOK[l.mode] || MP_TRIP_ROUTE_ANY)[0], what: `${MP_TRIP_RIDE_ICON[l.mode] || ''} ${ends.from.name} → ${ends.to.name}`,
+          from: l.from_place || ends.from.name, to: l.to_place || ends.to.name, row: { ...row, day: l.day } });
       }
     }
     const d = mpTripMapData(x.t.country, spots, rides, [...ways.values()]);

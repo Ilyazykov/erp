@@ -9,7 +9,7 @@ const ctx = vm.createContext({ mpEscapeHtml: s => String(s).replace(/&/g, '&amp;
 const trips = read('trips.js');
 const fn = n => trips.match(new RegExp(`^function ${n}\\([^]*?\\n}\\n`, 'm'))[0];
 vm.runInContext(`${fn('mpTripPolyline')}${fn('mpTripUnpolyline')}${read('rides.js')}
-Object.assign(globalThis, { mpRidesByRow, mpRideHtml, mpRideJourneys, mpRideColour, mpRidePoints, mpRideKm, mpRideClock, mpRideTime, mpRideArrows, mpTripPolyline, mpTripUnpolyline, mpRideMetro, MP_RIDE_METROS, MP_RIDE_LINES, mpTripMapData });`, ctx);
+Object.assign(globalThis, { mpRidesByRow, mpRideHtml, mpRideJourneys, mpRideColour, mpRidePoints, mpRideKm, mpRideClock, mpRideTime, mpRideArrows, mpRideEnds, mpTripPolyline, mpTripUnpolyline, mpRideMetro, MP_RIDE_METROS, MP_RIDE_LINES, mpTripMapData });`, ctx);
 const plain = v => JSON.parse(JSON.stringify(v));
 const S = (name, lat, lng) => ({ name, lat, lng });
 const bus = { tx_source: 'b', tx_external_id: '1', seq: 2, mode: 'bus', line: '337', stops: [S('B', 41.7, 44.8), S(null, 41.7, 44.85), S('Air <port>', 41.7, 44.9)], path: null };
@@ -51,6 +51,12 @@ assert.deepEqual(plain(ctx.mpRideArrows([P(0, 0), P(220, 0), P(220, 220)])).map(
 assert.equal(ctx.mpRideArrows([P(100, 0), P(0, 0)])[0].deg, 180);
 assert.equal(ctx.mpRideArrows([P(0, 0), P(20, 0)]).length, 0);
 assert.deepEqual(plain(ctx.mpRideArrows([P(0, 0), P(220, 0), P(220, 220)], p => p.y > 60)).map(a => a.y), [165]);
+// a journey's marks: got in, changed, got out
+{
+  const l = (a, b) => ({ mode: 'metro', stops: [S(a, 1, 1), S('between', 1, 2), S(b, 1, 3)] });
+  assert.deepEqual(plain(ctx.mpRideEnds([l('A', 'B'), l('B', 'C')])).map(x => [x.s.name, x.kind]), [['A', 'start'], ['B', 'change'], ['C', 'end']]);
+  assert.deepEqual(plain(ctx.mpRideEnds([taxi])).map(x => [x.s.name, x.kind]), [['Home', 'start'], ['Airport', 'end']]);
+}
 // the whole metro: a city's, for a ride by rail in it; each file's lines and stops are about its middle
 assert.equal(ctx.mpRideMetro([metro]), 'tbilisi');
 assert.equal(ctx.mpRideMetro([bus]), null);

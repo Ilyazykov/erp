@@ -226,7 +226,13 @@ async function mpOpenPlace(p, day) {
   L.circleMarker([p.lat, p.lng], { radius: 8, color: '#111', weight: 3, fillColor: '#e5382c', fillOpacity: 1 })
     .bindTooltip(`<b>${name}</b>`, { permanent: true, direction: 'right', offset: [9, 0] }).addTo(map);
 }
+// a journey's stops to mark: where got in (start), where changed, where got out (end); [{s: stop, clock, kind}]
+function mpRideEnds(legs) {
+  return [{ s: legs[0].stops[0], clock: mpRideClock(legs[0].departs_at, legs[0].departs_approx), kind: 'start' },
+    ...legs.map((l, i) => ({ s: l.stops.at(-1), clock: mpRideClock(l.arrives_at, l.arrives_approx), kind: i === legs.length - 1 ? 'end' : 'change' }))];
+}
 // A trip's map: every place paid at, every ride and train in its country at once
+const MP_TRIP_ENDS_ZOOM = 11;  // the rides' ends shown from this near on: further off they'd lie in a heap
 const MP_TRIP_MAP_KM = 100;  // a ride, a train's end this near one of the country's places is in the trip there
 // spots: [{p: place, icon, row}], rides: [{legs, row}], ways: [{pts, colour, what, row}] (the trains, by their
 // tickets). Those of the country only (the bus to Larnaca on the way to Budapest isn't Hungary's), a place's
@@ -275,8 +281,9 @@ async function mpOpenTripMap(title, d) {
     L.polyline(pts, { color, weight: 16, opacity: 0 }).bindTooltip(words, { sticky: true }).bindPopup(...info(`${words}${paid(row)}`)).addTo(map);
   };
   for (const w of d.ways) line(w.pts, w.colour, 4, '10 6', `<div><b>${e(w.what)}</b></div>`, w.row);
+  const wordsOf = r => r.legs.map(l => `<div><b>${MP_RIDE_MODES[l.mode][0]} ${e(l.line || '')} ${e(l.stops[0].name)} → ${e(l.stops.at(-1).name)}</b></div>`).join('');
   for (const r of d.rides) {
-    const words = r.legs.map(l => `<div><b>${MP_RIDE_MODES[l.mode][0]} ${e(l.line || '')} ${e(l.stops[0].name)} → ${e(l.stops.at(-1).name)}</b></div>`).join('');
+    const words = wordsOf(r);
     for (const l of r.legs) line(mpRidePoints(l), mpRideColour(l, byMode), 4, l.mode === 'walk' ? '2 8' : null, words, r.row, mpRideEdge(l));
   }
   for (const x of d.places) {
@@ -285,6 +292,18 @@ async function mpOpenTripMap(title, d) {
       html: `<div style="width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid #e5382c;display:flex;align-items:center;justify-content:center;font-size:14px;box-shadow:0 1px 3px #0008">${x.icon}</div>` }) })
       .bindTooltip(name, { direction: 'top', offset: [0, -12] }).bindPopup(...info(`${name}${x.rows.map(paid).join('')}`)).addTo(map);
   }
+  // where each was got in (green) and out of (white), the changes smaller; over every line, to be hit
+  const ends = L.layerGroup();
+  const dot = (at, kind, name, clock, words, row) => L.circleMarker(at, { radius: kind === 'change' ? 4 : 6, color: '#111', weight: 2.5, fillColor: kind === 'start' ? '#2ea043' : '#fff', fillOpacity: 1 })
+    .bindTooltip(`${kind === 'end' ? '🏁 ' : ''}<b>${e(name)}</b>${clock ? ` ${e(clock)}` : ''}`, { direction: 'top', offset: [0, -6] }).bindPopup(...info(`${words}${paid(row)}`)).addTo(ends);
+  for (const w of d.ways) {
+    dot(w.pts.at(-1), 'end', w.to, '', `<div><b>${e(w.what)}</b></div>`, w.row);
+    dot(w.pts[0], 'start', w.from, '', `<div><b>${e(w.what)}</b></div>`, w.row);
+  }
+  for (const r of d.rides) for (const x of mpRideEnds(r.legs).reverse()) dot([x.s.lat, x.s.lng], x.kind, x.s.name || 'stop', x.clock, wordsOf(r), r.row);
+  const near = () => { if (map.getZoom() >= MP_TRIP_ENDS_ZOOM) ends.addTo(map); else ends.remove(); };
+  near();
+  map.on('zoomend', near);
   // which way each goes: drawn again as the map moves, only where it is
   const ways = [...d.ways.map(w => w.pts), ...d.rides.flatMap(r => r.legs.map(mpRidePoints))], arrows = L.layerGroup().addTo(map);
   const point = () => {
