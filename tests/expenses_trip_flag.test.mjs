@@ -9,10 +9,11 @@ const ctx = vm.createContext({ Intl });
 vm.runInContext(readFileSync(new URL('../js/app/trips.js', import.meta.url), 'utf8'), ctx);
 const render = readFileSync(new URL('../js/app/expenses-render.js', import.meta.url), 'utf8');
 const memo = render.match(/^let mpExpTripsMemo = null;\n/m)[0];
-const groups = readFileSync(new URL('../js/app/expenses-data.js', import.meta.url), 'utf8').match(/^const MP_EXP_GROUPS = [^]*?};\n/m)[0] + render.match(/^const MP_EXP_EMPLOYER = .*\n/m)[0];
+const data = readFileSync(new URL('../js/app/expenses-data.js', import.meta.url), 'utf8');
+const groups = data.slice(data.indexOf('const MP_EXP_CATS = ['), data.indexOf("// The income bars' kinds")) + render.match(/^const MP_EXP_EMPLOYER = .*\n/m)[0];
 const fns = ['mpExpEmployerCat', 'mpExpAddEmployer', 'mpExpTripsOf', 'mpExpTripHtml'].map(n => render.match(new RegExp(`^function ${n}\\([^]*?\\n}\\n`, 'm'))[0]).join('\n');
 vm.runInContext(`let mpExpCache = null; const mpEscapeHtml = s => String(s);\n${groups}${memo}${fns}
-globalThis.mpExpAddEmployer = mpExpAddEmployer;
+globalThis.mpExpAddEmployer = mpExpAddEmployer; globalThis.away = on => { mpExpAwayInTravel = on; return { group: mpExpGroupOf, cats: mpExpCatsNow() }; };
 globalThis.setCache = c => { mpExpCache = c; }; globalThis.mpExpTripsOf = mpExpTripsOf; globalThis.mpExpTripHtml = mpExpTripHtml;`, ctx);
 
 let failed = 0;
@@ -52,6 +53,15 @@ check('the trips by their tickets, without the Trips tab opened: London to the f
   assert.deepEqual(JSON.parse(JSON.stringify(now.map(t => [t.id, t.country, t.start_day, t.end_day]))), [[243, 'GB', '2026-12-17', '2026-12-30'], [-1, 'RU', '2026-12-31', '2026-12-31']]);
 });
 if (failed) { console.log(`${failed} failed`); process.exit(1); }
+check('the transport and fun away from home: in Travel, or with those at home, each group in one piece', () => {
+  const of = on => { const { group, cats } = ctx.away(on); return { g: ['Travel taxi', 'Travel public transport', 'Travel entertainment', 'Flights', 'Travel souvenirs'].map(group), cats: cats.map(c => c[0]), runs: cats.map(c => group(c[0])).filter((g, i, a) => g && g !== a[i - 1]) }; };
+  const on = of(true), off = of(false);
+  assert.deepEqual(on.g, ['Travel', 'Travel', 'Travel', 'Travel', 'Travel']);
+  assert.deepEqual(off.g, ['Transport', 'Transport', 'Fun', 'Travel', 'Travel']);
+  assert.deepEqual([...off.cats].sort(), [...on.cats].sort());
+  for (const x of [on, off]) assert.equal(new Set(x.runs).size, x.runs.length, x.runs.join());
+  ctx.away(true);
+});
 check('what the employer paid: by its category, in no sum, with its trip\'s flag', () => {
   const ticket = row('easyjet', '2026-12-01', 'Paid by employer'), ride = row('ride', '2026-12-18', 'Paid by employer', { src: 'wheely_csv:company', description: 'Wheely ride' });
   ctx.setCache({ spent: [], skipped: [ticket, ride], periods: [], refs: { placeOf: new Map(), tripInputs: { trips, cities: [], moves: new Map(),

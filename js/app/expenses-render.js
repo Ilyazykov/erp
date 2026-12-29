@@ -77,7 +77,7 @@ function mpExpEmployerCat(r) {
 // into the list's categories (cats: {cat, total, rows}) as each one's off; a category of theirs alone is put in, its sum 0
 function mpExpAddEmployer(cats, rows, byGroup) {
   for (const r of rows) {
-    const own = mpExpEmployerCat(r), cat = byGroup ? MP_EXP_GROUPS[own] ?? own : own;
+    const own = mpExpEmployerCat(r), cat = byGroup ? mpExpGroupOf(own) ?? own : own;
     let c = cats.find(x => x.cat === cat);
     if (!c) cats.push(c = { cat, total: 0, rows: [] });
     (c.off ||= []).push(r);
@@ -156,10 +156,10 @@ async function mpExpDrawSpent(c) {
   // group" each one's categories under it, indented -- the same groups either way
   const items = [];
   for (const c of cats) {
-    const g = MP_EXP_GROUPS[c.cat];
+    const g = mpExpGroupOf(c.cat);
     if (groupedTop || !g) { items.push(c); continue; }
     if (items.at(-1)?.group !== g && items.at(-1)?.cat !== g) {
-      const members = cats.filter(x => MP_EXP_GROUPS[x.cat] === g);
+      const members = cats.filter(x => mpExpGroupOf(x.cat) === g);
       items.push({ cat: g, header: true, total: members.reduce((t, x) => t + x.total, 0), rows: members.flatMap(x => x.rows), off: members.flatMap(x => x.off || []) });
     }
     items.push({ ...c, group: g });
@@ -346,7 +346,7 @@ async function mpExpDrawBars(c) {
   if (!totalsRows) { bars.mpExpKey = null; return; }
   const barsKey = [today, span, step, ccy, spent.length, totalsRows.length, mpExpCache.incomeDays.length,
     (mpExpCache.loaded || []).length, mpExpFull, periods.length, spreadOn, withExtrapolated,
-    document.getElementById('exp_income').value, document.getElementById('exp_grouped').checked].join('|');
+    document.getElementById('exp_income').value, document.getElementById('exp_grouped').checked, mpExpAwayInTravel].join('|');
   if (bars.mpExpKey === barsKey) return;
   bars.mpExpKey = barsKey;
   // the spending and the income by calendar month / quarter / year: the monthly
@@ -363,7 +363,7 @@ async function mpExpDrawBars(c) {
   const first = expMonths.reduce((m, r) => (r.first_day && r.first_day < m ? r.first_day : m), today);
   const { buckets, bucket, startDay } = mpExpBarBuckets(rolling, step, span, today, first);
   // by group: the shades of one colour (MP_EXP_GROUPS) as one bar part
-  const catOf = document.getElementById('exp_grouped').checked ? c => MP_EXP_GROUPS[c] ?? c : c => c;
+  const catOf = document.getElementById('exp_grouped').checked ? c => mpExpGroupOf(c) ?? c : c => c;
   // to today, or to this month's end (a month of rent paid ahead is in it)
   const inSpan = day => day >= startDay && (rolling ? day <= today : day.slice(0, 7) <= today.slice(0, 7));
   // category \0 bucket -> spent, each category on its own (the forecast below reads them so)
@@ -378,7 +378,7 @@ async function mpExpDrawBars(c) {
   for (const [k, v] of catBy) { const [c, b] = k.split('\u0000'); addTo(byBucket, catOf(c) + '\u0000' + b, v); }
   // a category the page doesn't know yet: before transfers to people, cash and the unsorted
   const tail = ['Transfers to people', 'Cash', 'Other'];
-  const names = [...new Set([...MP_EXP_CATS.filter(c => !tail.includes(c[0])).map(c => catOf(c[0])),
+  const names = [...new Set([...mpExpCatsNow().filter(c => !tail.includes(c[0])).map(c => catOf(c[0])),
     ...[...expMonths].sort((x, y) => (x.first_day < y.first_day ? -1 : x.first_day > y.first_day ? 1 : 0)).map(r => r.category)
       .filter(c => !(c in known)), ...tail])];
   const order = names.filter(n => buckets.some(b => byBucket.has(n + '\u0000' + b)));
@@ -838,13 +838,14 @@ async function mpRenderExpenses() {
   const inPeriod = list => list.filter(r => r.day >= from && r.day <= to && Number.isFinite(r.usd));
   const rows = inPeriod(spent);
   const known = MP_EXP_META;
-  const meta = new Proxy({}, { get: (_, k) => mpExpMeta(k) });
+  const meta = new Proxy({}, { get: (_, k) => (!mpExpAwayInTravel && MP_EXP_AWAY[k] ? { ...mpExpMeta(k), color: MP_EXP_AWAY[k][1] } : mpExpMeta(k)) });
   // by group: the categories of one group (MP_EXP_GROUPS) as one line
+  mpExpAwayInTravel = document.getElementById('exp_away').checked;
   const groupedTop = document.getElementById('exp_grouped_top').checked;
   const group = (list, byGroup = false) => {
     const g = new Map();
     for (const r of list) {
-      const cat = byGroup ? MP_EXP_GROUPS[r.cat] ?? r.cat : r.cat;
+      const cat = byGroup ? mpExpGroupOf(r.cat) ?? r.cat : r.cat;
       if (!g.has(cat)) g.set(cat, { cat, total: 0, rows: [] });
       const e = g.get(cat);
       e.total += conv(r);
@@ -856,9 +857,10 @@ async function mpRenderExpenses() {
   // the fixed order of MP_EXP_CATS (housing, food, transport, travel, ...,
   // transfers to people, cash, the unsorted), a group where its first
   // category is; one the page doesn't know yet before that tail
+  const catsNow = mpExpCatsNow();
   const rank = cat => {
-    const i = MP_EXP_CATS.findIndex(c => c[0] === cat || MP_EXP_GROUPS[c[0]] === cat);
-    return i >= 0 ? i : MP_EXP_CATS.findIndex(c => c[0] === 'Transfers to people') - 0.5;
+    const i = catsNow.findIndex(c => c[0] === cat || mpExpGroupOf(c[0]) === cat);
+    return i >= 0 ? i : catsNow.findIndex(c => c[0] === 'Transfers to people') - 0.5;
   };
   cats.sort((a, b) => rank(a.cat) - rank(b.cat) || b.total - a.total);
   const total = cats.reduce((s, c) => s + c.total, 0);
@@ -902,6 +904,11 @@ try {
 } catch { /* no storage */ }
 try { document.getElementById('exp_grouped').checked = localStorage.getItem('mp_exp_grouped') === '1'; } catch { /* no storage */ }
 try { document.getElementById('exp_grouped_top').checked = localStorage.getItem('mp_exp_grouped_top') === '1'; } catch { /* no storage */ }
+try { document.getElementById('exp_away').checked = localStorage.getItem('mp_exp_away') !== '0'; } catch { /* no storage */ }
+document.getElementById('exp_away').addEventListener('change', e => {
+  mpSave('mp_exp_away', e.target.checked ? '1' : '0');
+  if (mpIsSignedIn) mpRenderExpenses();
+});
 document.getElementById('exp_grouped_top').addEventListener('change', e => {
   mpSave('mp_exp_grouped_top', e.target.checked ? '1' : '0');
   if (mpIsSignedIn) mpRenderExpenses();

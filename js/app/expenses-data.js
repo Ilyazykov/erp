@@ -68,6 +68,17 @@ const MP_EXP_GROUPS = { 'Travel restaurants': 'Food', 'Travel groceries': 'Food'
   'Clothes': 'Shopping', 'Electronics': 'Shopping', 'Gifts': 'Shopping', 'Shopping': 'Shopping',
   'Health & sport': 'Health', 'Psychotherapy': 'Health', 'Personal care': 'Health',
   'Subscriptions & services': 'Subscriptions', 'AI subscriptions': 'Subscriptions' };
+// The transport and the fun away from home: in Travel, or, the box unticked (the user, 29.12.2026), with the
+// transport and the fun at home -- after them in the list, in shades of their colour
+const MP_EXP_AWAY = { 'Travel taxi': ['Transport', '#79c0ff'], 'Travel public transport': ['Transport', '#388bfd'], 'Travel entertainment': ['Fun', '#56d4dd'] };
+let mpExpAwayInTravel = true;
+const mpExpGroupOf = c => (!mpExpAwayInTravel && MP_EXP_AWAY[c]?.[0]) || MP_EXP_GROUPS[c];
+function mpExpCatsNow() {
+  if (mpExpAwayInTravel) return MP_EXP_CATS;
+  const out = MP_EXP_CATS.filter(c => !MP_EXP_AWAY[c[0]]);
+  for (const c of MP_EXP_CATS.filter(c => MP_EXP_AWAY[c[0]])) out.splice(out.findLastIndex(x => mpExpGroupOf(x[0]) === MP_EXP_AWAY[c[0]][0]) + 1, 0, c);
+  return out;
+}
 // The income bars' kinds (income_rules' categories), bottom to top
 const MP_INCOME_COLORS = { Salary: '#56d4a0', 'Flat rent': '#79c0ff', Interest: '#39c5cf', Coupons: '#e3b341',
   Cashback: '#ff7b72', Other: '#d2a8ff' };

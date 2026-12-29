@@ -130,7 +130,7 @@ const DEEP = {
     await setValue(page, '#exp_period', 'year'); await step('period_year');
     for (const b of ['#exp_prev', '#exp_prev', '#exp_next']) { await page.click(b); await settle(page); await step(b.slice(1)); }
     for (const [sel, v] of [['#exp_from', '2025-03-01'], ['#exp_to', '2025-09-30']]) { await setValue(page, sel, v); await step(`${sel.slice(1)}=${v}`); }
-    for (const sel of ['#exp_spread', '#exp_extrapolated', '#exp_grouped_top', '#exp_grouped']) { await setValue(page, sel, true); await step(`${sel.slice(1)}=on`); }
+    for (const sel of ['#exp_spread', '#exp_extrapolated', '#exp_grouped_top', '#exp_grouped', '#exp_away']) { await setValue(page, sel, true); await step(`${sel.slice(1)}=on`); }
     await clickEach(page, '#expenses .exp-cat', step, 6, 'cat');
     await clickEach(page, '#expenses details > summary', step, 5, 'summary');
   },
