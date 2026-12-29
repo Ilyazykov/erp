@@ -759,7 +759,7 @@ async function mpLoadTrips() {
     });
     mpTripsGlobeData().catch(() => {});  // the globe's script and borders load meanwhile
     const fromCols = c => sb.from('expenses').select(c).eq('counted', true).eq('extrapolated', false);
-    const [periods, kept, first, placed, visas, movesRows, legPays, airports, cities, refunds, receipts, stayPays, rideLegs, employer] = await Promise.all([
+    const [periods, kept, first, placed, visas, movesRows, legPays, airports, cities, refunds, receipts, stayPays, rideLegs, employer, guessed] = await Promise.all([
       mpFetchAll(() => sb.from('life_periods').select('start_day, end_day, place').order('start_day')),
       keptAll(),
       // the first expense in the base: a trip before it has no expenses to count
@@ -789,6 +789,8 @@ async function mpLoadTrips() {
       mpFetchAll(() => sb.from('ride_legs').select('tx_source, tx_external_id, seq, mode, line, stops, path, departs_at, departs_approx, arrives_at, arrives_approx').order('id')).catch(() => []),
       // the rides the employer paid for (migration ...364): listed on their trip's days, in no sum
       mpFetchAll(() => sb.from('expenses').select(MP_TRIP_EXPENSE_COLS).eq('category', MP_TRIP_EMPLOYER).order('day').order('id')).catch(() => []),
+      // the hotels paid with a card with no statements (January - April 2024): see mpTripBooked
+      mpFetchAll(() => sb.from('expenses').select(MP_TRIP_EXPENSE_COLS).eq('counted', true).eq('extrapolated', true).eq('category', 'Hotels').order('day').order('id')).catch(() => []),
     ]);
     if (first.error) throw new Error(first.error.message);
     // the spending is searched for trips only after the last one put in by hand (mpTripsMerge): its
@@ -831,7 +833,7 @@ async function mpLoadTrips() {
     const parts = await Promise.all(Array.from({ length: Math.ceil(ranges.length / 20) }, (_, i) =>
       mpFetchAll(() => fromCols(MP_TRIP_EXPENSE_COLS).or(ranges.slice(i * 20, i * 20 + 20).join(',')).order('day').order('id'))));
     const byId = new Map();
-    for (const r of [...parts.flat(), ...visas]) byId.set(r.id, r);
+    for (const r of [...parts.flat(), ...visas, ...mpTripBooked(guessed, stayPays)]) byId.set(r.id, r);
     const placeOf = new Map(placed.filter(b => b.place?.country).map(b => [`${b.external_source}|${b.external_id}`, b.place.country]));
     // an expense put by hand in a trip far from its day: fetched on its own
     const have = new Set([...byId.values()].map(r => `${r.external_source}|${r.external_id}`));
@@ -955,6 +957,13 @@ function mpTripTicketsHtml(legs) {
     return `<div>${mpTripLegPoints(l) ? `<a href="#" data-leg="${e(key)}" title="On the globe" style="color:${on ? '#f2cc60' : '#58a6ff'};text-decoration:none">${what}</a>` : what}
       <span class="muted" title="${e(more)}">· ${about}</span>${back}</div>`;
   }).join('');
+}
+
+// The extrapolated payments left out of the trips but for these: a hotel with a booking (hotel_stays)
+// was stayed at and its price is known, only the card's statement isn't there (Agra, 17.02.2024)
+function mpTripBooked(rows, stayPays) {
+  const booked = new Set(stayPays.filter(p => p.stay && !p.stay.cancelled_at).map(p => `${p.tx_source}|${p.tx_external_id}`));
+  return rows.filter(r => booked.has(`${r.external_source}|${r.external_id}`));
 }
 
 // A hotel's nights beside its name, "03.08 - 04.08": two bookings of one hotel, a night each, are

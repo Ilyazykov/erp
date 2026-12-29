@@ -11,7 +11,7 @@ const check = (name, f) => {
 };
 const ctx = vm.createContext({ Intl });
 vm.runInContext(readFileSync(new URL('../js/app/trips.js', import.meta.url), 'utf8')
-  + '\nObject.assign(globalThis, { mpTripIsWay, mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripLegRoutes, mpTripChanges, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine, mpTripGroundFind, mpTripTicketLine, mpTripFlightVia, mpTripFlightPoints, mpTripFoundWays, mpTripUnrecorded, mpTripsByTickets, mpTripTicketCities, mpTripArcPoint, mpTripHomeOn, mpTripLivedAt });', ctx);
+  + '\nObject.assign(globalThis, { mpTripIsWay, mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripLegRoutes, mpTripChanges, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine, mpTripGroundFind, mpTripTicketLine, mpTripFlightVia, mpTripFlightPoints, mpTripFoundWays, mpTripUnrecorded, mpTripsByTickets, mpTripTicketCities, mpTripArcPoint, mpTripHomeOn, mpTripLivedAt, mpTripBooked, mpTripStayLeg });', ctx);
 const { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripLegRoutes, mpTripChanges, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine, mpTripGroundFind, mpTripTicketLine, mpTripFlightVia, mpTripFlightPoints, mpTripFoundWays, mpTripUnrecorded, mpTripsByTickets, mpTripTicketCities, mpTripArcPoint, mpTripHomeOn, mpTripLivedAt } = ctx;
 const plain = x => JSON.parse(JSON.stringify(x));
 const T = (day, currency, country = null) => ({ day, travel: true, currency, country });
@@ -867,6 +867,17 @@ check('what the employer paid is on its trip and its city, and in no sum', () =>
   assert.equal(rows.length, 1);
   const cities = [{ id: 1, city: 'London', start_day: '2025-10-18', end_day: '2025-10-22' }, { id: 2, city: 'Bath', start_day: '2025-10-23', end_day: '2025-10-25' }];
   assert.deepEqual(plain(mpTripCitySplit(gb, rows, cities).map(x => [x.stay.city, x.rows.length])), [['London', 1], ['Bath', 0]]);
+});
+check('a hotel paid with a card with no statements is on its trip when it was booked', () => {
+  const { mpTripBooked, mpTripStayLeg } = ctx;
+  const row = (id, day) => ({ external_source: 'u', external_id: id, day, description: `Card payment (extrapolated, no statements): ${id}`, category: 'Hotels', amount: 1410.5, currency: 'RSD', usd: 13, account: 'UniCredit' });
+  const stay = { check_in: '2024-02-17', check_out: '2024-02-18', trip_id: 136, country: 'IN', city: 'Agra' };
+  const pays = [{ tx_source: 'u', tx_external_id: 'agra', stay }, { tx_source: 'u', tx_external_id: 'off', stay: { ...stay, cancelled_at: '2024-02-16' } }];
+  const rows = mpTripBooked([row('agra', '2024-02-17'), row('off', '2024-02-17'), row('guess', '2024-02-18')], pays);
+  assert.deepEqual(plain(rows.map(r => r.external_id)), ['agra']);
+  const india = { id: 136, title: 'India', country: 'IN', start_day: '2024-02-13', end_day: '2024-02-23', transport: [] };
+  const got = mpTripsSpend([india], rows, [], new Map(), new Map([['u|agra', [mpTripStayLeg(stay)]]])).get(136);
+  assert.deepEqual(plain(got.map(r => r.external_id)), ['agra']);
 });
 console.log(failed ? `${failed} failed` : 'all ok');
 process.exit(failed ? 1 : 0);
