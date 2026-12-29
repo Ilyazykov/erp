@@ -510,6 +510,7 @@ async function mpOpenProductView(productId) {
   dlg.addEventListener('close', () => dlg.remove());
   dlg.showModal();
   dlg.querySelector('[data-act=close]').onclick = () => dlg.close();
+  mpCloseOutside(dlg);
   // Every price in the picked currency, a line per city (no "by place" box: the user, 18.12.2026), each its
   // own colour -- one city's price joined to another's draws a trend that was never there. The
   // shops of a city share its line (the user: not split by shop or street).

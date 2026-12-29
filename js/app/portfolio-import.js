@@ -2748,6 +2748,7 @@ async function mpOpenAppleHistory(title, nameEn) {
   dlg.addEventListener('close', () => dlg.remove());
   dlg.showModal();
   dlg.querySelector('[data-act=close]').onclick = () => dlg.close();
+  mpCloseOutside(dlg);
   // what each payment paid for -- a month, half a year, a year -- and so its price of a month:
   // the chart and the changes are of that (a year's price is no rise over a month's)
   const terms = mpApplePeriods(pays, title);

@@ -226,14 +226,7 @@ function mpChartDialog(prefix, titleHtml, controlsHtml = '') {
   dlg.addEventListener('close', () => dlg.remove());
   dlg.showModal();
   dlg.querySelector('[data-act=close]').onclick = () => dlg.close();
-  // a click on the shade closes it (pressed there too: a drag out of the chart doesn't)
-  const onShade = e => {
-    const box = dlg.getBoundingClientRect();
-    return e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom;
-  };
-  let pressedOnShade = false;
-  dlg.addEventListener('mousedown', e => { pressedOnShade = onShade(e); });
-  dlg.addEventListener('click', e => { if (pressedOnShade && onShade(e)) dlg.close(); pressedOnShade = false; });
+  mpCloseOutside(dlg);
   return { dlg, head: dlg.querySelector(`#${prefix}_head`), plot: dlg.querySelector(`#${prefix}_chart`), note: dlg.querySelector(`#${prefix}_note`) };
 }
 // The period buttons of such a window: the one pressed lit, onPick(its label).

@@ -173,10 +173,8 @@ function mpRideDialog() {
     dlg.id = 'mp_ride_dialog';
     dlg.style.cssText = 'background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:8px;padding:14px 16px;width:min(94vw,1000px);max-width:94vw';
     document.body.appendChild(dlg);
-    // a map dragged and let go outside gives a click on the dialog too: only a press begun outside closes
-    let outside = false;
-    dlg.addEventListener('pointerdown', e => { outside = e.target === dlg; }, true);
-    dlg.addEventListener('click', e => { if ((e.target === dlg && outside) || e.target.closest('[data-close]')) dlg.close(); });
+    mpCloseOutside(dlg);
+    dlg.addEventListener('click', e => { if (e.target.closest('[data-close]')) dlg.close(); });
     dlg.addEventListener('close', () => { dlg.map?.remove(); dlg.map = null; mpTripsGlobeRun(false); });
   }
   return dlg;

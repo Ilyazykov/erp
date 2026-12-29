@@ -670,7 +670,7 @@ function mpExpRowsOf(src, xid) {
   return [...(mpExpCache?.spent || []), ...(mpExpCache?.skipped || []), ...(mpExpCache?.incomeRows || [])].filter(r => r.src === src && r.xid === xid);
 }
 // A small form over the page: fields' HTML in, the form's element out to wire;
-// closed by Cancel / Esc.
+// closed by Cancel / Esc / a click outside.
 function mpDialog(title, body) {
   let dlg = document.getElementById('mp_dialog');
   if (!dlg) {
@@ -678,7 +678,9 @@ function mpDialog(title, body) {
     dlg.id = 'mp_dialog';
     dlg.style.cssText = 'background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:8px;padding:16px 18px;min-width:320px;max-width:min(92vw,460px)';
     document.body.appendChild(dlg);
+    mpCloseOutside(dlg);
   }
+  dlg.typedIn = false;
   dlg.style.maxWidth = 'min(92vw,460px)';   // a dialog that needs more (the receipt's items) widens itself
   dlg.innerHTML = `<form method="dialog" style="display:flex;flex-direction:column;gap:10px">
     <b>${mpEscapeHtml(title)}</b>${body}

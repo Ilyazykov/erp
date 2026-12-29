@@ -81,3 +81,23 @@ function mpDayShift(day, n) {
 function mpSave(key, value) {
   try { localStorage.setItem(key, value); } catch { /* no storage */ }
 }
+
+// A window (dialog) closed by a click outside it. Pressed there too: a drag out of it -- a map, a
+// chart, a text being selected -- doesn't close. Something typed in its named fields: asked first.
+function mpCloseOutside(dlg) {
+  if (dlg.closesOutside) return;
+  dlg.closesOutside = true;
+  // (its padding is the dialog too: by the place, not the target alone)
+  const outside = e => {
+    const box = dlg.getBoundingClientRect();
+    return e.target === dlg && (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom);
+  };
+  let pressed = false;
+  dlg.addEventListener('pointerdown', e => { pressed = outside(e); }, true);
+  dlg.addEventListener('click', e => {
+    if (pressed && outside(e) && (!dlg.typedIn || confirm('Close without saving?'))) dlg.close();
+    pressed = false;
+  });
+  dlg.addEventListener('input', e => { if (e.target.name) dlg.typedIn = true; });
+  dlg.addEventListener('close', () => { dlg.typedIn = false; });
+}
