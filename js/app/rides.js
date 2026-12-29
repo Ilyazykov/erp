@@ -2,8 +2,10 @@
 // "🚌 337 → Tbilisi International Airport" -- and a click opens them on a map (Leaflet, fetched the first time).
 const MP_RIDE_MODES = {
   metro: ['🚇', '#e5382c'], bus: ['🚌', '#2e9e6b'], tram: ['🚊', '#d08700'], train: ['🚆', '#7a5cd6'],
-  ferry: ['⛴️', '#2f7fd1'], taxi: ['🚕', '#c79a00'], car: ['🚗', '#5b6675'], walk: ['🚶', '#5b6675'],
+  ferry: ['⛴️', '#2f7fd1'], taxi: ['🚕', '#ffd400'], car: ['🚗', '#5b6675'], walk: ['🚶', '#5b6675'],
 };
+// the edge round a way: a taxi's yellow is edged black, or it's lost among the map's yellow streets
+const mpRideEdge = l => (l.mode === 'taxi' ? '#111111' : '#ffffff');
 // from door to door, with no stops to count
 const MP_RIDE_BY_ROAD = new Set(['taxi', 'car']);
 // the lines' official colours: TfL's colour standard, Issue 11 (content.tfl.gov.uk, tfl-colour-standard.pdf);
@@ -250,8 +252,8 @@ async function mpOpenTripMap(title, d) {
   // what was paid: a line a payment
   const paid = r => `<div style="white-space:nowrap">${e(r.day)} · ${e(mpShortDesc(r.description || ''))} · ${e(mpExpAmount(Number(r.amount), r.currency))}</div>`;
   const info = html => [html, { maxWidth: 420, maxHeight: 260 }];
-  const line = (pts, color, width, look, words, row) => {
-    L.polyline(pts, { color: '#ffffff', weight: width + 3, opacity: 0.85, interactive: false }).addTo(map);
+  const line = (pts, color, width, look, words, row, edge = '#ffffff') => {
+    L.polyline(pts, { color: edge, weight: width + 3, opacity: 0.85, interactive: false }).addTo(map);
     L.polyline(pts, { color, weight: width, dashArray: look }).addTo(map);
     // (a wide unseen one over it: easy to hit)
     L.polyline(pts, { color, weight: 16, opacity: 0 }).bindTooltip(words, { sticky: true }).bindPopup(...info(`${words}${paid(row)}`)).addTo(map);
@@ -259,7 +261,7 @@ async function mpOpenTripMap(title, d) {
   for (const w of d.ways) line(w.pts, w.colour, 4, '10 6', `<div><b>${e(w.what)}</b></div>`, w.row);
   for (const r of d.rides) {
     const words = r.legs.map(l => `<div><b>${MP_RIDE_MODES[l.mode][0]} ${e(l.line || '')} ${e(l.stops[0].name)} → ${e(l.stops.at(-1).name)}</b></div>`).join('');
-    for (const l of r.legs) line(mpRidePoints(l), mpRideColour(l, byMode), 4, l.mode === 'walk' ? '2 8' : null, words, r.row);
+    for (const l of r.legs) line(mpRidePoints(l), mpRideColour(l, byMode), 4, l.mode === 'walk' ? '2 8' : null, words, r.row, mpRideEdge(l));
   }
   for (const x of d.places) {
     const name = `<b>${e(mpPlaceName(x.p))}</b>`;
@@ -344,7 +346,7 @@ async function mpOpenRide(all, day, journey = 0, view = null) {
   legs.forEach((l, i) => {
     const color = mpRideColour(l, byMode);
     L.polyline(pts[i], { color: '#1f2937', weight: 11, opacity: 0.55 }).addTo(map);
-    L.polyline(pts[i], { color: '#ffffff', weight: 9, opacity: 0.9 }).addTo(map);
+    L.polyline(pts[i], { color: mpRideEdge(l), weight: 9, opacity: 0.9 }).addTo(map);
     L.polyline(pts[i], { color, weight: 5, dashArray: l.mode === 'walk' ? '2 8' : null }).addTo(map);
     for (const s of l.stops.slice(1, -1)) L.circleMarker([s.lat, s.lng], { radius: 3.5, color, weight: 2, fillColor: '#fff', fillOpacity: 1 })
       .bindTooltip(mpEscapeHtml(s.name || 'stop')).addTo(map);
