@@ -906,7 +906,7 @@ async function mpLoadTrips() {
 // A ticket's leg as its ticket shows it. The times are kept in UTC: shown in the place's own time
 // (a Russian Railways ticket's in Moscow's; Paris, London, Helsinki by their names), else not shown
 const MP_TRIP_PLACE_TZ = [[/Париж|Paris|Рошель|Rochelle/i, 'Europe/Paris'], [/Лондон|London/i, 'Europe/London'],
-  [/Хельсинки|Helsinki|Турку|Turku/i, 'Europe/Helsinki'], [/^Стокгольм/, 'Europe/Stockholm'], [/^Таллин/, 'Europe/Tallinn'], [/^Берлин/, 'Europe/Berlin'], [/Иваново/i, 'Europe/Moscow']];
+  [/Хельсинки|Helsinki|Турку|Turku/i, 'Europe/Helsinki'], [/^Стокгольм/, 'Europe/Stockholm'], [/^Таллин/, 'Europe/Tallinn'], [/^Берлин/, 'Europe/Berlin'], [/Иваново|^Москва \(Щёлковский/i, 'Europe/Moscow'], [/^Минск/, 'Europe/Minsk']];
 // ...an airport's by its code; one not here -- its time not shown
 const MP_AIRPORT_TZ = Object.fromEntries(Object.entries({
   'Europe/Moscow': 'AER DME GOJ GRV KRR LED MCX ROV SVO VKO', 'Europe/Saratov': 'GSV', 'Europe/Kaliningrad': 'KGD', 'Asia/Yekaterinburg': 'SVX', 'Asia/Vladivostok': 'VVO',
@@ -1352,7 +1352,8 @@ const MP_TRIP_STATIONS = [['Москва', 'Moscow', 55.7558, 37.6173], ['Ниж
   ['Сочи', 'Sochi', 43.6028, 39.7342], ['Лондон', 'London', 51.5072, -0.1276], ['Париж', 'Paris', 48.8566, 2.3522], ['Ла-Рошель', 'La Rochelle', 46.1603, -1.1511],
   ['Иваново', 'Ivanovo', 57.0004, 40.9739], ['Архангельск', 'Arkhangelsk', 64.5401, 40.5433],
   ['Ярославль', 'Yaroslavl', 57.6261, 39.8845], ['Турку', 'Turku', 60.4518, 22.2666], ['Хельсинки', 'Helsinki', 60.1699, 24.9384],
-  ['Стокгольм', 'Stockholm', 59.3293, 18.0686], ['Таллин', 'Tallinn', 59.4370, 24.7536], ['Берлин', 'Berlin', 52.5200, 13.4050]];
+  ['Стокгольм', 'Stockholm', 59.3293, 18.0686], ['Таллин', 'Tallinn', 59.4370, 24.7536], ['Берлин', 'Berlin', 52.5200, 13.4050],
+  ['Минск', 'Minsk', 53.9006, 27.5590]];
 function mpTripStation(place) {
   const c = MP_TRIP_STATIONS.find(([ru]) => (place || '').startsWith(ru));
   return c ? { name: c[1], lat: c[2], lng: c[3] } : null;
@@ -1366,7 +1367,8 @@ const MP_TRIP_STATION_AT = [[/^Париж Северный/, 48.8804, 2.3550], [
   [/^Санкт-Петербург.Финляндский/, 59.9574, 30.3572], [/^Ярославль-Главный/, 57.6257, 39.8355], [/^Краснодар 1/, 45.0182, 38.9891],
   [/^Ростов-Главный/, 47.2183, 39.6904], [/^Ртищево 1/, 52.2603, 43.7885],
   [/^Хельсинки \(Катаянокка/, 60.1640, 24.9686], [/^Таллин \(терминал A/, 59.4439, 24.7603],
-  [/^Стокгольм \(Вяртахамнен/, 59.3510, 18.1144], [/^Турку \(порт/, 60.4353, 22.2194], [/^Берлин \(ZOB/, 52.5078, 13.2798], [/^Париж \(Галльени/, 48.8652, 2.4161]];
+  [/^Стокгольм \(Вяртахамнен/, 59.3510, 18.1144], [/^Турку \(порт/, 60.4353, 22.2194], [/^Берлин \(ZOB/, 52.5078, 13.2798], [/^Париж \(Галльени/, 48.8652, 2.4161],
+  [/^Москва \(Щёлковский/, 55.8108, 37.8004], [/^Минск \(Центральный/, 53.8906, 27.5533]];
 function mpTripStationAt(place) {
   const s = MP_TRIP_STATION_AT.find(([re]) => re.test(place || ''));
   return s ? { lat: s[1], lng: s[2] } : null;
