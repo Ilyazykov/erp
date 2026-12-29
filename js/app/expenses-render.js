@@ -66,6 +66,24 @@ function mpExpAmount(n, ccy) {
   // no sign (RSD, BTC, ...): the number and the code, a crypto amount to its satoshi
   return `${n.toLocaleString('en-US', { maximumFractionDigits: 8 })} ${ccy}`;
 }
+// What the employer paid (migration ...364), listed dimmed where it would be if paid by oneself, in no sum
+// (the user, 29.12.2026), as on its trip: a ticket the flights', a stay the hotels', a ride the taxis'
+const MP_EXP_EMPLOYER = 'Paid by employer';
+function mpExpEmployerCat(r) {
+  const legs = mpExpCache?.refs?.tripInputs?.legs?.get(`${r.src}|${r.xid}`);
+  if (legs?.length) return legs.some(l => l.stay) ? 'Hotels' : 'Flights';
+  return /wheely|uber|bolt|taxi/i.test(`${r.src} ${r.description}`) ? 'Travel taxi' : 'Other travel';
+}
+// into the list's categories (cats: {cat, total, rows}) as each one's off; a category of theirs alone is put in, its sum 0
+function mpExpAddEmployer(cats, rows, byGroup) {
+  for (const r of rows) {
+    const own = mpExpEmployerCat(r), cat = byGroup ? MP_EXP_GROUPS[own] ?? own : own;
+    let c = cats.find(x => x.cat === cat);
+    if (!c) cats.push(c = { cat, total: 0, rows: [] });
+    (c.off ||= []).push(r);
+  }
+  return cats;
+}
 // A row's trips, as the Trips tab finds them (mpTripsSpend: paid on a trip's days, tickets and hotels
 // paid ahead, put in one by hand, a ticket shared by two): their flags; name, city and days on hover.
 // Worked out once for the rows loaded (again when more come in).
@@ -75,7 +93,7 @@ function mpExpTripsOf(key, cat) {
   const c = mpExpCache, inp = c?.refs?.tripInputs;
   if (!inp || typeof mpTripsSpend !== 'function') return [];
   if (mpExpTripsMemo?.cache !== c || mpExpTripsMemo.spent !== c.spent || mpExpTripsMemo.n !== c.spent.length) {
-    const rows = c.spent.filter(r => r.src && r.xid).map(r => ({ external_source: r.src, external_id: r.xid, day: r.day, paid_at: r.ts,
+    const rows = [...c.spent, ...(c.skipped || []).filter(r => r.cat === MP_EXP_EMPLOYER)].filter(r => r.src && r.xid).map(r => ({ external_source: r.src, external_id: r.xid, day: r.day, paid_at: r.ts,
       category: r.cat, currency: r.ccy, account: r.account, description: r.description, note: r.note, amount: r.amt, usd: r.usd,
       placeCountry: c.refs.placeOf?.get(`${r.src}|${r.xid}`)?.from?.country || null,
       toAirport: mpTripIsAirport(c.refs.placeOf?.get(`${r.src}|${r.xid}`)?.to?.name) }));
@@ -104,10 +122,11 @@ function mpExpTripHtml(r) {
 async function mpExpDrawSpent(c) {
   const { cats, ccy, conv, daysIn, esc, from, groupedTop, meta, money, perDay, perDayText, rowMoney, sym, to, total } = c;
   const donut = document.getElementById('plot_exp_donut');
+  const paid = cats.filter(c => c.rows.length);  // not those of the employer's alone
   await Plotly.react(donut, [{
     type: 'pie', hole: 0.78, sort: false, direction: 'clockwise',
-    labels: cats.map(c => c.cat), values: cats.map(c => c.total),
-    marker: { colors: cats.map(c => meta[c.cat].color), line: { color: '#0d1117', width: 1 } },
+    labels: paid.map(c => c.cat), values: paid.map(c => c.total),
+    marker: { colors: paid.map(c => meta[c.cat].color), line: { color: '#0d1117', width: 1 } },
     textinfo: 'none', hovertemplate: `%{label}: %{value:,.0f} ${sym} · %{percent}<extra></extra>`,
   }], {
     paper_bgcolor: '#0d1117', plot_bgcolor: '#0d1117', showlegend: false, margin: { t: 10, b: 10, l: 10, r: 10 },
@@ -121,10 +140,10 @@ async function mpExpDrawSpent(c) {
   }, { ...CONFIG, displayModeBar: false });
 
   // the note is one's own (bank_transactions.expense_note): click to write it
-  const rowsTable = list => `<div class="exp-rows"><table class="data-table"><thead><tr><th>Date</th><th>Description</th><th style="text-align:left">Category</th><th>Note</th><th style="width:1%;text-align:left">Place</th><th style="width:1%;text-align:left">Items</th><th>Account</th><th>Amount</th><th>${ccy}</th></tr></thead><tbody>${
+  const rowsTable = (own, off = []) => `<div class="exp-rows"><table class="data-table"><thead><tr><th>Date</th><th>Description</th><th style="text-align:left">Category</th><th>Note</th><th style="width:1%;text-align:left">Place</th><th style="width:1%;text-align:left">Items</th><th>Account</th><th>Amount</th><th>${ccy}</th></tr></thead><tbody>${
     // newest first, to the second -- rows with no time in their statement too,
     // by the importer's 00:00:SS (their order within the day)
-    list.slice().sort((a, b) => b.day.localeCompare(a.day) || String(b.ts).localeCompare(String(a.ts))).map(r => `<tr><td style="white-space:nowrap">${r.day}${mpTimeHtml(r)}${mpExpTripHtml(r)}</td><td style="text-align:left"${mpShortDesc(r.description) !== r.description ? ` title="${esc(r.description)}"` : ''}>${esc(mpShortDesc(r.description))} ${mpLinkHtml(r)}</td>
+    [...own, ...off].sort((a, b) => b.day.localeCompare(a.day) || String(b.ts).localeCompare(String(a.ts))).map(r => `<tr${off.includes(r) ? ` style="opacity:0.4" title="${MP_EXP_EMPLOYER}: not in the sums"` : ''}><td style="white-space:nowrap">${r.day}${mpTimeHtml(r)}${mpExpTripHtml(r)}</td><td style="text-align:left"${mpShortDesc(r.description) !== r.description ? ` title="${esc(r.description)}"` : ''}>${esc(mpShortDesc(r.description))} ${mpLinkHtml(r)}</td>
       <td class="exp-cat-set" data-src="${esc(r.src || '')}" data-xid="${esc(r.xid || '')}"${r.split ? ' data-split="1" title="Set on the receipt\'s lines: click to open it"' : ' title="Click to change the category"'} style="text-align:left;cursor:pointer;color:#c9d1d9">${esc(r.cat || '—')}</td>
       <td class="exp-note" data-src="${esc(r.src || '')}" data-xid="${esc(r.xid || '')}" title="Click to write a note" style="text-align:left;cursor:pointer;color:#8b949e">${mpNoteHtml(r.note)}</td><td class="exp-place" data-src="${esc(r.src || '')}" data-xid="${esc(r.xid || '')}" title="Click to set the place" style="text-align:left;max-width:180px;cursor:pointer">${mpPlaceHtml(r.place, r.deliveredTo, r)}</td>
       <td class="exp-items" data-src="${esc(r.src || '')}" data-xid="${esc(r.xid || '')}" title="Click to see / add items" style="text-align:left;cursor:pointer">${mpItemsHtml(mpExpCache?.receiptOf?.get(`${r.src}|${r.xid}`))}</td>
@@ -141,16 +160,17 @@ async function mpExpDrawSpent(c) {
     if (groupedTop || !g) { items.push(c); continue; }
     if (items.at(-1)?.group !== g && items.at(-1)?.cat !== g) {
       const members = cats.filter(x => MP_EXP_GROUPS[x.cat] === g);
-      items.push({ cat: g, header: true, total: members.reduce((t, x) => t + x.total, 0), rows: members.flatMap(x => x.rows) });
+      items.push({ cat: g, header: true, total: members.reduce((t, x) => t + x.total, 0), rows: members.flatMap(x => x.rows), off: members.flatMap(x => x.off || []) });
     }
     items.push({ ...c, group: g });
   }
   // a group's line (without "by group") folds its categories in and out, its
   // rows are under them; folded or not stays across re-renders
+  const count = c => [c.rows.length && `${c.rows.length} transaction${c.rows.length === 1 ? '' : 's'}`, c.off?.length && `${c.off.length} paid by employer`].filter(Boolean).join(' · ');
   const folded = c => c.group && mpExpFolded.has(c.group);
   catList.innerHTML = items.length ? items.map((c, i) => `<div class="exp-cat${c.group ? ' exp-sub' : ''}" data-i="${i}"${c.group ? ` data-g="${c.group}"` : ''}${c.header ? ` data-head="${c.cat}"` : ''}${folded(c) ? ' style="display:none"' : ''}>
       ${mpExpDot(meta[c.cat])}
-      <div class="exp-name"><b>${c.header ? `<span class="exp-caret">${mpExpFolded.has(c.cat) ? '▸' : '▾'}</span> ` : ''}${c.cat}</b><span>${c.rows.length} transaction${c.rows.length === 1 ? '' : 's'}</span></div>
+      <div class="exp-name"><b>${c.header ? `<span class="exp-caret">${mpExpFolded.has(c.cat) ? '▸' : '▾'}</span> ` : ''}${c.cat}</b><span>${count(c)}</span></div>
       <div class="exp-amt"><b>${money(c.total)}</b><span>${total ? Math.round(c.total / total * 100) : 0}%</span></div>
     </div><div class="exp-open" data-i="${i}" style="display:none"></div>`).join('')
     : '<p class="empty-note">No expenses in this period.</p>';
@@ -166,14 +186,14 @@ async function mpExpDrawSpent(c) {
       return;
     }
     const box = catList.querySelector(`.exp-open[data-i="${el.dataset.i}"]`);
-    if (!box.innerHTML) box.innerHTML = rowsTable(items[el.dataset.i].rows);
+    if (!box.innerHTML) box.innerHTML = rowsTable(items[el.dataset.i].rows, items[el.dataset.i].off);
     box.style.display = box.style.display === 'none' ? '' : 'none';
     box.style.display === 'none' ? mpExpOpen.delete(items[el.dataset.i].cat) : mpExpOpen.add(items[el.dataset.i].cat);
   }));
   items.forEach((c, i) => {
     if (c.header || folded(c) || !mpExpOpen.has(c.cat)) return;
     const box = catList.querySelector(`.exp-open[data-i="${i}"]`);
-    box.innerHTML = rowsTable(c.rows);
+    box.innerHTML = rowsTable(c.rows, c.off);
     box.style.display = '';
   });
 }
@@ -832,7 +852,7 @@ async function mpRenderExpenses() {
     }
     return [...g.values()].sort((a, b) => b.total - a.total);
   };
-  const cats = group(rows, groupedTop);
+  const cats = mpExpAddEmployer(group(rows, groupedTop), inPeriod(skipped).filter(r => r.cat === MP_EXP_EMPLOYER), groupedTop);
   // the fixed order of MP_EXP_CATS (housing, food, transport, travel, ...,
   // transfers to people, cash, the unsorted), a group where its first
   // category is; one the page doesn't know yet before that tail

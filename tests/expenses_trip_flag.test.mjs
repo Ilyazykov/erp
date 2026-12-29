@@ -9,8 +9,10 @@ const ctx = vm.createContext({ Intl });
 vm.runInContext(readFileSync(new URL('../js/app/trips.js', import.meta.url), 'utf8'), ctx);
 const render = readFileSync(new URL('../js/app/expenses-render.js', import.meta.url), 'utf8');
 const memo = render.match(/^let mpExpTripsMemo = null;\n/m)[0];
-const fns = ['mpExpTripsOf', 'mpExpTripHtml'].map(n => render.match(new RegExp(`^function ${n}\\([^]*?\\n}\\n`, 'm'))[0]).join('\n');
-vm.runInContext(`let mpExpCache = null; const mpEscapeHtml = s => String(s);\n${memo}${fns}
+const groups = readFileSync(new URL('../js/app/expenses-data.js', import.meta.url), 'utf8').match(/^const MP_EXP_GROUPS = [^]*?};\n/m)[0] + render.match(/^const MP_EXP_EMPLOYER = .*\n/m)[0];
+const fns = ['mpExpEmployerCat', 'mpExpAddEmployer', 'mpExpTripsOf', 'mpExpTripHtml'].map(n => render.match(new RegExp(`^function ${n}\\([^]*?\\n}\\n`, 'm'))[0]).join('\n');
+vm.runInContext(`let mpExpCache = null; const mpEscapeHtml = s => String(s);\n${groups}${memo}${fns}
+globalThis.mpExpAddEmployer = mpExpAddEmployer;
 globalThis.setCache = c => { mpExpCache = c; }; globalThis.mpExpTripsOf = mpExpTripsOf; globalThis.mpExpTripHtml = mpExpTripHtml;`, ctx);
 
 let failed = 0;
@@ -50,4 +52,14 @@ check('the trips by their tickets, without the Trips tab opened: London to the f
   assert.deepEqual(JSON.parse(JSON.stringify(now.map(t => [t.id, t.country, t.start_day, t.end_day]))), [[243, 'GB', '2026-12-17', '2026-12-30'], [-1, 'RU', '2026-12-31', '2026-12-31']]);
 });
 if (failed) { console.log(`${failed} failed`); process.exit(1); }
+check('what the employer paid: by its category, in no sum, with its trip\'s flag', () => {
+  const ticket = row('easyjet', '2026-12-01', 'Paid by employer'), ride = row('ride', '2026-12-18', 'Paid by employer', { src: 'wheely_csv:company', description: 'Wheely ride' });
+  ctx.setCache({ spent: [], skipped: [ticket, ride], periods: [], refs: { placeOf: new Map(), tripInputs: { trips, cities: [], moves: new Map(),
+    legs: new Map([['revolut|easyjet', [{ day: '2026-12-17', from: 'GE', to: 'GB' }]]]) } } });
+  const list = by => JSON.parse(JSON.stringify(ctx.mpExpAddEmployer([{ cat: by ? 'Travel' : 'Flights', total: 5, rows: [1] }], [ticket, ride], by))).map(c => [c.cat, c.total, c.rows.length, c.off.length]);
+  assert.deepEqual(list(true), [['Travel', 5, 1, 2]]);
+  assert.deepEqual(list(false), [['Flights', 5, 1, 1], ['Travel taxi', 0, 0, 1]]);
+  assert.equal(ctx.mpExpTripsOf('revolut|easyjet', 'Paid by employer')[0].id, 7);
+  assert.equal(ctx.mpExpTripsOf('wheely_csv:company|ride', 'Paid by employer')[0].id, 7);
+});
 console.log('all ok');
