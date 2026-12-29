@@ -7,12 +7,13 @@ const MP_RIDE_MODES = {
 // from door to door, with no stops to count
 const MP_RIDE_BY_ROAD = new Set(['taxi', 'car']);
 // the lines' official colours: TfL's colour standard, Issue 11 (content.tfl.gov.uk, tfl-colour-standard.pdf);
-// Thameslink's as OpenStreetMap has it. A line not here: its mode's
+// Thameslink's and the Paris RER's as OpenStreetMap has them. A line not here: its mode's
 const MP_RIDE_LINES = {
   Bakerloo: '#b26300', Central: '#dc241f', Circle: '#ffc80a', District: '#007d32', 'Hammersmith & City': '#f589a6', Jubilee: '#838d93',
   Metropolitan: '#9b0058', Northern: '#000000', Piccadilly: '#0019a8', Victoria: '#039be5', 'Waterloo & City': '#76d0bd',
   'Elizabeth line': '#60399e', DLR: '#00afad', Liberty: '#5d6061', Lioness: '#faa61a', Mildmay: '#0077ad', Suffragette: '#5bbd72',
   Weaver: '#823a62', Windrush: '#ed1b00', Thameslink: '#ee4b95',
+  'RER A': '#e3051c', 'RER B': '#5291ce', 'RER C': '#ffcd2c', 'RER D': '#00824e', 'RER E': '#c04191',
 };
 // ticked off: one colour a mode (all the metro red, the buses green), kept between visits
 const MP_RIDE_BY_MODE = 'mp_ride_colour_by_mode';
