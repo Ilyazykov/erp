@@ -105,6 +105,28 @@ function mpRidePlaceNames(map, dots, tips, ways) {
     placed.push(best.box);
   });
 }
+// which way it goes: arrows along the way every MP_RIDE_ARROW_GAP px of the screen, the first half a gap in
+// (a short way: one in the middle). px: the way's points on the screen; [{x, y, deg}], deg 0 to the right
+const MP_RIDE_ARROW_GAP = 110;
+function mpRideArrows(px) {
+  const len = i => Math.hypot(px[i].x - px[i - 1].x, px[i].y - px[i - 1].y);
+  let all = 0;
+  for (let i = 1; i < px.length; i++) all += len(i);
+  if (all < 40) return [];
+  const n = Math.max(1, Math.round(all / MP_RIDE_ARROW_GAP)), out = [];
+  const at = d => {
+    let i = 1;
+    for (; i < px.length - 1 && d > len(i); i++) d -= len(i);
+    const f = len(i) ? Math.min(1, d / len(i)) : 0;
+    return { x: px[i - 1].x + (px[i].x - px[i - 1].x) * f, y: px[i - 1].y + (px[i].y - px[i - 1].y) * f };
+  };
+  for (let k = 0; k < n; k++) {
+    const d = all * (k + 0.5) / n, p = at(d), a = at(Math.max(0, d - 7)), b = at(Math.min(all, d + 7));
+    // turning right back there: no one direction
+    if (Math.hypot(b.x - a.x, b.y - a.y) > 7) out.push({ ...p, deg: Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI });
+  }
+  return out;
+}
 // all: every leg of the payment; one journey of them on the map, the others a click away in the list
 // view: the map as it was, when it is to stay there
 async function mpOpenRide(all, day, journey = 0, view = null) {
@@ -167,9 +189,18 @@ async function mpOpenRide(all, day, journey = 0, view = null) {
   });
   // the ends and the changes: named on the map (a change once, at the leg's end)
   const ends = [[first, mpRideClock(legs[0].departs_at, legs[0].departs_approx)], ...legs.map(l => [l.stops.at(-1), mpRideClock(l.arrives_at, l.arrives_approx)])];
-  const tips = ends.map(([s, at]) => L.circleMarker([s.lat, s.lng], { radius: 7, color: '#111', weight: 3, fillColor: '#fff', fillOpacity: 1 })
-    .bindTooltip(`<b>${mpEscapeHtml(s.name)}</b>${at ? ` ${at}` : ''}`, { permanent: true, direction: 'right', offset: [8, 0] }).addTo(map).getTooltip());
+  const tips = ends.map(([s, at], i) => L.circleMarker([s.lat, s.lng], { radius: 7, color: '#111', weight: 3, fillColor: i ? '#fff' : '#2ea043', fillOpacity: 1 })
+    .bindTooltip(`${i === ends.length - 1 ? '🏁 ' : ''}<b>${mpEscapeHtml(s.name)}</b>${at ? ` ${at}` : ''}`, { permanent: true, direction: 'right', offset: [8, 0] }).addTo(map).getTooltip());
   const place = () => mpRidePlaceNames(map, ends.map(([s]) => [s.lat, s.lng]), tips, pts);
-  place();
-  map.on('zoomend', place);
+  const arrows = L.layerGroup().addTo(map);
+  const point = () => {
+    arrows.clearLayers();
+    for (const way of pts) for (const a of mpRideArrows(way.map(p => map.latLngToLayerPoint(p)))) {
+      L.marker(map.layerPointToLatLng([a.x, a.y]), { interactive: false, keyboard: false, icon: L.divIcon({ className: '', iconSize: [18, 18],
+        html: `<svg width="18" height="18" viewBox="-9 -9 18 18" style="display:block;transform:rotate(${a.deg.toFixed(0)}deg)"><path d="M-5 -7 L7 0 L-5 7 L-2 0 Z" fill="#111" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>` }) }).addTo(arrows);
+    }
+  };
+  const redraw = () => { place(); point(); };
+  redraw();
+  map.on('zoomend', redraw);
 }

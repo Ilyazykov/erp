@@ -9,7 +9,7 @@ const ctx = vm.createContext({ mpEscapeHtml: s => String(s).replace(/&/g, '&amp;
 const trips = read('trips.js');
 const fn = n => trips.match(new RegExp(`^function ${n}\\([^]*?\\n}\\n`, 'm'))[0];
 vm.runInContext(`${fn('mpTripPolyline')}${fn('mpTripUnpolyline')}${read('rides.js')}
-Object.assign(globalThis, { mpRidesByRow, mpRideHtml, mpRideJourneys, mpRideColour, mpRidePoints, mpRideKm, mpRideClock, mpRideTime, mpTripPolyline });`, ctx);
+Object.assign(globalThis, { mpRidesByRow, mpRideHtml, mpRideJourneys, mpRideColour, mpRidePoints, mpRideKm, mpRideClock, mpRideTime, mpRideArrows, mpTripPolyline });`, ctx);
 const plain = v => JSON.parse(JSON.stringify(v));
 const S = (name, lat, lng) => ({ name, lat, lng });
 const bus = { tx_source: 'b', tx_external_id: '1', seq: 2, mode: 'bus', line: '337', stops: [S('B', 41.7, 44.8), S(null, 41.7, 44.85), S('Air <port>', 41.7, 44.9)], path: null };
@@ -44,4 +44,9 @@ assert.match(src, /MP_RIDE_BY_ROAD\.has\(l\.mode\) \? '' : ` · \$\{l\.stops\.le
 assert.match(src, /every\(l => MP_RIDE_BY_ROAD\.has\(l\.mode\)\) \? 'driving' : 'transit'/);
 const taxi = { mode: 'taxi', line: null, stops: [S('Home', 35.16, 33.36), S('Airport', 34.87, 33.6)] };
 assert.match(ctx.mpRideHtml([taxi], 'r', '1'), /🚕 Home → Airport<\/div>/);
+// the arrows point the way it goes: right, then down; back, the other way; a way too short has none
+const P = (x, y) => ({ x, y });
+assert.deepEqual(plain(ctx.mpRideArrows([P(0, 0), P(220, 0), P(220, 220)])).map(a => [a.x, a.y, a.deg]), [[55, 0, 0], [165, 0, 0], [220, 55, 90], [220, 165, 90]]);
+assert.equal(ctx.mpRideArrows([P(100, 0), P(0, 0)])[0].deg, 180);
+assert.equal(ctx.mpRideArrows([P(0, 0), P(20, 0)]).length, 0);
 console.log('ok   rides');
