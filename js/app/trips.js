@@ -2081,7 +2081,9 @@ function mpDrawTrips() {
         <span style="width:10px;height:10px;border-radius:2px;background:${mpTripMeta(rs[0].category).color}"></span>${mpTripMeta(rs[0].category).icon} ${mpEscapeHtml(mpTripCatName(rs[0].category))}
         <b style="margin-left:auto;padding-left:16px;text-align:right;font-variant-numeric:tabular-nums">${mpTripUsd(rs.reduce((n, r) => n + (Number(r.usd) || 0), 0))}</b>${aDay(null)}
         <span class="muted" style="width:48px"></span></div>`).join('');
-      const rs = [...x.rows, ...(picked ? [] : x.off)].filter(r => !picked || catOf(r.category) === picked).sort(byDay);
+      // (the employer's rides under the taxis' slice too, dimmed, not in its sum)
+      const under = r => r.category === MP_TRIP_EMPLOYER && catOf('Taxi') === picked;
+      const rs = [...x.rows, ...(picked ? x.off.filter(under) : x.off)].filter(r => !picked || catOf(r.category) === picked || under(r)).sort(byDay);
       // all of them hidden, when so; a slice picked shows its own anyway
       const shut = listHidden && !picked;
       return `<div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
