@@ -892,7 +892,7 @@ async function mpLoadTrips() {
 
 // A ticket's leg as its ticket shows it. The times are kept in UTC: shown in the place's own time
 // (a Russian Railways ticket's in Moscow's; Paris, London, Helsinki by their names), else not shown
-const MP_TRIP_PLACE_TZ = [[/Париж|Paris/i, 'Europe/Paris'], [/Лондон|London/i, 'Europe/London'],
+const MP_TRIP_PLACE_TZ = [[/Париж|Paris|Рошель|Rochelle/i, 'Europe/Paris'], [/Лондон|London/i, 'Europe/London'],
   [/Хельсинки|Helsinki|Турку|Turku/i, 'Europe/Helsinki'], [/Иваново/i, 'Europe/Moscow']];
 // ...an airport's by its code; one not here -- its time not shown
 const MP_AIRPORT_TZ = Object.fromEntries(Object.entries({
@@ -1344,7 +1344,7 @@ function mpTripLivedIn(periods, name, from, to) {
 const MP_TRIP_STATIONS = [['Москва', 'Moscow', 55.7558, 37.6173], ['Нижний Новгород', 'Nizhny Novgorod', 56.2965, 43.9361],
   ['Санкт-Петербург', 'Saint Petersburg', 59.9343, 30.3351], ['Владимир', 'Vladimir', 56.1290, 40.4066], ['Краснодар', 'Krasnodar', 45.0355, 38.9753],
   ['Ростов', 'Rostov-on-Don', 47.2357, 39.7015], ['Ртищево', 'Rtishchevo', 52.2611, 43.7868], ['Саранск', 'Saransk', 54.1838, 45.1749],
-  ['Сочи', 'Sochi', 43.6028, 39.7342], ['Лондон', 'London', 51.5072, -0.1276], ['Париж', 'Paris', 48.8566, 2.3522],
+  ['Сочи', 'Sochi', 43.6028, 39.7342], ['Лондон', 'London', 51.5072, -0.1276], ['Париж', 'Paris', 48.8566, 2.3522], ['Ла-Рошель', 'La Rochelle', 46.1603, -1.1511],
   ['Иваново', 'Ivanovo', 57.0004, 40.9739], ['Архангельск', 'Arkhangelsk', 64.5401, 40.5433],
   ['Ярославль', 'Yaroslavl', 57.6261, 39.8845], ['Турку', 'Turku', 60.4518, 22.2666], ['Хельсинки', 'Helsinki', 60.1699, 24.9384]];
 function mpTripStation(place) {
