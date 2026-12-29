@@ -3,7 +3,6 @@
 const MP_RIDE_MODES = {
   metro: ['🚇', '#e5382c'], bus: ['🚌', '#2e9e6b'], tram: ['🚊', '#d08700'], train: ['🚆', '#7a5cd6'],
   ferry: ['⛴️', '#2f7fd1'], taxi: ['🚕', '#c79a00'], car: ['🚗', '#5b6675'], walk: ['🚶', '#5b6675'],
-  plane: ['✈️', '#d6336c'], ship: ['⛴️', '#2f7fd1'], boat: ['⛵', '#2f7fd1'],
 };
 // from door to door, with no stops to count
 const MP_RIDE_BY_ROAD = new Set(['taxi', 'car']);
@@ -33,7 +32,7 @@ const MP_RIDE_WHOLE = 'mp_ride_whole_metro';
 const mpRideWhole = () => { try { return localStorage.getItem(MP_RIDE_WHOLE) === '1'; } catch { return false; } };
 const MP_RIDE_METROS = { paris: [48.857, 2.352], london: [51.507, -0.128], tbilisi: [41.715, 44.8] };
 const MP_RIDE_METRO_KM = 35;
-const mpRideMetro = legs => Object.keys(MP_RIDE_METROS).find(c => legs.some(l => !l.ticket && (l.mode === 'metro' || l.mode === 'train')
+const mpRideMetro = legs => Object.keys(MP_RIDE_METROS).find(c => legs.some(l => (l.mode === 'metro' || l.mode === 'train')
   && l.stops.some(s => mpRideKm([MP_RIDE_METROS[c], [s.lat, s.lng]]) < MP_RIDE_METRO_KM))) || null;
 const mpRideMetroFiles = new Map();  // a city: its file, asked once
 function mpRideMetroFile(city) {
@@ -77,7 +76,7 @@ const mpRideTime = legs => (legs?.[0]?.departs_at ? { at: legs[0].departs_at.sli
 // a leg that starts elsewhere than the one before ended (there and back in one payment): its start is named too.
 // The same line again from the same stop is the way back, not a change: nobody changes to the line they are on
 const mpRideNewStart = (legs, i) => {
-  if (!i || legs[i].ticket) return true;  // (a ticket's legs each a journey of its own)
+  if (!i) return true;
   const a = legs[i - 1], b = legs[i];
   return b.stops[0].name !== a.stops.at(-1).name || (!!b.line && b.line === a.line && b.mode === a.mode);
 };
@@ -96,7 +95,7 @@ function mpRideHtml(legs, src, xid) {
   return `<a href="#" class="exp-ride" data-src="${mpEscapeHtml(src)}" data-xid="${mpEscapeHtml(xid)}" title="Show on the map" style="color:#58a6ff;text-decoration:none">${mpRideJourneys(legs).map((j, n) => `<div data-journey="${n}"${n ? ' style="margin-top:6px"' : ''}>${j.map(line).join('')}</div>`).join('')}</a>`;
 }
 // a leg's way: its path, else straight from stop to stop; its length in km
-const mpRidePoints = l => l.pts || (l.path ? mpTripUnpolyline(l.path) : l.stops.map(s => [s.lat, s.lng]));
+const mpRidePoints = l => (l.path ? mpTripUnpolyline(l.path) : l.stops.map(s => [s.lat, s.lng]));
 function mpRideKm(pts) {
   const rad = Math.PI / 180;
   let km = 0;
@@ -166,7 +165,7 @@ function mpRideArrows(px) {
   }
   return out;
 }
-// the map's window, one for the rides, the tickets and the places
+// the map's window, one for the rides and the places
 function mpRideDialog() {
   let dlg = document.getElementById('mp_ride_dialog');
   if (!dlg) {
@@ -219,7 +218,7 @@ async function mpOpenRide(all, day, journey = 0, view = null) {
   const km = l => mpRideKm(mpRidePoints(l)).toFixed(1);
   const row = l => `<div><span style="display:inline-block;width:26px;height:5px;border-radius:3px;vertical-align:middle;background:${mpRideColour(l, byMode)};box-shadow:0 0 0 1px #ffffffb3"></span> ${MP_RIDE_MODES[l.mode][0]} ${mpEscapeHtml(l.line || '')}
     ${mpEscapeHtml(l.stops[0].name)} ${mpRideClock(l.departs_at, l.departs_approx)} → ${mpEscapeHtml(l.stops.at(-1).name)} ${mpRideClock(l.arrives_at, l.arrives_approx)}
-    <span class="muted">· ${km(l)} km${l.ticket || MP_RIDE_BY_ROAD.has(l.mode) || l.mode === 'walk' ? '' : ` · ${l.stops.length - 1} stop${l.stops.length === 2 ? '' : 's'}`}</span></div>`;
+    <span class="muted">· ${km(l)} km${MP_RIDE_BY_ROAD.has(l.mode) || l.mode === 'walk' ? '' : ` · ${l.stops.length - 1} stop${l.stops.length === 2 ? '' : 's'}`}</span></div>`;
   const rows = journeys.length === 1 ? legs.map(row).join('') : journeys.map(j => `<div data-journey style="cursor:pointer;margin-top:4px;padding:3px 8px;border-radius:6px;border:1px solid ${j === legs ? '#58a6ff' : '#30363d'};opacity:${j === legs ? 1 : 0.6}">${j.map(row).join('')}</div>`).join('');
   dlg.map?.remove();
   dlg.map = null;
@@ -233,7 +232,7 @@ async function mpOpenRide(all, day, journey = 0, view = null) {
   const keep = dlg.querySelector('[data-ride-keep]');
   if (keep) keep.onchange = () => { try { localStorage.setItem(MP_RIDE_REFIT, keep.checked ? '0' : '1'); } catch (e) { console.warn(e); } };
   dlg.querySelectorAll('[data-journey]').forEach((b, n) => {
-    b.onclick = () => mpOpenRide(all, journeys[n][0].day || day, n, keep.checked && dlg.map && mpRideInSight(dlg.map, journeys[n]) ? mpRideView(dlg.map) : null);
+    b.onclick = () => mpOpenRide(all, day, n, keep.checked && dlg.map && mpRideInSight(dlg.map, journeys[n]) ? mpRideView(dlg.map) : null);
   });
   const lines = dlg.querySelector('[data-ride-lines]');
   if (lines) {

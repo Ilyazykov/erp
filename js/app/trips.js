@@ -919,56 +919,18 @@ function mpTripLegTime(ts, tz) {
     .formatToParts(d).map(x => [x.type, x.value]));
   return { day: `${p.day}.${p.month}`, time: `${p.hour}:${p.minute}` };
 }
-// the railway stations themselves (OpenStreetMap), for the map a ticket opens: the globe's ways end in the city's middle
-const MP_TRIP_TERMINALS = [['Париж Северный', 48.8796, 2.3572], ['Париж Монпарнас', 48.8409, 2.3193], ['Лондон Сент-Панкрас', 51.5319, -0.1263], ['Ла-Рошель', 46.1527, -1.1457],
-  ['Москва Курская', 55.7574, 37.6609], ['Москва Восточный', 55.803, 37.7473], ['Москва Ярославская', 55.7784, 37.6568], ['Москва Октябрьская', 55.7765, 37.6551], ['Москва Казанская', 55.7733, 37.6564],
-  ['Нижний Новгород Московский', 56.3198, 43.946], ['Санкт-Петербург-Главный', 59.9294, 30.3623], ['Санкт-Петербург-Ладожский', 59.9317, 30.4395], ['Санкт-Петербург Ладожский', 59.9317, 30.4395], ['Санкт-Петербург Финляндский', 59.9557, 30.356]];
-// a way from station to station: cut where it passes the nearest to each, the station put at its end
-function mpTripToTerminals(pts, from, to) {
-  const at = place => { const t = MP_TRIP_TERMINALS.find(([ru]) => (place || '').startsWith(ru)); return t && [t[1], t[2]]; };
-  const cut = (way, st) => {
-    if (!st || way.length < 2) return way;
-    const km = p => mpTripKm({ lat: p[0], lng: p[1] }, { lat: st[0], lng: st[1] });
-    // (the way's first half alone: its other end is another city's)
-    let k = 0;
-    for (let i = 1; i < way.length / 2; i++) if (km(way[i]) < km(way[k])) k = i;
-    return [st, ...way.slice(k === 0 ? 1 : k)];
-  };
-  const out = cut(pts, at(from));
-  return cut([...out].reverse(), at(to)).reverse();
-}
-// A ticket's leg in the shape of a ride's (ride_legs): listed by its payment and opened on the same map.
-// Its clock the place's own; its way along the rails, the roads or the sky; no way known: none to open
-function mpTripTicketRide(l) {
-  const dep = mpTripLegTime(l.departs_at, mpTripLegTz(l, l.from_place, l.from_iata)), arr = mpTripLegTime(l.arrives_at, mpTripLegTz(l, l.to_place, l.to_iata));
-  const at = t => (t ? `${l.day}T${t.time}:00` : null);
-  const end = (iata, city, place) => (iata ? `${city ? `${city} ` : ''}${iata}` : place || '?');
-  const ends = mpTripLegPoints(l);
-  let pts = null;
-  if (ends) {
-    const x = { ...ends, mode: l.mode, day: l.day };
-    if (l.mode === 'plane') {
-      const via = mpTripFlightVia(x, mpTripsGlobe?.sky);
-      pts = via ? mpTripFlightPoints(x.from, via, x.to) : mpTripGroundPoints(x.from, x.to);
-    } else pts = mpTripToTerminals(mpTripGroundLine(x, mpTripsData.groundRoutes?.rows).pts, l.from_place, l.to_place);
-    // over the 180th meridian: on past it, not back round the world
-    let turn = 0;
-    pts = pts.map(([lat, lng], i) => { if (i && Math.abs(lng - pts[i - 1][1]) > 180) turn += lng < pts[i - 1][1] ? 360 : -360; return [lat, lng + turn]; });
-  }
-  return { ticket: true, mode: l.mode, line: [l.airline, l.number, l.train_name ? `«${l.train_name}»` : ''].filter(Boolean).join(' '), pts,
-    stops: [end(l.from_iata, l.from_city, l.from_place), end(l.to_iata, l.to_city, l.to_place)].map((name, i) => { const p = pts?.at(i ? -1 : 0); return { name, lat: p?.[0], lng: p?.[1] }; }),
-    departs_at: at(dep), arrives_at: at(arr), dep, arr };
-}
-// A payment's tickets listed as its rides are: a leg a line, a click opens it on the map; when, the car and
-// the seat faint after it, the rest (the ticket's number, its price, its note) on hover; 🌐 -- on the globe
-function mpTripTicketsHtml(legs, key) {
+// A payment's tickets listed as its rides are: a leg a line, a click shows it on the globe (again: gone);
+// when, the car and the seat faint after it, the rest (the ticket's number, its price, its note) on hover
+function mpTripTicketsHtml(legs) {
   const e = v => mpEscapeHtml(String(v));
   const date = d => `${d.slice(8, 10)}.${d.slice(5, 7)}.${d.slice(0, 4)}`;
-  let n = 0;  // the legs with a way, as the map's window counts them
+  const end = (iata, city, place) => e(iata ? `${city ? `${city} ` : ''}${iata}` : place || '?');
   return legs.map(l => {
-    mpTripsLegs.set(mpTripLegKey(l), l);
-    const r = mpTripTicketRide(l), { dep, arr } = r;
-    const what = `${MP_RIDE_MODES[l.mode]?.[0] || ''} ${r.line ? `${e(r.line)} ` : ''}${e(r.stops[0].name)} → ${e(r.stops[1].name)}`;
+    const key = mpTripLegKey(l), on = mpTripsFocusLeg?.key === key;
+    mpTripsLegs.set(key, l);
+    const dep = mpTripLegTime(l.departs_at, mpTripLegTz(l, l.from_place, l.from_iata)), arr = mpTripLegTime(l.arrives_at, mpTripLegTz(l, l.to_place, l.to_iata));
+    const line = [l.airline, l.number, l.train_name ? `«${l.train_name}»` : ''].filter(Boolean).join(' ');
+    const what = `${MP_TRIP_RIDE_ICON[l.mode] || ''} ${line ? `${e(line)} ` : ''}${end(l.from_iata, l.from_city, l.from_place)} → ${end(l.to_iata, l.to_city, l.to_place)}`;
     const about = [
       `${dep ? dep.day : date(l.day).slice(0, 5)}${dep ? ` ${dep.time}` : ''}${arr ? ` - ${dep && arr.day !== dep.day ? `${arr.day} ` : ''}${arr.time}` : ''}`,
       l.car ? `car ${e(l.car)}` : '', l.seat ? `seat ${e([l.seat, l.berth].filter(Boolean).join(' '))}` : '',
@@ -976,9 +938,8 @@ function mpTripTicketsHtml(legs, key) {
     const more = [l.class || l.car_class || l.car_type, l.aircraft, l.ticket_number && `ticket ${l.ticket_number}`,
       l.price != null && `${Number(l.price)} ${l.currency || ''}`.trim(), l.booked_at && `bought ${date(l.booked_at)}`, l.note].filter(Boolean).join(' · ');
     const back = l.refunded_at ? ` <span style="color:#d29922">refunded${l.refund_amount != null ? ` ${mpExpAmount(Number(l.refund_amount), l.currency)}` : ''}</span>` : '';
-    const on = mpTripsFocusLeg?.key === mpTripLegKey(l);
-    return `<div>${r.pts ? `<a href="#" data-ticket-ride="${e(key)}" data-journey="${n++}" title="Show on the map" style="color:#58a6ff;text-decoration:none">${what}</a>` : what}
-      <span class="muted" title="${e(more)}">· ${about}</span>${back}${r.pts ? ` <span data-leg="${e(mpTripLegKey(l))}" title="On the globe" style="cursor:pointer;opacity:${on ? 1 : 0.5}">🌐</span>` : ''}</div>`;
+    return `<div>${mpTripLegPoints(l) ? `<a href="#" data-leg="${e(key)}" title="On the globe" style="color:${on ? '#f2cc60' : '#58a6ff'};text-decoration:none">${what}</a>` : what}
+      <span class="muted" title="${e(more)}">· ${about}</span>${back}</div>`;
   }).join('');
 }
 
@@ -2085,7 +2046,7 @@ function mpDrawTrips() {
     // an expense's row
     const row = r => `<tr${opens(r) ? ` data-ticket="${mpEscapeHtml(tkey(r))}" style="cursor:pointer"` : ''}${x.off.includes(r) ? ` style="opacity:0.4" title="${r.category === MP_TRIP_EMPLOYER ? MP_TRIP_EMPLOYER : 'Left out of the sums'}"` : ''}>
       <td style="white-space:nowrap">${r.day}${clock(r) ? ` <span class="muted">${clock(r)}</span>` : ''}</td>
-      <td style="text-align:left">${what(r)}${tmark(r)}${tickets(r) ? mpTripTicketsHtml(tickets(r), tkey(r)) : ''}${spot(r)}${bill(r)}</td><td style="text-align:center;font-size:1.2rem" title="${mpEscapeHtml(mpTripCatName(r.category || ''))}">${r.category ? mpTripMeta(r.category).icon : ''}</td>
+      <td style="text-align:left">${what(r)}${tmark(r)}${tickets(r) ? mpTripTicketsHtml(tickets(r)) : ''}${spot(r)}${bill(r)}</td><td style="text-align:center;font-size:1.2rem" title="${mpEscapeHtml(mpTripCatName(r.category || ''))}">${r.category ? mpTripMeta(r.category).icon : ''}</td>
       <td>${mpExpAmount(Number(r.amount), r.currency)}</td><td>${mpTripUsd(Number(r.usd) || 0)}</td></tr>${trow(r, 5, '')}`;
     const head = '<thead><tr><th>Date</th><th style="text-align:left">Description</th><th></th><th>Amount</th><th>USD</th></tr></thead>';
     // the pie: a slice a category, picked (again: none) -- its expenses under it, else all
@@ -2258,19 +2219,10 @@ function mpDrawTrips() {
   // the leg shown on the globe no longer listed (another trip opened, its ticket shut): gone from the globe
   if (mpTripsFocusLeg && !el.querySelector(`[data-leg="${CSS.escape(mpTripsFocusLeg.key)}"]`)) mpTripsFocusLeg = null;
   el.querySelectorAll('[data-leg]').forEach(b => {
-    b.onclick = e => { e.stopPropagation(); mpTripsShowLeg(b.dataset.leg); };
+    b.onclick = e => { e.preventDefault(); e.stopPropagation(); mpTripsShowLeg(b.dataset.leg); };
   });
   el.querySelectorAll('[data-spot]').forEach(a => {
     a.onclick = e => { e.preventDefault(); e.stopPropagation(); mpOpenPlace(mpTripsData.spotOf.get(a.dataset.spot), a.dataset.day); };
-  });
-  el.querySelectorAll('[data-ticket-ride]').forEach(a => {
-    a.onclick = e => {
-      e.preventDefault();
-      e.stopPropagation();
-      const legs = (mpTripsData.ticketsOf.get(a.dataset.ticketRide) || []).map(l => ({ ...mpTripTicketRide(l), day: l.day })).filter(l => l.pts);
-      const n = Number(a.dataset.journey);
-      if (legs[n]) mpOpenRide(legs, legs[n].day, n);
-    };
   });
   el.querySelectorAll('[data-trips-list]').forEach(b => {
     b.onclick = e => {
@@ -2521,8 +2473,7 @@ async function mpDrawTripsMap(shown, byCity = false) {
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && div.closest('.mp-trips')?.classList.contains('mp-trips-wide')) wide(false); });
     div.append(b);
   }
-  mpTripsGlobe.sky = { UA: features.find(f => f.code === 'UA'), BY: features.find(f => f.code === 'BY') };
-  const routes = mpTripsDrawRoutes(g, open, mpTripsGlobe.sky);
+  const routes = mpTripsDrawRoutes(g, open, { UA: features.find(f => f.code === 'UA'), BY: features.find(f => f.code === 'BY') });
   const label = c => {
     if (!lit.has(c)) return '';
     const k = by.get(c);
