@@ -18,6 +18,7 @@ LINES = {
     'london': lambda t: 'DLR' if t.get('network') == 'Docklands Light Railway' else 'Elizabeth line' if t['ref'] == 'Elizabeth' else t['ref'],
     'tbilisi': lambda t: f"Line {t['ref']}",
     'budapest': lambda t: t['ref'],
+    'dubai': lambda t: f"{t['ref'].rstrip('12')} Line",
 }
 COLOURS = {'red': '#ff0000', 'green': '#008000'}
 
@@ -121,7 +122,7 @@ def main(city, files):
             tags = nodes.get(m['ref'], {}).get('tags', {})
             if m['type'] != 'node' or not m['role'].startswith('stop'):
                 continue
-            name = (tags.get('name:en') if city == 'tbilisi' else tags.get('name')) or tags.get('name:en')
+            name = (tags.get('name:en') if city in ('tbilisi', 'dubai') else tags.get('name')) or tags.get('name:en')
             if not name:
                 continue
             at = (m['lat'], m['lon'])

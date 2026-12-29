@@ -7,7 +7,7 @@ const MP_RIDE_MODES = {
 // from door to door, with no stops to count
 const MP_RIDE_BY_ROAD = new Set(['taxi', 'car']);
 // the lines' official colours: TfL's colour standard, Issue 11 (content.tfl.gov.uk, tfl-colour-standard.pdf);
-// Thameslink's, the Paris RER's and metro's, Budapest's metro's and HÉV's as OpenStreetMap has them. A line not here: its mode's
+// Thameslink's, the Paris RER's and metro's, Budapest's metro's and HÉV's, Dubai's as OpenStreetMap has them. A line not here: its mode's
 const MP_RIDE_LINES = {
   Bakerloo: '#b26300', Central: '#dc241f', Circle: '#ffc80a', District: '#007d32', 'Hammersmith & City': '#f589a6', Jubilee: '#838d93',
   Metropolitan: '#9b0058', Northern: '#000000', Piccadilly: '#0019a8', Victoria: '#039be5', 'Waterloo & City': '#76d0bd',
@@ -19,6 +19,7 @@ const MP_RIDE_LINES = {
   'Métro 9': '#b6bd00', 'Métro 10': '#dc9600', 'Métro 11': '#6e491e', 'Métro 12': '#00643c', 'Métro 13': '#82c8e6',
   'Métro 14': '#640082',
   M1: '#ffd800', M2: '#e41f18', M3: '#005ca5', M4: '#4ca22f', H5: '#8a236c', H6: '#7b4400', H7: '#ee7101', H8: '#ed6e86', H9: '#ed6e86',
+  'Red Line': '#cc0000', 'Green Line': '#00cc00',
 };
 // ticked off: one colour a mode (all the metro red, the buses green), kept between visits
 const MP_RIDE_BY_MODE = 'mp_ride_colour_by_mode';
@@ -31,7 +32,8 @@ const mpRideColour = (l, byMode) => (!byMode && MP_RIDE_LINES[l.line]) || MP_RID
 // data/metro/build.py), kept between visits; for a ride by rail with a stop within MP_RIDE_METRO_KM of the city's middle
 const MP_RIDE_WHOLE = 'mp_ride_whole_metro';
 const mpRideWhole = () => { try { return localStorage.getItem(MP_RIDE_WHOLE) === '1'; } catch { return false; } };
-const MP_RIDE_METROS = { paris: [48.857, 2.352], london: [51.507, -0.128], tbilisi: [41.715, 44.8], budapest: [47.498, 19.05] };
+const MP_RIDE_METROS = { paris: [48.857, 2.352], london: [51.507, -0.128], tbilisi: [41.715, 44.8], budapest: [47.498, 19.05],
+  dubai: [25.2, 55.27] };
 const MP_RIDE_METRO_KM = 35;
 const mpRideMetro = legs => Object.keys(MP_RIDE_METROS).find(c => legs.some(l => (l.mode === 'metro' || l.mode === 'train')
   && l.stops.some(s => mpRideKm([MP_RIDE_METROS[c], [s.lat, s.lng]]) < MP_RIDE_METRO_KM))) || null;
