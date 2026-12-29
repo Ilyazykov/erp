@@ -815,5 +815,17 @@ check('the way into a country and out of it is Travel, the rides within it Publi
   // the fee kept of a ticket handed back
   assert.equal(mpTripIsWay({ ...pt('2026-12-07', 'Not refunded: ticket'), category: 'Mistakes' }, fr, true), false);
 });
+check('what the employer paid is on its trip and its city, and in no sum', () => {
+  const src = readFileSync(new URL('../js/app/trips.js', import.meta.url), 'utf8');
+  // its own list, not spend: the sums, the years, the globe are all of spend's
+  assert.match(src, /spend: spendOf\(\[\.\.\.byId\.values\(\)\]\), employer: spendOf\(employer\)/);
+  assert.match(src, /off: \[\.\.\.[^\n]*isOut\(t, r\)\), \.\.\.employer\(t\)\]/);
+  const gb = { id: 1, title: 'United Kingdom', country: 'GB', start_day: '2025-10-18', end_day: '2025-10-25', transport: [] };
+  const ride = { external_source: 'wheely_csv:company', external_id: 'w', day: '2025-10-19', description: 'Wheely ride (London)', category: 'Paid by employer', amount: 25.8, currency: 'GBP', usd: 34.6, account: 'Wheely' };
+  const rows = mpTripsSpend([gb], [ride]).get(1);
+  assert.equal(rows.length, 1);
+  const cities = [{ id: 1, city: 'London', start_day: '2025-10-18', end_day: '2025-10-22' }, { id: 2, city: 'Bath', start_day: '2025-10-23', end_day: '2025-10-25' }];
+  assert.deepEqual(plain(mpTripCitySplit(gb, rows, cities).map(x => [x.stay.city, x.rows.length])), [['London', 1], ['Bath', 0]]);
+});
 console.log(failed ? `${failed} failed` : 'all ok');
 process.exit(failed ? 1 : 0);
