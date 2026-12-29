@@ -26,6 +26,39 @@ const mpRideByMode = () => { try { return localStorage.getItem(MP_RIDE_BY_MODE) 
 const MP_RIDE_REFIT = 'mp_ride_refit';
 const mpRideRefit = () => { try { return localStorage.getItem(MP_RIDE_REFIT) === '1'; } catch { return false; } };
 const mpRideColour = (l, byMode) => (!byMode && MP_RIDE_LINES[l.line]) || MP_RIDE_MODES[l.mode][1];
+// ticked on: the city's whole metro under the way, half see-through (data/metro/<city>.json, made by
+// data/metro/build.py), kept between visits; for a ride by rail with a stop within MP_RIDE_METRO_KM of the city's middle
+const MP_RIDE_WHOLE = 'mp_ride_whole_metro';
+const mpRideWhole = () => { try { return localStorage.getItem(MP_RIDE_WHOLE) === '1'; } catch { return false; } };
+const MP_RIDE_METROS = { paris: [48.857, 2.352], london: [51.507, -0.128], tbilisi: [41.715, 44.8] };
+const MP_RIDE_METRO_KM = 35;
+const mpRideMetro = legs => Object.keys(MP_RIDE_METROS).find(c => legs.some(l => (l.mode === 'metro' || l.mode === 'train')
+  && l.stops.some(s => mpRideKm([MP_RIDE_METROS[c], [s.lat, s.lng]]) < MP_RIDE_METRO_KM))) || null;
+const mpRideMetroFiles = new Map();  // a city: its file, asked once
+function mpRideMetroFile(city) {
+  if (!mpRideMetroFiles.has(city)) {
+    mpRideMetroFiles.set(city, fetch(`data/metro/${city}.json`, { cache: 'no-cache' })
+      .then(r => { if (!r.ok) throw new Error(`the metro's map: HTTP ${r.status}`); return r.json(); })
+      .catch(e => { mpRideMetroFiles.delete(city); throw e; }));
+  }
+  return mpRideMetroFiles.get(city);
+}
+// drawn in a pane of its own: under the way, the see-through set once for all (lines over one another don't add up)
+async function mpRideDrawMetro(map, city, byMode) {
+  const d = await mpRideMetroFile(city);
+  if (!map.getPane('metro')) {
+    const pane = map.createPane('metro');
+    pane.style.zIndex = 390;
+    pane.style.opacity = 0.5;
+  }
+  const renderer = L.canvas({ pane: 'metro', padding: 0.5 }), layer = L.layerGroup(), o = { pane: 'metro', renderer };
+  for (const x of d.lines) {
+    const color = byMode ? MP_RIDE_MODES.metro[1] : MP_RIDE_LINES[x.line] || x.colour;
+    for (const w of x.ways) L.polyline(mpTripUnpolyline(w), { ...o, color, weight: 4 }).bindTooltip(mpEscapeHtml(x.line), { sticky: true }).addTo(layer);
+  }
+  for (const [name, lat, lng] of d.stops) L.circleMarker([lat, lng], { ...o, radius: 2.5, color: '#111', weight: 1, fillColor: '#fff', fillOpacity: 1 }).bindTooltip(mpEscapeHtml(name)).addTo(layer);
+  return layer;
+}
 const MP_RIDE_LEAFLET = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet';
 // rows of ride_legs -> Map 'source|external id' -> its legs in order
 function mpRidesByRow(rows) {
@@ -146,7 +179,7 @@ async function mpOpenRide(all, day, journey = 0, view = null) {
     dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('[data-close]')) dlg.close(); });
     dlg.addEventListener('close', () => { dlg.map?.remove(); dlg.map = null; mpTripsGlobeRun(false); });
   }
-  const pts = legs.map(mpRidePoints);
+  const pts = legs.map(mpRidePoints), city = mpRideMetro(legs);
   const first = legs[0].stops[0], last = legs.at(-1).stops.at(-1);
   const km = l => mpRideKm(mpRidePoints(l)).toFixed(1);
   const row = l => `<div><span style="display:inline-block;width:26px;height:5px;border-radius:3px;vertical-align:middle;background:${mpRideColour(l, byMode)};box-shadow:0 0 0 1px #ffffffb3"></span> ${MP_RIDE_MODES[l.mode][0]} ${mpEscapeHtml(l.line || '')}
@@ -160,7 +193,8 @@ async function mpOpenRide(all, day, journey = 0, view = null) {
     <div data-map style="height:min(62vh,560px);margin:10px 0;border-radius:6px;background:#0d1117"></div>
     <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px"><a href="https://www.google.com/maps/dir/?api=1&origin=${first.lat},${first.lng}&destination=${last.lat},${last.lng}&travelmode=${legs.every(l => MP_RIDE_BY_ROAD.has(l.mode)) ? 'driving' : 'transit'}" target="_blank" rel="noopener" style="color:#58a6ff">Open in Google Maps</a>
     <span style="display:flex;gap:14px">${journeys.length > 1 ? `<label style="cursor:pointer"><input type="checkbox" data-ride-keep${mpRideRefit() ? '' : ' checked'}> keep map position</label>` : ''}
-    ${all.some(l => MP_RIDE_LINES[l.line]) ? `<label style="cursor:pointer"><input type="checkbox" data-ride-lines${byMode ? '' : ' checked'}> line colours</label>` : ''}</span></div>`;
+    ${all.some(l => MP_RIDE_LINES[l.line]) ? `<label style="cursor:pointer"><input type="checkbox" data-ride-lines${byMode ? '' : ' checked'}> line colours</label>` : ''}
+    ${city ? `<label style="cursor:pointer"><input type="checkbox" data-ride-whole${mpRideWhole() ? ' checked' : ''}> whole metro</label>` : ''}</span></div>`;
   const keep = dlg.querySelector('[data-ride-keep]');
   if (keep) keep.onchange = () => { try { localStorage.setItem(MP_RIDE_REFIT, keep.checked ? '0' : '1'); } catch (e) { console.warn(e); } };
   dlg.querySelectorAll('[data-journey]').forEach((b, n) => {
@@ -184,6 +218,20 @@ async function mpOpenRide(all, day, journey = 0, view = null) {
   // every journey's view, not this one's: the map stays put when another is picked
   if (view) map.setView(view.at, view.zoom, { animate: false });
   else map.fitBounds(L.latLngBounds(all.flatMap(mpRidePoints)), { padding: [36, 36] });
+  const whole = dlg.querySelector('[data-ride-whole]');
+  let metro = null;
+  const showMetro = async () => {
+    try { metro ||= await mpRideDrawMetro(map, city, byMode); } catch (e) { console.warn(e); whole.checked = false; return; }
+    if (dlg.map !== map) return;
+    if (whole.checked) metro.addTo(map); else metro.remove();
+  };
+  if (whole) {
+    whole.onchange = () => {
+      try { localStorage.setItem(MP_RIDE_WHOLE, whole.checked ? '1' : '0'); } catch (e) { console.warn(e); }
+      showMetro();
+    };
+    if (whole.checked) showMetro();
+  }
   legs.forEach((l, i) => {
     const color = mpRideColour(l, byMode);
     L.polyline(pts[i], { color: '#1f2937', weight: 11, opacity: 0.55 }).addTo(map);

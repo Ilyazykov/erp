@@ -9,7 +9,7 @@ const ctx = vm.createContext({ mpEscapeHtml: s => String(s).replace(/&/g, '&amp;
 const trips = read('trips.js');
 const fn = n => trips.match(new RegExp(`^function ${n}\\([^]*?\\n}\\n`, 'm'))[0];
 vm.runInContext(`${fn('mpTripPolyline')}${fn('mpTripUnpolyline')}${read('rides.js')}
-Object.assign(globalThis, { mpRidesByRow, mpRideHtml, mpRideJourneys, mpRideColour, mpRidePoints, mpRideKm, mpRideClock, mpRideTime, mpRideArrows, mpTripPolyline });`, ctx);
+Object.assign(globalThis, { mpRidesByRow, mpRideHtml, mpRideJourneys, mpRideColour, mpRidePoints, mpRideKm, mpRideClock, mpRideTime, mpRideArrows, mpTripPolyline, mpTripUnpolyline, mpRideMetro, MP_RIDE_METROS, MP_RIDE_LINES });`, ctx);
 const plain = v => JSON.parse(JSON.stringify(v));
 const S = (name, lat, lng) => ({ name, lat, lng });
 const bus = { tx_source: 'b', tx_external_id: '1', seq: 2, mode: 'bus', line: '337', stops: [S('B', 41.7, 44.8), S(null, 41.7, 44.85), S('Air <port>', 41.7, 44.9)], path: null };
@@ -50,4 +50,19 @@ const P = (x, y) => ({ x, y });
 assert.deepEqual(plain(ctx.mpRideArrows([P(0, 0), P(220, 0), P(220, 220)])).map(a => [a.x, a.y, a.deg]), [[55, 0, 0], [165, 0, 0], [220, 55, 90], [220, 165, 90]]);
 assert.equal(ctx.mpRideArrows([P(100, 0), P(0, 0)])[0].deg, 180);
 assert.equal(ctx.mpRideArrows([P(0, 0), P(20, 0)]).length, 0);
+// the whole metro: a city's, for a ride by rail in it; each file's lines and stops are about its middle
+assert.equal(ctx.mpRideMetro([metro]), 'tbilisi');
+assert.equal(ctx.mpRideMetro([bus]), null);
+assert.equal(ctx.mpRideMetro([taxi]), null);
+assert.equal(ctx.mpRideMetro([{ mode: 'metro', stops: [S('Auber', 48.8729, 2.3286)] }]), 'paris');
+assert.equal(ctx.mpRideMetro([{ mode: 'metro', stops: [S('Moscow', 55.75, 37.62)] }]), null);
+for (const [city, mid] of Object.entries(plain(ctx.MP_RIDE_METROS))) {
+  const d = JSON.parse(readFileSync(new URL(`../data/metro/${city}.json`, import.meta.url), 'utf8'));
+  assert.ok(d.lines.length && d.stops.length, city);
+  for (const x of d.lines) {
+    assert.match(x.colour, /^#[0-9a-f]{6}$/, `${city} ${x.line}`);
+    for (const w of x.ways) for (const p of ctx.mpTripUnpolyline(w)) assert.ok(ctx.mpRideKm([mid, plain(p)]) < 90, `${city} ${x.line}`);
+  }
+  if (city !== 'tbilisi') for (const n of Object.keys(ctx.MP_RIDE_LINES).filter(n => /^(RER|Métro)/.test(n) === (city === 'paris') && n !== 'Thameslink')) assert.ok(d.lines.some(x => x.line === n), `${city}: ${n}`);
+}
 console.log('ok   rides');
