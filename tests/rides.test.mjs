@@ -50,6 +50,7 @@ const P = (x, y) => ({ x, y });
 assert.deepEqual(plain(ctx.mpRideArrows([P(0, 0), P(220, 0), P(220, 220)])).map(a => [a.x, a.y, a.deg]), [[55, 0, 0], [165, 0, 0], [220, 55, 90], [220, 165, 90]]);
 assert.equal(ctx.mpRideArrows([P(100, 0), P(0, 0)])[0].deg, 180);
 assert.equal(ctx.mpRideArrows([P(0, 0), P(20, 0)]).length, 0);
+assert.deepEqual(plain(ctx.mpRideArrows([P(0, 0), P(220, 0), P(220, 220)], p => p.y > 60)).map(a => a.y), [165]);
 // the whole metro: a city's, for a ride by rail in it; each file's lines and stops are about its middle
 assert.equal(ctx.mpRideMetro([metro]), 'tbilisi');
 assert.equal(ctx.mpRideMetro([bus]), null);

@@ -151,24 +151,35 @@ function mpRidePlaceNames(map, dots, tips, ways) {
 // which way it goes: arrows along the way every MP_RIDE_ARROW_GAP px of the screen, the first half a gap in
 // (a short way: one in the middle). px: the way's points on the screen; [{x, y, deg}], deg 0 to the right
 const MP_RIDE_ARROW_GAP = 110;
-function mpRideArrows(px) {
-  const len = i => Math.hypot(px[i].x - px[i - 1].x, px[i].y - px[i - 1].y);
-  let all = 0;
-  for (let i = 1; i < px.length; i++) all += len(i);
+// seen: the arrows there only (a train's whole way close up is hundreds of screens)
+function mpRideArrows(px, seen = () => true) {
+  const upTo = [0];
+  for (let i = 1; i < px.length; i++) upTo.push(upTo[i - 1] + Math.hypot(px[i].x - px[i - 1].x, px[i].y - px[i - 1].y));
+  const all = upTo.at(-1);
   if (all < 40) return [];
   const n = Math.max(1, Math.round(all / MP_RIDE_ARROW_GAP)), out = [];
   const at = d => {
-    let i = 1;
-    for (; i < px.length - 1 && d > len(i); i++) d -= len(i);
-    const f = len(i) ? Math.min(1, d / len(i)) : 0;
+    let i = 1, j = px.length - 1;
+    while (i < j) { const m = (i + j) >> 1; if (upTo[m] < d) i = m + 1; else j = m; }
+    const len = upTo[i] - upTo[i - 1], f = len ? Math.min(1, (d - upTo[i - 1]) / len) : 0;
     return { x: px[i - 1].x + (px[i].x - px[i - 1].x) * f, y: px[i - 1].y + (px[i].y - px[i - 1].y) * f };
   };
   for (let k = 0; k < n; k++) {
-    const d = all * (k + 0.5) / n, p = at(d), a = at(Math.max(0, d - 7)), b = at(Math.min(all, d + 7));
+    const d = all * (k + 0.5) / n, p = at(d);
+    if (!seen(p)) continue;
+    const a = at(Math.max(0, d - 7)), b = at(Math.min(all, d + 7));
     // turning right back there: no one direction
     if (Math.hypot(b.x - a.x, b.y - a.y) > 7) out.push({ ...p, deg: Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI });
   }
   return out;
+}
+// the arrows of the ways on the map as it stands, into their layer, the old ones gone; under the places
+function mpRideDrawArrows(map, layer, ways, size, seen) {
+  layer.clearLayers();
+  for (const way of ways) for (const a of mpRideArrows(way.map(p => map.latLngToLayerPoint(p)), seen)) {
+    L.marker(map.layerPointToLatLng([a.x, a.y]), { interactive: false, keyboard: false, zIndexOffset: -10000, icon: L.divIcon({ className: '', iconSize: [size, size],
+      html: `<svg width="${size}" height="${size}" viewBox="-9 -9 18 18" style="display:block;transform:rotate(${a.deg.toFixed(0)}deg)"><path d="M-5 -7 L7 0 L-5 7 L-2 0 Z" fill="#111" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>` }) }).addTo(layer);
+  }
 }
 // the map's window, one for the rides and the places
 function mpRideDialog() {
@@ -274,6 +285,14 @@ async function mpOpenTripMap(title, d) {
       html: `<div style="width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid #e5382c;display:flex;align-items:center;justify-content:center;font-size:14px;box-shadow:0 1px 3px #0008">${x.icon}</div>` }) })
       .bindTooltip(name, { direction: 'top', offset: [0, -12] }).bindPopup(...info(`${name}${x.rows.map(paid).join('')}`)).addTo(map);
   }
+  // which way each goes: drawn again as the map moves, only where it is
+  const ways = [...d.ways.map(w => w.pts), ...d.rides.flatMap(r => r.legs.map(mpRidePoints))], arrows = L.layerGroup().addTo(map);
+  const point = () => {
+    const box = L.bounds(map.containerPointToLayerPoint([-150, -150]), map.containerPointToLayerPoint(map.getSize().add([150, 150])));
+    mpRideDrawArrows(map, arrows, ways, 14, p => box.contains([p.x, p.y]));
+  };
+  point();
+  map.on('moveend', point);
   const whole = dlg.querySelector('[data-ride-whole]');
   let metros = null;
   const showMetro = async () => {
@@ -362,13 +381,7 @@ async function mpOpenRide(all, day, journey = 0, view = null) {
     .bindTooltip(`${i === ends.length - 1 ? '🏁 ' : ''}<b>${mpEscapeHtml(s.name)}</b>${at ? ` ${at}` : ''}`, { permanent: true, direction: 'right', offset: [8, 0] }).addTo(map).getTooltip());
   const place = () => mpRidePlaceNames(map, ends.map(([s]) => [s.lat, s.lng]), tips, pts);
   const arrows = L.layerGroup().addTo(map);
-  const point = () => {
-    arrows.clearLayers();
-    for (const way of pts) for (const a of mpRideArrows(way.map(p => map.latLngToLayerPoint(p)))) {
-      L.marker(map.layerPointToLatLng([a.x, a.y]), { interactive: false, keyboard: false, icon: L.divIcon({ className: '', iconSize: [18, 18],
-        html: `<svg width="18" height="18" viewBox="-9 -9 18 18" style="display:block;transform:rotate(${a.deg.toFixed(0)}deg)"><path d="M-5 -7 L7 0 L-5 7 L-2 0 Z" fill="#111" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>` }) }).addTo(arrows);
-    }
-  };
+  const point = () => mpRideDrawArrows(map, arrows, pts, 18);
   const redraw = () => { place(); point(); };
   redraw();
   map.on('zoomend', redraw);

@@ -11,8 +11,8 @@ const check = (name, f) => {
 };
 const ctx = vm.createContext({ Intl });
 vm.runInContext(readFileSync(new URL('../js/app/trips.js', import.meta.url), 'utf8')
-  + '\nObject.assign(globalThis, { mpTripIsWay, mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripLegRoutes, mpTripChanges, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine, mpTripGroundFind, mpTripFlightVia, mpTripFlightPoints, mpTripFoundWays, mpTripUnrecorded, mpTripsByTickets, mpTripTicketCities, mpTripArcPoint });', ctx);
-const { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripLegRoutes, mpTripChanges, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine, mpTripGroundFind, mpTripFlightVia, mpTripFlightPoints, mpTripFoundWays, mpTripUnrecorded, mpTripsByTickets, mpTripTicketCities, mpTripArcPoint } = ctx;
+  + '\nObject.assign(globalThis, { mpTripIsWay, mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripLegRoutes, mpTripChanges, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine, mpTripGroundFind, mpTripTicketLine, mpTripFlightVia, mpTripFlightPoints, mpTripFoundWays, mpTripUnrecorded, mpTripsByTickets, mpTripTicketCities, mpTripArcPoint });', ctx);
+const { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripLegRoutes, mpTripChanges, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine, mpTripGroundFind, mpTripTicketLine, mpTripFlightVia, mpTripFlightPoints, mpTripFoundWays, mpTripUnrecorded, mpTripsByTickets, mpTripTicketCities, mpTripArcPoint } = ctx;
 const plain = x => JSON.parse(JSON.stringify(x));
 const T = (day, currency, country = null) => ({ day, travel: true, currency, country });
 const P = (day, country, currency = 'GEL') => ({ day, travel: false, currency, country });
@@ -627,6 +627,20 @@ check('a way along the roads: one key either way round, the path kept turned for
   assert.equal(there.km, 400);
   const none = mpTripGroundLine({ mode: 'bus', from: sp, to: hel }, new Map());
   assert.ok(none.pts.some(p => Math.abs(p[1] - 28.7299) < 1e-9), 'the straight line through Vyborg');
+});
+check('a ticket\'s train on the street map goes from its station, not from the city\'s middle, either way round', () => {
+  const paris = { name: 'Paris', lat: 48.8566, lng: 2.3522 }, london = { name: 'London', lat: 51.5072, lng: -0.1276 };
+  const key = mpTripGroundKey({ mode: 'train', from: paris, to: london });
+  // from the middle by the Gare du Nord on
+  const path = [[48.857, 2.352], [48.87, 2.353], [48.89, 2.357], [50, 2.5], [51.54, -0.12], [51.507, -0.128]];
+  const rows = new Map([[key.key, { path: mpTripPolyline(key.back ? [...path].reverse() : path), km: 490, source: 'rail' }]]);
+  const nord = 'Париж Северный (Gare du Nord)', panc = 'Лондон Сент-Панкрас';
+  const there = plain(mpTripTicketLine({ mode: 'train', day: '2026-10-16', from_place: nord, to_place: panc }, { from: paris, to: london }, rows));
+  assert.deepEqual(there, [[48.8804, 2.355], [48.89, 2.357], [50, 2.5], [51.54, -0.12], [51.5319, -0.1266]]);
+  const back = plain(mpTripTicketLine({ mode: 'train', day: '2026-10-16', from_place: panc, to_place: nord }, { from: london, to: paris }, rows));
+  assert.deepEqual(back, [...there].reverse());
+  const city = plain(mpTripTicketLine({ mode: 'train', day: '2026-10-16', from_place: 'Париж', to_place: panc }, { from: paris, to: london }, rows));
+  assert.deepEqual(city[0], [48.8566, 2.3522]);
 });
 check('a way kept for one 3 km off its ends drawn for it, the rails before the roads, either way round', () => {
   const pg = { lat: 42.4304, lng: 19.2594 }, bgCity = { lat: 44.7866, lng: 20.4489 }, bgGate = { lat: 44.8125, lng: 20.4612 };

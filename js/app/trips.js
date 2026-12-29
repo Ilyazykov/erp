@@ -1356,6 +1356,39 @@ function mpTripStation(place) {
   const c = MP_TRIP_STATIONS.find(([ru]) => (place || '').startsWith(ru));
   return c ? { name: c[1], lat: c[2], lng: c[3] } : null;
 }
+// the stations themselves, as OpenStreetMap has them: for a trip's street map (on the globe a city's one dot).
+// One not here: its city's place
+const MP_TRIP_STATION_AT = [[/^Париж Северный/, 48.8804, 2.3550], [/^Париж Монпарнас/, 48.8409, 2.3193], [/^Ла-Рошель/, 46.1527, -1.1457],
+  [/^Лондон Сент-Панкрас/, 51.5319, -0.1266], [/^Москва Ярославская/, 55.7784, 37.6568], [/^Москва Казанская/, 55.7735, 37.6564],
+  [/^Москва Курская/, 55.7574, 37.6609], [/^Москва Октябрьская/, 55.7765, 37.6551], [/^Москва Восточный/, 55.8030, 37.7473],
+  [/^Нижний Новгород Московский/, 56.3218, 43.9460], [/^Санкт-Петербург.Главный/, 59.9294, 30.3623], [/^Санкт-Петербург.Ладожский/, 59.9325, 30.4400],
+  [/^Санкт-Петербург.Финляндский/, 59.9574, 30.3572], [/^Ярославль-Главный/, 57.6257, 39.8355], [/^Краснодар 1/, 45.0182, 38.9891],
+  [/^Ростов-Главный/, 47.2183, 39.6904], [/^Ртищево 1/, 52.2603, 43.7885]];
+function mpTripStationAt(place) {
+  const s = MP_TRIP_STATION_AT.find(([re]) => re.test(place || ''));
+  return s ? { lat: s[1], lng: s[2] } : null;
+}
+// a way from its station on: what the kept one has before it (the city's middle) cut off, where it passes nearest
+const MP_TRIP_STATION_KM = 30;  // looked for no further along than this off the station
+function mpTripFromStation(pts, s) {
+  const k = Math.cos(s.lat * Math.PI / 180);
+  let best = Infinity, from = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const [ay, ax] = [pts[i - 1][0] - s.lat, (pts[i - 1][1] - s.lng) * k], [by, bx] = [pts[i][0] - s.lat, (pts[i][1] - s.lng) * k];
+    const [dx, dy] = [bx - ax, by - ay], l = dx * dx + dy * dy, t = l ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / l)) : 0;
+    const d = Math.hypot(ax + t * dx, ay + t * dy) * 111.2;
+    if (d < best) { best = d; from = i; }
+    if (Math.hypot(ax, ay) * 111.2 > MP_TRIP_STATION_KM) break;
+  }
+  return [[s.lat, s.lng], ...pts.slice(from)];
+}
+// a ticket's way on the street map, station to station; ends: its cities ({from, to})
+function mpTripTicketLine(l, ends, rows) {
+  const a = mpTripStationAt(l.from_place), b = mpTripStationAt(l.to_place);
+  let pts = mpTripGroundLine({ mode: l.mode, days: [l.day], from: { ...ends.from, ...a }, to: { ...ends.to, ...b } }, rows).pts.slice(1, -1);
+  pts = a ? mpTripFromStation(pts, a) : [[ends.from.lat, ends.from.lng], ...pts];
+  return b ? mpTripFromStation(pts.reverse(), b).reverse() : [...pts, [ends.to.lat, ends.to.lng]];
+}
 // {flights: [{from, to, day, trip}], ground: [{mode, from, to, day, trip}]}; from/to {name, lat, lng};
 // trip: a trip's id; mode one of MP_TRIP_TRANSPORT's but the plane. tickets: the tickets by land
 // ({day, mode, from, to, trip_id}): each a way of its own, and a way between the cities it rode
@@ -2036,7 +2069,7 @@ function mpDrawTrips() {
       for (const l of (row.category !== 'Mistakes' && mpTripsData.ticketsOf?.get(k)) || []) {
         const ends = l.mode !== 'plane' && mpTripLegPoints(l);
         if (!ends) continue;
-        ways.set(mpTripLegKey(l), { pts: mpTripGroundLine({ mode: l.mode, days: [l.day], ...ends }, mpTripsData.groundRoutes?.rows).pts,
+        ways.set(mpTripLegKey(l), { pts: mpTripTicketLine(l, ends, mpTripsData.groundRoutes?.rows),
           colour: (MP_TRIP_ROUTE_LOOK[l.mode] || MP_TRIP_ROUTE_ANY)[0], what: `${MP_TRIP_RIDE_ICON[l.mode] || ''} ${ends.from.name} → ${ends.to.name}`, row: { ...row, day: l.day } });
       }
     }
