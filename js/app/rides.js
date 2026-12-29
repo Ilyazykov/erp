@@ -3,6 +3,7 @@
 const MP_RIDE_MODES = {
   metro: ['🚇', '#e5382c'], bus: ['🚌', '#2e9e6b'], tram: ['🚊', '#d08700'], train: ['🚆', '#7a5cd6'],
   ferry: ['⛴️', '#2f7fd1'], taxi: ['🚕', '#c79a00'], car: ['🚗', '#5b6675'], walk: ['🚶', '#5b6675'],
+  plane: ['✈️', '#d6336c'], ship: ['⛴️', '#2f7fd1'], boat: ['⛵', '#2f7fd1'],
 };
 // from door to door, with no stops to count
 const MP_RIDE_BY_ROAD = new Set(['taxi', 'car']);
@@ -32,7 +33,7 @@ const MP_RIDE_WHOLE = 'mp_ride_whole_metro';
 const mpRideWhole = () => { try { return localStorage.getItem(MP_RIDE_WHOLE) === '1'; } catch { return false; } };
 const MP_RIDE_METROS = { paris: [48.857, 2.352], london: [51.507, -0.128], tbilisi: [41.715, 44.8] };
 const MP_RIDE_METRO_KM = 35;
-const mpRideMetro = legs => Object.keys(MP_RIDE_METROS).find(c => legs.some(l => (l.mode === 'metro' || l.mode === 'train')
+const mpRideMetro = legs => Object.keys(MP_RIDE_METROS).find(c => legs.some(l => !l.ticket && (l.mode === 'metro' || l.mode === 'train')
   && l.stops.some(s => mpRideKm([MP_RIDE_METROS[c], [s.lat, s.lng]]) < MP_RIDE_METRO_KM))) || null;
 const mpRideMetroFiles = new Map();  // a city: its file, asked once
 function mpRideMetroFile(city) {
@@ -76,7 +77,7 @@ const mpRideTime = legs => (legs?.[0]?.departs_at ? { at: legs[0].departs_at.sli
 // a leg that starts elsewhere than the one before ended (there and back in one payment): its start is named too.
 // The same line again from the same stop is the way back, not a change: nobody changes to the line they are on
 const mpRideNewStart = (legs, i) => {
-  if (!i) return true;
+  if (!i || legs[i].ticket) return true;  // (a ticket's legs each a journey of its own)
   const a = legs[i - 1], b = legs[i];
   return b.stops[0].name !== a.stops.at(-1).name || (!!b.line && b.line === a.line && b.mode === a.mode);
 };
@@ -95,7 +96,7 @@ function mpRideHtml(legs, src, xid) {
   return `<a href="#" class="exp-ride" data-src="${mpEscapeHtml(src)}" data-xid="${mpEscapeHtml(xid)}" title="Show on the map" style="color:#58a6ff;text-decoration:none">${mpRideJourneys(legs).map((j, n) => `<div data-journey="${n}"${n ? ' style="margin-top:6px"' : ''}>${j.map(line).join('')}</div>`).join('')}</a>`;
 }
 // a leg's way: its path, else straight from stop to stop; its length in km
-const mpRidePoints = l => (l.path ? mpTripUnpolyline(l.path) : l.stops.map(s => [s.lat, s.lng]));
+const mpRidePoints = l => l.pts || (l.path ? mpTripUnpolyline(l.path) : l.stops.map(s => [s.lat, s.lng]));
 function mpRideKm(pts) {
   const rad = Math.PI / 180;
   let km = 0;
@@ -165,11 +166,8 @@ function mpRideArrows(px) {
   }
   return out;
 }
-// all: every leg of the payment; one journey of them on the map, the others a click away in the list
-// view: the map as it was, when it is to stay there
-async function mpOpenRide(all, day, journey = 0, view = null) {
-  const byMode = mpRideByMode();
-  const journeys = mpRideJourneys(all), legs = journeys[journey] || journeys[0];
+// the map's window, one for the rides, the tickets and the places
+function mpRideDialog() {
   let dlg = document.getElementById('mp_ride_dialog');
   if (!dlg) {
     dlg = document.createElement('dialog');
@@ -182,12 +180,46 @@ async function mpOpenRide(all, day, journey = 0, view = null) {
     dlg.addEventListener('click', e => { if ((e.target === dlg && outside) || e.target.closest('[data-close]')) dlg.close(); });
     dlg.addEventListener('close', () => { dlg.map?.remove(); dlg.map = null; mpTripsGlobeRun(false); });
   }
+  return dlg;
+}
+const mpRideTiles = map => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, referrerPolicy: 'strict-origin-when-cross-origin',
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
+// a payment's place (places: name, lat, lng, url, street, house, city) on the same map, a dot
+const mpPlaceName = p => p.name.split(' · ')[0];
+async function mpOpenPlace(p, day) {
+  const dlg = mpRideDialog(), name = mpEscapeHtml(mpPlaceName(p));
+  const addr = [[p.house, p.street].filter(Boolean).join(' '), p.city].filter(Boolean).join(', ');
+  const url = /^https:\/\//.test(p.url || '') ? p.url : `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`;
+  dlg.map?.remove();
+  dlg.map = null;
+  dlg.innerHTML = `<div style="display:flex;justify-content:space-between;gap:12px;align-items:start"><div style="font-size:14px;line-height:1.6"><b>${mpEscapeHtml(day)}</b>
+    <div>📍 ${name}${addr ? ` <span class="muted">· ${mpEscapeHtml(addr)}</span>` : ''}</div></div>
+    <button type="button" data-close aria-label="Close">✕</button></div>
+    <div data-map style="height:min(62vh,560px);margin:10px 0;border-radius:6px;background:#0d1117"></div>
+    <a href="${mpEscapeHtml(url)}" target="_blank" rel="noopener" style="color:#58a6ff;font-size:13px">Open in Google Maps</a>`;
+  if (!dlg.open) dlg.showModal();
+  mpTripsGlobeRun(true);
+  const box = dlg.querySelector('[data-map]');
+  try { await mpRideLeaflet(); } catch (e) { box.textContent = e.message; return; }
+  if (!dlg.open || !box.isConnected) return;
+  const map = dlg.map = L.map(box);
+  mpRideTiles(map);
+  map.setView([p.lat, p.lng], 16, { animate: false });
+  L.circleMarker([p.lat, p.lng], { radius: 8, color: '#111', weight: 3, fillColor: '#e5382c', fillOpacity: 1 })
+    .bindTooltip(`<b>${name}</b>`, { permanent: true, direction: 'right', offset: [9, 0] }).addTo(map);
+}
+// all: every leg of the payment; one journey of them on the map, the others a click away in the list
+// view: the map as it was, when it is to stay there
+async function mpOpenRide(all, day, journey = 0, view = null) {
+  const byMode = mpRideByMode();
+  const journeys = mpRideJourneys(all), legs = journeys[journey] || journeys[0];
+  const dlg = mpRideDialog();
   const pts = legs.map(mpRidePoints), city = mpRideMetro(legs);
   const first = legs[0].stops[0], last = legs.at(-1).stops.at(-1);
   const km = l => mpRideKm(mpRidePoints(l)).toFixed(1);
   const row = l => `<div><span style="display:inline-block;width:26px;height:5px;border-radius:3px;vertical-align:middle;background:${mpRideColour(l, byMode)};box-shadow:0 0 0 1px #ffffffb3"></span> ${MP_RIDE_MODES[l.mode][0]} ${mpEscapeHtml(l.line || '')}
     ${mpEscapeHtml(l.stops[0].name)} ${mpRideClock(l.departs_at, l.departs_approx)} → ${mpEscapeHtml(l.stops.at(-1).name)} ${mpRideClock(l.arrives_at, l.arrives_approx)}
-    <span class="muted">· ${km(l)} km${MP_RIDE_BY_ROAD.has(l.mode) || l.mode === 'walk' ? '' : ` · ${l.stops.length - 1} stop${l.stops.length === 2 ? '' : 's'}`}</span></div>`;
+    <span class="muted">· ${km(l)} km${l.ticket || MP_RIDE_BY_ROAD.has(l.mode) || l.mode === 'walk' ? '' : ` · ${l.stops.length - 1} stop${l.stops.length === 2 ? '' : 's'}`}</span></div>`;
   const rows = journeys.length === 1 ? legs.map(row).join('') : journeys.map(j => `<div data-journey style="cursor:pointer;margin-top:4px;padding:3px 8px;border-radius:6px;border:1px solid ${j === legs ? '#58a6ff' : '#30363d'};opacity:${j === legs ? 1 : 0.6}">${j.map(row).join('')}</div>`).join('');
   dlg.map?.remove();
   dlg.map = null;
@@ -201,7 +233,7 @@ async function mpOpenRide(all, day, journey = 0, view = null) {
   const keep = dlg.querySelector('[data-ride-keep]');
   if (keep) keep.onchange = () => { try { localStorage.setItem(MP_RIDE_REFIT, keep.checked ? '0' : '1'); } catch (e) { console.warn(e); } };
   dlg.querySelectorAll('[data-journey]').forEach((b, n) => {
-    b.onclick = () => mpOpenRide(all, day, n, keep.checked && dlg.map && mpRideInSight(dlg.map, journeys[n]) ? mpRideView(dlg.map) : null);
+    b.onclick = () => mpOpenRide(all, journeys[n][0].day || day, n, keep.checked && dlg.map && mpRideInSight(dlg.map, journeys[n]) ? mpRideView(dlg.map) : null);
   });
   const lines = dlg.querySelector('[data-ride-lines]');
   if (lines) {
@@ -217,8 +249,7 @@ async function mpOpenRide(all, day, journey = 0, view = null) {
   if (!dlg.open || !box.isConnected) return;
   // the way drawn a screen further each side: there while the map is dragged, not only once it's let go
   const map = dlg.map = L.map(box, { renderer: L.svg({ padding: 1 }) });
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, referrerPolicy: 'strict-origin-when-cross-origin',
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
+  mpRideTiles(map);
   // every journey's view, not this one's: the map stays put when another is picked
   if (view) map.setView(view.at, view.zoom, { animate: false });
   else map.fitBounds(L.latLngBounds(all.flatMap(mpRidePoints)), { padding: [36, 36] });

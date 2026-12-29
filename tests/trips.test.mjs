@@ -11,7 +11,7 @@ const check = (name, f) => {
 };
 const ctx = vm.createContext({ Intl });
 vm.runInContext(readFileSync(new URL('../js/app/trips.js', import.meta.url), 'utf8')
-  + '\nObject.assign(globalThis, { mpTripIsWay, mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripLegRoutes, mpTripChanges, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine, mpTripGroundFind, mpTripFlightVia, mpTripFlightPoints, mpTripFoundWays, mpTripUnrecorded, mpTripsByTickets, mpTripTicketCities, mpTripArcPoint });', ctx);
+  + '\nObject.assign(globalThis, { mpTripToTerminals, mpTripIsWay, mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripLegRoutes, mpTripChanges, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine, mpTripGroundFind, mpTripFlightVia, mpTripFlightPoints, mpTripFoundWays, mpTripUnrecorded, mpTripsByTickets, mpTripTicketCities, mpTripArcPoint });', ctx);
 const { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripLegRoutes, mpTripChanges, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine, mpTripGroundFind, mpTripFlightVia, mpTripFlightPoints, mpTripFoundWays, mpTripUnrecorded, mpTripsByTickets, mpTripTicketCities, mpTripArcPoint } = ctx;
 const plain = x => JSON.parse(JSON.stringify(x));
 const T = (day, currency, country = null) => ({ day, travel: true, currency, country });
@@ -827,5 +827,12 @@ check('what the employer paid is on its trip and its city, and in no sum', () =>
   const cities = [{ id: 1, city: 'London', start_day: '2025-10-18', end_day: '2025-10-22' }, { id: 2, city: 'Bath', start_day: '2025-10-23', end_day: '2025-10-25' }];
   assert.deepEqual(plain(mpTripCitySplit(gb, rows, cities).map(x => [x.stay.city, x.rows.length])), [['London', 1], ['Bath', 0]]);
 });
+check('a way between two stations is cut at each and ends in it', () => {
+  const way = [[48.857, 2.352], [48.86, 2.35], [48.88, 2.357], [49.5, 2.8], [50.5, 1], [51.53, -0.12], [51.52, -0.13], [51.507, -0.128]];
+  assert.deepEqual(plain(ctx.mpTripToTerminals(way, 'Париж Северный (Gare du Nord)', 'Лондон Сент-Панкрас')),
+    [[48.8796, 2.3572], [48.88, 2.357], [49.5, 2.8], [50.5, 1], [51.53, -0.12], [51.5319, -0.1263]]);
+  assert.deepEqual(plain(ctx.mpTripToTerminals(way, 'Скопье', 'Тирана')), way);
+});
+
 console.log(failed ? `${failed} failed` : 'all ok');
 process.exit(failed ? 1 : 0);
