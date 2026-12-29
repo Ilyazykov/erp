@@ -41,7 +41,7 @@ assert.deepEqual(plain(ctx.mpRideTime([{ departs_at: '2026-12-17T22:55:00+00:00'
 assert.equal(ctx.mpRideTime([{ departs_at: null }]), null);
 // a taxi goes from door to door: no stops to count, Google's way by car
 const src = read('rides.js');
-assert.match(src, /MP_RIDE_BY_ROAD\.has\(l\.mode\) \? '' : ` · \$\{l\.stops\.length - 1\} stop/);
+assert.match(src, /MP_RIDE_BY_ROAD\.has\(l\.mode\) \|\| l\.mode === 'walk' \? '' : ` · \$\{l\.stops\.length - 1\} stop/);
 assert.match(src, /every\(l => MP_RIDE_BY_ROAD\.has\(l\.mode\)\) \? 'driving' : 'transit'/);
 const taxi = { mode: 'taxi', line: null, stops: [S('Home', 35.16, 33.36), S('Airport', 34.87, 33.6)] };
 assert.match(ctx.mpRideHtml([taxi], 'r', '1'), /🚕 Home → Airport<\/div>/);

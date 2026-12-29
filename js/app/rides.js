@@ -7,13 +7,17 @@ const MP_RIDE_MODES = {
 // from door to door, with no stops to count
 const MP_RIDE_BY_ROAD = new Set(['taxi', 'car']);
 // the lines' official colours: TfL's colour standard, Issue 11 (content.tfl.gov.uk, tfl-colour-standard.pdf);
-// Thameslink's and the Paris RER's as OpenStreetMap has them. A line not here: its mode's
+// Thameslink's, the Paris RER's and metro's as OpenStreetMap has them. A line not here: its mode's
 const MP_RIDE_LINES = {
   Bakerloo: '#b26300', Central: '#dc241f', Circle: '#ffc80a', District: '#007d32', 'Hammersmith & City': '#f589a6', Jubilee: '#838d93',
   Metropolitan: '#9b0058', Northern: '#000000', Piccadilly: '#0019a8', Victoria: '#039be5', 'Waterloo & City': '#76d0bd',
   'Elizabeth line': '#60399e', DLR: '#00afad', Liberty: '#5d6061', Lioness: '#faa61a', Mildmay: '#0077ad', Suffragette: '#5bbd72',
   Weaver: '#823a62', Windrush: '#ed1b00', Thameslink: '#ee4b95',
   'RER A': '#e3051c', 'RER B': '#5291ce', 'RER C': '#ffcd2c', 'RER D': '#00824e', 'RER E': '#c04191',
+  'Métro 1': '#ffbe00', 'Métro 2': '#0055c8', 'Métro 3': '#6e6e00', 'Métro 3bis': '#82c8e6', 'Métro 4': '#a0006e',
+  'Métro 5': '#ff7f32', 'Métro 6': '#82dc73', 'Métro 7': '#ff82b4', 'Métro 7bis': '#82dc73', 'Métro 8': '#d282be',
+  'Métro 9': '#b6bd00', 'Métro 10': '#dc9600', 'Métro 11': '#6e491e', 'Métro 12': '#00643c', 'Métro 13': '#82c8e6',
+  'Métro 14': '#640082',
 };
 // ticked off: one colour a mode (all the metro red, the buses green), kept between visits
 const MP_RIDE_BY_MODE = 'mp_ride_colour_by_mode';
@@ -147,7 +151,7 @@ async function mpOpenRide(all, day, journey = 0, view = null) {
   const km = l => mpRideKm(mpRidePoints(l)).toFixed(1);
   const row = l => `<div><span style="display:inline-block;width:26px;height:5px;border-radius:3px;vertical-align:middle;background:${mpRideColour(l, byMode)};box-shadow:0 0 0 1px #ffffffb3"></span> ${MP_RIDE_MODES[l.mode][0]} ${mpEscapeHtml(l.line || '')}
     ${mpEscapeHtml(l.stops[0].name)} ${mpRideClock(l.departs_at, l.departs_approx)} → ${mpEscapeHtml(l.stops.at(-1).name)} ${mpRideClock(l.arrives_at, l.arrives_approx)}
-    <span class="muted">· ${km(l)} km${MP_RIDE_BY_ROAD.has(l.mode) ? '' : ` · ${l.stops.length - 1} stop${l.stops.length === 2 ? '' : 's'}`}</span></div>`;
+    <span class="muted">· ${km(l)} km${MP_RIDE_BY_ROAD.has(l.mode) || l.mode === 'walk' ? '' : ` · ${l.stops.length - 1} stop${l.stops.length === 2 ? '' : 's'}`}</span></div>`;
   const rows = journeys.length === 1 ? legs.map(row).join('') : journeys.map(j => `<div data-journey style="cursor:pointer;margin-top:4px;padding:3px 8px;border-radius:6px;border:1px solid ${j === legs ? '#58a6ff' : '#30363d'};opacity:${j === legs ? 1 : 0.6}">${j.map(row).join('')}</div>`).join('');
   dlg.map?.remove();
   dlg.map = null;
