@@ -2190,7 +2190,7 @@ function mpDrawTrips() {
         ${picked ? '' : `<div data-trips-list style="cursor:pointer;color:#8b949e;margin:4px 0 6px">${shut ? '▸' : '▾'} ${rs.length} expense${rs.length === 1 ? '' : 's'}</div>`}
         ${shut ? '' : `<table class="data-table">${head}<tbody>${rs.map(r => row(r)).join('')}</tbody></table>`}`;
     };
-    return `<tr class="trip-detail"><td colspan="5" style="text-align:left;background:#0d1117">
+    return `<tr class="trip-detail"><td colspan="6" style="text-align:left;background:#0d1117">
       <div style="display:flex;gap:24px;align-items:baseline;flex-wrap:wrap;margin:6px 0 10px">
         ${x.t.spend_partial ? '<span style="color:#d29922">Not all is recorded (cash, a card with no statements): it was more</span>'
           : x.few ? `<span style="color:#d29922">Not all is recorded: ${mpEscapeHtml(x.few)}</span>` : ''}
@@ -2243,12 +2243,21 @@ function mpDrawTrips() {
       return bar;
     };
   })();
+  // where one lived when each trip began: the name on the first row of a run (and of a year), the line
+  // beside it on the rest
+  const livedOf = x => mpTripLivedAt(mpTripsData.periods, x.t.start_day);
+  const livedKey = x => { const h = livedOf(x); return h ? `${h.c}|${h.city}` : ''; };
+  const livedLine = 'border-left:2px solid #30363d;';
+  const livedCell = (xs, i) => {
+    const h = livedOf(xs[i]), name = h ? `${mpTripFlag(h.c)} ${mpEscapeHtml(h.city)}` : 'Between homes';
+    return `<td class="muted" title="Lived then: ${name}" style="text-align:left;white-space:nowrap;${livedLine}">${i && livedKey(xs[i]) === livedKey(xs[i - 1]) ? '' : name}</td>`;
+  };
   const yearHtml = [...years].sort((a, b) => b[0] - a[0]).map(([y, inYear]) => { const xs = listed.get(y) || [], bar = journeyBar(xs); return `
-    <tr><th colspan="3" style="text-align:left;font-size:0.95rem">${y}</th><th colspan="2">${inYear.every(x => noData(x.t)) ? '<span style="color:#8b949e;font-weight:normal">no data</span>' : mpTripUsd(inYear.reduce((s, x) => s + partIn(x, y), 0))}</th></tr>
-    ${xs.map((x, i) => `${bar.gap.has(x) ? '<tr><td colspan="5" style="height:10px;padding:0;border:0"></td></tr>' : ''}<tr data-trip="${x.t.id}" data-year="${y}" style="cursor:pointer">
+    <tr><th colspan="3" style="text-align:left;font-size:0.95rem">${y}</th><th colspan="2">${inYear.every(x => noData(x.t)) ? '<span style="color:#8b949e;font-weight:normal">no data</span>' : mpTripUsd(inYear.reduce((s, x) => s + partIn(x, y), 0))}</th><th></th></tr>
+    ${xs.map((x, i) => `${bar.gap.has(x) ? `<tr><td colspan="5" style="height:10px;padding:0;border:0"></td><td style="padding:0;border:0;${livedKey(x) === livedKey(xs[i - 1]) ? livedLine : ''}"></td></tr>` : ''}<tr data-trip="${x.t.id}" data-year="${y}" style="cursor:pointer">
       <td${bar.get(x) ? ` style="box-shadow:inset 3px 0 ${bar.get(x)}"` : ''}>${mpTripFlags(x.t)} <b>${mpEscapeHtml(x.t.title)}</b></td>
       <td>${mpTripTransport(x.t)} ${mpTripDates(x.t)}</td><td class="muted">${x.f.days ? `${x.f.days}${x.f.of ? ` of ${x.f.of}` : ''} d` : ''}</td>
-      <td>${noData(x.t) ? '<span style="color:#8b949e;font-weight:normal">no data</span>' : `<b style="${dim(x)}">${money(x, x.f.usd)}${plus(x)}</b>`}</td><td style="${dim(x)}">${x.f.days && !noData(x.t) ? `${money(x, x.f.perDay)}${plus(x)}/day` : ''}</td>
+      <td>${noData(x.t) ? '<span style="color:#8b949e;font-weight:normal">no data</span>' : `<b style="${dim(x)}">${money(x, x.f.usd)}${plus(x)}</b>`}</td><td style="${dim(x)}">${x.f.days && !noData(x.t) ? `${money(x, x.f.perDay)}${plus(x)}/day` : ''}</td>${livedCell(xs, i)}
 </tr>
       ${mpTripsOpen === x.t.id ? detail(x) : ''}`).join('')}`; }).join('');
   const hidden = trips.filter(t => t.hidden).length;
@@ -2280,8 +2289,8 @@ function mpDrawTrips() {
         ${['train', 'bus', 'car', 'ship'].map(m => `<span><span style="display:inline-block;width:18px;border-top:3px ${m === 'train' ? 'solid' : m === 'ship' ? 'dotted' : 'dashed'} ${MP_TRIP_ROUTE_LOOK[m][0]};vertical-align:middle"></span> ${MP_TRIP_TRANSPORT.find(x => x[0] === m)[1]} ${MP_TRIP_TRANSPORT.find(x => x[0] === m)[2].toLowerCase()}</span>`).join('')}
       </span></div>` : ''}</div>
     <p class="note">Found by the spending: rent, bills and subscriptions aren't counted, tickets bought up to ${MP_TRIP_AHEAD_DAYS} days ahead are; a visa is shared by the trips it was for.${leftNote}${hidden ? ` ${hidden} hidden.` : ''}</p>
-    <table class="data-table"><thead><tr><th>Trip</th><th>Dates</th><th>Days</th><th>Spent</th><th>A day</th></tr></thead>
-      <tbody>${yearHtml || '<tr><td colspan="5">No trips found yet</td></tr>'}</tbody></table>`;
+    <table class="data-table"><thead><tr><th>Trip</th><th>Dates</th><th>Days</th><th>Spent</th><th>A day</th><th style="text-align:left">Lived in</th></tr></thead>
+      <tbody>${yearHtml || '<tr><td colspan="6">No trips found yet</td></tr>'}</tbody></table>`;
   el.querySelectorAll('tr[data-trip]').forEach(tr => {
     tr.onclick = () => {
       const id = /^c/.test(tr.dataset.trip) ? tr.dataset.trip : Number(tr.dataset.trip), y = tr.dataset.year;
@@ -2450,6 +2459,16 @@ function mpTripHomeOn(periods, day) {
   const home = all.filter(p => p.from <= n && daysFrom(p.c, p.from) >= MP_TRIP_LIVED_DAYS).sort((a, b) => a.from - b.from).at(-1);
   if (!home) return MP_TRIP_HOME_BEFORE;
   return all.some(p => p.c === home.c && p.to >= n && p.from <= n + 365) ? home.c : null;
+}
+// Where one lived on a day, for the list's last column: {c, city} -- the country of mpTripHomeOn, its
+// city that of the last life period there begun by then (Antalya, also on a week in Istanbul; the
+// 2020-22 Russia's Balakhna; Nizhny before the periods). null: between two homes
+function mpTripLivedAt(periods, day) {
+  const c = mpTripHomeOn(periods, day);
+  if (!c) return null;
+  const p = mpTripHomePeriods(periods).filter(p => MP_TRIP_LIVED_CITY[p.place] && p.start_day <= day && mpTripPlaceCountry(p.place) === c)
+    .sort((a, b) => (a.start_day < b.start_day ? -1 : 1)).at(-1);
+  return { c, city: p ? MP_TRIP_LIVED_CITY[p.place][0] : c === MP_TRIP_HOME_BEFORE ? MP_TRIP_HOME_BEFORE_CITY[0] : '' };
 }
 // The countries lived in (life_periods, MP_TRIP_LIVED_DAYS in all or more): Set of codes
 function mpTripsLived(periods) {
