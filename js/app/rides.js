@@ -51,7 +51,7 @@ async function mpRideDrawMetro(map, city, byMode) {
     pane.style.zIndex = 390;
     pane.style.opacity = 0.5;
   }
-  const renderer = L.canvas({ pane: 'metro', padding: 0.5 }), layer = L.layerGroup(), o = { pane: 'metro', renderer };
+  const renderer = L.svg({ pane: 'metro', padding: 1 }), layer = L.layerGroup(), o = { pane: 'metro', renderer };
   for (const x of d.lines) {
     const color = byMode ? MP_RIDE_MODES.metro[1] : MP_RIDE_LINES[x.line] || x.colour;
     for (const w of x.ways) L.polyline(mpTripUnpolyline(w), { ...o, color, weight: 4 }).bindTooltip(mpEscapeHtml(x.line), { sticky: true }).addTo(layer);
@@ -212,7 +212,8 @@ async function mpOpenRide(all, day, journey = 0, view = null) {
   const box = dlg.querySelector('[data-map]');
   try { await mpRideLeaflet(); } catch (e) { box.textContent = e.message; return; }
   if (!dlg.open || !box.isConnected) return;
-  const map = dlg.map = L.map(box);
+  // the way drawn a screen further each side: there while the map is dragged, not only once it's let go
+  const map = dlg.map = L.map(box, { renderer: L.svg({ padding: 1 }) });
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, referrerPolicy: 'strict-origin-when-cross-origin',
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
   // every journey's view, not this one's: the map stays put when another is picked
