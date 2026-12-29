@@ -2417,15 +2417,20 @@ const MP_TRIP_COUNTED = new Set(('VA ' +
   'IQ IE IL IT JM JP JO KZ KE KI KW KG LA LV LB LS LR LY LI LT LU MG MW MY MV ML MT MH MR MU MX FM MC MN ME MA MZ MM NA NR ' +
   'NP NL NZ NI NE NG MK NO OM PK PW PA PG PY PE PH PL PT QA KR MD RO RU RW KN LC VC WS SM ST SA SN RS SC SL SG SK SI SB SO ' +
   'ZA SS ES LK SD SR SE CH SY TJ TH TL TG TO TT TN TR TM TV UG UA AE GB TZ US UY UZ VU VE VN YE ZM ZW').split(' '));
-// The country lived in on a day: that of the last life period begun by then in a country lived in
-// (the Moscow flat in 2019, not the USA trip; Istanbul from March 2022, the campervan after it);
-// before the periods begin, Russia (Apr 1991 - Mar 2022 in the travel app)
+// The country lived in on a day: that of the last life period begun by then that began a life there,
+// MP_TRIP_LIVED_DAYS or more in it over the year from its start (the Moscow flat in 2019, not the USA
+// trip; Istanbul from March 2022, Antalya after it; not Batumi for a week in April 2022, though Georgia
+// was lived in years later). Left for good, it's home no more (Serbia in June 2025): null.
+// Before the periods begin, Russia (Apr 1991 - Mar 2022 in the travel app)
 const MP_TRIP_HOME_BEFORE = 'RU';
 function mpTripHomeOn(periods, day) {
-  const lived = mpTripsLived(periods);
-  const p = (periods || []).filter(p => p.start_day <= day && lived.has(mpTripPlaceCountry(p.place)))
-    .sort((a, b) => (a.start_day < b.start_day ? -1 : 1)).at(-1);
-  return p ? mpTripPlaceCountry(p.place) : MP_TRIP_HOME_BEFORE;
+  const all = (periods || []).map(p => ({ c: mpTripPlaceCountry(p.place), from: mpTripNum(p.start_day), to: mpTripNum(p.end_day || '9999-12-31') })).filter(p => p.c);
+  const n = mpTripNum(day);
+  const daysFrom = (c, from) => all.filter(p => p.c === c)
+    .reduce((s, p) => s + Math.max(0, Math.min(p.to, from + 364) - Math.max(p.from, from) + 1), 0);
+  const home = all.filter(p => p.from <= n && daysFrom(p.c, p.from) >= MP_TRIP_LIVED_DAYS).sort((a, b) => a.from - b.from).at(-1);
+  if (!home) return MP_TRIP_HOME_BEFORE;
+  return all.some(p => p.c === home.c && p.to >= n && p.from <= n + 365) ? home.c : null;
 }
 // The countries lived in (life_periods, MP_TRIP_LIVED_DAYS in all or more): Set of codes
 function mpTripsLived(periods) {

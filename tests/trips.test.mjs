@@ -11,8 +11,8 @@ const check = (name, f) => {
 };
 const ctx = vm.createContext({ Intl });
 vm.runInContext(readFileSync(new URL('../js/app/trips.js', import.meta.url), 'utf8')
-  + '\nObject.assign(globalThis, { mpTripIsWay, mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripLegRoutes, mpTripChanges, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine, mpTripGroundFind, mpTripTicketLine, mpTripFlightVia, mpTripFlightPoints, mpTripFoundWays, mpTripUnrecorded, mpTripsByTickets, mpTripTicketCities, mpTripArcPoint });', ctx);
-const { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripLegRoutes, mpTripChanges, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine, mpTripGroundFind, mpTripTicketLine, mpTripFlightVia, mpTripFlightPoints, mpTripFoundWays, mpTripUnrecorded, mpTripsByTickets, mpTripTicketCities, mpTripArcPoint } = ctx;
+  + '\nObject.assign(globalThis, { mpTripIsWay, mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripLegRoutes, mpTripChanges, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine, mpTripGroundFind, mpTripTicketLine, mpTripFlightVia, mpTripFlightPoints, mpTripFoundWays, mpTripUnrecorded, mpTripsByTickets, mpTripTicketCities, mpTripArcPoint, mpTripHomeOn });', ctx);
+const { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripLegRoutes, mpTripChanges, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine, mpTripGroundFind, mpTripTicketLine, mpTripFlightVia, mpTripFlightPoints, mpTripFoundWays, mpTripUnrecorded, mpTripsByTickets, mpTripTicketCities, mpTripArcPoint, mpTripHomeOn } = ctx;
 const plain = x => JSON.parse(JSON.stringify(x));
 const T = (day, currency, country = null) => ({ day, travel: true, currency, country });
 const P = (day, country, currency = 'GEL') => ({ day, travel: false, currency, country });
@@ -35,6 +35,14 @@ check('tickets bought at home and the refund of one, days before a trip, are no 
   const refund = { ...T('2026-12-15', 'RUB'), codes: ['RUS'] };
   assert.deepEqual(short(mpTripsFind([...home, T('2026-12-13', 'RUB'), refund, ...uk], [])), ['2026-12-17 2026-12-18 GB -']);
   assert.deepEqual(short(mpTripsFind([...home, refund, ...uk], [])), ['2026-12-17 2026-12-18 GB -']);
+});
+check('home is where one lives for months within a year, not a week in a country lived in later', () => {
+  const p = (start_day, end_day, place) => ({ start_day, end_day, place });
+  const periods = [p('2020-10-01', '2022-03-03', 'Russia'), p('2022-03-04', '2022-03-06', 'Istanbul'), p('2022-03-25', '2022-04-22', 'Antalya'),
+    p('2022-04-25', '2022-04-30', 'Batumi'), p('2022-05-05', '2022-08-02', 'Antalya'), p('2023-05-01', '2025-05-31', 'Novi Sad'),
+    p('2023-12-28', '2024-02-10', 'Batumi'), p('2025-06-16', '2026-10-18', 'Cyprus'), p('2026-10-19', null, 'Georgia')];
+  assert.deepEqual(['2021-01-01', '2022-03-06', '2022-04-25', '2022-06-16', '2023-12-28', '2025-06-14', '2026-10-01', '2026-10-20'].map(d => mpTripHomeOn(periods, d)),
+    ['RU', 'TR', 'TR', 'TR', 'RS', null, 'CY', 'GE']);
 });
 check('the years before places: a life period names the trip and holds it across a gap', () => {
   const periods = [{ start_day: '2023-05-01', end_day: '2025-05-31', place: 'Novi Sad' },
