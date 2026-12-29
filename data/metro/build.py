@@ -17,6 +17,7 @@ LINES = {
     'paris': lambda t: f"RER {t['ref']}" if t.get('network') == 'RER' else t['ref'] if t['ref'] == 'Orlyval' else f"Métro {t['ref']}",
     'london': lambda t: 'DLR' if t.get('network') == 'Docklands Light Railway' else 'Elizabeth line' if t['ref'] == 'Elizabeth' else t['ref'],
     'tbilisi': lambda t: f"Line {t['ref']}",
+    'budapest': lambda t: t['ref'],
 }
 COLOURS = {'red': '#ff0000', 'green': '#008000'}
 
