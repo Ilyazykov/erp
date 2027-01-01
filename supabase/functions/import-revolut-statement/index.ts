@@ -275,6 +275,8 @@ Deno.serve(async (req) => {
 
     // Onto the stored rows' clock (detectShifts), before any key is built.
     const completedRows = csvRows.filter(r => r.state === 'COMPLETED' && toIsoTimestamp(r.startedDate));
+    const completedWall = new Map(completedRows.map(r => [r, r.completedDate || null]));
+    const startedWall = new Map(completedRows.map(r => [r, r.startedDate]));
     let shifts = new Map<CsvRow, number>();
     const stored: StoredRow[] = [];
     if (completedRows.length) {
@@ -325,6 +327,8 @@ Deno.serve(async (req) => {
         user_id: user.id,
         account,
         tx_date: isoDate,
+        started_wall: startedWall.get(r),
+        completed_wall: completedWall.get(r),
         // The running Balance follows Completed Date, not Started Date --
         // see migrations/20250101000025_bank_booked_at.sql.
         booked_at: toIsoTimestamp(r.completedDate),
@@ -387,8 +391,8 @@ Deno.serve(async (req) => {
       }), { status: 400, headers: corsHeaders });
     }
 
-    const { data: merged, error: mergeError } = await supabase.rpc('merge_revolut_cash', {
-      p_user: user.id, p_source: 'revolut_csv', p_rows: rows,
+    const { data: merged, error: mergeError } = await supabase.rpc('merge_revolut_statement', {
+      p_user: user.id, p_zone: new URL(req.url).searchParams.get('tz') || null, p_rows: rows,
     });
     if (mergeError) throw new Error(mergeError.message);
 

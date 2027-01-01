@@ -20,7 +20,7 @@ export type ReportFundDay = { currency: string; isin: string; day: string; gross
 // a fund's closing balance (its summary's "Deposit value"), in its own currency -- a share is 1 of it
 export type ReportFundClosing = { currency: string; isin: string; closing: number };
 export type RevolutReport = { from: string; to: string; accounts: ReportAccount[]; metals: ReportMetal[]; invest: ReportInvest[]; funds: ReportFundDay[];
-  fundClosing: ReportFundClosing[];
+  fundClosing: ReportFundClosing[]; fundCoverage: string[];
   // it has the metals' section (the page's CSV of the accounts' own statements has it only with the metal's among them)
   hasMetals: boolean };
 
@@ -89,6 +89,7 @@ export function parseRevolutReport(text: string): RevolutReport {
   const fundIsin = new Map<string, string>();
   let fundCol: { gross: number[]; tax: number[]; other: number[]; fee: number[] } | null = null;
   const fundDays: Omit<ReportFundDay, 'isin'>[] = [];
+  const returnSections = new Set<string>();
   const fundClose = new Map<string, number>();
   for (const r of rows) {
     const c0 = (r[0] ?? '').trim();
@@ -144,6 +145,7 @@ export function parseRevolutReport(text: string): RevolutReport {
     if (part === 'Flexible Cash Funds Transaction Statements' && fundCcy) {
       if (c0 === 'Date') {
         const all = (name: string) => r.flatMap((h, i) => (h.trim() === name ? [i] : []));
+        if (all('Net return').length && all('Service fees').length) returnSections.add(fundCcy);
         fundCol = { gross: all('Net return'), tax: all('Tax withheld'), other: all('Other taxes'), fee: all('Service fees') };
         continue;
       }
@@ -188,5 +190,6 @@ export function parseRevolutReport(text: string): RevolutReport {
     ? new Date(Date.parse(`${to}T00:00:00Z`) - (daysOwned - 1) * 86400000).toISOString().slice(0, 10) : '';
   const funds = fundDays.filter(f => fundIsin.has(f.currency)).map(f => ({ ...f, isin: fundIsin.get(f.currency)! }));
   const fundClosing = [...fundClose].filter(([c]) => fundIsin.has(c)).map(([currency, closing]) => ({ currency, isin: fundIsin.get(currency)!, closing }));
-  return { from, to, accounts: [...accounts.values()], metals, invest, funds, fundClosing, hasMetals };
+  const fundCoverage = [...returnSections].flatMap(c => fundIsin.has(c) ? [fundIsin.get(c)!] : []);
+  return { fundCoverage, from, to, accounts: [...accounts.values()], metals, invest, funds, fundClosing, hasMetals };
 }

@@ -4039,7 +4039,8 @@ async function mpImportOneFile(file, statusEl, session) {
     // "Binance-Transaction-History-202609261140(UTC+3)-part1-of1.csv".
     // (a CSV the page made from a Raiffeisen PDF carries its statement's period: only those days are replaced)
     const query = kind === 'binance' ? `?tz=${encodeURIComponent(file.name.match(/\(UTC([+-]\d+(?:\.\d+)?)\)/)?.[1] ?? '0')}`
-      : kind === 'revolut_report' ? '?action=revolut_report' : (file.mpQuery || '');
+      : kind === 'revolut_account' ? '?tz=' + encodeURIComponent(document.getElementById('mp_revolut_zone').value)
+      : kind === 'revolut_report' ? '?action=revolut_report&tz=' + encodeURIComponent(document.getElementById('mp_revolut_zone').value) : (file.mpQuery || '');
     statusEl.textContent = `Detected: ${label}. Uploading and parsing on the server…`;
     // a receipt file's rows show in the Expenses tab at once, from the file itself
     if (kind === 'receipt_csv') mpShowPendingReceipts(csvText);
@@ -4327,3 +4328,10 @@ async function mpImportOneFile(file, statusEl, session) {
   }
 }
 
+
+{
+  const zones = document.getElementById('mp_revolut_zone');
+  const device = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+  const options = new Set([device, 'UTC', ...(Intl.supportedValuesOf?.('timeZone') || [])]);
+  zones.innerHTML = [...options].map(zone => `<option>${zone}</option>`).join('');
+}

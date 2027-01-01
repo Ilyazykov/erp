@@ -167,6 +167,7 @@
     <p class="note">File types are detected automatically. For Revolut, upload the Account Statement CSV for payment times and the Consolidated Statement CSV or Custom Statement PDF for account summaries. Upload them together or separately in any order. Matching payments are combined.</p>
     <div class="form-row">
       <input type="file" id="mp_any_csv_file" accept=".csv,.xlsx,.json,.html,.htm,.xml,.pdf,.txt,.png,.jpg,.jpeg,.webp" multiple>
+      <label title="Time zone of the device when the CSV or PDF was exported">Revolut export time zone <select id="mp_revolut_zone"></select></label>
       <button class="btn primary" id="mp_any_csv_upload">Upload</button>
     </div>
     <div id="mp_any_csv_drop" class="drop-zone">…or drop any number of files here — they're queued and imported one by one</div>
@@ -328,6 +329,7 @@
       <label title="Spending worked out rather than recorded: the cash that left no trace (cash ledger, 2022-2025), card payments of months with no statement"><input type="checkbox" id="exp_extrapolated" checked> extrapolated spending</label>
       <label title="The shades of one colour as one: food, transport, travel, fun, shopping"><input type="checkbox" id="exp_grouped_top"> by group</label>
       <label title="Taxis, public transport and entertainment away from home: in Travel, or with Transport and Fun"><input type="checkbox" id="exp_away" checked> trips' transport &amp; fun in Travel</label>
+      <label title="Sorted by UTC. Periods and totals use statement dates. Source means the original time zone is unknown.">Time <select id="exp_clock"><option value="utc">UTC</option><option value="local">Local at payment</option></select></label>
       <label>in <select id="exp_ccy"><option value="USD">USD $</option><option value="EUR">EUR €</option><option value="RUB">RUB ₽</option></select></label>
     </div>
     <div id="exp_life_now" class="note" style="margin:0 0 6px"></div>
@@ -670,7 +672,7 @@
 <script src="./js/app/common.js?v=20261229a"></script>
 <script src="./js/app/valuation.js?v=20261226d"></script>
 <script src="./js/app/quality.js?v=20261212j"></script>
-<script src="./js/app/portfolio-import.js?v=20270101b"></script>
+<script src="./js/app/portfolio-import.js?v=20270101e"></script>
 <script src="./js/app/exports.js?v=20261124a"></script>
 <script src="./js/app/portfolio-tables.js?v=20261228e"></script>
 <script src="./js/app/charts-pies.js?v=20261228a"></script>
@@ -682,9 +684,10 @@
 <script src="./js/app/reminders-auth.js?v=20261228a"></script>
 <script src="./js/app/price-jumps.js?v=20261224a"></script>
 <script src="./js/app/rides.js?v=20261229p"></script>
-<script src="./js/app/expenses-data.js?v=20261229b"></script>
+<script src="./js/app/expense-time.js?v=20270101d"></script>
+<script src="./js/app/expenses-data.js?v=20270101d"></script>
 <script src="./js/app/expenses-edit.js?v=20261229a"></script>
-<script src="./js/app/expenses-render.js?v=20261229b"></script>
+<script src="./js/app/expenses-render.js?v=20270101c"></script>
 <script src="./js/app/trips.js?v=20261229t"></script>
 <script src="./js/app/invested.js?v=20261226a"></script>
 <script src="./js/app/price-chart.js?v=20261229a"></script>

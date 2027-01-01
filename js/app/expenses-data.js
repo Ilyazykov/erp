@@ -136,7 +136,7 @@ async function mpExpLoadRefs() {
   let failed = false;
   const none = v => () => { failed = true; return v; };
   const bank = cols => sb.from('bank_transactions').select(cols);
-  const [eur, rub, { data: periods }, notes, placed, timed, ownAcc, placeList, receiptsList, receiptLineRows, chains, incomeExpect, tripRows, tripCityRows, tripMoves, legPays, airports, allLegs, rideLegs, stayPays] = await Promise.all([
+  const [eur, rub, { data: periods }, notes, placed, timed, ownAcc, placeList, receiptsList, receiptLineRows, chains, incomeExpect, tripRows, tripCityRows, tripMoves, legPays, airports, allLegs, rideLegs, stayPays, revTimes] = await Promise.all([
     // for showing in euros or roubles
     ...['EUR', 'RUB'].map(c => page(() => sb.from('fx_history').select('day, usd_per_unit').eq('currency', c).order('day'))),
     // where one was, with whom (migration 128); none yet or no table: no bands
@@ -179,6 +179,7 @@ async function mpExpLoadRefs() {
     page(() => sb.from('ride_legs').select('tx_source, tx_external_id, seq, mode, line, stops, path, departs_at, departs_approx, arrives_at, arrives_approx').order('id')).catch(() => []),
     // the hotels' stays (migration ...349): a hotel's payment is its stay's trip's
     page(() => sb.from('hotel_stay_payments').select('tx_source, tx_external_id, kind, stay:hotel_stays(check_in, check_out, trip_id, country, city)').eq('kind', 'payment').order('id')).catch(() => []),
+    page(() => sb.from('revolut_payment_times').select('external_id,started_utc').order('external_id')).catch(none([])),
   ]);
   const rates = { EUR: eur.map(r => [r.day, Number(r.usd_per_unit)]), RUB: rub.map(r => [r.day, Number(r.usd_per_unit)]) };
   const usdPer = (c, day) => {
@@ -211,7 +212,12 @@ async function mpExpLoadRefs() {
   }
   const tripInputs = { trips: mpExpTripsNow(tripRows || [], allLegs || [], countryOf, periods || []), cities: tripCityRows || [], legs, flights: typeof mpTripFlightTimes === 'function' ? mpTripFlightTimes(allLegs || [], countryOf) : [],
     moves: new Map((tripMoves || []).map(m => [`${m.external_source}|${m.external_id}`, m.trip_id])) };
-  return { failed, usdPer, placeList, receiptOf, periods: periods || [], incomeExpect, tripInputs,
+  const timedFlights = (allLegs || []).filter(l => l.mode === 'plane' && l.departs_at && l.arrives_at)
+    .map(l => ({ out: Date.parse(l.departs_at), end: Date.parse(l.arrives_at), country: countryOf.get(l.to_iata),
+      origin: l.from_iata, destination: l.to_iata,
+      from: MP_AIRPORT_TZ[l.from_iata], to: MP_AIRPORT_TZ[l.to_iata] })).sort((a,b) => a.out - b.out);
+  const revolutTime = new Map(revTimes.map(t => [t.external_id, Date.parse(t.started_utc)]));
+  return { failed, timedFlights, revolutTime, usdPer, placeList, receiptOf, periods: periods || [], incomeExpect, tripInputs,
     rideOf: mpRidesByRow(rideLegs || []), noteOf: keyed(notes, n => n.expense_note), placeOf: keyed(placed, p => p), timeOf: keyed(timed, t => t),
     ownAccOf: new Map(ownAcc.map(t => [t.external_id, t.account])), chainOf: keyed(chains, c => c.chain) };
 }
@@ -708,7 +714,7 @@ function mpEditTime(src, xid) {
   const rows = mpExpRowsOf(src, xid);
   const r = rows[0];
   if (!r) return;
-  const form = mpDialog(`Time · ${r.day}`, `
+  const form = mpDialog(`Time (local at payment) · ${r.day}`, `
     <input type="time" name="t" value="${r.at || ''}" style="${MP_FIELD}" required>
     <label><input type="checkbox" name="approx"${!r.handTime || r.approx ? ' checked' : ''}> примерное</label>
     ${r.handTime ? '<button type="button" data-act="clear">Remove the time</button>' : ''}`);

@@ -143,7 +143,7 @@ async function mpExpDrawSpent(c) {
   const rowsTable = (own, off = []) => `<div class="exp-rows"><table class="data-table"><thead><tr><th>Date</th><th>Description</th><th style="text-align:left">Category</th><th>Note</th><th style="width:1%;text-align:left">Place</th><th style="width:1%;text-align:left">Items</th><th>Account</th><th>Amount</th><th>${ccy}</th></tr></thead><tbody>${
     // newest first, to the second -- rows with no time in their statement too,
     // by the importer's 00:00:SS (their order within the day)
-    [...own, ...off].sort((a, b) => b.day.localeCompare(a.day) || String(b.ts).localeCompare(String(a.ts))).map(r => `<tr${off.includes(r) ? ` style="opacity:0.4" title="${MP_EXP_EMPLOYER}: not in the sums"` : ''}><td style="white-space:nowrap">${r.day}${mpTimeHtml(r)}${mpExpTripHtml(r)}</td><td style="text-align:left"${mpShortDesc(r.description) !== r.description ? ` title="${esc(r.description)}"` : ''}>${esc(mpShortDesc(r.description))} ${mpLinkHtml(r)}</td>
+    [...own, ...off].sort(mpExpenseNewest).map(r => `<tr${off.includes(r) ? ` style="opacity:0.4" title="${MP_EXP_EMPLOYER}: not in the sums"` : ''}><td style="white-space:nowrap">${mpExpenseWhen(r)}${mpExpTripHtml(r)}</td><td style="text-align:left"${mpShortDesc(r.description) !== r.description ? ` title="${esc(r.description)}"` : ''}>${esc(mpShortDesc(r.description))} ${mpLinkHtml(r)}</td>
       <td class="exp-cat-set" data-src="${esc(r.src || '')}" data-xid="${esc(r.xid || '')}"${r.split ? ' data-split="1" title="Set on the receipt\'s lines: click to open it"' : ' title="Click to change the category"'} style="text-align:left;cursor:pointer;color:#c9d1d9">${esc(r.cat || '—')}</td>
       <td class="exp-note" data-src="${esc(r.src || '')}" data-xid="${esc(r.xid || '')}" title="Click to write a note" style="text-align:left;cursor:pointer;color:#8b949e">${mpNoteHtml(r.note)}</td><td class="exp-place" data-src="${esc(r.src || '')}" data-xid="${esc(r.xid || '')}" title="Click to set the place" style="text-align:left;max-width:180px;cursor:pointer">${mpPlaceHtml(r.place, r.deliveredTo, r)}</td>
       <td class="exp-items" data-src="${esc(r.src || '')}" data-xid="${esc(r.xid || '')}" title="Click to see / add items" style="text-align:left;cursor:pointer">${mpItemsHtml(mpExpCache?.receiptOf?.get(`${r.src}|${r.xid}`))}</td>
@@ -235,7 +235,7 @@ async function mpExpDrawIncome(c) {
   // a fund's or a deposit's day after its last statement: the estimate (migrations ...274, ...322), greyed until the statement comes
   const incEst = r => r.src === 'openbanking_revolut_fund' || r.src === 'estimate_deposit';
   const incTable = list => `<div class="exp-rows"><table class="data-table"><thead><tr><th>Date</th><th>Description</th><th style="text-align:left">Type</th><th>Note</th><th style="width:1%;text-align:left">Place</th><th>Account</th><th>Amount</th><th>${ccy}</th></tr></thead><tbody>${
-    list.slice().sort((x, y) => y.day.localeCompare(x.day)).map(r => `<tr${incEst(r) ? ' style="color:#8b949e;font-style:italic" title="Estimate until the statement comes"' : ''}><td style="white-space:nowrap">${r.day}${mpTimeHtml(r)}</td>
+    list.slice().sort(mpExpenseNewest).map(r => `<tr${incEst(r) ? ' style="color:#8b949e;font-style:italic" title="Estimate until the statement comes"' : ''}><td style="white-space:nowrap">${mpExpenseWhen(r)}</td>
       <td style="text-align:left">${esc(r.description || '')}${incEst(r) ? ' <span style="font-size:11px;border:1px solid #6a7381;border-radius:4px;padding:0 4px">estimate</span>' : ''} ${mpLinkHtml(r)}</td>
       <td class="inc-cat-set" data-src="${esc(r.src || '')}" data-xid="${esc(r.xid || '')}" title="Click to change the type" style="text-align:left;cursor:pointer;color:#c9d1d9">${esc(r.category || '—')}</td>
       <td class="exp-note" data-src="${esc(r.src || '')}" data-xid="${esc(r.xid || '')}" title="Click to write a note" style="text-align:left;cursor:pointer;color:#8b949e">${mpNoteHtml(r.note)}</td><td class="exp-place" data-src="${esc(r.src || '')}" data-xid="${esc(r.xid || '')}" title="Click to set the place" style="text-align:left;max-width:180px;cursor:pointer">${mpPlaceHtml(r.place, r.deliveredTo, r)}</td>
@@ -673,18 +673,15 @@ function mpExpDrawExcluded(c) {
     ${noteCell}<td style="text-align:left">${esc(account)}</td>
     <td>${amt < 0 ? '−' : '+'}${Math.abs(amt).toLocaleString('en-US', { maximumFractionDigits: 2 })} ${rowCcy}</td><td>${signed(value)}</td></tr>`;
   // a transfer leg's time, when its bank row has one (a savings trade has none)
-  const legClock = (src, xid) => {
-    const at = mpExpCache.clockOf?.get(`${src}|${xid}`);
-    return at ? mpTimeHtml({ src, xid, at }) : '';
-  };
-  const inRow = p => legRow(p.in_day + legClock(p.in_source, p.in_id), p.in_description, p.in_account, Number(p.in_amount), p.in_currency, inConv(p), '<td></td><td></td>', true);
+  const legTime = (day, src, xid) => ({ day, src, xid, at: mpExpCache.clockOf?.get(`${src}|${xid}`) });
+  const inRow = p => legRow(mpExpenseWhen(legTime(p.in_day, p.in_source, p.in_id)), p.in_description, p.in_account, Number(p.in_amount), p.in_currency, inConv(p), '<td></td><td></td>', true);
   const pairsTable = (list, extra = []) => `<div class="exp-rows"><table class="data-table pair-rows"><thead><tr><th>Date</th><th>Description</th><th>Note</th><th style="width:1%;text-align:left">Place</th><th>Account</th><th>Amount</th><th>${ccy}</th></tr></thead><tbody>${
-    list.slice().sort((a, b) => b.day.localeCompare(a.day) || String(b.ts).localeCompare(String(a.ts))).map(r => {
+    list.slice().sort(mpExpenseNewest).map(r => {
       const ps = pairsOf.get(`${r.src}|${r.xid}`) || [];
-      return legRow(r.day + mpTimeHtml(r), r.description, r.account, -r.amt, r.ccy, -conv(r),
+      return legRow(mpExpenseWhen(r), r.description, r.account, -r.amt, r.ccy, -conv(r),
         `<td class="exp-note" data-src="${esc(r.src || '')}" data-xid="${esc(r.xid || '')}" title="Click to write a note" style="text-align:left;cursor:pointer;color:#8b949e">${mpNoteHtml(r.note)}</td><td class="exp-place" data-src="${esc(r.src || '')}" data-xid="${esc(r.xid || '')}" title="Click to set the place" style="text-align:left;max-width:180px;cursor:pointer">${mpPlaceHtml(r.place, r.deliveredTo, r)}</td>`)
         + ps.map(inRow).join('');
-    }).join('')}${extra.map(p => legRow(p.out_day + legClock(p.out_source, p.out_id), p.out_description, p.out_account, Number(p.out_amount), p.out_currency,
+    }).join('')}${extra.map(p => legRow(mpExpenseWhen(legTime(p.out_day, p.out_source, p.out_id)), p.out_description, p.out_account, Number(p.out_amount), p.out_currency,
       Number(p.out_usd) / usdPer(ccy, p.out_day), '<td></td><td></td>') + inRow(p)).join('')}</tbody></table></div>`;
   // chains (migration 160): a move in several steps, its rows out of the pairs
   // and the categories below into one block each
@@ -692,15 +689,15 @@ function mpExpDrawExcluded(c) {
   const chainKey = (src, xid) => chainOf.get(`${src}|${xid}`);
   const outKeys = new Set(skipped.map(r => `${r.src}|${r.xid}`));
   const chained = new Map();
-  const chainAdd = (name, ts, html, value, out = 0) => {
+  const chainAdd = (name, row, html, value, out = 0) => {
     if (!chained.has(name)) chained.set(name, []);
-    chained.get(name).push({ ts: String(ts), html, value, out });
+    chained.get(name).push({ ts: row.day, order: mpExpenseOrder(row), html, value, out });
   };
   for (const r of skipped) {
     const name = chainKey(r.src, r.xid);
     if (!name || !Number.isFinite(r.usd)) continue;
     const ps = pairsOf.get(`${r.src}|${r.xid}`) || [];
-    chainAdd(name, r.ts, legRow(r.day + mpTimeHtml(r), r.description, r.account, -r.amt, r.ccy, -conv(r),
+    chainAdd(name, r, legRow(mpExpenseWhen(r), r.description, r.account, -r.amt, r.ccy, -conv(r),
       `<td style="text-align:left;color:#8b949e">${r.note ? esc(r.note) : ''}</td>`) + ps.map(inRow).join(''),
       -conv(r) + ps.reduce((s, p) => s + inConv(p), 0), conv(r));
   }
@@ -708,16 +705,17 @@ function mpExpDrawExcluded(c) {
     const name = chainKey(p.out_source, p.out_id);
     if (!name || outKeys.has(`${p.out_source}|${p.out_id}`) || !Number.isFinite(Number(p.in_usd))) continue;
     const out = Number(p.out_usd) / usdPer(ccy, p.out_day);
-    chainAdd(name, p.out_day, legRow(p.out_day, p.out_description, p.out_account, Number(p.out_amount), p.out_currency, out, '<td></td><td></td>') + inRow(p), out + inConv(p));
+    const row = legTime(p.out_day, p.out_source, p.out_id);
+    chainAdd(name, row, legRow(mpExpenseWhen(row), p.out_description, p.out_account, Number(p.out_amount), p.out_currency, out, '<td></td><td></td>') + inRow(p), out + inConv(p));
   }
   for (const r of mpExpCache.unpairedIn || []) {
     const name = chainKey(r.external_source, r.external_id);
     if (!name || !Number.isFinite(Number(r.usd))) continue;
     const v = Number(r.usd) / usdPer(ccy, r.day);
-    chainAdd(name, r.day, legRow(r.day, r.description, r.account, Number(r.amount), r.currency, v, '<td></td><td></td>', true), v);
+    chainAdd(name, r, legRow(mpExpenseWhen(r), r.description, r.account, Number(r.amount), r.currency, v, '<td></td><td></td>', true), v);
   }
   // a chain shows when any step is in the period
-  const chains = [...chained].map(([name, steps]) => ({ name, steps: steps.sort((a, b) => a.ts.localeCompare(b.ts)) }))
+  const chains = [...chained].map(([name, steps]) => ({ name, steps: steps.sort((a, b) => a.order - b.order) }))
     .filter(c => c.steps.some(s => s.ts.slice(0, 10) >= from && s.ts.slice(0, 10) <= to));
   const unchained = list => list.filter(r => !chainKey(r.src ?? r.external_source, r.xid ?? r.external_id));
   const skip = group(inPeriod(unchained(skipped)));
@@ -737,7 +735,7 @@ function mpExpDrawExcluded(c) {
       <span>${list.length} transaction${list.length === 1 ? '' : 's'}${sub}</span></div>
       <div class="exp-amt"><b>${signed(sum)}</b></div></summary>
       <div class="exp-rows"><table class="data-table"><thead><tr><th>Date</th><th>Description</th><th>Account</th><th>Amount</th><th>${ccy}</th></tr></thead><tbody>${
-        list.slice().sort((a, b) => b.day.localeCompare(a.day)).map(r => `<tr><td style="white-space:nowrap">${r.day}${mpTimeHtml(r)}</td>
+        list.slice().sort(mpExpenseNewest).map(r => `<tr><td style="white-space:nowrap">${mpExpenseWhen(r)}</td>
           <td style="text-align:left"${mpShortDesc(r.description) !== r.description ? ` title="${esc(r.description)}"` : ''}>${esc(mpShortDesc(r.description))}</td>
           <td style="text-align:left">${esc(r.account)}</td><td>+${Number(r.amount).toLocaleString('en-US', { maximumFractionDigits: 2 })} ${r.currency}</td>
           <td>${signed(Number(r.usd) / usdPer(ccy, r.day))}</td></tr>`).join('')}</tbody></table></div></details>`;
@@ -904,6 +902,12 @@ try {
 } catch { /* no storage */ }
 try { document.getElementById('exp_grouped').checked = localStorage.getItem('mp_exp_grouped') === '1'; } catch { /* no storage */ }
 try { document.getElementById('exp_grouped_top').checked = localStorage.getItem('mp_exp_grouped_top') === '1'; } catch { /* no storage */ }
+const mpExpenseClock = document.getElementById('exp_clock');
+try { mpExpenseClock.value = localStorage.getItem('mp_exp_clock') === 'local' ? 'local' : 'utc'; } catch { /* no storage */ }
+mpExpenseClock.addEventListener('change', () => {
+  mpSave('mp_exp_clock', mpExpenseClock.value);
+  if (mpIsSignedIn) mpRenderExpenses();
+});
 try { document.getElementById('exp_away').checked = localStorage.getItem('mp_exp_away') !== '0'; } catch { /* no storage */ }
 document.getElementById('exp_away').addEventListener('change', e => {
   mpSave('mp_exp_away', e.target.checked ? '1' : '0');

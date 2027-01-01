@@ -139,7 +139,13 @@ async function reportFundDays(db: any, userId: string): Promise<Set<string>> {
   const { data, error } = await db.from('trades').select('ticker, trade_date').eq('user_id', userId)
     .eq('external_source', OPENBANKING_TRADE_SOURCE.fund).eq('side', 'dividend').like('external_id', 'report:%');
   if (error) throw new Error(error.message);
-  return new Set((data ?? []).map((r: { ticker: string; trade_date: string }) => `${r.ticker}|${String(r.trade_date).slice(0, 10)}`));
+  const days = new Set<string>((data ?? []).map((r: { ticker: string; trade_date: string }) => `${r.ticker}|${String(r.trade_date).slice(0, 10)}`));
+  const coverage = await db.from('revolut_fund_coverage').select('ticker,from_day,to_day').eq('user_id', userId);
+  if (coverage.error) throw new Error(coverage.error.message);
+  for (const c of coverage.data ?? []) {
+    for (let d = c.from_day; d <= c.to_day; d = addDays(d, 1)) days.add(`${c.ticker}|${d}`);
+  }
+  return days;
 }
 
 // Only the funds' daily return and fee, without the bank (the cron's
@@ -428,7 +434,13 @@ async function revolutStandIns(db: any, userId: string, write: Tx[]): Promise<{ 
   }
 
   // Each fund's daily return and fee after its statement, through today.
-  const est = fundReturnRows(userId, fundEnd, fundRows, fundOf, rows, await reportFundDays(db, userId));
+  // Closing corrections survive the stand-in rebuild. Include them in the
+  // next day's principal, just as in the nightly estimates-only pass.
+  const adjustments = await db.from('trades').select('ticker,side,quantity,trade_date').eq('user_id', userId)
+    .eq('external_source', OPENBANKING_TRADE_SOURCE.fund).like('external_id', 'report:adjust:%').gt('trade_date', fundEnd || '1900-01-01');
+  if (adjustments.error) throw new Error(adjustments.error.message);
+  const movesWithClosing = [...rows, ...(adjustments.data ?? []).map((a: { quantity: number }) => ({ ...a, quantity: Number(a.quantity) }))];
+  const est = fundReturnRows(userId, fundEnd, fundRows, fundOf, movesWithClosing, await reportFundDays(db, userId));
   rows.push(...est);
   const returns = est.length;
 
@@ -645,7 +657,7 @@ async function dropReportRowsFoundIn(db: any, userId: string, api: Tx[]): Promis
 // Both statement formats use the same per-payment merge, including when
 // the report is the first file or overlaps a partial account statement.
 // deno-lint-ignore no-explicit-any
-async function revolutReport(db: any, userId: string, csv: string): Promise<Record<string, unknown>> {
+async function revolutReport(db: any, userId: string, csv: string, reportZone: string | null): Promise<Record<string, unknown>> {
   if (!isRevolutReport(csv)) throw new Error('Not a Revolut combined report (it starts with "Current Accounts Summaries")');
   const rep = parseRevolutReport(csv);
   if (!rep.to || !rep.from) throw new Error('The report\'s period not found');
@@ -663,7 +675,7 @@ async function revolutReport(db: any, userId: string, csv: string): Promise<Reco
     const metal = mi >= 0 ? metalsLeft.splice(mi, 1)[0] : null;
     const at = metal ? new Date(metal.at).toISOString() : new Date(Date.parse(`${x.day}T00:00:00Z`) + i).toISOString();
     return {
-      tx_date: at, booked_at: at,
+      tx_date: at, booked_at: at, report_zone: reportZone,
       description: x.desc || '(no description)', counterparty: null, amount: x.amount, currency: x.currency, category: null,
       balance_after: x.balance,
       note: `from Revolut's combined report (${rep.from}..${rep.to})`
@@ -741,6 +753,13 @@ async function revolutReport(db: any, userId: string, csv: string): Promise<Reco
     if (error) throw new Error(error.message);
   }
 
+  if (rep.fundCoverage.length) {
+    const { error } = await db.from('revolut_fund_coverage').upsert(rep.fundCoverage.map(ticker => ({
+      user_id: userId, ticker, from_day: rep.from, to_day: rep.to,
+    })), { onConflict: 'user_id,ticker,from_day,to_day', ignoreDuplicates: true });
+    if (error) throw new Error(error.message);
+  }
+
   // The brokerage (Invest) deals the report has, after the Invest statement's last row: stand-in trades
   // (their cash goes with the transfers' in revolutStandIns); an upload again rewrites its own days.
   const { data: lastInvest } = await db.from('bank_transactions').select('tx_date').eq('user_id', userId)
@@ -795,8 +814,11 @@ async function revolutReport(db: any, userId: string, csv: string): Promise<Reco
     if (error) throw new Error(error.message);
     fundAdjusted++;
   }
-  const { error: rq } = await db.rpc('request_capital_refresh', { p_user: userId });
-  if (rq) throw new Error(rq.message);
+  if (rep.fundClosing.some(f => rep.to > fundEnd)) standIn.returns = await revolutReturnsOnly(db, userId);
+  else {
+    const { error: rq } = await db.rpc('request_capital_refresh', { p_user: userId });
+    if (rq) throw new Error(rq.message);
+  }
   return { report: `${rep.from}..${rep.to}`, ...merged, written: merged.added, metal_times: timed, metal_trades: metalChanges, fund_returns: fundTrades.length, funds_adjusted: fundAdjusted, invest_deals: deals.length,
     fund_savings_trades: standIn.transfers, fund_returns_estimated: standIn.returns };
 }
@@ -965,7 +987,7 @@ Deno.serve(async (req) => {
     // as the body): no Enable Banking needed.
     if (new URL(req.url).searchParams.get('action') === 'revolut_report') {
       if (!userId) return json({ error: 'Sign in to upload a report' }, 401);
-      try { return json(await revolutReport(db, userId, await req.text())); }
+      try { return json(await revolutReport(db, userId, await req.text(), new URL(req.url).searchParams.get('tz') || null)); }
       catch (err) { return json({ error: String(err) }, 400); }
     }
 
