@@ -52,6 +52,19 @@ async function mpEditItems(src, xid, given = null) {
       }
       return Number(Number(n).toFixed(4));
     };
+    const quantity = l => {
+      if (!shared(l)) return `${l.qty} ${l.unit}`;
+      // Count individual items only when the pack size is known.
+      const pack = l.unit === 'pcs' && /(?:^|\D)(\d+)\s*[x×х]\s*\d/i.exec(l.name_en || l.name_printed);
+      if (pack && Number(pack[1]) > 1) {
+        const mine = l.my_qty * Number(pack[1]);
+        const total = l.qty * Number(pack[1]);
+        if (Number.isInteger(total) && Math.abs(mine - Math.round(mine)) < 1e-8) {
+          return `<span title="Price per pack">${Math.round(mine)} из ${total}</span>`;
+        }
+      }
+      return `<span title="${qtyText(l.my_qty)} mine, ${qtyText(l.qty - l.my_qty)} paid by others">${qtyText(l.my_qty)} of ${l.qty} ${l.unit}</span>`;
+    };
     const cost = n => mpFormatCurrency(n, receipt.currency || r.ccy, true, null, true);
     const lineRow = l => `<tr data-item="${l.line_no}"${shared(l) && Number(l.my_qty) === 0 ? ' style="opacity:0.55" title="Shared bill: paid by the others"' : ''}>
         <td style="text-align:left">${l.product_id != null
@@ -59,7 +72,7 @@ async function mpEditItems(src, xid, given = null) {
           : receipt.source === 'apple' ? `<a href="#" class="item-apple" data-item="${l.line_no}" style="color:#58a6ff" title="Price history">${mpEscapeHtml(l.name_en || l.name_printed)}</a>`
           : `${mpEscapeHtml(l.name_en || l.name_printed)} <a href="#" class="item-resolve" data-item="${l.line_no}" style="color:#d29922">resolve</a>`}
           <div style="font-size:0.85em;color:#6a7381">${mpEscapeHtml(l.name_printed)}</div></td>
-        <td style="white-space:nowrap"${shared(l) ? ` title="${qtyText(l.my_qty)} mine, ${qtyText(l.qty - l.my_qty)} paid by others"` : ''}>${shared(l) ? `${qtyText(l.my_qty)} of ${l.qty}` : l.qty} ${l.unit}</td>
+        <td style="white-space:nowrap">${quantity(l)}</td>
         <td>${l.unit_price_paid != null ? mpFormatCurrency(l.unit_price_paid, receipt.currency || r.ccy, true) : '—'}</td>
         <td>${cost(l.line_total)}</td>
         <td>${usdOf(Number(l.line_total))}</td>
