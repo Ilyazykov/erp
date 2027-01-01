@@ -248,11 +248,11 @@ async function mpExpLoad(range, shared) {
     // page by page: the interest a day (savings, money market funds) runs past 1000 rows
     // (the timed view of migration ...188; the plain table until it's applied)
     page(() => within(sb.from('income_timed').select('day, account, usd, category, description, amount, currency, external_source, external_id, clock'), 'day').order('day').order('id'))
-      .catch(() => page(() => sb.from('income').select('day, account, usd, category, description, amount, currency, external_source, external_id').order('day').order('id')).catch(() => [])),
+      .catch(() => page(() => sb.from('income_report').select('day, account, usd, category, description, amount, currency, external_source, external_id').order('day').order('id')).catch(() => [])),
     // the pairs that net out, and the money in that's no income, no refund, no
     // pair's leg (kept by refresh_expenses, migration 156): none yet -- the rows out alone
     page(() => within(sb.from('transfer_pair_timed').select('*'), 'out_day').order('pair_id'))
-      .catch(() => page(() => within(sb.from('transfer_pair_rows').select('*'), 'out_day').order('pair_id')).catch(() => [])),
+      .catch(() => page(() => within(sb.from('transfer_pair_report').select('*'), 'out_day').order('pair_id')).catch(() => [])),
     page(() => within(sb.from('unpaired_in_timed').select('*'), 'day').order('external_source').order('external_id'))
       .catch(() => page(() => sb.from('unpaired_in_rows').select('*').order('external_source').order('external_id')).catch(() => [])),
     shared ? null : mpExpLoadRefs(),
