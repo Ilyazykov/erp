@@ -11,8 +11,34 @@ const check = (name, f) => {
 };
 const ctx = vm.createContext({ Intl });
 vm.runInContext(readFileSync(new URL('../js/app/trips.js', import.meta.url), 'utf8')
-  + '\nObject.assign(globalThis, { mpTripIsWay, mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripLegRoutes, mpTripChanges, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine, mpTripGroundFind, mpTripTicketLine, mpTripFlightVia, mpTripFlightPoints, mpTripFoundWays, mpTripUnrecorded, mpTripsByTickets, mpTripTicketCities, mpTripArcPoint, mpTripHomeOn, mpTripLivedAt, mpTripBooked, mpTripStayLeg });', ctx);
+  + '\nObject.assign(globalThis, { mpTripFlightTimes, mpTripIsWay, mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripLegRoutes, mpTripChanges, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine, mpTripGroundFind, mpTripTicketLine, mpTripFlightVia, mpTripFlightPoints, mpTripFoundWays, mpTripUnrecorded, mpTripsByTickets, mpTripTicketCities, mpTripArcPoint, mpTripHomeOn, mpTripLivedAt, mpTripBooked, mpTripStayLeg });', ctx);
 const { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripLegRoutes, mpTripChanges, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine, mpTripGroundFind, mpTripTicketLine, mpTripFlightVia, mpTripFlightPoints, mpTripFoundWays, mpTripUnrecorded, mpTripsByTickets, mpTripTicketCities, mpTripArcPoint, mpTripHomeOn, mpTripLivedAt } = ctx;
+check('a midnight connection splits one airport purchase between the two trips', () => {
+  const trips = [
+    { id: 1, country: 'GB', start_day: '2025-06-01', end_day: '2025-06-10' },
+    { id: 2, country: 'RU', start_day: '2025-06-11', end_day: '2025-06-20' },
+  ];
+  const flights = ctx.mpTripFlightTimes([
+    { mode: 'plane', from_iata: 'STN', to_iata: 'SAW', day: '2025-06-10', departs_at: '2025-06-10T15:40Z', arrives_at: '2025-06-10T19:35Z' },
+    { mode: 'plane', from_iata: 'SAW', to_iata: 'VKO', day: '2025-06-11', departs_at: '2025-06-10T21:45Z', arrives_at: '2025-06-11T02:00Z' },
+  ], new Map([['STN','GB'], ['SAW','TR'], ['VKO','RU']]), [{ iata: 'SAW', lat: 40.899, lon: 29.309 }]);
+  const row = { external_source: 'card', external_id: 'meal', account: 'Revolut', category: 'Restaurants & cafés', currency: 'TRY',
+    amount: 100, usd: 3.21, day: '2025-06-10', paid_at: '2025-06-10T23:30Z', purchaseUtc: Date.parse('2025-06-10T20:30Z'),
+    spot: { lat: 40.907, lng: 29.316 }, placeCountry: 'TR' };
+  const spend = (r, moves = new Map()) => mpTripsSpend(trips, [r], [], moves, new Map(), flights);
+  const out = spend(row);
+  for (const id of [1, 2]) {
+    assert.equal(out.get(id)[0].amount, 50);
+    assert.equal(out.get(id)[0].share, 2);
+    assert.match(out.get(id)[0].shareOf, /SAW/);
+  }
+  assert.equal(out.get(1)[0].usd + out.get(2)[0].usd, row.usd);
+  assert.equal(row.amount, 100);
+  for (const patch of [{ purchaseUtc: undefined }, { purchaseUtc: Date.parse(row.paid_at) }, { spot: { lat: 41, lng: 29 } }]) {
+    assert.equal(spend({ ...row, ...patch }).get(2).length, 0);
+  }
+  assert.equal(spend(row, new Map([['card|meal', 2]])).get(2)[0].amount, 100);
+});
 const plain = x => JSON.parse(JSON.stringify(x));
 const T = (day, currency, country = null) => ({ day, travel: true, currency, country });
 const P = (day, country, currency = 'GEL') => ({ day, travel: false, currency, country });

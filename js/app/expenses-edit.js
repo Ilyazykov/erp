@@ -769,7 +769,8 @@ document.getElementById('expenses').addEventListener('click', e => {
     e.preventDefault();
     e.stopPropagation();
     const r = mpExpRowsOf(ride.dataset.src, ride.dataset.xid)[0];
-    if (r?.ride) mpOpenRide(r.ride, r.day, Number(e.target.closest('[data-journey]')?.dataset.journey || 0));
+    const legs = r?.ride || mpExpCache?.refs?.rideOf?.get(ride.dataset.src + '|' + ride.dataset.xid);
+    if (legs) mpOpenRide(legs, r?.day || ride.closest('tr')?.dataset.day, Number(e.target.closest('[data-journey]')?.dataset.journey || 0));
     return;
   }
   if (!mpIsSignedIn || e.target.closest('a')) return;

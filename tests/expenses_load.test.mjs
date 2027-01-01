@@ -118,5 +118,20 @@ await check('the chart over time starts at the first statement month, not at an 
   assert.deepEqual([...got], ['expense 2017-05-01', 'income 2017-04-01', 'expense 2017-06-01']);
   assert.deepEqual([...excluded], ['account', '<unknown>']);
 });
+await check('transit cards show the latest balance and link fares to their routes', () => {
+  const box = { querySelectorAll: () => [] };
+  const ctx = vm.createContext({ document: { getElementById: () => box }, mpEscapeHtml: String,
+    mpRideHtml: (legs, src, id) => [src, id, ...legs].join('|') });
+  vm.runInContext(pick('expenses-render.js', ['mpExpAmount', 'mpRenderTransitCards']), ctx);
+  const card = { card_id: 1, name: 'Metro', opening_balance: 10, currency: 'USD', day: '2026-01-01' };
+  ctx.mpRenderTransitCards({ transit: [
+    { ...card, id: 1, amount: 5, balance: 15, description: 'Load' },
+    { ...card, id: 2, amount: -3, balance: 12 },
+  ], rideOf: new Map([['transit_card|2', ['A → B']]]) });
+  assert.match(box.innerHTML, /Metro · \$12\.00<\/summary>/);
+  assert.match(box.innerHTML, /Load.*\$15\.00.*transit_card\|2\|A → B.*-\$3\.00/s);
+  ctx.mpRenderTransitCards({ transit: [] });
+  assert.equal(box.innerHTML, '');
+});
 console.log(failed ? `${failed} failed` : 'all ok');
 process.exit(failed ? 1 : 0);

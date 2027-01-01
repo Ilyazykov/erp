@@ -145,7 +145,8 @@ function mpExpenseOrder(r) {
   if (r.ts?.length > 16 && Number.isFinite(Date.parse(r.ts))) return Date.parse(r.ts);
   return Date.parse(r.day + 'T' + (r.at || '00:00').slice(0,5) + ':00Z');
 }
-function mpExpenseNewest(a, b) { return mpExpenseOrder(b) - mpExpenseOrder(a); }
+function mpExpenseNewest(a, b) { return mpExpenseOrder(b) - mpExpenseOrder(a)
+  || (a.src === 'transit_card' && b.src === a.src ? b.id - a.id : 0); }
 
 function mpExpenseWhen(r) {
   const ms = mpExpenseInstant(r);

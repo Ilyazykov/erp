@@ -136,7 +136,7 @@ async function mpExpLoadRefs() {
   let failed = false;
   const none = v => () => { failed = true; return v; };
   const bank = cols => sb.from('bank_transactions').select(cols);
-  const [eur, rub, { data: periods }, notes, placed, timed, ownAcc, placeList, receiptsList, receiptLineRows, chains, incomeExpect, tripRows, tripCityRows, tripMoves, legPays, airports, allLegs, rideLegs, stayPays, revTimes] = await Promise.all([
+  const [eur, rub, { data: periods }, notes, placed, timed, ownAcc, placeList, receiptsList, receiptLineRows, chains, incomeExpect, tripRows, tripCityRows, tripMoves, legPays, airports, allLegs, rideLegs, stayPays, revTimes, transit] = await Promise.all([
     // for showing in euros or roubles
     ...['EUR', 'RUB'].map(c => page(() => sb.from('fx_history').select('day, usd_per_unit').eq('currency', c).order('day'))),
     // where one was, with whom (migration 128); none yet or no table: no bands
@@ -146,7 +146,7 @@ async function mpExpLoadRefs() {
     page(() => bank('external_source, external_id, expense_note').not('expense_note', 'is', null).order('id')).catch(none([])),
     // where a payment was made (migration 163): no column yet -- no places
     // and, a delivery, where it was brought to (migration 165): no column yet -- the place alone
-    page(() => bank('external_source, external_id, place_id, delivery_place_id, from:places!place_id(name, url, country), to:places!delivery_place_id(name, url)').or('place_id.not.is.null,delivery_place_id.not.is.null').order('id'))
+    page(() => bank('external_source, external_id, place_id, delivery_place_id, from:places!place_id(name, url, country, lat, lng), to:places!delivery_place_id(name, url)').or('place_id.not.is.null,delivery_place_id.not.is.null').order('id'))
       .catch(() => page(() => bank('external_source, external_id, from:places!place_id(name, url)').not('place_id', 'is', null).order('id')).catch(none([]))),
     // a time set by hand -- the statement has the day only (migrations 166, 167)
     page(() => bank('external_source, external_id, authorized_at, authorized_approx').not('authorized_at', 'is', null).order('id')).catch(none([])),
@@ -173,13 +173,15 @@ async function mpExpLoadRefs() {
     page(() => sb.from('trip_cities').select('trip_id, city, start_day, end_day').order('start_day').order('id')).catch(() => []),
     page(() => sb.from('trip_expense_moves').select('external_source, external_id, trip_id').order('created_at')).catch(() => []),
     page(() => sb.from('travel_leg_payments').select('tx_source, tx_external_id, kind, leg:travel_legs(day, trip_id, shared_trip_id, from_iata, to_iata)').eq('kind', 'payment').order('id')).catch(() => []),
-    page(() => sb.from('airports').select('iata, country').order('iata')).catch(() => []),
+    page(() => sb.from('airports').select('iata, country, lat, lon').order('iata')).catch(() => []),
     page(() => sb.from('travel_legs').select('day, mode, from_iata, to_iata, departs_at, arrives_at').is('refunded_at', null).order('day').order('id')).catch(() => []),
     // a ride's legs (migration ...348): none yet or no table -- its place and where it went alone
     page(() => sb.from('ride_legs').select('tx_source, tx_external_id, seq, mode, line, stops, path, departs_at, departs_approx, arrives_at, arrives_approx').order('id')).catch(() => []),
     // the hotels' stays (migration ...349): a hotel's payment is its stay's trip's
     page(() => sb.from('hotel_stay_payments').select('tx_source, tx_external_id, kind, stay:hotel_stays(check_in, check_out, trip_id, country, city)').eq('kind', 'payment').order('id')).catch(() => []),
     page(() => sb.from('revolut_payment_times').select('external_id,started_utc').order('external_id')).catch(none([])),
+    page(() => sb.from('transit_card_ledger').select('card_id,name,currency,opening_balance,id,day,seq,description,amount,balance')
+      .order('card_id').order('day').order('seq')).catch(() => null),
   ]);
   const rates = { EUR: eur.map(r => [r.day, Number(r.usd_per_unit)]), RUB: rub.map(r => [r.day, Number(r.usd_per_unit)]) };
   const usdPer = (c, day) => {
@@ -211,14 +213,14 @@ async function mpExpLoadRefs() {
     const k = `${p.tx_source}|${p.tx_external_id}`;
     legs.set(k, [...(legs.get(k) || []), mpTripStayLeg(p.stay)]);
   }
-  const tripInputs = { trips: mpExpTripsNow(tripRows || [], allLegs || [], countryOf, periods || []), cities: tripCityRows || [], legs, flights: typeof mpTripFlightTimes === 'function' ? mpTripFlightTimes(allLegs || [], countryOf) : [],
+  const tripInputs = { trips: mpExpTripsNow(tripRows || [], allLegs || [], countryOf, periods || []), cities: tripCityRows || [], legs, flights: typeof mpTripFlightTimes === 'function' ? mpTripFlightTimes(allLegs || [], countryOf, airports || []) : [],
     moves: new Map((tripMoves || []).map(m => [`${m.external_source}|${m.external_id}`, m.trip_id])) };
   const timedFlights = (allLegs || []).filter(l => l.mode === 'plane' && l.departs_at && l.arrives_at)
     .map(l => ({ out: Date.parse(l.departs_at), end: Date.parse(l.arrives_at), country: countryOf.get(l.to_iata),
       origin: l.from_iata, destination: l.to_iata,
       from: MP_AIRPORT_TZ[l.from_iata], to: MP_AIRPORT_TZ[l.to_iata] })).sort((a,b) => a.out - b.out);
   const revolutTime = new Map(revTimes.map(t => [t.external_id, Date.parse(t.started_utc)]));
-  return { failed, timedFlights, revolutTime, usdPer, placeList, receiptOf, periods: periods || [], incomeExpect, tripInputs,
+  return { failed, transit, timedFlights, revolutTime, usdPer, placeList, receiptOf, periods: periods || [], incomeExpect, tripInputs,
     rideOf: mpRidesByRow(rideLegs || []), noteOf: keyed(notes, n => n.expense_note), placeOf: keyed(placed, p => p), timeOf: keyed(timed, t => t),
     ownAccOf: new Map(ownAcc.map(t => [t.external_id, t.account])), chainOf: keyed(chains, c => c.chain) };
 }
@@ -677,7 +679,7 @@ function mpItemsHtml(receipt) {
 // (authorized_at, migration 166) -- "~" before a guess (...167). A row
 // without a time of its own, or with one set by hand, can get one: a click.
 function mpTimeHtml(r) {
-  const canSet = r.src && (!r.at || r.handTime || r.rideTime);
+  const canSet = r.src && r.src !== 'transit_card' && (!r.at || r.handTime || r.rideTime);
   const attrs = canSet ? ` class="exp-time" data-src="${mpEscapeHtml(r.src)}" data-xid="${mpEscapeHtml(r.xid || '')}" style="color:#6a7381;cursor:pointer"` : ' style="color:#6a7381"';
   if (!r.at) return canSet ? ` <span${attrs} title="Click to set the time">🕒</span>` : '';
   const title = r.rideTime && !r.handTime ? 'время поездки' : r.approx ? 'примерное время, проставлено вручную' : r.handTime ? 'время проставлено вручную' : '';

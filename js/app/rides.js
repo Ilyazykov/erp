@@ -11,6 +11,7 @@ const MP_RIDE_BY_ROAD = new Set(['taxi', 'car']);
 // the lines' official colours: TfL's colour standard, Issue 11 (content.tfl.gov.uk, tfl-colour-standard.pdf);
 // Thameslink's, the Paris RER's and metro's, Budapest's metro's and HÉV's, Dubai's as OpenStreetMap has them. A line not here: its mode's
 const MP_RIDE_LINES = {
+  'Солнцевская': '#ffcd1c', 'Филёвская': '#1ebcef', 'Арбатско-Покровская': '#0072ba',
   Bakerloo: '#b26300', Central: '#dc241f', Circle: '#ffc80a', District: '#007d32', 'Hammersmith & City': '#f589a6', Jubilee: '#838d93',
   Metropolitan: '#9b0058', Northern: '#000000', Piccadilly: '#0019a8', Victoria: '#039be5', 'Waterloo & City': '#76d0bd',
   'Elizabeth line': '#60399e', DLR: '#00afad', Liberty: '#5d6061', Lioness: '#faa61a', Mildmay: '#0077ad', Suffragette: '#5bbd72',
@@ -35,7 +36,7 @@ const mpRideColour = (l, byMode) => (!byMode && MP_RIDE_LINES[l.line]) || MP_RID
 const MP_RIDE_WHOLE = 'mp_ride_whole_metro';
 const mpRideWhole = () => { try { return localStorage.getItem(MP_RIDE_WHOLE) === '1'; } catch { return false; } };
 const MP_RIDE_METROS = { paris: [48.857, 2.352], london: [51.507, -0.128], tbilisi: [41.715, 44.8], budapest: [47.498, 19.05],
-  dubai: [25.2, 55.27] };
+  dubai: [25.2, 55.27], moscow: [55.75, 37.62] };
 const MP_RIDE_METRO_KM = 35;
 const mpRideMetro = legs => Object.keys(MP_RIDE_METROS).find(c => legs.some(l => (l.mode === 'metro' || l.mode === 'train')
   && l.stops.some(s => mpRideKm([MP_RIDE_METROS[c], [s.lat, s.lng]]) < MP_RIDE_METRO_KM))) || null;

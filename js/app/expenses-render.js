@@ -95,6 +95,8 @@ function mpExpTripsOf(key, cat) {
   if (mpExpTripsMemo?.cache !== c || mpExpTripsMemo.spent !== c.spent || mpExpTripsMemo.n !== c.spent.length) {
     const rows = [...c.spent, ...(c.skipped || []).filter(r => r.cat === MP_EXP_EMPLOYER)].filter(r => r.src && r.xid).map(r => ({ external_source: r.src, external_id: r.xid, day: r.day, paid_at: r.ts,
       category: r.cat, currency: r.ccy, account: r.account, description: r.description, note: r.note, amount: r.amt, usd: r.usd,
+      purchaseUtc: r.account === 'Revolut' ? c.refs.revolutTime?.get(r.xid) : undefined,
+      spot: c.refs.placeOf?.get(`${r.src}|${r.xid}`)?.from,
       placeCountry: c.refs.placeOf?.get(`${r.src}|${r.xid}`)?.from?.country || null,
       toAirport: mpTripIsAirport(c.refs.placeOf?.get(`${r.src}|${r.xid}`)?.to?.name) }));
     const byTrip = mpTripsSpend(inp.trips, rows, c.periods || [], inp.moves, inp.legs, inp.flights);
@@ -102,7 +104,9 @@ function mpExpTripsOf(key, cat) {
     for (const t of inp.trips) for (const r of byTrip.get(t.id) || []) {
       const k = `${r.external_source}|${r.external_id}|${r.category}`;
       if (!of.has(k)) of.set(k, []);
-      if (!of.get(k).includes(t)) of.get(k).push(t);
+      if (!of.get(k).some(x => x.id === t.id)) {
+        of.get(k).push(r.shareOf?.startsWith('the layover at ') ? { ...t, layover: r.shareOf } : t);
+      }
     }
     mpExpTripsMemo = { cache: c, spent: c.spent, n: c.spent.length, of };
   }
@@ -113,9 +117,9 @@ function mpExpTripHtml(r) {
   if (!trips.length) return '';
   const cities = mpExpCache.refs.tripInputs.cities;
   return ' ' + trips.map(t => {
-    const city = t.country === 'GB' && MP_TRIP_TFL.test(r.description || '') ? 'London'
+    const city = t.layover ? null : t.country === 'GB' && MP_TRIP_TFL.test(r.description || '') ? 'London'
       : cities.find(x => x.trip_id === t.id && x.start_day <= r.day && x.end_day >= r.day)?.city;
-    const ahead = r.day < t.start_day ? 'paid ahead' : null;
+    const ahead = t.layover ? '½ · ' + t.layover : r.day < t.start_day ? 'paid ahead' : null;
     const tip = ['Trip: ' + t.title, city, `${mpTripDates(t)} ${t.end_day.slice(0, 4)}`, ahead].filter(Boolean).join(' · ');
     return `<span title="${mpEscapeHtml(tip)}" style="cursor:help">${mpTripFlag(t.country)}</span>`;
   }).join('');
@@ -144,10 +148,12 @@ async function mpExpDrawSpent(c) {
   const rowsTable = (own, off = []) => `<div class="exp-rows"><table class="data-table"><thead><tr><th>Date</th><th>Description</th><th style="text-align:left">Category</th><th>Note</th><th style="width:1%;text-align:left">Place</th><th style="width:1%;text-align:left">Items</th><th>Account</th><th>Amount</th><th>${ccy}</th></tr></thead><tbody>${
     // newest first, to the second -- rows with no time in their statement too,
     // by the importer's 00:00:SS (their order within the day)
-    [...own, ...off].sort(mpExpenseNewest).map(r => `<tr${off.includes(r) ? ` style="opacity:0.4" title="${MP_EXP_EMPLOYER}: not in the sums"` : ''}><td style="white-space:nowrap">${mpExpenseWhen(r)}${mpExpTripHtml(r)}</td><td style="text-align:left"${mpShortDesc(r.description) !== r.description ? ` title="${esc(r.description)}"` : ''}>${esc(mpShortDesc(r.description))} ${mpLinkHtml(r)}</td>
-      <td class="exp-cat-set" data-src="${esc(r.src || '')}" data-xid="${esc(r.xid || '')}"${r.split ? ' data-split="1" title="Set on the receipt\'s lines: click to open it"' : ' title="Click to change the category"'} style="text-align:left;cursor:pointer;color:#c9d1d9">${esc(r.cat || '—')}</td>
+    [...own, ...off].sort(mpExpenseNewest).map(r => `<tr${off.includes(r) ? ` style="opacity:0.4" title="${MP_EXP_EMPLOYER}: not in the sums"` : ''}><td style="white-space:nowrap">${mpExpenseWhen(r)}${mpExpTripHtml(r)}</td><td style="text-align:left"${mpShortDesc(r.description) !== r.description ? ` title="${esc(r.description)}"` : ''}>${esc(mpShortDesc(r.description))} ${r.src === 'transit_card' ? '' : mpLinkHtml(r)}</td>
+      ${r.src === 'transit_card'
+        ? `<td>${esc(r.cat)}</td><td>${esc(r.note || '')}</td><td style="text-align:left">${r.ride ? mpRideHtml(r.ride, r.src, r.xid) : ''}</td><td></td>`
+        : `<td class="exp-cat-set" data-src="${esc(r.src || '')}" data-xid="${esc(r.xid || '')}"${r.split ? ' data-split="1" title="Set on the receipt\'s lines: click to open it"' : ' title="Click to change the category"'} style="text-align:left;cursor:pointer;color:#c9d1d9">${esc(r.cat || '—')}</td>
       <td class="exp-note" data-src="${esc(r.src || '')}" data-xid="${esc(r.xid || '')}" title="Click to write a note" style="text-align:left;cursor:pointer;color:#8b949e">${mpNoteHtml(r.note)}</td><td class="exp-place" data-src="${esc(r.src || '')}" data-xid="${esc(r.xid || '')}" title="Click to set the place" style="text-align:left;max-width:180px;cursor:pointer">${mpPlaceHtml(r.place, r.deliveredTo, r)}</td>
-      <td class="exp-items" data-src="${esc(r.src || '')}" data-xid="${esc(r.xid || '')}" title="Click to see / add items" style="text-align:left;cursor:pointer">${mpItemsHtml(mpExpCache?.receiptOf?.get(`${r.src}|${r.xid}`))}</td>
+      <td class="exp-items" data-src="${esc(r.src || '')}" data-xid="${esc(r.xid || '')}" title="Click to see / add items" style="text-align:left;cursor:pointer">${mpItemsHtml(mpExpCache?.receiptOf?.get(`${r.src}|${r.xid}`))}</td>`}
       ${r.src === 'receipt_csv' && r.accountOwn   // a receipt's own row; the account from the bank's hold under it (migration ...266) stays
         ? `<td class="exp-account" data-src="${esc(r.src)}" data-xid="${esc(r.xid || '')}" title="Click to set the account" style="text-align:left;cursor:pointer">${esc(r.account)}</td>`
         : `<td style="text-align:left">${esc(r.account)}</td>`}
@@ -771,11 +777,37 @@ function mpExpDrawExcluded(c) {
   for (const b of openNow) exWrap.querySelectorAll('details > summary b').forEach(t => { if (t.textContent === b) t.closest('details').open = true; });
 }
 
+// All-time balances, independent of the selected spending period.
+function mpRenderTransitCards({ transit, rideOf }) {
+  const box = document.getElementById('exp_transit');
+  if (transit == null) { box.textContent = 'Transit card balances unavailable'; return; }
+  const cards = new Map();
+  for (const t of transit) {
+    if (!cards.has(t.card_id)) cards.set(t.card_id, []);
+    cards.get(t.card_id).push(t);
+  }
+  const esc = mpEscapeHtml;
+  const open = new Set([...box.querySelectorAll('details[open]')].map(d => d.dataset.card));
+  box.innerHTML = [...cards.values()].map(entries => {
+    const c = entries.at(-1);
+    const money = n => esc(mpExpAmount(Number(n), c.currency));
+    return `<details data-card="${c.card_id}"${open.has(String(c.card_id)) ? ' open' : ''}>
+      <summary style="cursor:pointer">🚇 Transit card · ${esc(c.name)} · ${money(c.balance)}</summary>
+      <div class="exp-rows"><table class="data-table"><thead><tr><th>Date</th><th>Journey / top-up</th><th>Amount</th><th>Balance</th></tr></thead>
+      <tbody><tr><td></td><td>Opening balance</td><td></td><td>${money(c.opening_balance)}</td></tr>
+      ${entries.filter(t => t.id != null).map(t => {
+        const legs = rideOf.get('transit_card|' + t.id);
+        return `<tr data-day="${t.day}"><td>${t.day}</td><td style="text-align:left">${legs ? mpRideHtml(legs, 'transit_card', String(t.id)) : esc(t.description)}</td><td>${money(t.amount)}</td><td>${money(t.balance)}</td></tr>`;
+      }).join('')}</tbody></table></div></details>`;
+  }).join('');
+}
+
 async function mpRenderExpenses() {
   mpExpAskFirstDay();
   const status = document.getElementById('exp_status');
   if (!document.getElementById('exp_from').value) mpExpSetPeriod(document.getElementById('exp_period').value, new Date().toISOString().slice(0, 10));
   if (!(await mpExpEnsureRows(status))) return;
+  mpRenderTransitCards(mpExpCache.refs);
   status.textContent = mpExpFull ? '' : 'Loading the rest of the history…';
   mpExpUpdateNav();
   const { skipped, usdPer } = mpExpCache;
