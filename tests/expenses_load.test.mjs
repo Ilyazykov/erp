@@ -35,6 +35,7 @@ function setup() {
     const preds = []; let rng = [0, 999];
     const q = { select: () => q, order: () => q, not: () => q, or: () => q, eq: () => q, is: () => q,
       gte: (c, v) => { preds.push(r => r[c] >= v); return q; }, lte: (c, v) => { preds.push(r => r[c] <= v); return q; },
+      in: (c, ids) => { preds.push(r => ids.includes(r[c])); return q; },
       range: (a, b) => { rng = [a, b]; return q; },
       then: (ok, bad) => new Promise(res => setTimeout(() => {
         asked[table] = (asked[table] || 0) + 1;
@@ -52,6 +53,20 @@ function setup() {
 const MONTH = { from: '2026-12-01', to: '2026-12-31' }, OLD = { from: '1900-01-01', to: '2026-11-30' };
 const LOOKUPS = ['fx_history', 'life_periods', 'bank_transactions', 'places', 'receipts_active', 'receipt_lines', 'expense_chains', 'income_expectations', 'trips', 'trip_cities', 'trip_expense_moves', 'travel_leg_payments', 'airports', 'travel_legs', 'ride_legs', 'hotel_stay_payments'];
 
+await check('only fully reimbursed receipts get a zero-cost visit category', async () => {
+  const { ctx } = setup();
+  const saved = { ...DATA };
+  try {
+    DATA.expenses = DATA.expenses.map(r => ({ ...r, category: 'Bought for others', counted: false }));
+    DATA.bank_transactions = DATA.bank_transactions.map(r => ({ ...r, expense_category: 'Groceries' }));
+    DATA.receipts_active = [1, 2].map(id => ({ id, tx_source: 'tbc', tx_external_id: 'e' + id, bill_total: 10 }));
+    DATA.receipt_lines = [1, 2].map(id => ({ receipt_id: id, line_no: 1, my_qty: id - 1, line_total: id - 1 }));
+    const cache = await ctx.mpExpLoad();
+    assert.equal(cache.skipped.find(r => r.id === 1).repaidCat, 'Groceries');
+    assert.equal(cache.skipped.find(r => r.id === 2).repaidCat, undefined);
+    assert.equal(cache.spent.length, 0);
+  } finally { Object.assign(DATA, saved); }
+});
 await check('a later span reads no lookups again, and its rows have them', async () => {
   const { ctx, asked } = setup();
   ctx.setCache(await ctx.mpExpLoad(MONTH));

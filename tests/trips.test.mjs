@@ -39,6 +39,25 @@ check('a midnight connection splits one airport purchase between the two trips',
   }
   assert.equal(spend(row, new Map([['card|meal', 2]])).get(2)[0].amount, 100);
 });
+check('fully reimbursed visits remain on both trip and city maps exactly once', () => {
+  vm.runInContext(readFileSync(new URL('../js/app/rides.js', import.meta.url), 'utf8'), ctx);
+  const trip = { id: 1, country: 'GB', start_day: '2026-12-17', end_day: '2026-12-30' };
+  const rows = [1,2,3,4].map(id => ({ external_source: 'card', external_id: String(id), day: '2026-12-26',
+    currency: 'GBP', category: 'Bought for others', amount: 5, usd: 6 }));
+  const placed = rows.map(r => ({ ...r, expense_category: 'Groceries' }));
+  const receipts = new Map(rows.map((r, i) => ['card|' + r.external_id,
+    { billTotal: 5, lines: [{ my_qty: i === 0 || i === 3 ? 1 : 0, line_total: i === 0 || i === 3 ? 2 : 0 }] }]));
+  const visits = ctx.mpTripRepaidVisits(rows, receipts, placed);
+  const uk = mpTripsSpend([trip], visits).get(1);
+  const london = mpTripCitySplit(trip, uk, [{ ...trip, city: 'London' }])[0].rows;
+  for (const list of [uk, london]) {
+    const map = ctx.mpTripMapData('GB', list.map(row => ({ row, p: { country: 'GB', name: row.external_id,
+      lat: 51.54, lng: -0.22 } })), [], []);
+    assert.deepEqual(JSON.parse(JSON.stringify(map.places.map(p => p.p.name))), ['2', '3']);
+    assert.ok(map.places.every(p => p.rows.length === 1 && p.rows[0].amount === 0 && p.rows[0].usd === 0));
+  }
+  assert.equal(rows[1].amount, 5);
+});
 const plain = x => JSON.parse(JSON.stringify(x));
 const T = (day, currency, country = null) => ({ day, travel: true, currency, country });
 const P = (day, country, currency = 'GEL') => ({ day, travel: false, currency, country });
@@ -900,7 +919,8 @@ check('what the employer paid is on its trip and its city, and in no sum unless 
   const src = readFileSync(new URL('../js/app/trips.js', import.meta.url), 'utf8');
   // its own list, not spend: the sums, the years, the globe are all of spend's
   assert.match(src, /spend: spendOf\(\[\.\.\.byId\.values\(\)\]\), employer: spendOf\(employer\)/);
-  assert.match(src, /off: \[\.\.\.[^\n]*isOut\(t, r\)\), \.\.\.employerOut\(t\)\]/);
+  assert.match(src, /excludedVisits = t => \[\.\.\.employerOut\(t\),/);
+  assert.match(src, /off: \[\.\.\.[^\n]*isOut\(t, r\)\), \.\.\.excludedVisits\(t\)\]/);
   // ... unless ticked in the trip: then among its rows, and not dimmed
   assert.match(src, /employerIn = t => \(withEmployer\.has\([^\n]*byEmployer: true \}\)\) : \[\]\)/);
   assert.match(src, /employerOut = t => \(withEmployer\.has\([^\n]*\? \[\] : employer\(t\)\)/);

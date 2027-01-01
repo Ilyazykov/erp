@@ -75,12 +75,12 @@ function mpExpEmployerCat(r) {
   return /wheely|uber|bolt|taxi/i.test(`${r.src} ${r.description}`) ? 'Travel taxi' : 'Other travel';
 }
 // into the list's categories (cats: {cat, total, rows}) as each one's off; a category of theirs alone is put in, its sum 0
-function mpExpAddEmployer(cats, rows, byGroup) {
+function mpExpAddExcludedVisits(cats, rows, byGroup) {
   for (const r of rows) {
-    const own = mpExpEmployerCat(r), cat = byGroup ? mpExpGroupOf(own) ?? own : own;
+    const own = r.repaidCat || mpExpEmployerCat(r), cat = byGroup ? mpExpGroupOf(own) ?? own : own;
     let c = cats.find(x => x.cat === cat);
     if (!c) cats.push(c = { cat, total: 0, rows: [] });
-    (c.off ||= []).push(r);
+    (c.off ||= []).push(r.repaidCat ? { ...r, amt: 0, usd: 0, cat: own } : r);
   }
   return cats;
 }
@@ -93,8 +93,8 @@ function mpExpTripsOf(key, cat) {
   const c = mpExpCache, inp = c?.refs?.tripInputs;
   if (!inp || typeof mpTripsSpend !== 'function') return [];
   if (mpExpTripsMemo?.cache !== c || mpExpTripsMemo.spent !== c.spent || mpExpTripsMemo.n !== c.spent.length) {
-    const rows = [...c.spent, ...(c.skipped || []).filter(r => r.cat === MP_EXP_EMPLOYER)].filter(r => r.src && r.xid).map(r => ({ external_source: r.src, external_id: r.xid, day: r.day, paid_at: r.ts,
-      category: r.cat, currency: r.ccy, account: r.account, description: r.description, note: r.note, amount: r.amt, usd: r.usd,
+    const rows = [...c.spent, ...(c.skipped || []).filter(r => r.cat === MP_EXP_EMPLOYER || r.repaidCat)].filter(r => r.src && r.xid).map(r => ({ external_source: r.src, external_id: r.xid, day: r.day, paid_at: r.ts,
+      category: r.repaidCat || r.cat, currency: r.ccy, account: r.account, description: r.description, note: r.note, amount: r.amt, usd: r.usd,
       purchaseUtc: r.account === 'Revolut' ? c.refs.revolutTime?.get(r.xid) : undefined,
       spot: c.refs.placeOf?.get(`${r.src}|${r.xid}`)?.from,
       placeCountry: c.refs.placeOf?.get(`${r.src}|${r.xid}`)?.from?.country || null,
@@ -148,8 +148,11 @@ async function mpExpDrawSpent(c) {
   const rowsTable = (own, off = []) => `<div class="exp-rows"><table class="data-table"><thead><tr><th>Date</th><th>Description</th><th style="text-align:left">Category</th><th>Note</th><th style="width:1%;text-align:left">Place</th><th style="width:1%;text-align:left">Items</th><th>Account</th><th>Amount</th><th>${ccy}</th></tr></thead><tbody>${
     // newest first, to the second -- rows with no time in their statement too,
     // by the importer's 00:00:SS (their order within the day)
-    [...own, ...off].sort(mpExpenseNewest).map(r => `<tr${off.includes(r) ? ` style="opacity:0.4" title="${MP_EXP_EMPLOYER}: not in the sums"` : ''}><td style="white-space:nowrap">${mpExpenseWhen(r)}${mpExpTripHtml(r)}</td><td style="text-align:left"${mpShortDesc(r.description) !== r.description ? ` title="${esc(r.description)}"` : ''}>${esc(mpShortDesc(r.description))} ${r.src === 'transit_card' ? '' : mpLinkHtml(r)}</td>
-      ${r.src === 'transit_card'
+    [...own, ...off].sort(mpExpenseNewest).map(r => `<tr${r.repaidCat ? ' style="opacity:0.6" title="Fully reimbursed"' : off.includes(r) ? ` style="opacity:0.4" title="${MP_EXP_EMPLOYER}: not in the sums"` : ''}><td style="white-space:nowrap">${mpExpenseWhen(r)}${mpExpTripHtml(r)}</td><td style="text-align:left"${mpShortDesc(r.description) !== r.description ? ` title="${esc(r.description)}"` : ''}>${esc(mpShortDesc(r.description))} ${r.repaidCat || r.src === 'transit_card' ? '' : mpLinkHtml(r)}</td>
+      ${r.repaidCat
+        ? `<td>${esc(r.cat)}</td><td>Fully reimbursed</td><td>${mpPlaceHtml(r.place, r.deliveredTo, r)}</td>
+           <td class="exp-items" data-src="${esc(r.src)}" data-xid="${esc(r.xid)}" style="cursor:pointer">${mpItemsHtml(mpExpCache.receiptOf.get(`${r.src}|${r.xid}`))}</td>`
+        : r.src === 'transit_card'
         ? `<td>${esc(r.cat)}</td><td>${esc(r.note || '')}</td><td style="text-align:left">${r.ride ? mpRideHtml(r.ride, r.src, r.xid) : ''}</td><td></td>`
         : `<td class="exp-cat-set" data-src="${esc(r.src || '')}" data-xid="${esc(r.xid || '')}"${r.split ? ' data-split="1" title="Set on the receipt\'s lines: click to open it"' : ' title="Click to change the category"'} style="text-align:left;cursor:pointer;color:#c9d1d9">${esc(r.cat || '—')}</td>
       <td class="exp-note" data-src="${esc(r.src || '')}" data-xid="${esc(r.xid || '')}" title="Click to write a note" style="text-align:left;cursor:pointer;color:#8b949e">${mpNoteHtml(r.note)}</td><td class="exp-place" data-src="${esc(r.src || '')}" data-xid="${esc(r.xid || '')}" title="Click to set the place" style="text-align:left;max-width:180px;cursor:pointer">${mpPlaceHtml(r.place, r.deliveredTo, r)}</td>
@@ -173,7 +176,12 @@ async function mpExpDrawSpent(c) {
   }
   // a group's line (without "by group") folds its categories in and out, its
   // rows are under them; folded or not stays across re-renders
-  const count = c => [c.rows.length && `${c.rows.length} transaction${c.rows.length === 1 ? '' : 's'}`, c.off?.length && `${c.off.length} paid by employer`].filter(Boolean).join(' · ');
+  const count = c => {
+    const repaid = c.off?.filter(r => r.repaidCat).length || 0;
+    const employer = (c.off?.length || 0) - repaid;
+    return [c.rows.length && `${c.rows.length} transaction${c.rows.length === 1 ? '' : 's'}`,
+      repaid && `${repaid} fully reimbursed`, employer && `${employer} paid by employer`].filter(Boolean).join(' · ');
+  };
   const folded = c => c.group && mpExpFolded.has(c.group);
   catList.innerHTML = items.length ? items.map((c, i) => `<div class="exp-cat${c.group ? ' exp-sub' : ''}" data-i="${i}"${c.group ? ` data-g="${c.group}"` : ''}${c.header ? ` data-head="${c.cat}"` : ''}${folded(c) ? ' style="display:none"' : ''}>
       ${mpExpDot(meta[c.cat])}
@@ -884,7 +892,7 @@ async function mpRenderExpenses() {
     }
     return [...g.values()].sort((a, b) => b.total - a.total);
   };
-  const cats = mpExpAddEmployer(group(rows, groupedTop), inPeriod(skipped).filter(r => r.cat === MP_EXP_EMPLOYER), groupedTop);
+  const cats = mpExpAddExcludedVisits(group(rows, groupedTop), inPeriod(skipped).filter(r => r.cat === MP_EXP_EMPLOYER || r.repaidCat), groupedTop);
   // the fixed order of MP_EXP_CATS (housing, food, transport, travel, ...,
   // transfers to people, cash, the unsorted), a group where its first
   // category is; one the page doesn't know yet before that tail

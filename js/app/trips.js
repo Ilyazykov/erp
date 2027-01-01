@@ -704,6 +704,20 @@ function mpTripsByTickets(found, legs, countryOf, periods = []) {
   return byTickets.sort((a, b) => (a.start_day < b.start_day ? -1 : a.start_day > b.start_day ? 1 : 0));
 }
 const MP_TRIP_SIGNALS_BEFORE = 180;
+// Fully repaid stops still belong on the itinerary. Partial repayments
+// already have a personal expense at the same place.
+function mpTripRepaidVisits(rows, receipts, placed) {
+  const categories = new Map(placed.map(p => [`${p.external_source}|${p.external_id}`, p.expense_category]));
+  const visits = [];
+  for (const r of rows) {
+    const key = `${r.external_source}|${r.external_id}`, receipt = receipts.get(key);
+    if (!categories.has(key) || receipt?.billTotal == null || !receipt.lines.length
+        || !receipt.lines.every(l => l.my_qty != null && Number(l.my_qty) === 0 && Number(l.line_total) === 0)) continue;
+    visits.push({ ...r, amount: 0, usd: 0, category: categories.get(key) || 'Other', repaid: true });
+  }
+  return visits;
+}
+
 const MP_TRIP_EXPENSE_COLS = 'id, day, paid_at, description, category, amount, currency, usd, account, note, external_source, external_id';
 let mpTripsOpen = null;     // the trip opened onto its expenses
 let mpTripsOpenYear = null; // ... under which year, for one over New Year (null: the last; opened from the globe)
@@ -787,13 +801,13 @@ async function mpLoadTrips() {
     });
     mpTripsGlobeData().catch(() => {});  // the globe's script and borders load meanwhile
     const fromCols = c => sb.from('expenses').select(c).eq('counted', true).eq('extrapolated', false);
-    const [periods, kept, first, placed, visas, movesRows, legPays, airports, cities, refunds, receipts, stayPays, rideLegs, employer, guessed, paymentTimes] = await Promise.all([
+    const [periods, kept, first, placed, visas, movesRows, legPays, airports, cities, refunds, receipts, stayPays, rideLegs, employer, guessed, paymentTimes, forOthers] = await Promise.all([
       mpFetchAll(() => sb.from('life_periods').select('start_day, end_day, place').order('start_day')),
       keptAll(),
       // the first expense in the base: a trip before it has no expenses to count
       sb.from('expenses').select('day').eq('counted', true).order('day').limit(1),
       // the expenses' places: on the map from the list; one paid in Luxembourg on a day out of France is Luxembourg's
-      mpFetchAll(() => sb.from('bank_transactions').select('external_source, external_id, place:places!place_id(name, lat, lng, url, city, street, house, country), to:places!delivery_place_id(name)')
+      mpFetchAll(() => sb.from('bank_transactions').select('external_source, external_id, expense_category, place:places!place_id(name, lat, lng, url, city, street, house, country), to:places!delivery_place_id(name)')
         .not('place_id', 'is', null).order('id')).catch(() => []),
       // every visa: one is shared by the trips up to the next one there, months after it's paid
       mpFetchAll(() => fromCols(MP_TRIP_EXPENSE_COLS).eq('category', 'Visas').order('day').order('id')),
@@ -820,6 +834,7 @@ async function mpLoadTrips() {
       // the hotels paid with a card with no statements (January - April 2024): see mpTripBooked
       mpFetchAll(() => sb.from('expenses').select(MP_TRIP_EXPENSE_COLS).eq('counted', true).eq('extrapolated', true).eq('category', 'Hotels').order('day').order('id')).catch(() => []),
       mpFetchAll(() => sb.from('revolut_payment_times').select('external_id,started_utc').order('external_id')).catch(() => []),
+      mpFetchAll(() => sb.from('expenses').select(MP_TRIP_EXPENSE_COLS).eq('category', 'Bought for others').eq('counted', false).order('id')),
     ]);
     if (first.error) throw new Error(first.error.message);
     // the spending is searched for trips only after the last one put in by hand (mpTripsMerge): its
@@ -872,7 +887,7 @@ async function mpLoadTrips() {
     for (let i = 0; i < away.length; i += 50) {
       for (const r of await mpFetchAll(() => fromCols(MP_TRIP_EXPENSE_COLS).in('external_id', away.slice(i, i + 50)).order('id'))) byId.set(r.id, r);
     }
-    const byKey = new Set([...byId.values()].map(r => `${r.external_source}|${r.external_id}`));
+    const byKey = new Set([...byId.values(), ...forOthers].map(r => `${r.external_source}|${r.external_id}`));
     const legsOf = new Map(), ticketsOf = new Map();
     const cityOf = new Map(airports.map(a => [a.iata, a.city]));
     for (const p of legPays.filter(p => p.leg)) {
@@ -900,10 +915,11 @@ async function mpLoadTrips() {
     await Promise.all(Array.from({ length: Math.ceil(receiptIds.length / 100) }, (_, i) =>
       mpFetchAll(() => sb.from('receipt_lines').select(MP_RECEIPT_LINE_COLS).in('receipt_id', receiptIds.slice(i * 100, i * 100 + 100)).order('receipt_id').order('line_no'))
         .then(ls => { for (const l of ls) receiptById.get(l.receipt_id).lines.push(l); }).catch(() => {})));
+    const visits = mpTripRepaidVisits(forOthers, receiptOf, placed);
     const spotOf = new Map(placed.filter(b => b.place?.lat != null && b.place.lng != null).map(b => [`${b.external_source}|${b.external_id}`, b.place]));
     const toAirport = new Set(placed.filter(p => mpTripIsAirport(p.to?.name)).map(p => `${p.external_source}|${p.external_id}`));
     const revTime = new Map(paymentTimes.map(p => [p.external_id, Date.parse(p.started_utc)]));
-    for (const r of [...byId.values(), ...employer]) {
+    for (const r of [...byId.values(), ...employer, ...visits]) {
       r.spot = spotOf.get(`${r.external_source}|${r.external_id}`);
       if (r.account === 'Revolut') r.purchaseUtc = revTime.get(r.external_id);
       r.placeCountry = placeOf.get(`${r.external_source}|${r.external_id}`) || null;
@@ -929,7 +945,7 @@ async function mpLoadTrips() {
     const groundRoutes = { rows: new Map((groundRows || []).map(w => [w.key, w])), off: !groundRows };
     const moves = new Map(movesRows.map(m => [`${m.external_source}|${m.external_id}`, m.trip_id]));
     const spendOf = rows => mpTripsSpend(trips, rows, periods, moves, legsOf, mpTripFlightTimes(legs, countryOf, airports));
-    mpTripsData = { trips, spend: spendOf([...byId.values()]), employer: spendOf(employer), firstDay: first.data?.[0]?.day || '', ticketsOf, staysOf, spotOf, receiptOf, rideOf: mpRidesByRow(rideLegs), cities,
+    mpTripsData = { trips, spend: spendOf([...byId.values()]), employer: spendOf(employer), visits: spendOf(visits), firstDay: first.data?.[0]?.day || '', ticketsOf, staysOf, spotOf, receiptOf, rideOf: mpRidesByRow(rideLegs), cities,
       hasTransport: extras[has].includes('transport'), hasPartial: extras[has].includes('spend_partial'), periods, flights, tickets, groundRoutes };
     mpDrawTrips();
   } catch (error) {
@@ -2072,9 +2088,10 @@ function mpDrawTrips() {
   const employerCat = r => (mpTripsData.ticketsOf?.has(`${r.external_source}|${r.external_id}`) ? MP_TRIP_WAY : 'Taxi');
   const employerIn = t => (withEmployer.has(t.parent ?? t.id) ? employer(t).map(r => ({ ...r, category: employerCat(r), byEmployer: true })) : []);
   const employerOut = t => (withEmployer.has(t.parent ?? t.id) ? [] : employer(t));
+  const excludedVisits = t => [...employerOut(t), ...(mpTripsData.visits?.get(t.id) || [])];
   // (off: the visas left out and what the employer paid, not counted in -- still listed, dimmed)
   const tripsShown = trips.filter(t => !t.hidden).map(t => ({ t, rows: [...(spend.get(t.id) || []).filter(r => !isOut(t, r)).map(r => asTravel(r, t)), ...employerIn(t)],
-    off: [...(spend.get(t.id) || []).filter(r => isOut(t, r)), ...employerOut(t)] }))
+    off: [...(spend.get(t.id) || []).filter(r => isOut(t, r)), ...excludedVisits(t)] }))
     .map(x => ({ ...x, f: mpTripFigures(x.t, x.rows, mpTripsWithin(x.t, trips)) }))
     .map(x => {
       const few = !noData(x.t) ? x.t.unrecorded || '' : '';
@@ -2095,7 +2112,7 @@ function mpDrawTrips() {
   const shown = !byCity ? tripsShown.filter(x => !domestic(x.t)) : tripsShown.flatMap(x => {
     const cs = citiesOf.get(x.t.id);
     if (!cs?.length) return [x];
-    const free = mpTripCitySplit(x.t, employerOut(x.t), cs);
+    const free = mpTripCitySplit(x.t, excludedVisits(x.t), cs);
     return mpTripCitySplit(x.t, x.rows, cs).map(({ stay, rows }, i) => {
       const t = { id: `c${stay.id}`, parent: x.t.id, title: stay.city, country: stay.country || x.t.country, start_day: stay.start_day, end_day: stay.end_day,
         note: stay.note, transport: stay.transport ?? (cs.length === 1 ? x.t.transport : []), spend_partial: x.t.spend_partial, lat: stay.lat, lng: stay.lng };
@@ -2194,7 +2211,7 @@ function mpDrawTrips() {
     // its receipt, as in Expenses: "🧾 2 items", a click opens it
     const bill = r => (mpTripsData.receiptOf?.has(tkey(r)) ? ` <span data-trip-receipt="${mpEscapeHtml(tkey(r))}" title="Click to see the receipt" style="cursor:pointer;color:#58a6ff;white-space:nowrap">${mpItemsHtml(mpTripsData.receiptOf.get(tkey(r)))}</span>` : '');
     // an expense's row
-    const row = r => `<tr${opens(r) ? ` data-ticket="${mpEscapeHtml(tkey(r))}" style="cursor:pointer"` : ''}${x.off.includes(r) ? ` style="opacity:0.4" title="${r.category === MP_TRIP_EMPLOYER ? MP_TRIP_EMPLOYER : 'Left out of the sums'}"` : ''}>
+    const row = r => `<tr${opens(r) ? ` data-ticket="${mpEscapeHtml(tkey(r))}" style="cursor:pointer"` : ''}${x.off.includes(r) ? ` style="opacity:0.4" title="${r.repaid ? 'Fully reimbursed' : r.category === MP_TRIP_EMPLOYER ? MP_TRIP_EMPLOYER : 'Left out of the sums'}"` : ''}>
       <td style="white-space:nowrap">${r.day}${clock(r) ? ` <span class="muted">${clock(r)}</span>` : ''}</td>
       <td style="text-align:left">${what(r)}${tmark(r)}${tickets(r) ? mpTripTicketsHtml(tickets(r)) : ''}${spot(r)}${bill(r)}</td><td style="text-align:center;font-size:1.2rem" title="${mpEscapeHtml(mpTripCatName(r.category || ''))}">${r.category ? mpTripMeta(r.category).icon : ''}</td>
       <td>${mpExpAmount(Number(r.amount), r.currency)}</td><td>${mpTripUsd(Number(r.usd) || 0)}</td></tr>${trow(r, 5, '')}`;
@@ -2227,7 +2244,7 @@ function mpDrawTrips() {
         <b style="margin-left:auto;padding-left:16px;text-align:right;font-variant-numeric:tabular-nums">${mpTripUsd(rs.reduce((n, r) => n + (Number(r.usd) || 0), 0))}</b>${aDay(null)}
         <span class="muted" style="width:48px"></span></div>`).join('');
       // (what the employer paid, not counted in, under its slice too, dimmed)
-      const under = r => r.category === MP_TRIP_EMPLOYER && catOf(employerCat(r)) === picked;
+      const under = r => r.repaid ? catOf(r.category) === picked : r.category === MP_TRIP_EMPLOYER && catOf(employerCat(r)) === picked;
       const rs = [...x.rows, ...(picked ? x.off.filter(under) : x.off)].filter(r => !picked || catOf(r.category) === picked || under(r)).sort(byDay);
       // all of them hidden, when so; a slice picked shows its own anyway
       const shut = listHidden && !picked;

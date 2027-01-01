@@ -11,9 +11,9 @@ const render = readFileSync(new URL('../js/app/expenses-render.js', import.meta.
 const memo = render.match(/^let mpExpTripsMemo = null;\n/m)[0];
 const data = readFileSync(new URL('../js/app/expenses-data.js', import.meta.url), 'utf8');
 const groups = data.slice(data.indexOf('const MP_EXP_CATS = ['), data.indexOf("// The income bars' kinds")) + render.match(/^const MP_EXP_EMPLOYER = .*\n/m)[0];
-const fns = ['mpExpEmployerCat', 'mpExpAddEmployer', 'mpExpTripsOf', 'mpExpTripHtml'].map(n => render.match(new RegExp(`^function ${n}\\([^]*?\\n}\\n`, 'm'))[0]).join('\n');
+const fns = ['mpExpEmployerCat', 'mpExpAddExcludedVisits', 'mpExpTripsOf', 'mpExpTripHtml'].map(n => render.match(new RegExp(`^function ${n}\\([^]*?\\n}\\n`, 'm'))[0]).join('\n');
 vm.runInContext(`let mpExpCache = null; const mpEscapeHtml = s => String(s);\n${groups}${memo}${fns}
-globalThis.mpExpAddEmployer = mpExpAddEmployer; globalThis.away = on => { mpExpAwayInTravel = on; return { group: mpExpGroupOf, cats: mpExpCatsNow() }; };
+globalThis.mpExpAddExcludedVisits = mpExpAddExcludedVisits; globalThis.away = on => { mpExpAwayInTravel = on; return { group: mpExpGroupOf, cats: mpExpCatsNow() }; };
 globalThis.setCache = c => { mpExpCache = c; }; globalThis.mpExpTripsOf = mpExpTripsOf; globalThis.mpExpTripHtml = mpExpTripHtml;`, ctx);
 
 let failed = 0;
@@ -75,10 +75,19 @@ check('what the employer paid: by its category, in no sum, with its trip\'s flag
   const ticket = row('easyjet', '2026-12-01', 'Paid by employer'), ride = row('ride', '2026-12-18', 'Paid by employer', { src: 'wheely_csv:company', description: 'Wheely ride' });
   ctx.setCache({ spent: [], skipped: [ticket, ride], periods: [], refs: { placeOf: new Map(), tripInputs: { trips, cities: [], moves: new Map(),
     legs: new Map([['revolut|easyjet', [{ day: '2026-12-17', from: 'GE', to: 'GB' }]]]) } } });
-  const list = by => JSON.parse(JSON.stringify(ctx.mpExpAddEmployer([{ cat: by ? 'Travel' : 'Flights', total: 5, rows: [1] }], [ticket, ride], by))).map(c => [c.cat, c.total, c.rows.length, c.off.length]);
+  const list = by => JSON.parse(JSON.stringify(ctx.mpExpAddExcludedVisits([{ cat: by ? 'Travel' : 'Flights', total: 5, rows: [1] }], [ticket, ride], by))).map(c => [c.cat, c.total, c.rows.length, c.off.length]);
   assert.deepEqual(list(true), [['Travel', 5, 1, 2]]);
   assert.deepEqual(list(false), [['Flights', 5, 1, 1], ['Travel taxi', 0, 0, 1]]);
   assert.equal(ctx.mpExpTripsOf('revolut|easyjet', 'Paid by employer')[0].id, 7);
   assert.equal(ctx.mpExpTripsOf('wheely_csv:company|ride', 'Paid by employer')[0].id, 7);
+});
+check('repaid visits show zero and leave the original Not counted rows intact', () => {
+  const visits = [3.58, 1.79].map(amt => ({ amt, usd: amt * 1.28, cat: 'Bought for others', repaidCat: 'Groceries' }));
+  const [group] = ctx.mpExpAddExcludedVisits([{ cat: 'Groceries', total: 16.21, rows: [] }], visits, false);
+  assert.equal(group.total, 16.21);
+  assert.equal(group.off.length, 2);
+  assert.ok(group.off.every(r => r.amt === 0 && r.usd === 0 && r.cat === 'Groceries'));
+  assert.equal(visits[0].amt, 3.58);
+  assert.equal(visits[0].cat, 'Bought for others');
 });
 console.log('all ok');

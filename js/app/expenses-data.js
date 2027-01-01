@@ -200,6 +200,19 @@ async function mpExpLoadRefs() {
   const receiptOf = new Map((receiptsList || []).map(r => [`${r.tx_source}|${r.tx_external_id}`,
     { id: r.id, source: r.source, chain: r.chain, store: r.store_printed, currency: r.currency, note: r.note, key: r.receipt_key, day: r.purchased_on,
       purchasedAt: r.purchased_at, city: r.city, country: r.country, billTotal: r.bill_total ?? null, lines: linesByReceipt.get(r.id) || [] }]));
+  // A fully repaid purchase has only a 'Bought for others' expense.
+  // Keep its bank category for the zero-cost visit in the category list.
+  const repaid = [...receiptOf].filter(([, r]) => r.billTotal != null && r.lines.length
+    && r.lines.every(l => l.my_qty != null && Number(l.my_qty) === 0 && Number(l.line_total) === 0));
+  for (let i = 0; i < repaid.length; i += 50) {
+    const ids = repaid.slice(i, i + 50).map(([k]) => k.slice(k.indexOf('|') + 1));
+    const { data, error } = await bank('external_source,external_id,expense_category').in('external_id', ids);
+    if (error) failed = true;
+    for (const b of data || []) {
+      const receipt = receiptOf.get(`${b.external_source}|${b.external_id}`);
+      if (receipt) receipt.repaidCat = b.expense_category || 'Other';
+    }
+  }
   const keyed = (rows, v) => new Map(rows.map(r => [`${r.external_source}|${r.external_id}`, v(r)]));
   const countryOf = new Map((airports || []).map(a => [a.iata, a.country]));
   const legs = new Map();
@@ -279,6 +292,7 @@ async function mpExpLoad(range, shared) {
   for (const r of inc) { r.src = r.external_source; r.xid = r.external_id; r.note = noteOf.get(`${r.src}|${r.xid}`) || null; }
   for (const r of [...spent, ...skipped, ...inc]) {
     const p = placeOf.get(`${r.src}|${r.xid}`);
+    if (r.cat === 'Bought for others') r.repaidCat = receiptOf.get(`${r.src}|${r.xid}`)?.repaidCat;
     r.place = p?.from || null;
     r.deliveredTo = p?.to || null;
     r.placeId = p?.place_id ?? null;
