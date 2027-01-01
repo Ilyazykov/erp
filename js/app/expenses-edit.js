@@ -54,14 +54,8 @@ async function mpEditItems(src, xid, given = null) {
     };
     const quantity = l => {
       if (!shared(l)) return `${l.qty} ${l.unit}`;
-      // Count individual items only when the pack size is known.
-      const pack = l.unit === 'pcs' && /(?:^|\D)(\d+)\s*[x×х]\s*\d/i.exec(l.name_en || l.name_printed);
-      if (pack && Number(pack[1]) > 1) {
-        const mine = l.my_qty * Number(pack[1]);
-        const total = l.qty * Number(pack[1]);
-        if (Number.isInteger(total) && Math.abs(mine - Math.round(mine)) < 1e-8) {
-          return `<span title="Price per pack">${Math.round(mine)} из ${total}</span>`;
-        }
+      if (l.unit === 'pcs' && Number(l.qty) === 1 && l.my_qty > 0 && l.my_qty < 1) {
+        return qtyText(l.my_qty);
       }
       return `<span title="${qtyText(l.my_qty)} mine, ${qtyText(l.qty - l.my_qty)} paid by others">${qtyText(l.my_qty)} of ${l.qty} ${l.unit}</span>`;
     };
