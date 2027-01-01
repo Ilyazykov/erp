@@ -4110,7 +4110,7 @@ async function mpImportOneFile(file, statusEl, session) {
       mpRenderBondByType();
     } else if (kind === 'revolut_report') {
       statusEl.textContent = `Detected: ${label}, ${result.report}. Added ${result.added}, enriched ${result.enriched}, `
-        + `${result.matched} already recorded. Metal purchases: ${result.metal_trades ?? 0}, fund returns: ${result.fund_returns ?? 0}.`;
+        + `${result.matched} already recorded. Metal purchases added or updated: ${result.metal_trades ?? 0}, fund returns: ${result.fund_returns ?? 0}.`;
     } else if (kind === 'revolut_account') {
       statusEl.textContent = `Detected: ${label}. Added ${result.added}, enriched ${result.enriched}, ${result.matched} already recorded. `
         + `${result.total_rows} parsed, ${result.skipped_not_completed} not completed, ${result.skipped_deposit} deposit rows skipped.`;

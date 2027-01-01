@@ -42,6 +42,7 @@ import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { fromCron, notFromCron } from '../_shared/cron_auth.ts';
 import { OPENBANKING_INVEST_SOURCE, OPENBANKING_REPORT_SOURCE, OPENBANKING_SOURCE, OPENBANKING_TRADE_SOURCE, REPORT_METAL_SOURCE, removeOpenBankingCash } from '../_shared/openbanking_rows.ts';
 import { isRevolutReport, parseRevolutReport } from '../_shared/revolut_report.ts';
+import { planMetalImport } from '../_shared/revolut_metals.js';
 
 const EB = 'https://api.enablebanking.com';
 const REDIRECT = 'https://ilyazykov.github.io/erp/';
@@ -701,9 +702,26 @@ async function revolutReport(db: any, userId: string, csv: string): Promise<Reco
     note: `Exchanged to ${m.metal} (${m.value} ${m.currency}) at ${new Date(m.at).toISOString()} -- Revolut's combined report's commodity statement, until the metal statement comes`,
     external_source: REPORT_METAL_SOURCE, external_id: `report:${new Date(m.at).toISOString()}:${m.metal}:${m.units}`,
   }));
+  let metalChanges = 0;
   if (metalTrades.length) {
-    const { error } = await db.from('trades').upsert(metalTrades, { onConflict: 'user_id,external_source,external_id' });
+    const { data, error } = await db.from('trades').select('id,external_id,trade_date,ticker,quantity,price,currency,note')
+      .eq('user_id', userId).eq('external_source', REPORT_METAL_SOURCE).eq('side', 'buy')
+      .in('trade_date', [...new Set(metalTrades.map(t => t.trade_date))]);
     if (error) throw new Error(error.message);
+    const { insert, upgrade } = planMetalImport(metalTrades, data ?? []);
+    const tradeTime = (key: string) => key.slice('report:'.length, key.indexOf('Z:') + 1);
+    for (const { old, row } of upgrade) {
+      const { error: updateError } = await db.from('trades').update({
+        external_id: row.external_id,
+        note: old.note?.replace(tradeTime(old.external_id), tradeTime(row.external_id)) ?? row.note,
+      }).eq('user_id', userId).eq('id', old.id).eq('external_id', old.external_id);
+      if (updateError) throw new Error(updateError.message);
+    }
+    if (insert.length) {
+      const { error: insertError } = await db.from('trades').upsert(insert, { onConflict: 'user_id,external_source,external_id', ignoreDuplicates: true });
+      if (insertError) throw new Error(insertError.message);
+    }
+    metalChanges = insert.length + upgrade.length;
   }
 
   // Each fund's daily return and service fee, after the fund statement: as the report gives them, not estimated
@@ -779,7 +797,7 @@ async function revolutReport(db: any, userId: string, csv: string): Promise<Reco
   }
   const { error: rq } = await db.rpc('request_capital_refresh', { p_user: userId });
   if (rq) throw new Error(rq.message);
-  return { report: `${rep.from}..${rep.to}`, ...merged, written: merged.added, metal_times: timed, metal_trades: metalTrades.length, fund_returns: fundTrades.length, funds_adjusted: fundAdjusted, invest_deals: deals.length,
+  return { report: `${rep.from}..${rep.to}`, ...merged, written: merged.added, metal_times: timed, metal_trades: metalChanges, fund_returns: fundTrades.length, funds_adjusted: fundAdjusted, invest_deals: deals.length,
     fund_savings_trades: standIn.transfers, fund_returns_estimated: standIn.returns };
 }
 
