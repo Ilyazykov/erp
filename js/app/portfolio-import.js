@@ -1284,7 +1284,8 @@ function mpRevolutPdfParse({ rows }) {
     if (/Summaries$/.test(t) && t !== 'Flexible Cash Funds Summaries') fundCcy = '';
     // a fund's closing balance ("Closing balance | £2,301.59"), in its own currency
     const sym = { EUR: '€', USD: '$', GBP: '£' }[fundCcy];
-    if (section !== 'current' && section !== 'funds' && sym && c[0] === 'Closing balance' && (c[1] || '').includes(sym)) fundClosing[fundCcy] = money(c[1]);
+    const close = c.indexOf('Closing balance');
+    if (!section && sym && close >= 0 && c[close + 1]?.includes(sym)) fundClosing[fundCcy] = money(c[close + 1]);
     if (t === 'Current Accounts Transaction Statements') { section = 'current'; continue; }
     if (t === 'Flexible Cash Funds Transaction Statements') { section = 'funds'; continue; }
     if (/Transaction Statements$/.test(t)) { section = /^Commodity/.test(t) ? 'commodity' : ''; last = null; continue; }
@@ -1306,6 +1307,11 @@ function mpRevolutPdfParse({ rows }) {
       if (/^Total \|/.test(t)) { last = null; continue; }
       if (HEAD.test(t)) continue;
       const d = day(c[0]);
+      // PDF.js can join a long description to the category in the next column.
+      if (d && c.length === 7 && c.slice(2).every(x => money(x) !== null)) {
+        const joined = /^(.+?) (Reward or interest|Others|Merchant|Exchange|Transfer)$/.exec(c[1]);
+        if (joined) c.splice(1, 1, joined[1], joined[2]);
+      }
       if (d && c.length >= 8) {
         // Money in/out, Balance, Tax withheld, Other taxes, Fees -- in euros; a foreign account's own line follows
         last = { day: d, desc: c[1], category: c[2], ccy, amount: money(c[3]), balance: money(c[4]), fee: money(c[7]), own: ccy === 'EUR' };
@@ -2209,6 +2215,21 @@ async function mpTbankShots(files, say) {
     ...(absent.length ? [`NOT in the database: ${list(absent)}`] : []), ...notes].join('. ') + '.');
 }
 
+// A combined report reconciles against the latest account statement.
+// Inspect headers because Revolut also exports both formats with UUID names.
+async function mpRevolutReportsLast(files) {
+  const reports = new Set();
+  if (files.length > 1) {
+    for (const f of files) {
+      if (!/\.csv$/i.test(f.name)) continue;
+      const header = await f.slice(0, 128).text().catch(() => '');
+      if (mpDetectCsvKind(header.split('\n')[0], header) === 'revolut_report') reports.add(f);
+    }
+    files.sort((a, b) => Number(reports.has(a)) - Number(reports.has(b)));
+  }
+  return reports;
+}
+
 async function mpImportFiles(files) {
   const listEl = document.getElementById('mp_any_csv_status');
   files = [...files];
@@ -2434,6 +2455,7 @@ async function mpImportFiles(files) {
   // Alfa-Investments' reports by their first day: one may start where another ends
   const alfaFrom = f => f.mpAlfa?.from || (/\.(xml|xlsx)$/i.test(f.name) && alfaNamePeriod(f.name)?.[0]) || '';
   files.sort((a, b) => alfaFrom(a).localeCompare(alfaFrom(b)));
+  const reports = await mpRevolutReportsLast(files);
   for (const file of files) {
     const line = document.createElement('div');
     const name = document.createElement('b');
@@ -2442,7 +2464,7 @@ async function mpImportFiles(files) {
     msg.textContent = 'queued';
     line.append(name, msg);
     listEl.appendChild(line);
-    mpImportQueue.push({ file, msg });
+    mpImportQueue.push({ file, msg, report: reports.has(file) });
   }
   const readShots = async () => {
     const line = document.createElement('div');
@@ -4069,7 +4091,9 @@ async function mpImportOneFile(file, statusEl, session) {
       return;
     }
     mpImportedSinceRefresh = true;
-    mpLogUpload(kind, file.name, csvText, result);
+    const logged = mpLogUpload(kind, file.name, csvText, result);
+    const beforeReport = kind === 'revolut_account' && mpImportQueue.some(item => item.report);
+    if (beforeReport) await logged;
     // Everything worked out on top of statements is rebuilt on the new one:
     // the estimated income (sync-estimates), and the source's own sync --
     // its API rows and stand-ins start again after the statement. In the
@@ -4080,12 +4104,15 @@ async function mpImportOneFile(file, statusEl, session) {
       tbank_broker_xlsx: 'sync-tbank', atomyze_xlsx: 'sync-tbank', freedom24_xlsx: 'sync-freedom24', freedom24_json: 'sync-freedom24',
       bybit_log: 'sync-bybit', ibkr: 'sync-ibkr',
     };
-    for (const fnName of ['sync-estimates', mpAfterUpload[kind]].filter(Boolean))
-      fetch(`${SUPABASE_URL}/functions/v1/${fnName}`, {
+    for (const fnName of ['sync-estimates', mpAfterUpload[kind]].filter(Boolean)) {
+      const sync = fetch(`${SUPABASE_URL}/functions/v1/${fnName}`, {
         method: 'POST', body: '{}',
         headers: { 'Authorization': `Bearer ${session.access_token}`, 'Content-Type': 'application/json',
           ...(fnName === 'sync-bybit' ? { 'x-region': 'eu-west-1' } : {}) },
       }).catch(() => { /* the daily run catches up */ });
+      // Both the report and Open Banking rebuild the same estimated rows.
+      if (beforeReport && fnName === 'sync-openbanking') await sync;
+    }
 
     if (kind === 'snowball') {
       statusEl.textContent = `Detected: ${label}. Imported ${result.imported} rows, removed `

@@ -16,7 +16,7 @@ const check = (name, f) => {
 const pick = names => {
   const src = readFileSync(new URL('../js/app/portfolio-import.js', import.meta.url), 'utf8');
   return names.map(n => {
-    const m = src.match(new RegExp(`^function ${n}\\([^]*?\\n}\\n`, 'm'));
+    const m = src.match(new RegExp(`^(?:async )?function ${n}\\([^]*?\\n}\\n`, 'm'));
     if (!m) throw new Error(`${n} not in portfolio-import.js`);
     return m[0];
   }).join('\n');
@@ -184,6 +184,30 @@ check("the CSV is the report's: its sections, rows and purchases", () => {
   assert.ok(lines.includes('"Date","Description","Net return","Tax withheld","Other taxes","Service fees","Net return distributed and withdrawn"'));
   assert.ok(lines.includes('"Nov 27, 2026","Interest earned - Flexible Cash Funds","0.27 GBP","0.00 GBP","0.00 GBP","0.03 GBP","0.24 GBP"'));
 });
+
+check('annual PDF: merged description and category, quarterly fund summary', () => {
+  const data = report(['Personal Account (EUR)', ...COLS,
+    'Nov 5, 2026 | Gift Card ABC Reward or interest | €5.00 | €15.00 | €0.00 | €0.00 | €0.00',
+    'Nov 6, 2026 | Transfer from Example Others | €7.00 | €22.00 | €0.00 | €0.00 | €0.00',
+  ]);
+  const close = data.find(r => r.cells[1]?.s === '£2,301.59');
+  close.cells.unshift({ s: 'Average balance Q2 2026' }, { s: '£150.00' });
+  const p = ctx.mpRevolutPdfParse({ rows: data });
+  assert.deepEqual(plain(p.problems), []);
+  assert.deepEqual(plain(p.accounts[0].rows.map(x => [x.desc, x.category])),
+    [['Gift Card ABC', 'Reward or interest'], ['Transfer from Example', 'Others']]);
+  assert.equal(p.fundClosing.find(x => x.currency === 'GBP').closing, 2301.59);
+});
+
+vm.runInContext(pick(['mpDetectCsvKind', 'mpRevolutReportsLast']), ctx);
+const account = new File(['Type,Product,Started Date,Completed Date,Description'], 'abc.csv');
+const combined = new File(['"Current Accounts Summaries",,,,,'], 'def.csv');
+const pdfCsv = new File([ctx.mpRevolutReportCsv(ctx.mpRevolutPdfParse({ rows: report(EUR) }))], 'converted.csv');
+const batch = [combined, pdfCsv, account];
+const reports = await ctx.mpRevolutReportsLast(batch);
+assert.equal(ctx.mpDetectCsvKind(await account.text(), ''), 'revolut_account');
+assert.deepEqual(batch.map(f => f.name), ['abc.csv', 'def.csv', 'converted.csv']);
+assert.equal(reports.size, 2);
 
 if (failed) { console.log(`\n${failed} failed`); process.exit(1); }
 console.log('\nall passed');

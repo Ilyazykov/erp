@@ -83,7 +83,7 @@ export function parseRevolutReport(text: string): RevolutReport {
   // when the balance moved by that much (28.11.2026: "Premium plan fee" -110, its Fees 110 too --
   // the fee itself, not one on top: 302 -> 192)
   const lastBalance = new Map<string, number>();
-  let metalHeader = false, hasMetals = false;
+  let purchaseValue = -1, hasMetals = false;
   // the funds: the currency of the fund the lines are about, its ISIN, the returns' columns
   let fundCcy = '';
   const fundIsin = new Map<string, string>();
@@ -95,20 +95,22 @@ export function parseRevolutReport(text: string): RevolutReport {
     const fundHead = /^Flexible Cash Funds\s+\(([A-Z]{3})\)$/.exec(c0);
     if (fundHead) { fundCcy = fundHead[1]; fundCol = null; continue; }
     if (c0 === 'Fund ISIN' && fundCcy && /^[A-Z]{2}[A-Z0-9]{9}\d$/.test((r[1] ?? '').trim())) fundIsin.set(fundCcy, (r[1] ?? '').trim());
-    // ,,"Closing balance","€1,114.84" under a fund's summary (after its "Flexible Cash Funds details")
-    if (part.startsWith('Flexible Cash Funds') && part !== 'Flexible Cash Funds Transaction Statements' && fundCcy && (r[2] ?? '').trim() === 'Closing balance') {
-      const v = money(r.slice(3).find(x => currencyOf(x) === fundCcy) ?? r[3]);
+    // Annual summaries put quarterly averages before the closing balance.
+    const close = r.findIndex(x => x.trim() === 'Closing balance');
+    const closing = (currency: string) => money(r.slice(close + 1).find(x => currencyOf(x) === currency) ?? r[close + 1]);
+    if (close >= 0 && part.startsWith('Flexible Cash Funds') && part !== 'Flexible Cash Funds Transaction Statements' && fundCcy) {
+      const v = closing(fundCcy);
       if (v !== null) fundClose.set(fundCcy, v);
     }
     if (/^(Current Accounts Summaries|Current Accounts Transaction Statements|Savings Accounts|Flexible Cash Funds|Investment Services|Crypto|Commodity)/.test(c0)
-      && !/^Flexible Cash Funds\s+\(/.test(c0)) { part = c0; ccy = ''; col = null; metalHeader = false; investHeader = false; continue; }
+      && !/^Flexible Cash Funds\s+\(/.test(c0)) { part = c0; ccy = ''; col = null; purchaseValue = -1; investHeader = false; continue; }
     const head = /^Personal Account \(([A-Z]{3})\)$/.exec(c0);
     if (head) { ccy = head[1]; col = null; continue; }
     if ((r[2] ?? '').trim() === 'Days owned (in selected period)') daysOwned = Math.max(daysOwned, Number(r[3]) || 0);
     for (const cell of r.slice(0, 2)) { const d = dayOf(cell); if (d && d > to) to = d; }
 
-    if (part === 'Current Accounts Summaries' && ccy && (r[2] ?? '').trim() === 'Closing balance')
-      acc(ccy).closing = money(r.slice(3).find(x => currencyOf(x) === ccy) ?? r[3]);  // in the account's own currency
+    if (part === 'Current Accounts Summaries' && ccy && close >= 0)
+      acc(ccy).closing = closing(ccy);  // in the account's own currency
     if (part === 'Current Accounts Transaction Statements' && ccy) {
       if (c0 === 'Date') {
         // a foreign account's amounts come twice, in euros and in its own currency (the order has
@@ -169,10 +171,15 @@ export function parseRevolutReport(text: string): RevolutReport {
       }
     }
     if (part.startsWith('Commodity')) {
-      if (c0 === 'on Purchase date') { metalHeader = true; hasMetals = true; continue; }
-      if (metalHeader && /^\d{4}-\d{2}-\d{2}T/.test(c0)) {
-        const value = money(r[4]);
-        if (value !== null) metals.push({ at: c0, metal: (r[1] ?? '').trim().toUpperCase(), units: Number(r[2]), value, currency: currencyOf(r[4]) });
+      if (c0 === 'on Purchase date') {
+        // Multi-currency reports repeat Unit price and Purchase value in euros.
+        purchaseValue = r.findIndex(x => x.trim() === 'Purchase value');
+        if (purchaseValue < 0) throw new Error('Missing commodity Purchase value column');
+        hasMetals = true; continue;
+      }
+      if (purchaseValue >= 0 && /^\d{4}-\d{2}-\d{2}T/.test(c0)) {
+        const value = money(r[purchaseValue]);
+        if (value !== null) metals.push({ at: c0, metal: (r[1] ?? '').trim().toUpperCase(), units: Number(r[2]), value, currency: currencyOf(r[purchaseValue]) });
         if (c0.slice(0, 10) > to) to = c0.slice(0, 10);
       }
     }

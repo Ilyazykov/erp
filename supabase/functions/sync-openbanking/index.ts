@@ -529,9 +529,13 @@ async function reconcileAccount(db: any, userId: string, bank: { label: string; 
   win: { checkFrom: string; edge: string; start: string }, write: Tx[], diffs: string[], balances: Record<string, unknown>,
   side: string): Promise<number> {
   const { checkFrom, edge, start } = win;
-  const { data: stored, error: sErr } = await db.from('bank_transactions').select('amount, tx_date, description')
+  // Revolut's combined report lists settlements (Completed Date). Card
+  // authorization can precede settlement by more than the matching window.
+  const dateColumn = side === 'report' ? 'booked_at' : 'tx_date';
+  const { data: stored, error: sErr } = await db.from('bank_transactions')
+    .select(`amount, tx_date:${dateColumn}, description`)
     .eq('user_id', userId).eq('external_source', bank.base).eq('currency', ccy).is('synthetic_kind', null)
-    .gte('tx_date', `${checkFrom}T00:00:00Z`);
+    .gte(dateColumn, `${checkFrom}T00:00:00Z`);
   if (sErr) throw new Error(sErr.message);
   const { data: lastRow, error: lErr } = await db.from('bank_transactions').select('balance_after')
     .eq('user_id', userId).eq('external_source', bank.base).eq('currency', ccy)
