@@ -199,15 +199,15 @@ check('annual PDF: merged description and category, quarterly fund summary', () 
   assert.equal(p.fundClosing.find(x => x.currency === 'GBP').closing, 2301.59);
 });
 
-vm.runInContext(pick(['mpDetectCsvKind', 'mpRevolutReportsLast']), ctx);
+vm.runInContext(pick(['mpDetectCsvKind']), ctx);
 const account = new File(['Type,Product,Started Date,Completed Date,Description'], 'abc.csv');
 const combined = new File(['"Current Accounts Summaries",,,,,'], 'def.csv');
 const pdfCsv = new File([ctx.mpRevolutReportCsv(ctx.mpRevolutPdfParse({ rows: report(EUR) }))], 'converted.csv');
-const batch = [combined, pdfCsv, account];
-const reports = await ctx.mpRevolutReportsLast(batch);
 assert.equal(ctx.mpDetectCsvKind(await account.text(), ''), 'revolut_account');
-assert.deepEqual(batch.map(f => f.name), ['abc.csv', 'def.csv', 'converted.csv']);
-assert.equal(reports.size, 2);
+for (const file of [combined, pdfCsv]) {
+  const text = await file.text();
+  assert.equal(ctx.mpDetectCsvKind(text.split('\n')[0], text), 'revolut_report');
+}
 
 if (failed) { console.log(`\n${failed} failed`); process.exit(1); }
 console.log('\nall passed');

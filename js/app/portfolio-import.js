@@ -76,8 +76,7 @@ function mpDetectCsvKind(headerLine, fullText) {
   const h = headerLine.trim();
   if (/^Event,Date,Symbol/i.test(h)) return 'snowball';
   if (/^Type,Product,Started Date/i.test(h)) return 'revolut_account';
-  // Revolut's combined report of all accounts: the days after the statement,
-  // as the Open Banking rows are (sync-openbanking, _shared/revolut_report.ts)
+  // The combined report can overlap any account statement, in either order.
   if (/^﻿?"?Current Accounts Summaries"?,/.test(h)) return 'revolut_report';
   if (/^Date,Description,Interest rate/i.test(h)) return 'revolut_deposit';
   if (/^Date,Description,"?Value,/i.test(h)) return 'revolut_fund';
@@ -1254,7 +1253,7 @@ function mpMagtiPayments(rows) {
 // Taken from it: the current accounts' rows (a day, no time; a foreign account's in its own currency, the line under
 // the euro one), each account's running balance checked row by row -- a day's rows aren't always listed in the order
 // they moved it, so each day's put in the order that leads through them all --, and the commodity purchases (to the
-// millisecond). The funds' daily returns aren't taken (the CSV's way doesn't take them either).
+// millisecond). The funds' returns are checked against their totals.
 function mpIsRevolutPdf(rows) {
   const text = rows.map(r => r.cells.map(c => c.s).join(' ')).join('\n');
   return /Statement\b/.test(rows[0]?.cells[0]?.s || '') && /Generated on/.test(text.slice(0, 2000))
@@ -1322,7 +1321,11 @@ function mpRevolutPdfParse({ rows }) {
         if (last && !last.own && c.length === 5) Object.assign(last, { amount: money(c[0]), balance: money(c[1]), fee: money(c[4]), own: true });
         continue;   // else an empty account's totals
       }
-      if (last && c.length === 1) { last.desc += ` ${c[0]}`; continue; }
+      if (last && c.length === 1) {
+        // A gift card UUID can wrap immediately after a hyphen.
+        last.desc += /[0-9a-f]{4}-$/.test(last.desc) && /^[0-9a-f]{4}/.test(c[0]) ? c[0] : ` ${c[0]}`;
+        continue;
+      }
       problems.push(`a line not read: ${t.slice(0, 80)}`);
     }
     if (section === 'commodity' && /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/.test(c[0] || '') && c.length >= 7) {
@@ -2215,21 +2218,6 @@ async function mpTbankShots(files, say) {
     ...(absent.length ? [`NOT in the database: ${list(absent)}`] : []), ...notes].join('. ') + '.');
 }
 
-// A combined report reconciles against the latest account statement.
-// Inspect headers because Revolut also exports both formats with UUID names.
-async function mpRevolutReportsLast(files) {
-  const reports = new Set();
-  if (files.length > 1) {
-    for (const f of files) {
-      if (!/\.csv$/i.test(f.name)) continue;
-      const header = await f.slice(0, 128).text().catch(() => '');
-      if (mpDetectCsvKind(header.split('\n')[0], header) === 'revolut_report') reports.add(f);
-    }
-    files.sort((a, b) => Number(reports.has(a)) - Number(reports.has(b)));
-  }
-  return reports;
-}
-
 async function mpImportFiles(files) {
   const listEl = document.getElementById('mp_any_csv_status');
   files = [...files];
@@ -2455,7 +2443,6 @@ async function mpImportFiles(files) {
   // Alfa-Investments' reports by their first day: one may start where another ends
   const alfaFrom = f => f.mpAlfa?.from || (/\.(xml|xlsx)$/i.test(f.name) && alfaNamePeriod(f.name)?.[0]) || '';
   files.sort((a, b) => alfaFrom(a).localeCompare(alfaFrom(b)));
-  const reports = await mpRevolutReportsLast(files);
   for (const file of files) {
     const line = document.createElement('div');
     const name = document.createElement('b');
@@ -2464,7 +2451,7 @@ async function mpImportFiles(files) {
     msg.textContent = 'queued';
     line.append(name, msg);
     listEl.appendChild(line);
-    mpImportQueue.push({ file, msg, report: reports.has(file) });
+    mpImportQueue.push({ file, msg });
   }
   const readShots = async () => {
     const line = document.createElement('div');
@@ -4092,8 +4079,7 @@ async function mpImportOneFile(file, statusEl, session) {
     }
     mpImportedSinceRefresh = true;
     const logged = mpLogUpload(kind, file.name, csvText, result);
-    const beforeReport = kind === 'revolut_account' && mpImportQueue.some(item => item.report);
-    if (beforeReport) await logged;
+    if (kind === 'revolut_account') await logged;
     // Everything worked out on top of statements is rebuilt on the new one:
     // the estimated income (sync-estimates), and the source's own sync --
     // its API rows and stand-ins start again after the statement. In the
@@ -4111,7 +4097,7 @@ async function mpImportOneFile(file, statusEl, session) {
           ...(fnName === 'sync-bybit' ? { 'x-region': 'eu-west-1' } : {}) },
       }).catch(() => { /* the daily run catches up */ });
       // Both the report and Open Banking rebuild the same estimated rows.
-      if (beforeReport && fnName === 'sync-openbanking') await sync;
+      if (kind === 'revolut_account' && fnName === 'sync-openbanking' && mpImportQueue.length) await sync;
     }
 
     if (kind === 'snowball') {
@@ -4123,17 +4109,11 @@ async function mpImportOneFile(file, statusEl, session) {
       mpRenderBrokerAssetClass();
       mpRenderBondByType();
     } else if (kind === 'revolut_report') {
-      // not logged as a statement: it doesn't move the statement's end
-      statusEl.textContent = `Detected: ${label}, ${result.report}. Added ${result.written} transactions in neither the statement `
-        + `(to ${result.after_statement}) nor Open Banking; ${result.in_open_banking} already in Open Banking; `
-        + `${result.metal_trades ?? 0} metal purchases; ${result.metal_times} metal purchase times set; ${result.invest_deals ?? 0} Invest deals until the Invest statement; `
-        + `checked against the statement: ${result.checked?.matched ?? 0} matched.`;
+      statusEl.textContent = `Detected: ${label}, ${result.report}. Added ${result.added}, enriched ${result.enriched}, `
+        + `${result.matched} already recorded. Metal purchases: ${result.metal_trades ?? 0}, fund returns: ${result.fund_returns ?? 0}.`;
     } else if (kind === 'revolut_account') {
-      statusEl.textContent = `Detected: ${label}. Imported ${result.imported} transactions `
-        + `and ${result.imported_metal_trades ?? 0} gold/metal trades`
-        + `${result.removed_snowball_duplicates ? ` (replacing ${result.removed_snowball_duplicates} Snowball rows)` : ''} `
-        + `(${result.total_rows} parsed, ${result.skipped_not_completed} not-completed, `
-        + `${result.skipped_deposit} deposit rows skipped).`;
+      statusEl.textContent = `Detected: ${label}. Added ${result.added}, enriched ${result.enriched}, ${result.matched} already recorded. `
+        + `${result.total_rows} parsed, ${result.skipped_not_completed} not completed, ${result.skipped_deposit} deposit rows skipped.`;
       if (result.imported_metal_trades) {
         mpRenderPortfolioPies();
       }

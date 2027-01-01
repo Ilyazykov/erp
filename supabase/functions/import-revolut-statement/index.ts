@@ -56,7 +56,7 @@
 // leaves that metal out of later Snowball uploads.
 
 import { createClient } from 'jsr:@supabase/supabase-js@2';
-import { OPENBANKING_TRADE_SOURCE, REPORT_METAL_SOURCE, removeOpenBankingRows, removeOpenBankingTrades } from '../_shared/openbanking_rows.ts';
+import { OPENBANKING_TRADE_SOURCE, REPORT_METAL_SOURCE, removeOpenBankingTrades } from '../_shared/openbanking_rows.ts';
 import { orderWithinGroups } from '../_shared/day_order.ts';
 
 const METALS = new Set(['XAU', 'XAG', 'XPT', 'XPD']);
@@ -387,17 +387,10 @@ Deno.serve(async (req) => {
       }), { status: 400, headers: corsHeaders });
     }
 
-    const { error: upsertErr, count } = await supabase
-      .from('bank_transactions')
-      .upsert(rows, { onConflict: 'user_id,external_source,external_id', count: 'exact' });
-
-    if (upsertErr) {
-      return new Response(JSON.stringify({ error: upsertErr.message }),
-        { status: 500, headers: corsHeaders });
-    }
-    // the statement's days back from the Open Banking rows (_shared/openbanking_rows.ts)
-    const removedOpenBanking = await removeOpenBankingRows(supabase, user.id, 'Revolut',
-      rows.reduce((m, r) => ((r.booked_at ?? r.tx_date) > m ? (r.booked_at ?? r.tx_date) : m), ''));
+    const { data: merged, error: mergeError } = await supabase.rpc('merge_revolut_cash', {
+      p_user: user.id, p_source: 'revolut_csv', p_rows: rows,
+    });
+    if (mergeError) throw new Error(mergeError.message);
 
     // Metal pockets -> trades (see module docstring).
     const byStarted = new Map<string, CsvRow[]>();
@@ -468,9 +461,8 @@ Deno.serve(async (req) => {
     }
 
     return new Response(JSON.stringify({
-      imported: count ?? rows.length,
+      imported: rows.length, ...merged,
       imported_metal_trades: metalTrades.length,
-      removed_open_banking_rows: removedOpenBanking,
       renamed_merchants: renamed,
       removed_metal_estimates: removedMetalEstimates,
       metal_rows_without_price: metalWithoutPrice,

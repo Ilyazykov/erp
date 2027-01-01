@@ -51,15 +51,14 @@ export async function removeOpenBankingTrades(db: any, userId: string, source: s
 // the statement nor the API had, kept as the API's are -- a running balance
 // per currency from 0 -- under a source of their own, so the API's daily
 // rewrite of its rows leaves them be. An API row of the same transaction
-// takes its place; a statement takes its period back from both.
+// takes its place. Revolut uploads reconcile individual payments in merge_revolut_cash.
 export const OPENBANKING_REPORT_SOURCE = 'openbanking_revolut_report';
 
 // deno-lint-ignore no-explicit-any
 export async function removeOpenBankingRows(db: any, userId: string, account: string, periodEnd: string): Promise<number> {
   const src = OPENBANKING_SOURCE[account];
   if (!src) return 0;
-  return await removeOpenBankingCash(db, userId, src, periodEnd)
-    + (account === 'Revolut' ? await removeOpenBankingCash(db, userId, OPENBANKING_REPORT_SOURCE, periodEnd) : 0);
+  return await removeOpenBankingCash(db, userId, src, periodEnd);
 }
 
 // What one wrote on an API row -- a note, a category, a place, a time (the
