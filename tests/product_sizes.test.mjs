@@ -6,7 +6,7 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 
 const src = readFileSync(new URL('../js/app/expenses-edit.js', import.meta.url), 'utf8');
-const code = ['mpPerSize', 'mpPricePerSize', 'mpCompareRows'].map(n => src.match(new RegExp(`^function ${n}\\([^]*?\\n}\\n`, 'm'))[0]).join('\n');
+const code = ['mpPerSize', 'mpPricePerSize', 'mpCompareRows', 'mpPriceLocation'].map(n => src.match(new RegExp(`^function ${n}\\([^]*?\\n}\\n`, 'm'))[0]).join('\n');
 const ctx = {};
 vm.runInNewContext(`${code}\nthis.mpPerSize = mpPerSize; this.mpPricePerSize = mpPricePerSize; this.mpCompareRows = mpCompareRows;`, ctx);
 const { mpPerSize, mpPricePerSize, mpCompareRows } = ctx;
@@ -15,6 +15,12 @@ let failed = 0;
 const check = (name, f) => { try { f(); console.log('ok  ', name); } catch (e) { failed++; console.log('FAIL', name, '\n', e.message); } };
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
 
+check('airport prices have a separate label in the same city', () => {
+  const city = { city: 'Istanbul', country: 'TR' };
+  assert.equal(ctx.mpPriceLocation(city), 'Istanbul');
+  assert.equal(ctx.mpPriceLocation({ ...city, airport_iata: 'SAW' }), 'Istanbul · ✈ SAW');
+  assert.notEqual(ctx.mpPriceLocation({ ...city, airport_iata: 'IST' }), ctx.mpPriceLocation({ ...city, airport_iata: 'SAW' }));
+});
 check('a pack in grams: the price per 100 g (Cheetos 6 x 13 g for 1.92 $)', () => near(mpPricePerSize(1.92, 'pcs', 78, 'g'), 1.92 / 0.78));
 check('kg and g come to the same unit', () => near(mpPricePerSize(3, 'pcs', 1, 'kg'), mpPricePerSize(0.3, 'pcs', 100, 'g')));
 check('liquids per litre: 330 ml for 0.85', () => near(mpPricePerSize(0.85, 'pcs', 330, 'ml'), 0.85 / 0.33));
