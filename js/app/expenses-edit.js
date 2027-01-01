@@ -54,9 +54,6 @@ async function mpEditItems(src, xid, given = null) {
     };
     const quantity = l => {
       if (!shared(l)) return `${l.qty} ${l.unit}`;
-      if (l.unit === 'pcs' && Number(l.qty) === 1 && l.my_qty > 0 && l.my_qty < 1) {
-        return qtyText(l.my_qty);
-      }
       return `<span title="${qtyText(l.my_qty)} mine, ${qtyText(l.qty - l.my_qty)} paid by others">${qtyText(l.my_qty)} of ${l.qty} ${l.unit}</span>`;
     };
     const cost = n => mpFormatCurrency(n, receipt.currency || r.ccy, true, null, true);
