@@ -159,7 +159,7 @@ async function mpExpLoadRefs() {
     // design: docs/items-design.md, not tracked in git): none yet or no table
     // -- the items cell just offers "add items"
     // bill_total: a shared bill's printed total (migration ...264); read without it while that's not in
-    page(() => sb.from('receipts_active').select('id, tx_source, tx_external_id, source, chain, store_printed, currency, note, receipt_key, purchased_on, bill_total'))
+    page(() => sb.from('receipts_active').select('id, tx_source, tx_external_id, source, chain, store_printed, currency, note, receipt_key, purchased_on, purchased_at, city, country, bill_total'))
       .catch(() => page(() => sb.from('receipts_active').select('id, tx_source, tx_external_id, source, chain, store_printed, currency, note, receipt_key, purchased_on')).catch(none([]))),
     page(() => sb.from('receipt_lines').select(MP_RECEIPT_LINE_COLS).order('line_no'))
       .catch(() => page(() => sb.from('receipt_lines').select(MP_RECEIPT_LINE_COLS_BASE).order('line_no')).catch(none([]))),
@@ -196,7 +196,8 @@ async function mpExpLoadRefs() {
     linesByReceipt.get(l.receipt_id).push(l);
   }
   const receiptOf = new Map((receiptsList || []).map(r => [`${r.tx_source}|${r.tx_external_id}`,
-    { id: r.id, source: r.source, chain: r.chain, store: r.store_printed, currency: r.currency, note: r.note, key: r.receipt_key, day: r.purchased_on, billTotal: r.bill_total ?? null, lines: linesByReceipt.get(r.id) || [] }]));
+    { id: r.id, source: r.source, chain: r.chain, store: r.store_printed, currency: r.currency, note: r.note, key: r.receipt_key, day: r.purchased_on,
+      purchasedAt: r.purchased_at, city: r.city, country: r.country, billTotal: r.bill_total ?? null, lines: linesByReceipt.get(r.id) || [] }]));
   const keyed = (rows, v) => new Map(rows.map(r => [`${r.external_source}|${r.external_id}`, v(r)]));
   const countryOf = new Map((airports || []).map(a => [a.iata, a.country]));
   const legs = new Map();

@@ -14,12 +14,13 @@ const mpExpenseZones = {
 };
 // The trip's city takes precedence over a country with several time zones.
 const mpExpenseCityZones = Object.fromEntries(Object.entries({
-  'Europe/Moscow': 'Moscow|Balakhna|Saint Petersburg|Nizhny Novgorod|Kazan|Yoshkar-Ola|Sochi|Vladimir|Yaroslavl|Ivanovo|Saransk|Grozny|Makhachkala|Volgograd',
+  'Asia/Hebron': 'Bethlehem', 'Asia/Dubai': 'Dubai',
+  'Europe/Moscow': 'Moscow|Balakhna|Saint Petersburg|St Petersburg|Nizhny Novgorod|Kazan|Yoshkar-Ola|Sochi|Vladimir|Yaroslavl|Ivanovo|Saransk|Grozny|Makhachkala|Volgograd',
   'Europe/Samara': 'Samara', 'Europe/Saratov': 'Saratov', 'Europe/Kaliningrad': 'Kaliningrad|Zelenogradsk',
   'Asia/Yekaterinburg': 'Yekaterinburg|Perm', 'Asia/Omsk': 'Omsk', 'Asia/Novosibirsk': 'Novosibirsk|Akademgorodok',
   'Asia/Krasnoyarsk': 'Krasnoyarsk', 'Asia/Irkutsk': 'Irkutsk|Listvyanka', 'Asia/Vladivostok': 'Vladivostok|Khabarovsk',
   'Asia/Almaty': 'Almaty|Astana', 'Asia/Makassar': 'Bali',
-  'America/New_York': 'New York|Philadelphia|Washington|Boston|Miami', 'America/Chicago': 'Chicago',
+  'America/New_York': 'New York|Philadelphia|Washington|Boston|Miami|Miami Beach', 'America/Chicago': 'Chicago',
   'America/Los_Angeles': 'Los Angeles|Las Vegas|Sunnyvale|Bixby Bridge|Santa Cruz|Carmel|Googleplex|Apple Park|Stanford|San Jose|San Francisco',
   'America/Phoenix': 'Grand Canyon', 'Europe/Madrid': 'Barcelona|Madrid', 'Europe/London': 'London', 'Europe/Paris': 'Paris',
 }).flatMap(([zone, names]) => names.split('|').map(name => [name, zone])));
@@ -56,23 +57,30 @@ function mpExpenseLocation(ms, refs) {
   if (!t && !period && refs.periods?.length && day < refs.periods[0].start_day) return 'Europe/Moscow';
   if (country === 'RU' && (city || last?.country !== 'RU' || ms - last.end > 31 * 86400000)) return 'Europe/Moscow';
   if (mpExpenseZones[country]) return mpExpenseZones[country];
+  // A composite itinerary can overlap the home period before departure.
+  if (!t && !country && next?.from && period?.place?.includes(',')) {
+    const first = period.place.split(',')[0].trim();
+    if (mpExpenseZones[mpTripPlaceCountry(first)] === next.from) return next.from;
+  }
   if (last?.to && (last.country === country || !country) && ms - last.end < 31 * 86400000) return last.to;
   return null;
 }
 
 // Hand-entered times and ride legs are local wall times stored with a Z.
 // Check the inverse, including ambiguous and skipped hours at DST changes.
-function mpExpenseLocalInstant(stamp, refs) {
+function mpExpenseLocalInstant(stamp, refs, fixedZone) {
+  if (!Number.isFinite(stamp)) return;
+  const zoneAt = ms => fixedZone || mpExpenseLocation(ms, refs);
   const minute = Math.floor(stamp / 60000) * 60000;
   const offsets = new Set();
   for (const probe of [minute, minute - 43200000, minute + 43200000]) {
-    const zone = mpExpenseLocation(probe, refs);
+    const zone = zoneAt(probe);
     if (!zone) continue;
     const w = mpExpenseWall(probe, zone);
     offsets.add(Date.parse(w.day + 'T' + w.at + ':00Z') - probe);
   }
   const valid = [...offsets].filter(offset => {
-    const zone = mpExpenseLocation(minute - offset, refs);
+    const zone = zoneAt(minute - offset);
     if (!zone) return false;
     const w = mpExpenseWall(minute - offset, zone);
     return Date.parse(w.day + 'T' + w.at + ':00Z') === minute;
@@ -80,24 +88,55 @@ function mpExpenseLocalInstant(stamp, refs) {
   if (valid.length === 1) return stamp - valid[0];
 }
 
+// These rows have a synthetic sequence within the day, not a purchase time.
+function mpExpenseDateOnly(r) {
+  return /^(estimate_fee|estimate_broker|estimate_transfer|cash_csv:extrapolated)(:|$)/.test(r.src)
+    && !r.handTime && !r.rideTime;
+}
+
+// A ride's pickup city is stronger evidence than a nearby flight, especially
+// on itineraries with a missing leg.
+function mpExpenseRideZone(r) {
+  if (!/^wheely_csv(:|$)/.test(r.src)) return;
+  const city = r.description?.match(/\(([^()]+)\)$/)?.[1];
+  if (Object.hasOwn(mpExpenseCityZones, city)) return mpExpenseCityZones[city];
+}
+
+function mpExpenseReceiptTime(r, refs) {
+  if (r.at || r.handTime || r.rideTime) return;
+  const receipt = refs?.receiptOf?.get(r.src + '|' + r.xid);
+  if (!receipt?.purchasedAt || receipt.source !== 'receipt_csv') return;
+  const zone = Object.hasOwn(mpExpenseCityZones, receipt.city)
+    ? mpExpenseCityZones[receipt.city] : mpExpenseZones[receipt.country];
+  return mpExpenseLocalInstant(Date.parse(receipt.purchasedAt), refs, zone);
+}
+
 function mpExpenseInstant(r, refs = mpExpCache?.refs) {
   const key = r.src + '|' + r.xid;
   const manual = refs?.timeOf?.get(key);
   const exact = r.src === 'revolut_csv' ? refs?.revolutTime?.get(r.xid) : undefined;
   if (manual || r.handTime || r.rideTime) {
-    const local = mpExpenseLocalInstant(Date.parse(manual?.authorized_at || r.ts), refs);
+    const local = mpExpenseLocalInstant(Date.parse(manual?.authorized_at || r.ts), refs, mpExpenseRideZone(r));
     // Older manual entries sometimes use the receipt's zone. Keep the
     // bank's seconds when the minute agrees across whole-hour offsets.
     if (Number.isFinite(exact) && (manual?.authorized_approx || Math.floor(local / 60000) % 60 === Math.floor(exact / 60000) % 60)) return exact;
     return local ?? exact;
   }
   if (Number.isFinite(exact)) return exact;
-  if (!r.at) return;
+  if (!r.at) return mpExpenseReceiptTime(r, refs);
+  if (mpExpenseDateOnly(r)) return;
   const wall = Date.parse((r.paid_day || r.day) + 'T' + r.at.slice(0,5) + ':00Z');
-  const stamp = r.ts?.length > 16 ? Date.parse(r.ts) : wall;
-  if (/^(t_bank_csv|tbank_broker_xlsx|sber_csv|ozon_bank_csv|yandex_bank_csv):/.test(r.src)) return stamp - 3 * 3600000;
-  if (/^(cash_csv|receipt_csv)(:|$)/.test(r.src)) return mpExpenseLocalInstant(stamp, refs);
-  if (/^openbanking_/.test(r.src)) return stamp;
+  // Income and transfer rows can have just a date and HH:MM, without a zone.
+  const stamp = /(?:Z|[+-]\d\d:?\d\d)$/.test(r.ts) ? Date.parse(r.ts) : wall;
+  const source = (r.src || '').split(':')[0];
+  // The T-Bank API importer already converts to MSK. The Wise exports in
+  // this account are UTC+3 (paired top-ups agree in summer and winter).
+  if (/^(t_bank_csv|tbank_api|tbank_broker_xlsx|sber_csv|ozon_bank_csv|yandex_bank_csv|atomyze_xlsx|finuslugi_csv|qiwi_csv|yoomoney_csv|yoomoney_email|wise_csv)$/.test(source)) return stamp - 3 * 3600000;
+  if (source === 'credo_bank_csv') return stamp - 4 * 3600000;
+  // IBKR reports Eastern Time, including changes between EST and EDT.
+  if (source === 'ibkr_csv') return mpExpenseLocalInstant(stamp, refs, 'America/New_York');
+  if (/^(cash_csv|receipt_csv|wheely_csv)$/.test(source)) return mpExpenseLocalInstant(stamp, refs, mpExpenseRideZone(r));
+  if (/^openbanking_/.test(source) || /^(revolut_invest_csv|freedom24_xlsx|remotepass_csv)$/.test(source)) return stamp;
   // Unknown wall clocks must not be labelled UTC.
 }
 function mpExpenseOrder(r) {
@@ -110,9 +149,13 @@ function mpExpenseNewest(a, b) { return mpExpenseOrder(b) - mpExpenseOrder(a); }
 
 function mpExpenseWhen(r) {
   const ms = mpExpenseInstant(r);
-  if (!Number.isFinite(ms)) return r.day + mpTimeHtml(r) + (r.at ? ' <small title="Time zone unknown">source</small>' : '');
+  if (!Number.isFinite(ms)) {
+    if (mpExpenseDateOnly(r)) return r.day;
+    return r.day + mpTimeHtml(r) + (r.at ? ' <small title="Time zone unknown">source</small>' : '');
+  }
   const local = document.getElementById('exp_clock').value === 'local';
-  const flight = local && mpExpCache.refs.timedFlights?.find(f => f.out <= ms && ms < f.end);
+  const rideZone = local && mpExpenseRideZone(r);
+  const flight = local && !rideZone && mpExpCache.refs.timedFlights?.find(f => f.out <= ms && ms < f.end);
   if (flight?.from && flight.to) {
     const airportTime = (zone, code) => {
       const w = mpExpenseWall(ms, zone);
@@ -121,9 +164,18 @@ function mpExpenseWhen(r) {
     };
     return airportTime(flight.from, flight.origin) + '<br>→ ' + airportTime(flight.to, flight.destination);
   }
-  const zone = local && mpExpenseLocation(ms, mpExpCache.refs) || 'UTC';
+  const zone = rideZone || local && (mpExpenseLocation(ms, mpExpCache.refs) || mpExpenseMerchantZone(r)) || 'UTC';
   const wall = mpExpenseWall(ms, zone);
-  const label = zone === 'UTC' && local ? 'UTC · location unknown' : zone;
+  const receipt = !r.at && !mpExpCache.refs.timeOf?.has(r.src + '|' + r.xid)
+    && !(r.src === 'revolut_csv' && mpExpCache.refs.revolutTime?.has(r.xid));
+  const label = (zone === 'UTC' && local ? 'UTC · location unknown' : zone) + (receipt ? ' · время из чека' : '');
   const clock = mpTimeHtml({ ...r, at: wall.at, approx: r.approx && ms !== mpExpCache.refs.revolutTime?.get(r.xid) });
   return wall.day + ' <span title="' + label + '">' + clock + (local && zone === 'UTC' ? ' UTC' : '') + '</span>';
+}
+
+// Only physical purchases with a clear location can disambiguate a travel
+// day without flight times. Online payments may be made from anywhere.
+function mpExpenseMerchantZone(r) {
+  if (/LENTOASEMA.*VANTAA FIN/i.test(r.description)) return 'Europe/Helsinki';
+  if (/YANDEX\.(TAXI|EDA).*(MOSCOW|MOSKVA) RUS/i.test(r.description)) return 'Europe/Moscow';
 }
