@@ -217,12 +217,26 @@ check('paid at home after the flight back: no trip\'s, though it is its last day
   for (const id of ['before', 'pounds', 'taxi']) assert.ok(got(1).includes(id), id);
   assert.ok(got(2).includes('next'));
 });
-check("London's transport, charged the morning after: the trip that ended the day before, not the next one", () => {
+check("London transport charged one or two days after departure stays with the UK trip", () => {
   const gb = { id: 1, title: 'United Kingdom', country: 'GB', start_day: '2025-12-23', end_day: '2025-12-28' }, ru = { id: 2, title: 'Russia', country: 'RU', start_day: '2025-12-29', end_day: '2026-01-11' };
   const R = (day, description, category = 'Public transport') => ({ day, description, category, usd: 1, amount: 1, currency: 'EUR', account: 'Revolut' });
   const spend = mpTripsSpend([gb, ru], [R('2025-12-24', 'Transport for London'), R('2025-12-29', 'Transport for London'), R('2025-12-29', 'Lost on the exchange: Transport for London -> 2.00 GBP', 'Fees'),
     R('2025-12-29', 'Metro'), R('2025-12-30', 'Tfl Travel Charge')], [{ start_day: '2025-06-16', end_day: null, place: 'Cyprus' }]);
-  assert.deepEqual([1, 2].map(id => spend.get(id).length), [3, 2]);
+  assert.equal(spend.get(1).length, 4);
+  assert.deepEqual(plain(spend.get(2)).map(r => r.description), ['Metro']);
+});
+check('TfL retries stay in London, respect manual moves and never fall through to Russia', () => {
+  const gb = { id: 243, country: 'GB', start_day: '2026-12-17', end_day: '2026-12-30' };
+  const ru = { id: 244, country: 'RU', start_day: '2026-12-31', end_day: '2027-01-10' };
+  const fare = { day: '2027-01-01', external_source: 'revolut_csv', external_id: 'fare', description: 'PENDING: Tfl Unpaid Fares',
+    category: 'Public transport', account: 'Revolut', currency: 'GBP', amount: 20.15, usd: 25.54 };
+  const spend = mpTripsSpend([gb, ru], [fare, {...fare, external_id:'late', day:'2027-01-08'},
+    {...fare, external_id:'manual'}, {...fare, external_id:'other', description:'Metro', currency:'RUB'}],
+    [], new Map([['revolut_csv|manual',244]]));
+  assert.deepEqual(plain(spend.get(243)).map(x=>x.amount), [20.15]);
+  assert.deepEqual(plain(spend.get(244)).map(x=>x.external_id), ['manual','other']);
+  const stays = [{city:'London',start_day:'2026-12-17',end_day:'2026-12-28'}, {city:'Oxford',start_day:'2026-12-29',end_day:'2026-12-30'}];
+  assert.deepEqual(plain(mpTripCitySplit(gb, spend.get(243), stays)).map(x=>x.rows.length), [1,0]);
 });
 check("a bank's or a broker's own fee is no trip's, unless put in by hand; a loss on the exchange is", () => {
   const gb = { id: 1, title: 'United Kingdom', country: 'GB', start_day: '2026-12-17', end_day: '2026-12-30' };

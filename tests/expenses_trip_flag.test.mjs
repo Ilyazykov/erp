@@ -52,6 +52,15 @@ check('the trips by their tickets, without the Trips tab opened: London to the f
   const now = ctx.mpExpTripsNow(kept, legs, countryOf, [{ start_day: '2026-10-19', end_day: null, place: 'Georgia' }]);
   assert.deepEqual(JSON.parse(JSON.stringify(now.map(t => [t.id, t.country, t.start_day, t.end_day]))), [[243, 'GB', '2026-12-17', '2026-12-30'], [-1, 'RU', '2026-12-31', '2026-12-31']]);
 });
+check('pending and settled TfL fares show London after the flight to Russia', () => {
+  for (const description of ['PENDING: Tfl Unpaid Fares', 'Transport for London']) {
+    const fare = row('fare', '2027-01-01', 'Public transport', {description, amt:20.15});
+    ctx.setCache({spent:[fare], periods:[], refs:{tripInputs:{trips:[...trips,
+      {id:8, country:'RU',start_day:'2026-12-31',end_day:'2027-01-10'}], cities:[]}}});
+    assert.match(ctx.mpExpTripHtml(fare), /London.*🇬🇧/);
+    assert.doesNotMatch(ctx.mpExpTripHtml(fare), /🇷🇺/);
+  }
+});
 if (failed) { console.log(`${failed} failed`); process.exit(1); }
 check('the transport and fun away from home: in Travel, or with those at home, each group in one piece', () => {
   const of = on => { const { group, cats } = ctx.away(on); return { g: ['Travel taxi', 'Travel public transport', 'Travel entertainment', 'Flights', 'Travel souvenirs'].map(group), cats: cats.map(c => c[0]), runs: cats.map(c => group(c[0])).filter((g, i, a) => g && g !== a[i - 1]) }; };

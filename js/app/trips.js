@@ -10,8 +10,9 @@ const MP_TRIP_HOME_CATS = ['Rent & housing', 'Nizhny flat bills', 'Bills & utili
 // within MP_TRIP_AHEAD_DAYS after (one bought on another trip stays that trip's)
 const MP_TRIP_AHEAD_CATS = ['Flights', 'Hotels', 'Visas', 'Other travel', 'Travel public transport', 'Travel entertainment'];
 const MP_TRIP_AHEAD_DAYS = 60;
-// Transport for London charges a day's rides the next morning: the trip there on that day or ended the day before
-const MP_TRIP_TFL = /transport for london|\btfl travel/i;
+// A TfL fare can be collected again after departure and renamed on settlement.
+const MP_TRIP_TFL = /\btransport for london\b|\btfl[\s*-]+(?:travel|unpaid[\s*-]+fares?)\b/i;
+const MP_TRIP_TFL_DAYS = 7;
 // ... and a bank's or a broker's own fee (a deal's commission, an account's upkeep, a transfer's): not the trip's,
 // whatever its day (the user, 28.12.2026). Of Fees only what was lost on an exchange is -- but a broker's exchange.
 const mpTripBankFee = r => r.category === 'Fees' && !/^Lost on the exchange: (?!Сделка)/.test(r.description || '');
@@ -350,9 +351,12 @@ function mpTripsSpend(trips, rows, periods = [], moves = new Map(), legs = new M
     return !!last && last.to === home && mpTripNum(r.day) - mpTripNum(last.day) <= 1;
   };
   const tripOf = r => {
-    const tfl = MP_TRIP_TFL.test(r.description || '')
-      && byStart.filter(x => x.country === 'GB' && x.start_day <= r.day && mpTripNum(x.end_day) + 1 >= mpTripNum(r.day)).at(-1);
-    if (tfl) return tfl;
+    // The operator identifies London even when the card was charged in EUR.
+    // Outside the window leave the trip unset instead of assigning a foreign trip.
+    if (MP_TRIP_TFL.test(r.description || '')) {
+      return byStart.findLast(x => x.country === 'GB' && x.start_day <= r.day
+        && mpTripNum(r.day) - mpTripNum(x.end_day) <= MP_TRIP_TFL_DAYS) || null;
+    }
     // paid in a country (its place's, else the code in its description): that country's trip of
     // the day's, of the next day's, or -- tickets, hotels -- of the ones up to MP_TRIP_AHEAD_DAYS on
     // (the New York hotel paid on the day in London)
@@ -505,7 +509,7 @@ function mpTripsSpend(trips, rows, periods = [], moves = new Map(), legs = new M
       }
       continue;
     }
-    const t = homeTripOf(r) || homeWayOf(r) || tripOf(r);
+    const t = MP_TRIP_TFL.test(r.description || '') ? tripOf(r) : homeTripOf(r) || homeWayOf(r) || tripOf(r);
     // lari exchanged at TBC, living in Georgia, into money that isn't the trip's (dollars taken out in cash
     // before the flight to London): home's; into the trip's own, for a payment there, the trip's
     const into = r.account === 'TBC Bank' && homeOn(r.day) === 'GE' && (r.description || '').match(/^Lost on the exchange.* -> [\d.]+ ([A-Z]{3})$/)?.[1];
@@ -527,7 +531,7 @@ function mpTripsSpend(trips, rows, periods = [], moves = new Map(), legs = new M
     if (!near.length) continue;
     const ownCcy = new Set(rs.filter(r => r.currency === ccy).map(r => r.account));
     out.set(t.id, rs.filter(r => {
-      if (r.share || r.moved || r.ticket || r.currency === ccy || !ownCcy.has(r.account) || (r.day !== t.start_day && r.day !== t.end_day)) return true;
+      if (r.share || r.moved || r.ticket || MP_TRIP_TFL.test(r.description || '') || r.currency === ccy || !ownCcy.has(r.account) || (r.day !== t.start_day && r.day !== t.end_day)) return true;
       const o = near.find(x => local.get(x.id) === r.currency && mpTripNum(x.start_day) <= mpTripNum(r.day) + 1 && mpTripNum(x.end_day) >= mpTripNum(r.day) - 1);
       if (!o) return true;
       out.get(o.id).push(r);
@@ -827,8 +831,8 @@ async function mpLoadTrips() {
     const spans = [];
     for (const t of [...shown].sort((a, b) => (a.start_day < b.start_day ? -1 : 1))) {
       const from = mpTripIso(mpTripNum(t.start_day) - MP_TRIP_AHEAD_DAYS), last = spans.at(-1);
-      // to the day after it ends: the ride home from the airport at night, London's transport
-      const to = mpTripIso(mpTripNum(t.end_day) + 1);
+      // Include delayed fares even when there is no subsequent trip.
+      const to = mpTripIso(mpTripNum(t.end_day) + (t.country === 'GB' ? MP_TRIP_TFL_DAYS : 1));
       if (last && from <= last.to) { if (to > last.to) last.to = to; } else spans.push({ from, to });
     }
     const ranges = spans.map(x => `and(day.gte.${x.from},day.lte.${x.to})`);
@@ -1280,6 +1284,10 @@ function mpTripCitySplit(trip, rows, stays) {
   const all = [...days.values()].reduce((n, d) => n + d, 0) || 1;
   const out = new Map(ss.map(c => [c, []]));
   for (const r of rows) {
+    if (trip.country === 'GB' && !r.moved && MP_TRIP_TFL.test(r.description || '')) {
+      const london = ss.findLast(c => /^London$/i.test(c.city) && c.start_day <= r.day);
+      if (london) { out.get(london).push(r); continue; }
+    }
     // a hotel: its own city's, by its first night when the trip has no such city (Saint-Ouen)
     if (r.stayDay) {
       const own = ss.filter(c => c.city === r.stayCity);

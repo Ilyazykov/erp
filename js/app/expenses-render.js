@@ -113,7 +113,8 @@ function mpExpTripHtml(r) {
   if (!trips.length) return '';
   const cities = mpExpCache.refs.tripInputs.cities;
   return ' ' + trips.map(t => {
-    const city = cities.find(x => x.trip_id === t.id && x.start_day <= r.day && x.end_day >= r.day)?.city;
+    const city = t.country === 'GB' && MP_TRIP_TFL.test(r.description || '') ? 'London'
+      : cities.find(x => x.trip_id === t.id && x.start_day <= r.day && x.end_day >= r.day)?.city;
     const ahead = r.day < t.start_day ? 'paid ahead' : null;
     const tip = ['Trip: ' + t.title, city, `${mpTripDates(t)} ${t.end_day.slice(0, 4)}`, ahead].filter(Boolean).join(' · ');
     return `<span title="${mpEscapeHtml(tip)}" style="cursor:help">${mpTripFlag(t.country)}</span>`;
