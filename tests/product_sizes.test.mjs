@@ -6,7 +6,7 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 
 const src = readFileSync(new URL('../js/app/expenses-edit.js', import.meta.url), 'utf8');
-const code = ['mpPerSize', 'mpPricePerSize', 'mpCompareRows', 'mpPriceLocation'].map(n => src.match(new RegExp(`^function ${n}\\([^]*?\\n}\\n`, 'm'))[0]).join('\n');
+const code = ['mpPerSize', 'mpPricePerSize', 'mpCompareRows', 'mpPriceSource', 'mpPriceLocation'].map(n => src.match(new RegExp(`^function ${n}\\([^]*?\\n}\\n`, 'm'))[0]).join('\n');
 const ctx = {};
 vm.runInNewContext(`${code}\nthis.mpPerSize = mpPerSize; this.mpPricePerSize = mpPricePerSize; this.mpCompareRows = mpCompareRows;`, ctx);
 const { mpPerSize, mpPricePerSize, mpCompareRows } = ctx;
@@ -14,6 +14,12 @@ const { mpPerSize, mpPricePerSize, mpCompareRows } = ctx;
 let failed = 0;
 const check = (name, f) => { try { f(); console.log('ok  ', name); } catch (e) { failed++; console.log('FAIL', name, '\n', e.message); } };
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
+
+check('advertised prices show their source and unit without a purchase quantity', () => {
+  assert.equal(ctx.mpPriceSource({ source: 'menu', unit: 'pcs', is_from: true }), 'Menu · from');
+  assert.equal(ctx.mpPriceSource({ source: 'shelf', unit: 'kg' }), 'Shelf / kg');
+  assert.equal(ctx.mpPriceSource({ source: 'receipt', qty: 2, unit: 'pcs' }), '2 pcs');
+});
 
 check('airport prices have a separate label in the same city', () => {
   const city = { city: 'Istanbul', country: 'TR' };

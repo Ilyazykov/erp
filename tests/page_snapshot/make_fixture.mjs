@@ -199,6 +199,8 @@ for (const rc of T.receipts) for (let l = 1; l <= 3; l++) {
   T.receipt_items.push(it); T.receipt_lines.push({ ...it, is_other: false });
   T.product_prices.push({ product_id: l, user_id: UID, day: rc.purchased_on, place_id: 1, chain: 'SPAR', currency: 'GEL', qty: 1, unit: 'pcs', unit_price_list: 8.5, unit_price_paid: 8.5, unit_price_usd: 3.1, item_id: it.id, receipt_id: rc.id, country: 'GE', city: 'Tbilisi', store: 'SPAR' });
 }
+T.product_price_history = T.product_prices.map(r => ({ ...r, price: r.unit_price_paid, source: 'receipt', is_from: false }));
+T.product_price_history_compare = [];
 T.apple_purchase_prices = [];
 T.internal_transfers = [];
 T.price_freezes = [];

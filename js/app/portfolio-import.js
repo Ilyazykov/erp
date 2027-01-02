@@ -2990,24 +2990,24 @@ async function mpRenderProductList() {
   let products, prices;
   try {
     products = await page(() => sb.from('products').select('id, name_en, brand, size_value, size_unit, note').is('merged_into', null).order('name_en').order('id'));
-    // product_prices comes by day then item, so the last row of a product is its latest purchase;
-    // migration ...180's `store` column not there yet: the older `chain`
-    prices = await page(() => sb.from('product_prices').select('product_id, day, item_id, store, unit_price_usd').order('day').order('item_id'))
-      .catch(() => page(() => sb.from('product_prices').select('product_id, day, item_id, chain, unit_price_usd').order('day').order('item_id')));
+    // Same-day purchases take precedence over shelf and menu observations.
+    prices = await page(() => sb.from('product_price_history').select('product_id, day, item_id, store, unit_price_usd, source, is_from, unit').order('day').order('item_id'));
   } catch { wrap.innerHTML = ''; return; }   // none yet or no table: nothing to show
   if (!products.length) { wrap.innerHTML = ''; return; }
   const by = new Map();
   for (const p of prices) {
     const a = by.get(p.product_id) || { n: 0, shops: new Set(), min: null, max: null, last: null, lastDay: '' };
     const usd = p.unit_price_usd == null ? null : Number(p.unit_price_usd);
-    a.n++;
+    if (p.source === 'receipt') a.n++;
+    a.from = p.is_from;
+    a.unit = p.unit;
     const shop = p.store ?? p.chain;
     if (shop) a.shops.add(shop);
     if (usd != null && Number.isFinite(usd)) {
       a.min = a.min == null ? usd : Math.min(a.min, usd);
       a.max = a.max == null ? usd : Math.max(a.max, usd);
     }
-    a.last = usd != null && Number.isFinite(usd) ? usd : null;   // the latest purchase's, none if it had no rate
+    a.last = usd != null && Number.isFinite(usd) ? usd : null;   // the latest price, none if it had no rate
     a.lastDay = p.day;
     by.set(p.product_id, a);
   }
@@ -3024,16 +3024,16 @@ async function mpRenderProductList() {
   const arrow = k => (key === k ? (dir === 1 ? ' ▲' : ' ▼') : '');
   const head = (k, label, left) => `<th data-sort="${k}" style="cursor:pointer${left ? ';text-align:left' : ''}">${label}${arrow(k)}</th>`;
   wrap.innerHTML = `<div class="section-title" style="margin-top:14px">Products</div>
-    <p class="note">${list.length} product${list.length === 1 ? '' : 's'}. Prices are in dollars at each day's rate, from your own receipts. Click a row for its history, brand, size and description.</p>
+    <p class="note">${list.length} product${list.length === 1 ? '' : 's'}. Prices are in dollars at each day's rate, from receipts, shelves and menus. Only receipts count as purchases. Click a row for its history, brand, size and description.</p>
     <div style="max-height:420px;overflow:auto"><table class="data-table"><thead><tr>
       ${head('name', 'Product', true)}<th style="text-align:left">Brand</th><th>Size</th><th style="text-align:left">Description</th>
-      <th>Purchases</th><th style="text-align:left">Shops</th>${head('last', 'Last price')}<th>Lowest</th><th>Highest</th><th>Last purchase</th></tr></thead>
+      <th>Purchases</th><th style="text-align:left">Shops</th>${head('last', 'Last price')}<th>Lowest</th><th>Highest</th><th>Last seen</th></tr></thead>
       <tbody>${list.map(p => `<tr data-id="${p.id}" style="cursor:pointer">
         <td style="text-align:left">${mpEscapeHtml(p.name_en)}</td><td style="text-align:left">${mpEscapeHtml(p.brand || '')}</td>
         <td>${p.size_value != null ? `${Number(p.size_value)} ${mpEscapeHtml(p.size_unit || '')}` : ''}</td>
         <td style="text-align:left;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${mpEscapeHtml(p.note || '')}">${mpEscapeHtml(p.note || '')}</td>
         <td>${p.n}</td><td style="text-align:left">${mpEscapeHtml([...p.shops].join(', '))}</td>
-        <td>${usd(p.last)}</td><td>${usd(p.min)}</td><td>${usd(p.max)}</td><td>${p.lastDay}</td></tr>`).join('')}</tbody></table></div>`;
+        <td>${p.from ? 'from ' : ''}${usd(p.last)}${p.unit && p.unit !== 'pcs' ? '/' + mpEscapeHtml(p.unit) : ''}</td><td>${usd(p.min)}</td><td>${usd(p.max)}</td><td>${p.lastDay}</td></tr>`).join('')}</tbody></table></div>`;
   wrap.querySelectorAll('th[data-sort]').forEach(th => th.addEventListener('click', () => {
     const k = th.dataset.sort;
     mpProductSort = { key: k, dir: mpProductSort.key === k ? -mpProductSort.dir : 1 };

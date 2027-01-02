@@ -33,6 +33,7 @@
   .data-table td.pos { color: #3dd68c; }
   .data-table td.neg { color: #e05252; }
   .data-table td.muted { color: #6a7381; }
+  .exp-account > .muted { color: #6a7381; font-size: 0.78em; white-space: nowrap; }
   .mp-src { cursor: help; text-decoration: underline dotted; position: relative; }
   .mp-src:hover::after {
     content: attr(data-src); position: absolute; left: 0; top: 100%; margin-top: 4px; z-index: 20;

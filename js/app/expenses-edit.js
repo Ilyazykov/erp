@@ -412,20 +412,25 @@ function mpPricePerSize(price, lineUnit, sizeValue, sizeUnit) {
 function mpCompareRows(own, group = []) {
   return [...own, ...group].sort((a, b) => Number(a.last_usd) - Number(b.last_usd));
 }
+function mpPriceSource(r) {
+  if (r.source === 'receipt') return `${r.qty} ${r.unit}`;
+  const source = r.source === 'menu' ? 'Menu' : 'Shelf';
+  return source + (r.unit === 'pcs' ? '' : ` / ${r.unit}`) + (r.is_from ? ' · from' : '');
+}
 // Keep terminal prices separate from other shops in the same city.
 function mpPriceLocation(r) {
   const city = r.city || r.country || '—';
   return r.airport_iata ? `${city} · ✈ ${r.airport_iata}` : city;
 }
 async function mpOpenProductView(productId) {
-  // (every column: service_per_unit comes with migration ...345)
-  const priceQ = () => sb.from('product_prices').select('*').eq('product_id', productId).order('day');
+  // Include advertised prices only in the catalogue, never in receipt entry.
+  const priceQ = () => sb.from('product_price_history').select('*').eq('product_id', productId).order('day');
   const prodCols = 'id, name_en, brand, size_value, size_unit, note, category, merged_into';
   const prodQ = cols => sb.from('products').select(cols).eq('id', productId).single();
   const [prod, priced, cmp] = await Promise.all([
     prodQ(`${prodCols}, group_name`),
     priceQ(),
-    sb.from('product_price_compare').select('country, city, airport_iata, store, purchases, min_usd, max_usd, last_usd, last_day').eq('product_id', productId).order('last_usd'),
+    sb.from('product_price_history_compare').select('country, city, airport_iata, store, purchases, min_usd, max_usd, last_usd, last_day, has_from').eq('product_id', productId).order('last_usd'),
   ]);
   // migration ...342 (group_name) not applied yet: the product without its group
   const product = prod.error ? (await prodQ(prodCols)).data : prod.data;
@@ -441,8 +446,8 @@ async function mpOpenProductView(productId) {
     const others = groupProducts.filter(p => p.id !== productId).map(p => p.id);
     if (others.length) {
       const [gr, gc] = await Promise.all([
-        sb.from('product_prices').select('*').in('product_id', others).order('day'),
-        sb.from('product_price_compare').select('product_id, country, city, airport_iata, store, purchases, min_usd, max_usd, last_usd, last_day').in('product_id', others),
+        sb.from('product_price_history').select('*').in('product_id', others).order('day'),
+        sb.from('product_price_history_compare').select('product_id, country, city, airport_iata, store, purchases, min_usd, max_usd, last_usd, last_day, has_from').in('product_id', others),
       ]);
       groupRows = gr.data || [];
       groupCompare = gc.data || [];
@@ -493,7 +498,7 @@ async function mpOpenProductView(productId) {
   };
   const priceIn = (r, ccy) => {
     // with its part of the bill's service charge, as unit_price_usd has it (migration ...345)
-    if (r.currency === ccy) return Number(r.unit_price_paid) + Number(r.service_per_unit || 0);
+    if (r.currency === ccy) return Number(r.price) + Number(r.service_per_unit || 0);
     const k = usdPer(ccy, r.day);
     return r.unit_price_usd != null && k ? Number(r.unit_price_usd) / k : null;
   };
@@ -512,12 +517,12 @@ async function mpOpenProductView(productId) {
     ${usdToggle}
     <div id="mp_prod_chart" style="height:280px"></div>
     <p class="note" id="mp_prod_chart_note" style="margin:0"></p>
-    <p class="note" style="margin:0">Compared in dollars at each day's rate: the last price paid in each shop, service charge included.</p>
+    <p class="note" style="margin:0">Prices in USD at each day’s rate. Receipt prices include service charges. Shelf and menu prices are excluded from purchase counts.</p>
     <table class="data-table"><thead><tr><th style="text-align:left">Country</th><th style="text-align:left">City</th><th style="text-align:left">Shop</th><th>Last</th><th>Lowest</th><th>Highest</th><th>Purchases</th></tr></thead>
       <tbody id="mp_prod_compare"></tbody></table>
-    <table class="data-table"><thead><tr><th>Date</th><th style="text-align:left">Shop</th><th style="text-align:left">Where</th><th>Qty</th><th>Price</th><th>USD</th></tr></thead>
-      <tbody>${rows.slice().reverse().map(r => `<tr><td>${r.day}</td><td style="text-align:left">${mpEscapeHtml(r.store || r.chain || '')}</td><td style="text-align:left">${mpEscapeHtml([mpPriceLocation(r), r.city && r.country].filter(Boolean).join(', '))}</td><td>${r.qty} ${r.unit}</td>
-        <td>${mpFormatCurrency(r.unit_price_paid, r.currency, true)}${Number(r.service_per_unit) > 0 ? `<br><span class="note">+ service ${mpFormatCurrency(r.service_per_unit, r.currency, true)}</span>` : ''}</td><td>$${Number(r.unit_price_usd).toFixed(2)}</td></tr>`).join('') || '<tr><td colspan="6" class="empty-note">No purchases yet.</td></tr>'}</tbody></table>
+    <table class="data-table"><thead><tr><th>Date</th><th style="text-align:left">Shop</th><th style="text-align:left">Where</th><th>Qty / source</th><th>Price</th><th>USD</th></tr></thead>
+      <tbody>${rows.slice().reverse().map(r => `<tr><td>${r.day}</td><td style="text-align:left">${mpEscapeHtml(r.store || r.chain || '')}</td><td style="text-align:left">${mpEscapeHtml([mpPriceLocation(r), r.city && r.country].filter(Boolean).join(', '))}</td><td>${mpEscapeHtml(mpPriceSource(r))}${r.details ? `<br><span class="note">${mpEscapeHtml(r.details)}</span>` : ''}</td>
+        <td>${mpFormatCurrency(r.price, r.currency, true)}${Number(r.service_per_unit) > 0 ? `<br><span class="note">+ service ${mpFormatCurrency(r.service_per_unit, r.currency, true)}</span>` : ''}</td><td>$${Number(r.unit_price_usd).toFixed(2)}</td></tr>`).join('') || '<tr><td colspan="6" class="empty-note">No prices yet.</td></tr>'}</tbody></table>
     <label>Merge into product id <input name="mergeInto" type="number" style="${MP_FIELD};width:120px" value="${product?.merged_into ?? ''}"></label>
     <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" data-act="merge">Save merge</button></div>
   </div>`;
@@ -536,8 +541,8 @@ async function mpOpenProductView(productId) {
   const nameOf = new Map(groupProducts.map(p => [p.id, p.name_en]));
   // the shops of this product, or of the whole group, the cheapest first
   const compareRows = portionView => mpCompareRows(compare.map(c => ({ ...c, product_id: productId })), portionView ? groupCompare : [])
-    .map(c => `<tr><td style="text-align:left">${mpEscapeHtml(c.country || '—')}</td><td style="text-align:left">${mpEscapeHtml(mpPriceLocation(c))}</td><td style="text-align:left">${mpEscapeHtml(c.store || '—')}${portionView ? `<br><span class="note">${mpEscapeHtml(nameOf.get(c.product_id) || '')}</span>` : ''}</td>
-        <td>$${Number(c.last_usd).toFixed(2)}</td><td>$${Number(c.min_usd).toFixed(2)}</td><td>$${Number(c.max_usd).toFixed(2)}</td><td>${c.purchases}</td></tr>`).join('') || '<tr><td colspan="7" class="empty-note">No purchases yet.</td></tr>';
+    .map(c => `<tr><td style="text-align:left">${mpEscapeHtml(c.country || '—')}</td><td style="text-align:left">${mpEscapeHtml(mpPriceLocation(c))}</td><td style="text-align:left">${mpEscapeHtml(c.store || '—')}${c.has_from ? ' · starting prices included' : ''}${portionView ? `<br><span class="note">${mpEscapeHtml(nameOf.get(c.product_id) || '')}</span>` : ''}</td>
+        <td>$${Number(c.last_usd).toFixed(2)}</td><td>$${Number(c.min_usd).toFixed(2)}</td><td>$${Number(c.max_usd).toFixed(2)}</td><td>${c.purchases}</td></tr>`).join('') || '<tr><td colspan="7" class="empty-note">No prices yet.</td></tr>';
   const draw = () => {
     const ccy = dlg.querySelector('#mp_prod_ccy').value;
     const view = dlg.querySelector('#mp_prod_view')?.value;
@@ -559,11 +564,12 @@ async function mpOpenProductView(productId) {
       if (!groups.has(key)) {
         const place = mpPriceLocation(r);
         const name = groupView ? `${sizeOf.get(r.product_id).name_en} · ${place}` : portionView && shop ? `${shop} · ${place}` : place;
-        groups.set(key, { x: [], y: [], name, mode: 'lines+markers', type: 'scatter' });
+        groups.set(key, { x: [], y: [], text: [], name, mode: 'lines+markers', type: 'scatter' });
       }
       const g = groups.get(key);
       g.x.push(r.day);
       g.y.push(y);
+      g.text.push(mpEscapeHtml(mpPriceSource(r)));
     }
     const traces = [...groups.values()];
     // a single purchase is a lone dot: drawn larger, so it isn't lost; many purchases: the line
