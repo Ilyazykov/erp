@@ -308,7 +308,9 @@ function mpTripStayLeg(h) {
 function mpTripsSpend(trips, rows, periods = [], moves = new Map(), legs = new Map(), flights = []) {
   const shown = trips.filter(t => !t.hidden);
   const moved = r => moves.has(`${r.external_source}|${r.external_id}`);
-  const homePaid = new Set(rows.filter(r => MP_TRIP_HOME_CATS.includes(r.category)).map(r => `${r.external_source}|${r.external_id}`));
+  // Metered mobile services belong to the day they were used on the trip.
+  const homeExpense = r => r.external_source !== 'mobile_balance' && MP_TRIP_HOME_CATS.includes(r.category);
+  const homePaid = new Set(rows.filter(homeExpense).map(r => `${r.external_source}|${r.external_id}`));
   // home on a day: the country of a life period of MP_TRIP_LIVED_DAYS or more then
   const homes = periods.filter(p => mpTripNum(p.end_day || '9999-12-31') - mpTripNum(p.start_day) + 1 >= MP_TRIP_LIVED_DAYS)
     .map(p => ({ from: p.start_day, to: p.end_day || '9999-12-31', c: mpTripPlaceCountry(p.place) })).filter(p => p.c);
@@ -518,7 +520,7 @@ function mpTripsSpend(trips, rows, periods = [], moves = new Map(), legs = new M
       if (out.has(id)) out.get(id).push({ ...r, moved: true });
       continue;
     }
-    if (MP_TRIP_HOME_CATS.includes(r.category) || mpTripBankFee(r) || zone.has(r) || out.visasLeft.includes(r)) continue;
+    if (homeExpense(r) || mpTripBankFee(r) || zone.has(r) || out.visasLeft.includes(r)) continue;
     // what a home expense lost on its exchange (a row of Fees, the payment's own id) is home's too
     if (/^Lost on the exchange/.test(r.description || '') && homePaid.has(`${r.external_source}|${r.external_id}`)) continue;
     const tt = ticketTrips(r);
@@ -599,7 +601,7 @@ function mpTripFigures(t, rows, within = [], today = mpTripToday()) {
     : paidUsd ? { ccy, amount: usd * paid.reduce((s, r) => s + Number(r.amount), 0) / paidUsd } : null;
   // a trip still going: what's bought for all of it (paid ahead, the visa, the flights, the hotel)
   // is spread over all its days, the rest over its days so far
-  const whole = r => r.day < t.start_day || MP_TRIP_WHOLE_CATS.includes(r.category);
+  const whole = r => r.day < t.start_day || (r.external_source !== 'mobile_balance' && MP_TRIP_WHOLE_CATS.includes(r.category));
   const wholeUsd = rows.filter(whole).reduce((s, r) => s + (Number(r.usd) || 0), 0);
   const perDay = !days ? null : of ? wholeUsd / of + (usd - wholeUsd) / days : usd / days;
   // each category's a day by the same rule: they add up to the trip's
@@ -2056,6 +2058,22 @@ const mpTripsRoutesMode = () => {
 const mpTripsRoutesYear = () => { try { return localStorage.getItem('mp_trips_routes_year') || ''; } catch { return ''; } };
 const mpTripsByCity = () => { try { return localStorage.getItem('mp_trips_by_city') === '1'; } catch { return false; } };
 
+function mpTripsPrepaidOn() {
+  try { return localStorage.getItem('mp_trips_prepaid') !== '0'; } catch { return true; }
+}
+function mpTripPrepaid(r) {
+  return r.external_source === 'mobile_balance' || r.external_source === 'transit_card';
+}
+function mpTripExpenseLists(rows, includePrepaid, isOut, asTravel) {
+  const counted = [], off = [];
+  for (const r of rows) {
+    if (isOut(r)) off.push(r);
+    else if (!includePrepaid && mpTripPrepaid(r)) off.push(asTravel(r));
+    else counted.push(asTravel(r));
+  }
+  return { rows: counted, off };
+}
+
 function mpDrawTrips() {
   // the globe stays across draws (dragged round, it keeps its turn); the list by it is drawn anew
   if (!document.getElementById('mp_trips_list')) {
@@ -2090,8 +2108,11 @@ function mpDrawTrips() {
   const employerOut = t => (withEmployer.has(t.parent ?? t.id) ? [] : employer(t));
   const excludedVisits = t => [...employerOut(t), ...(mpTripsData.visits?.get(t.id) || [])];
   // (off: the visas left out and what the employer paid, not counted in -- still listed, dimmed)
-  const tripsShown = trips.filter(t => !t.hidden).map(t => ({ t, rows: [...(spend.get(t.id) || []).filter(r => !isOut(t, r)).map(r => asTravel(r, t)), ...employerIn(t)],
-    off: [...(spend.get(t.id) || []).filter(r => isOut(t, r)), ...excludedVisits(t)] }))
+  const includePrepaid = mpTripsPrepaidOn();
+  const tripsShown = trips.filter(t => !t.hidden).map(t => {
+    const { rows, off } = mpTripExpenseLists(spend.get(t.id) || [], includePrepaid, r => isOut(t, r), r => asTravel(r, t));
+    return { t, rows: [...rows, ...employerIn(t)], off: [...off, ...excludedVisits(t)] };
+  })
     .map(x => ({ ...x, f: mpTripFigures(x.t, x.rows, mpTripsWithin(x.t, trips)) }))
     .map(x => {
       const few = !noData(x.t) ? x.t.unrecorded || '' : '';
@@ -2112,7 +2133,7 @@ function mpDrawTrips() {
   const shown = !byCity ? tripsShown.filter(x => !domestic(x.t)) : tripsShown.flatMap(x => {
     const cs = citiesOf.get(x.t.id);
     if (!cs?.length) return [x];
-    const free = mpTripCitySplit(x.t, excludedVisits(x.t), cs);
+    const free = mpTripCitySplit(x.t, [...excludedVisits(x.t), ...x.off.filter(mpTripPrepaid)], cs);
     return mpTripCitySplit(x.t, x.rows, cs).map(({ stay, rows }, i) => {
       const t = { id: `c${stay.id}`, parent: x.t.id, title: stay.city, country: stay.country || x.t.country, start_day: stay.start_day, end_day: stay.end_day,
         note: stay.note, transport: stay.transport ?? (cs.length === 1 ? x.t.transport : []), spend_partial: x.t.spend_partial, lat: stay.lat, lng: stay.lng };
@@ -2244,7 +2265,7 @@ function mpDrawTrips() {
         <b style="margin-left:auto;padding-left:16px;text-align:right;font-variant-numeric:tabular-nums">${mpTripUsd(rs.reduce((n, r) => n + (Number(r.usd) || 0), 0))}</b>${aDay(null)}
         <span class="muted" style="width:48px"></span></div>`).join('');
       // (what the employer paid, not counted in, under its slice too, dimmed)
-      const under = r => r.repaid ? catOf(r.category) === picked : r.category === MP_TRIP_EMPLOYER && catOf(employerCat(r)) === picked;
+      const under = r => (r.repaid || mpTripPrepaid(r)) ? catOf(r.category) === picked : r.category === MP_TRIP_EMPLOYER && catOf(employerCat(r)) === picked;
       const rs = [...x.rows, ...(picked ? x.off.filter(under) : x.off)].filter(r => !picked || catOf(r.category) === picked || under(r)).sort(byDay);
       // all of them hidden, when so; a slice picked shows its own anyway
       const shut = listHidden && !picked;
@@ -2271,7 +2292,8 @@ function mpDrawTrips() {
           ${map ? `<button class="btn" data-trip-map="${x.t.id}" title="All its places and routes on one map">Map</button>` : ''}
           <button class="btn" data-trip-edit="${x.t.parent ?? x.t.id}">Edit</button></span>
       </div>
-      ${!x.rows.length ? `<table class="data-table"><tr><td>${x.t.end_day < firstDay ? `No expense data: the records start ${firstDay}` : 'No expense data for these days'}</td></tr></table>`
+      ${!x.rows.length && x.off.some(mpTripPrepaid) ? `<table class="data-table">${head}<tbody>${x.off.slice().sort(byDay).map(row).join('')}</tbody></table>`
+        : !x.rows.length ? `<table class="data-table"><tr><td>${x.t.end_day < firstDay ? `No expense data: the records start ${firstDay}` : 'No expense data for these days'}</td></tr></table>`
         : pie()}
     </td></tr>`;
   };
@@ -2340,9 +2362,10 @@ function mpDrawTrips() {
       ${byCity ? `<span><b style="font-size:1.4rem">${new Set((mpTripsData.cities || []).map(c => `${c.country}|${c.city}`)).size}</b> cities</span>` : ''}
       <span><b style="font-size:1.4rem">${countries.size}</b> countries</span>
       <span>this year <b style="font-size:1.4rem">${mpTripUsd(thisYear.reduce((s, x) => s + partIn(x, thisYearNow), 0))}</b></span>
-      <span style="margin-left:auto;display:flex;gap:16px;align-items:center">
+      <span style="margin-left:auto;display:flex;gap:16px;align-items:center;flex-wrap:wrap">
         <label style="cursor:pointer"><input type="checkbox" id="mp_trips_by_city"${byCity ? ' checked' : ''}> By city</label>
         <label style="cursor:pointer"><input type="checkbox" id="mp_trips_in_local"${inLocal ? ' checked' : ''}> In local money</label>
+        <label style="cursor:pointer" title="Include prepaid transit fares and mobile services in trip totals. Routes stay on the map."><input type="checkbox" id="mp_trips_prepaid"${includePrepaid ? ' checked' : ''}> Prepaid usage</label>
         <label style="cursor:pointer"><input type="checkbox" id="mp_trips_routes"${routesOn ? ' checked' : ''}> Routes</label>
         <button class="btn" id="mp_trip_add">+ Add trip</button>
         <button class="btn" id="mp_trips_share" title="A link to the globe for anyone, no money in it">Share globe</button></span>
@@ -2428,6 +2451,10 @@ function mpDrawTrips() {
   document.getElementById('mp_trips_by_city').onchange = e => {
     try { localStorage.setItem('mp_trips_by_city', e.target.checked ? '1' : '0'); } catch { /* private mode: stays as it is */ }
     mpTripsOpen = null;
+    mpDrawTrips();
+  };
+  document.getElementById('mp_trips_prepaid').onchange = e => {
+    try { localStorage.setItem('mp_trips_prepaid', e.target.checked ? '1' : '0'); } catch { /* storage unavailable */ }
     mpDrawTrips();
   };
   document.getElementById('mp_trips_routes').onchange = e => {

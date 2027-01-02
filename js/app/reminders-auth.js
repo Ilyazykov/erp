@@ -480,6 +480,7 @@ function mpShowSignedIn(signedIn) {
 function mpUpdateAuthUi(session) {
   const btn = document.getElementById('btn_login');
   mpIsSignedIn = !!session;
+  mpLoadPrepaidBalances(mpIsSignedIn);
   if (session) {
     // the tab shown first counts as opened, once per page load (tab_opens, migration ...184)
     if (!mpStartTabCounted) {

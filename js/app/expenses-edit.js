@@ -1144,7 +1144,8 @@ async function mpRenderCumulative() {
   if (!el) return;
   const span = document.getElementById('exp_cmp_span').value;
   const today = new Date().toISOString().slice(0, 10);
-  const key = `${span}|${today}`;
+  const usage = document.getElementById('exp_prepaid').checked;
+  const key = `${span}|${today}|${usage}`;
   if (key === mpCmpKey) return;
   mpCmpKey = key;
   const note = document.getElementById('exp_cumulative_note');
@@ -1160,6 +1161,10 @@ async function mpRenderCumulative() {
   // the day and the dollars of the spending rows only (the tab's own loads read notes, places and
   // rates of all the history twice over: the chart waited for them)
   const rows = await mpExpDaySums(prevFrom, today);
+  if (mpCmpKey !== key || !mpExpCache) return;
+  if (!usage) for (const a of mpExpCache.refs.prepaid) {
+    if (a.day >= prevFrom && a.day <= today && a.usd != null) rows.push({ day: a.day, usd: Number(a.usd) });
+  }
   const cur = { spent: rows.filter(r => r.day >= curFrom) }, prev = { spent: rows.filter(r => r.day <= prevTo) };
   const prevDays = Math.round((Date.parse(prevTo) - Date.parse(prevFrom)) / 86400000) + 1;
   const xMax = Math.max(curFull, prevDays);

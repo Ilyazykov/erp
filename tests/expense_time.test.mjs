@@ -45,7 +45,7 @@ const instant = (src, day, at, more = {}) => ctx.mpExpenseInstant({src, day, at,
 for (const src of ['tbank_api:1','atomyze_xlsx:1','finuslugi_csv:1','yoomoney_csv','yoomoney_email:1','qiwi_csv:1','wise_csv:1']) {
   assert.equal(instant(src,'2026-01-01','01:15'), Date.parse('2025-12-31T22:15Z'),src);
 }
-for (const src of ['freedom24_xlsx','revolut_invest_csv','remotepass_csv:usd']) {
+for (const src of ['freedom24_xlsx','revolut_invest_csv','remotepass_csv:usd','mobile_balance']) {
   assert.equal(instant(src,'2026-06-01','13:30'),Date.parse('2026-06-01T13:30Z'),src);
 }
 assert.equal(instant('credo_bank_csv:1','2026-06-01','13:30'),Date.parse('2026-06-01T09:30Z'));

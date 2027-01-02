@@ -155,20 +155,66 @@ await check('the chart over time starts at the first statement month, not at an 
   assert.deepEqual([...got], ['expense 2017-05-01', 'income 2017-04-01', 'expense 2017-06-01']);
   assert.deepEqual([...excluded], ['account', '<unknown>']);
 });
-await check('transit cards show the latest balance and link fares to their routes', () => {
-  const box = { querySelectorAll: () => [] };
-  const ctx = vm.createContext({ document: { getElementById: () => box }, mpEscapeHtml: String,
+await check('funding and usage modes never count prepaid credits twice', () => {
+  const ctx = vm.createContext({});
+  vm.runInContext(pick('expenses-render.js', ['mpPrepaidSpending']), ctx);
+  const purchase = { src: 'bank', xid: 'a', cat: 'Phone & internet', amt: 150, usd: 1.5 };
+  const topup = { src: 'bank', xid: 'b', cat: 'Own accounts', amt: 500, usd: 5 };
+  const cache = {
+    spent: [purchase, { src: 'mobile_balance', amt: 100 }, { src: 'transit_card', amt: 75 }],
+    skipped: [topup],
+    refs: { prepaid: [
+      { external_source: 'bank', external_id: 'a', amount: '130', usd: '1.3', full_topup: false, destination: 'SIM' },
+      { external_source: 'bank', external_id: 'b', amount: '500', usd: '5', full_topup: true, destination: 'Metro', category: 'Public transport' },
+    ] }
+  };
+  const off = ctx.mpPrepaidSpending(cache, false);
+  assert.deepEqual(Array.from(off.spent, r => r.amt), [280, 500]);
+  assert.equal(off.spent[0].usd, 2.8);
+  assert.equal(off.spent[1].cat, 'Public transport');
+  assert.equal(off.skipped.length, 0);
+  const on = ctx.mpPrepaidSpending(cache, true);
+  assert.deepEqual(Array.from(on.spent, r => r.amt), [150, 100, 75]);
+  assert.deepEqual(Array.from(on.skipped, r => [r.amt, r.prepaidTo]), [[130, 'SIM'], [500, 'Metro']]);
+  assert.equal(cache.spent[0].amt, 150);
+  assert.equal(cache.skipped[0].cat, 'Own accounts');
+});
+
+await check('portfolio shows prepaid balances separately with rides and mobile data', () => {
+  const ctx = vm.createContext({ document: { getElementById: () => null }, mpEscapeHtml: String,
     mpRideHtml: (legs, src, id) => [src, id, ...legs].join('|') });
-  vm.runInContext(pick('expenses-render.js', ['mpExpAmount', 'mpRenderTransitCards']), ctx);
+  vm.runInContext(pick('expenses-render.js', ['mpExpAmount']) + pick('prepaid.js', ['mpMobileDataHtml', 'mpPrepaidHistory', 'mpPrepaidTable']), ctx);
   const card = { card_id: 1, name: 'Metro', opening_balance: 10, currency: 'USD', day: '2026-01-01' };
-  ctx.mpRenderTransitCards({ transit: [
+  const fares = [
     { ...card, id: 1, amount: 5, balance: 15, description: 'Load' },
     { ...card, id: 2, amount: -3, balance: 12 },
-  ], rideOf: new Map([['transit_card|2', ['A → B']]]) });
-  assert.match(box.innerHTML, /Metro · \$12\.00<\/summary>/);
-  assert.match(box.innerHTML, /Load.*\$15\.00.*transit_card\|2\|A → B.*-\$3\.00/s);
-  ctx.mpRenderTransitCards({ transit: [] });
-  assert.equal(box.innerHTML, '');
+  ];
+  const routes = new Map([['transit_card|2', ['A → B']]]);
+  assert.match(ctx.mpPrepaidHistory(fares, routes), /Load.*\$15\.00.*transit_card\|2\|A → B.*-\$3\.00/s);
+  const mobile = { ...card, card_id: 2, kind: 'mobile', name: 'Operator', opening_day: '2025-12-01' };
+  const charges = [
+    { ...mobile, id: 3, amount: -1, balance: 9, description: 'SMS' },
+    { ...mobile, id: 4, amount: 2, balance: 11, description: 'Top-up' },
+  ];
+  const table = ctx.mpPrepaidTable(new Map([['1', fares], ['2', charges]]));
+  assert.match(table, /Prepaid balances.*Metro.*\$12\.00.*Operator.*\$11\.00/s);
+  assert.equal(ctx.mpPrepaidTable(new Map()), '');
+  const history = ctx.mpPrepaidHistory(charges, routes);
+  assert.match(history, /2025-12-01.*Opening balance/);
+  assert.match(history, /SMS.*Top-up/s);
+  assert.doesNotMatch(history, /Journey/);
+  const event = { card_id: 2, occurred_at: '2026-01-01T08:45:00Z', unit: 'MB' };
+  const data = ctx.mpMobileDataHtml([
+    { ...event, kind: 'statement', period_start: '2025-12-01', period_end: '2026-01-01', volume: 50 },
+    { ...event, kind: 'package', volume: 12.5 },
+    { ...event, kind: 'messengers', volume: 2, unit: 'KB' },
+    { ...event, kind: 'renewal', volume: 1, unit: 'GB' },
+    { ...event, kind: 'package', volume: 99, card_id: 3 },
+  ], 2);
+  assert.match(data, /Mobile data · 50 MB/);
+  assert.match(data, /11:45.*Data plan.*12.5 MB.*Unlimited messaging.*2 KB.*Plan renewal.*\+1 GB/s);
+  assert.doesNotMatch(data, /99 MB/);
+  assert.equal((data.match(/50 MB/g) || []).length, 1);
 });
 console.log(failed ? `${failed} failed` : 'all ok');
 process.exit(failed ? 1 : 0);

@@ -915,12 +915,29 @@ check('the way into a country and out of it is Travel, the rides within it Publi
   // the fee kept of a ticket handed back
   assert.equal(mpTripIsWay({ ...pt('2026-12-07', 'Not refunded: ticket'), category: 'Mistakes' }, fr, true), false);
 });
+check('Trips counts prepaid usage by default, keeping excluded journeys for maps and city views', () => {
+  const trip = { id: 1, country: 'RU', start_day: '2026-12-31', end_day: '2027-01-10' };
+  const row = (source, category, usd) => ({ external_source: source, external_id: '1', description: 'Service',
+    category, day: trip.start_day, currency: 'RUB', amount: usd * 80, usd });
+  const rows = mpTripsSpend([trip], [row('bank', 'Phone & internet', 7), row('bank', 'Groceries', 5),
+    row('transit_card', 'Travel public transport', 1), row('mobile_balance', 'Phone & internet', 2)]).get(1);
+  const split = () => ctx.mpTripExpenseLists(rows, ctx.mpTripsPrepaidOn(), () => false, r => r);
+  assert.equal(mpTripFigures(trip, split().rows).usd, 8);
+  ctx.localStorage = { getItem: key => key === 'mp_trips_prepaid' ? '0' : null };
+  try {
+    const off = split();
+    assert.equal(mpTripFigures(trip, off.rows).usd, 5);
+    const cities = mpTripCitySplit(trip, off.off, [{ ...trip, city: 'Moscow' }]);
+    assert.deepEqual(plain(cities[0].rows.map(r => r.external_source).sort()), ['mobile_balance', 'transit_card']);
+  } finally { delete ctx.localStorage; }
+  assert.equal(split().rows.length, 3);
+});
 check('what the employer paid is on its trip and its city, and in no sum unless ticked', () => {
   const src = readFileSync(new URL('../js/app/trips.js', import.meta.url), 'utf8');
   // its own list, not spend: the sums, the years, the globe are all of spend's
   assert.match(src, /spend: spendOf\(\[\.\.\.byId\.values\(\)\]\), employer: spendOf\(employer\)/);
   assert.match(src, /excludedVisits = t => \[\.\.\.employerOut\(t\),/);
-  assert.match(src, /off: \[\.\.\.[^\n]*isOut\(t, r\)\), \.\.\.excludedVisits\(t\)\]/);
+  assert.match(src, /off: \[\.\.\.off, \.\.\.excludedVisits\(t\)\]/);
   // ... unless ticked in the trip: then among its rows, and not dimmed
   assert.match(src, /employerIn = t => \(withEmployer\.has\([^\n]*byEmployer: true \}\)\) : \[\]\)/);
   assert.match(src, /employerOut = t => \(withEmployer\.has\([^\n]*\? \[\] : employer\(t\)\)/);

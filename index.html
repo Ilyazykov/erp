@@ -208,6 +208,7 @@
 
     <div class="section-title">Portfolio by broker × currency</div>
     <div id="mp_broker_currency_wrap"></div>
+    <div id="mp_prepaid"></div>
 
     <div class="section-title">Portfolio by broker × asset class</div>
     <div class="form-row"><label>in <select id="assetclass_ccy"><option value="USD">USD $</option><option value="RUB">RUB ₽</option></select></label>
@@ -327,13 +328,13 @@
       <label title="Periods of life_periods: where you lived or travelled, and with whom">where I was <select id="exp_life"><option value="">—</option></select></label>
       <label title="Rent paid for several months at once (Antalya 2022, Novi Sad 01-03.2024): a share in each month it paid for, or all on the day it was paid"><input type="checkbox" id="exp_spread" checked> spread prepaid rent over its months</label>
       <label title="Spending worked out rather than recorded: the cash that left no trace (cash ledger, 2022-2025), card payments of months with no statement"><input type="checkbox" id="exp_extrapolated" checked> extrapolated spending</label>
+      <label title="Off: count bank payments when topping up. On: count rides and mobile services when used, and show top-ups as transfers."><input type="checkbox" id="exp_prepaid" autocomplete="off"> count prepaid usage instead of top-ups</label>
       <label title="The shades of one colour as one: food, transport, travel, fun, shopping"><input type="checkbox" id="exp_grouped_top"> by group</label>
       <label title="Taxis, public transport and entertainment away from home: in Travel, or with Transport and Fun"><input type="checkbox" id="exp_away" checked> trips' transport &amp; fun in Travel</label>
       <label title="Sorted by UTC. Periods and totals use statement dates. Source means the original time zone is unknown.">Time <select id="exp_clock"><option value="utc">UTC</option><option value="local">Local at payment</option></select></label>
       <label>in <select id="exp_ccy"><option value="USD">USD $</option><option value="EUR">EUR €</option><option value="RUB">RUB ₽</option></select></label>
     </div>
     <div id="exp_life_now" class="note" style="margin:0 0 6px"></div>
-    <div id="exp_transit"></div>
     <div id="exp_status" class="empty-note"></div>
     <div class="exp-layout">
       <div id="plot_exp_donut" style="height:380px"></div>
@@ -682,14 +683,15 @@
 <script src="./js/app/salary-plan.js?v=20261226a"></script>
 <script src="./js/app/portfolio-pies.js?v=20261226a"></script>
 <script src="./js/app/automation.js?v=20261121b"></script>
-<script src="./js/app/reminders-auth.js?v=20261228a"></script>
+<script src="./js/app/reminders-auth.js?v=20270102n"></script>
 <script src="./js/app/price-jumps.js?v=20261224a"></script>
 <script src="./js/app/rides.js?v=20270102i"></script>
-<script src="./js/app/expense-time.js?v=20270102b"></script>
-<script src="./js/app/expenses-data.js?v=20270102k"></script>
-<script src="./js/app/expenses-edit.js?v=20270102k"></script>
-<script src="./js/app/expenses-render.js?v=20270102i"></script>
-<script src="./js/app/trips.js?v=20270102j"></script>
+<script src="./js/app/expense-time.js?v=20270102l"></script>
+<script src="./js/app/expenses-data.js?v=20270102p"></script>
+<script src="./js/app/expenses-edit.js?v=20270102p"></script>
+<script src="./js/app/expenses-render.js?v=20270102p"></script>
+<script src="./js/app/prepaid.js?v=20270102n"></script>
+<script src="./js/app/trips.js?v=20270102p"></script>
 <script src="./js/app/invested.js?v=20261226a"></script>
 <script src="./js/app/price-chart.js?v=20261229a"></script>
 <script src="./js/app/account-transactions.js?v=20261201a"></script>

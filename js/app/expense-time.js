@@ -136,7 +136,7 @@ function mpExpenseInstant(r, refs = mpExpCache?.refs) {
   // IBKR reports Eastern Time, including changes between EST and EDT.
   if (source === 'ibkr_csv') return mpExpenseLocalInstant(stamp, refs, 'America/New_York');
   if (/^(cash_csv|receipt_csv|wheely_csv)$/.test(source)) return mpExpenseLocalInstant(stamp, refs, mpExpenseRideZone(r));
-  if (/^openbanking_/.test(source) || /^(revolut_invest_csv|freedom24_xlsx|remotepass_csv)$/.test(source)) return stamp;
+  if (source === 'mobile_balance' || /^openbanking_/.test(source) || /^(revolut_invest_csv|freedom24_xlsx|remotepass_csv)$/.test(source)) return stamp;
   // Unknown wall clocks must not be labelled UTC.
 }
 function mpExpenseOrder(r) {

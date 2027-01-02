@@ -148,11 +148,11 @@ async function mpExpDrawSpent(c) {
   const rowsTable = (own, off = []) => `<div class="exp-rows"><table class="data-table"><thead><tr><th>Date</th><th>Description</th><th style="text-align:left">Category</th><th>Note</th><th style="width:1%;text-align:left">Place</th><th style="width:1%;text-align:left">Items</th><th>Account</th><th>Amount</th><th>${ccy}</th></tr></thead><tbody>${
     // newest first, to the second -- rows with no time in their statement too,
     // by the importer's 00:00:SS (their order within the day)
-    [...own, ...off].sort(mpExpenseNewest).map(r => `<tr${r.repaidCat ? ' style="opacity:0.6" title="Fully reimbursed"' : off.includes(r) ? ` style="opacity:0.4" title="${MP_EXP_EMPLOYER}: not in the sums"` : ''}><td style="white-space:nowrap">${mpExpenseWhen(r)}${mpExpTripHtml(r)}</td><td style="text-align:left"${mpShortDesc(r.description) !== r.description ? ` title="${esc(r.description)}"` : ''}>${esc(mpShortDesc(r.description))} ${r.repaidCat || r.src === 'transit_card' ? '' : mpLinkHtml(r)}</td>
+    [...own, ...off].sort(mpExpenseNewest).map(r => `<tr${r.repaidCat ? ' style="opacity:0.6" title="Fully reimbursed"' : off.includes(r) ? ` style="opacity:0.4" title="${MP_EXP_EMPLOYER}: not in the sums"` : ''}><td style="white-space:nowrap">${mpExpenseWhen(r)}${mpExpTripHtml(r)}</td><td style="text-align:left"${mpShortDesc(r.description) !== r.description ? ` title="${esc(r.description)}"` : ''}>${esc(mpShortDesc(r.description))} ${r.repaidCat || (r.src === 'transit_card' || r.src === 'mobile_balance') ? '' : mpLinkHtml(r)}</td>
       ${r.repaidCat
         ? `<td>${esc(r.cat)}</td><td>Fully reimbursed</td><td>${mpPlaceHtml(r.place, r.deliveredTo, r)}</td>
            <td class="exp-items" data-src="${esc(r.src)}" data-xid="${esc(r.xid)}" style="cursor:pointer">${mpItemsHtml(mpExpCache.receiptOf.get(`${r.src}|${r.xid}`))}</td>`
-        : r.src === 'transit_card'
+        : (r.src === 'transit_card' || r.src === 'mobile_balance')
         ? `<td>${esc(r.cat)}</td><td>${esc(r.note || '')}</td><td style="text-align:left">${r.ride ? mpRideHtml(r.ride, r.src, r.xid) : ''}</td><td></td>`
         : `<td class="exp-cat-set" data-src="${esc(r.src || '')}" data-xid="${esc(r.xid || '')}"${r.split ? ' data-split="1" title="Set on the receipt\'s lines: click to open it"' : ' title="Click to change the category"'} style="text-align:left;cursor:pointer;color:#c9d1d9">${esc(r.cat || '—')}</td>
       <td class="exp-note" data-src="${esc(r.src || '')}" data-xid="${esc(r.xid || '')}" title="Click to write a note" style="text-align:left;cursor:pointer;color:#8b949e">${mpNoteHtml(r.note)}</td><td class="exp-place" data-src="${esc(r.src || '')}" data-xid="${esc(r.xid || '')}" title="Click to set the place" style="text-align:left;max-width:180px;cursor:pointer">${mpPlaceHtml(r.place, r.deliveredTo, r)}</td>
@@ -362,7 +362,7 @@ async function mpExpDrawBars(c) {
   note.textContent = totalsRows ? '' : mpExpCache.totalsFailed ? 'Could not load. Reload the page.' : 'The database is busy, retrying…';
   bars.style.display = totalsRows ? '' : 'none';
   if (!totalsRows) { bars.mpExpKey = null; return; }
-  const barsKey = [today, span, step, ccy, spent.length, totalsRows.length, mpExpCache.incomeDays.length,
+  const barsKey = [c.usage, today, span, step, ccy, spent.length, totalsRows.length, mpExpCache.incomeDays.length,
     (mpExpCache.loaded || []).length, mpExpFull, periods.length, spreadOn, withExtrapolated,
     document.getElementById('exp_income').value, document.getElementById('exp_grouped').checked, mpExpAwayInTravel].join('|');
   if (bars.mpExpKey === barsKey) return;
@@ -391,6 +391,11 @@ async function mpExpDrawBars(c) {
     for (const r of spent) if (inSpan(r.day) && Number.isFinite(r.usd)) addTo(catBy, r.cat + '\u0000' + bucket(r.day), conv(r));
   } else {
     for (const r of expMonths) if (r[ccyCol] != null && inSpan(r.month)) addTo(catBy, r.category + '\u0000' + bucket(r.month), Number(r[ccyCol]));
+  }
+  // Calendar bars use precomputed monthly usage totals, even before older rows load.
+  if (!rolling) for (const a of c.adjustments) {
+    const day = spreadOn ? a.day : a.paid_day;
+    if (inSpan(day) && a.usd != null) addTo(catBy, a.category + '\u0000' + bucket(day), conv({ day, usd: Number(a.usd) }));
   }
   const byBucket = new Map();
   for (const [k, v] of catBy) { const [c, b] = k.split('\u0000'); addTo(byBucket, catOf(c) + '\u0000' + b, v); }
@@ -683,6 +688,11 @@ function mpExpDrawExcluded(c) {
     const k = `${p.out_source}|${p.out_id}`;
     pairsOf.set(k, [...(pairsOf.get(k) || []), p]);
   }
+  for (const r of skipped) if (r.prepaidTo) {
+    pairsOf.set(r.src + '|' + r.xid, [{ in_day: r.day, in_description: 'Prepaid top-up',
+      in_account: r.prepaidTo, in_amount: r.amt, in_currency: r.ccy, in_usd: r.usd,
+      in_source: r.src, in_id: r.xid }]);
+  }
   const pairOf = { get: k => (pairsOf.get(k) || [])[0] };
   const inConv = p => Number(p.in_usd) / usdPer(ccy, p.in_day);
   const legRow = (day, description, account, amt, rowCcy, value, noteCell, leg) => `<tr class="${leg ? 'pair-in' : 'pair-out'}"${leg ? ' style="color:#8b949e"' : ''}>
@@ -788,29 +798,30 @@ function mpExpDrawExcluded(c) {
   for (const b of openNow) exWrap.querySelectorAll('details > summary b').forEach(t => { if (t.textContent === b) t.closest('details').open = true; });
 }
 
-// All-time balances, independent of the selected spending period.
-function mpRenderTransitCards({ transit, rideOf }) {
-  const box = document.getElementById('exp_transit');
-  if (transit == null) { box.textContent = 'Transit card balances unavailable'; return; }
-  const cards = new Map();
-  for (const t of transit) {
-    if (!cards.has(t.card_id)) cards.set(t.card_id, []);
-    cards.get(t.card_id).push(t);
+// The database stores usage-based expenses. Only project a different view in
+// Expenses: Trips and the prepaid account histories always retain the actual rides.
+function mpPrepaidSpending({ spent, skipped, refs }, usage) {
+  const funding = new Map(refs.prepaid.filter(a => Number(a.amount) > 0)
+    .map(a => [a.external_source + '|' + a.external_id, a]));
+  const out = [], excluded = [];
+  function project(r, counted) {
+    if (!usage && (r.src === 'transit_card' || r.src === 'mobile_balance')) return;
+    const a = !r.split && funding.get(r.src + '|' + r.xid);
+    if (!a || counted === a.full_topup) {
+      (counted ? out : excluded).push(r);
+      return;
+    }
+    const amt = Number(a.amount), usd = Number(a.usd);
+    if (!usage) {
+      out.push(a.full_topup ? { ...r, cat: a.category } : { ...r, amt: r.amt + amt, usd: r.usd + usd });
+      return;
+    }
+    if (!a.full_topup) out.push(r);
+    excluded.push({ ...r, cat: 'Own accounts', amt, usd, prepaidTo: a.destination });
   }
-  const esc = mpEscapeHtml;
-  const open = new Set([...box.querySelectorAll('details[open]')].map(d => d.dataset.card));
-  box.innerHTML = [...cards.values()].map(entries => {
-    const c = entries.at(-1);
-    const money = n => esc(mpExpAmount(Number(n), c.currency));
-    return `<details data-card="${c.card_id}"${open.has(String(c.card_id)) ? ' open' : ''}>
-      <summary style="cursor:pointer">🚇 Transit card · ${esc(c.name)} · ${money(c.balance)}</summary>
-      <div class="exp-rows"><table class="data-table"><thead><tr><th>Date</th><th>Journey / top-up</th><th>Amount</th><th>Balance</th></tr></thead>
-      <tbody><tr><td></td><td>Opening balance</td><td></td><td>${money(c.opening_balance)}</td></tr>
-      ${entries.filter(t => t.id != null).map(t => {
-        const legs = rideOf.get('transit_card|' + t.id);
-        return `<tr data-day="${t.day}"><td>${t.day}</td><td style="text-align:left">${legs ? mpRideHtml(legs, 'transit_card', String(t.id)) : esc(t.description)}</td><td>${money(t.amount)}</td><td>${money(t.balance)}</td></tr>`;
-      }).join('')}</tbody></table></div></details>`;
-  }).join('');
+  for (const r of spent) project(r, true);
+  for (const r of skipped) project(r, false);
+  return { spent: out, skipped: excluded };
 }
 
 async function mpRenderExpenses() {
@@ -818,14 +829,16 @@ async function mpRenderExpenses() {
   const status = document.getElementById('exp_status');
   if (!document.getElementById('exp_from').value) mpExpSetPeriod(document.getElementById('exp_period').value, new Date().toISOString().slice(0, 10));
   if (!(await mpExpEnsureRows(status))) return;
-  mpRenderTransitCards(mpExpCache.refs);
   status.textContent = mpExpFull ? '' : 'Loading the rest of the history…';
   mpExpUpdateNav();
-  const { skipped, usdPer } = mpExpCache;
+  const { usdPer } = mpExpCache;
+  const usage = document.getElementById('exp_prepaid').checked;
+  const { spent: projected, skipped } = mpPrepaidSpending(mpExpCache, usage);
+  const adjustments = usage ? [] : mpExpCache.refs.prepaid;
   const spreadOn = document.getElementById('exp_spread').checked;
   // worked out rather than recorded (the cash that left no trace, ...): shown or not
   const withExtrapolated = document.getElementById('exp_extrapolated').checked;
-  const recorded = withExtrapolated ? mpExpCache.spent : mpExpCache.spent.filter(r => !r.extrapolated);
+  const recorded = withExtrapolated ? projected : projected.filter(r => !r.extrapolated);
   const spent = spreadOn ? recorded : recorded.map(r => ({ ...r, day: r.paid_day, tx_date: r.paid_day }));
   // a period with no end is where one still is: to today
   const periods = mpExpCache.periods.map(p => ({ ...p, end_day: p.end_day ?? new Date().toISOString().slice(0, 10) }));
@@ -906,7 +919,7 @@ async function mpRenderExpenses() {
   };
   cats.sort((a, b) => rank(a.cat) - rank(b.cat) || b.total - a.total);
   const total = cats.reduce((s, c) => s + c.total, 0);
-  const c = { ccy, sym, from, to, today, periods, spent, spreadOn, withExtrapolated, usdPer, skipped, lifeName, dmy, daysIn, perDayText, perDay,
+  const c = { usage, adjustments, ccy, sym, from, to, today, periods, spent, spreadOn, withExtrapolated, usdPer, skipped, lifeName, dmy, daysIn, perDayText, perDay,
     conv, money, rowMoney, esc, inPeriod, known, meta, groupedTop, group, cats, total };
   await mpExpDrawSpent(c);
   await mpExpDrawIncome(c);
@@ -980,6 +993,14 @@ for (const id of ['exp_span', 'exp_step']) {
 document.getElementById('exp_cmp_span').addEventListener('change', () => {
   mpCmpKey = '';
   if (mpIsSignedIn) mpRenderCumulative().catch(() => { /* the chart shows its own note */ });
+});
+const mpPrepaidUsage = document.getElementById('exp_prepaid');
+try { mpPrepaidUsage.checked = localStorage.getItem('mp_exp_prepaid') === '1'; } catch { /* no storage */ }
+mpPrepaidUsage.addEventListener('change', async () => {
+  mpSave('mp_exp_prepaid', mpPrepaidUsage.checked ? '1' : '0');
+  if (!mpIsSignedIn) return;
+  await mpRenderExpenses();
+  if (mpExpCache) await mpRenderCumulative();
 });
 try { const saved = localStorage.getItem('mp_exp_extrapolated'); if (saved) document.getElementById('exp_extrapolated').checked = saved === '1'; } catch { /* no storage */ }
 document.getElementById('exp_extrapolated').addEventListener('change', e => {
