@@ -257,6 +257,7 @@ function mpTripMapData(country, spots, rides, ways) {
   }
   // A ticket can be the only purchase in a city far from the trip's shops.
   const here = rides.flatMap(r => mpRideJourneys(r.legs).map(legs => ({ ...r, legs })))
+    .filter(r => !r.legs.some(l => l.for_other_passenger))
     .filter(r => country && r.country ? r.country === country : r.legs.some(l => l.stops.some(s => near([s.lat, s.lng]))));
   const through = ways.filter(w => near(w.pts[0]) || near(w.pts.at(-1)));
   const ridePoints = here.flatMap(r => {

@@ -923,7 +923,7 @@ async function mpLoadTrips(el, signal) {
     // the hotels' stays (migration ...349); none while that's not in
     all(() => sb.from('hotel_stay_payments').select('tx_source, tx_external_id, kind, stay:hotel_stays(*)').eq('kind', 'payment').order('id')).catch(() => []),
     // the metro and bus rides (migration ...348), as in Expenses' Place column
-    all(() => sb.from('ride_legs').select('tx_source, tx_external_id, seq, mode, line, stops, path, departs_at, departs_approx, arrives_at, arrives_approx').order('id')).catch(() => []),
+    all(() => sb.from('ride_legs').select('tx_source, tx_external_id, seq, mode, line, stops, path, departs_at, departs_approx, arrives_at, arrives_approx, for_other_passenger').order('id')).catch(() => []),
     all(() => sb.from('revolut_payment_times').select('external_id,started_utc').order('external_id')).catch(() => []),
     activity,
     // A failed ticket lookup must not drive automatic changes to saved trips.
