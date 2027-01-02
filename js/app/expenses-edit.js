@@ -577,10 +577,8 @@ async function mpOpenProductView(productId) {
       paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: { color: '#c9d1d9' },
       margin: { l: 45, r: 10, t: 10, b: showLegend ? 70 : 30 },
       showlegend: showLegend, legend: { orientation: 'h', y: -0.3 },
-      // the group's prices per 100 g / per litre from zero, so the gap between packs reads at its
-      // true scale; the per-pack view keeps its own range (the user, 18.12.2026)
-      ...(groupView ? { yaxis: { rangemode: 'tozero', title: { text: `${ccy} per ${unitLabel}` } } }
-        : portionView ? { yaxis: { rangemode: 'tozero', title: { text: `${ccy} per portion` } } } : {}),
+      // Keep price ratios visible in every view, including individual packs.
+      yaxis: { rangemode: 'tozero', title: { text: groupView ? `${ccy} per ${unitLabel}` : portionView ? `${ccy} per portion` : '' } },
     }, { ...CONFIG, displayModeBar: false });
     const others = groupProducts.length - sized.length;
     dlg.querySelector('#mp_prod_chart_note').textContent = groupView
