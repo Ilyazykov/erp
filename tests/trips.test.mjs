@@ -13,6 +13,13 @@ const ctx = vm.createContext({ Intl });
 vm.runInContext(readFileSync(new URL('../js/app/trips.js', import.meta.url), 'utf8')
   + '\nObject.assign(globalThis, { mpTripFlightTimes, mpTripIsWay, mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripLegRoutes, mpTripChanges, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine, mpTripGroundFind, mpTripTicketLine, mpTripFlightVia, mpTripFlightPoints, mpTripFoundWays, mpTripUnrecorded, mpTripsByTickets, mpTripTicketCities, mpTripArcPoint, mpTripHomeOn, mpTripLivedAt, mpTripBooked, mpTripStayLeg });', ctx);
 const { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpTripFlag, mpTripCountries, mpTripsWithin, mpTripCitySplit, mpTripRoutes, mpTripLegRoutes, mpTripChanges, mpTripVia, mpTripGroundKey, mpTripPolyline, mpTripUnpolyline, mpTripSimplify, mpTripGroundLine, mpTripGroundFind, mpTripTicketLine, mpTripFlightVia, mpTripFlightPoints, mpTripFoundWays, mpTripUnrecorded, mpTripsByTickets, mpTripTicketCities, mpTripArcPoint, mpTripHomeOn, mpTripLivedAt } = ctx;
+check('hotel details show escaped addresses and tolerate bookings without one', () => {
+  ctx.mpEscapeHtml = s => s.replaceAll('&', '&amp;');
+  const stay = { name: 'Hotel', check_in: '2025-01-01', check_out: '2025-01-03' };
+  const html = ctx.mpTripStaysHtml([stay, { ...stay, address: 'A & B Street' }]);
+  assert.match(html, /A &amp; B Street/);
+  assert.doesNotMatch(html, /undefined|null/);
+});
 check('a midnight connection splits one airport purchase between the two trips', () => {
   const trips = [
     { id: 1, country: 'GB', start_day: '2025-06-01', end_day: '2025-06-10' },

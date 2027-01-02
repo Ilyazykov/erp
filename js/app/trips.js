@@ -1113,12 +1113,16 @@ function mpTripStayDates(stays) {
 }
 
 // A payment's hotels as a table: a stay a row
+function mpTripStayAddress(h) {
+  return h.address ? `<div class="muted">${mpEscapeHtml(h.address)}</div>` : '';
+}
+
 function mpTripStaysHtml(stays) {
   const e = v => mpEscapeHtml(String(v));
   const day = d => `${d.slice(8, 10)}.${d.slice(5, 7)}.${d.slice(0, 4)}`;
   const td = v => `<td style="text-align:left">${v}</td>`;
   return `<table class="data-table" style="margin:4px 0 8px;background:#161b22"><thead><tr>${['Hotel', 'City', 'Check-in', 'Check-out', 'Nights', 'Price']
-    .map(k => `<th style="text-align:left">${k}</th>`).join('')}</tr></thead><tbody>${stays.map(h => `<tr>${td(`🏨 ${e(h.name)}${h.cancelled_at ? ' <span style="color:#d29922">not stayed at</span>' : ''}`)}${td(e(h.city || ''))}
+    .map(k => `<th style="text-align:left">${k}</th>`).join('')}</tr></thead><tbody>${stays.map(h => `<tr>${td(`🏨 ${e(h.name)}${h.cancelled_at ? ' <span style="color:#d29922">not stayed at</span>' : ''}${mpTripStayAddress(h)}`)}${td(e(h.city || ''))}
       ${td(day(h.check_in))}${td(day(h.check_out))}${td(mpTripNum(h.check_out) - mpTripNum(h.check_in))}${td(h.price != null ? mpExpAmount(Number(h.price), h.currency) : '')}</tr>`).join('')}</tbody></table>
     ${stays.filter(h => h.note).map(h => `<div class="muted" style="margin:-4px 0 8px">${e(h.note)}</div>`).join('')}`;
 }
@@ -2354,7 +2358,14 @@ function mpDrawTrips() {
     // a ride's legs, a click opens them on the map; its note says the same in words
     const ride = r => mpTripsData.rideOf?.get(tkey(r));
     // where it was paid, its coordinates known, no ride or ticket of its own: a click opens the map
-    const spot = r => { const p = !ride(r) && !tickets(r) && mpTripsData.spotOf?.get(tkey(r)); return p ? `<div><a href="#" data-spot="${mpEscapeHtml(tkey(r))}" data-day="${mpEscapeHtml(r.day)}" title="Show on the map" style="color:#58a6ff;text-decoration:none">📍 ${mpEscapeHtml(mpPlaceName(p))}</a></div>` : ''; };
+    const spot = r => {
+      const p = !ride(r) && !tickets(r) && mpTripsData.spotOf?.get(tkey(r));
+      const link = p ? `<div><a href="#" data-spot="${mpEscapeHtml(tkey(r))}" data-day="${mpEscapeHtml(r.day)}" title="Show on the map" style="color:#58a6ff;text-decoration:none">📍 ${mpEscapeHtml(mpPlaceName(p))}</a></div>` : '';
+      const stays = hotels(r);
+      if (!stays?.length) return link;
+      if (p && stays.length === 1) return link + mpTripStayAddress(stays[0]);
+      return link + stays.map(h => `<div>${mpEscapeHtml(h.name)}</div>${mpTripStayAddress(h)}`).join('');
+    };
     const nights = r => { const d = mpTripStayDates(hotels(r)); return d ? ` <span class="muted" title="Check-in - check-out">· ${d}</span>` : ''; };
     const what = r => `${mpEscapeHtml(mpShortDesc(r.description || ''))}${nights(r)}${r.part ? ` <span class="muted">· ${r.part} of ${r.partOf || 'the visa'}</span>` : r.share ? ` <span class="muted">· 1/${r.share} of ${r.shareOf || 'the visa'}</span>` : ''}${ride(r) ? mpRideHtml(ride(r), r.external_source, r.external_id) : r.note ? ` <span class="muted">· ${mpEscapeHtml(r.note)}</span>` : ''}${r.category === MP_TRIP_EMPLOYER || r.byEmployer ? ' <span class="muted">· paid by employer</span>' : ''}`;
     // its receipt, as in Expenses: "🧾 2 items", a click opens it
