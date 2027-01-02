@@ -823,7 +823,7 @@ async function mpLoadTrips() {
       // a trip's cities (migration ...335); none while that's not in
       mpFetchAll(() => sb.from('trip_cities').select('*').order('start_day').order('id')).catch(() => []),
       mpFetchAll(() => sb.from('bank_transactions').select('external_source, external_id, refund_of').not('refund_of', 'is', null).order('id')).catch(() => []),
-      mpFetchAll(() => sb.from('receipts_active').select('id, tx_source, tx_external_id, source, chain, store_printed, currency, note, receipt_key, purchased_on, bill_total')
+      mpFetchAll(() => sb.from('receipts_active').select('id, tx_source, tx_external_id, source, chain, store_printed, currency, note, receipt_key, purchased_on, bill_total, country')
         .not('tx_external_id', 'is', null).order('id')).catch(() => []),
       // the hotels' stays (migration ...349); none while that's not in
       mpFetchAll(() => sb.from('hotel_stay_payments').select('tx_source, tx_external_id, kind, stay:hotel_stays(*)').eq('kind', 'payment').order('id')).catch(() => []),
@@ -910,7 +910,7 @@ async function mpLoadTrips() {
     }
     // the receipts of the trips' expenses, their lines with them: a row opens onto its receipt
     const receiptOf = new Map(receipts.filter(r => byKey.has(`${r.tx_source}|${r.tx_external_id}`)).map(r => [`${r.tx_source}|${r.tx_external_id}`,
-      { id: r.id, source: r.source, chain: r.chain, store: r.store_printed, currency: r.currency, note: r.note, key: r.receipt_key, day: r.purchased_on, billTotal: r.bill_total ?? null, lines: [] }]));
+      { id: r.id, source: r.source, chain: r.chain, store: r.store_printed, currency: r.currency, country: r.country, note: r.note, key: r.receipt_key, day: r.purchased_on, billTotal: r.bill_total ?? null, lines: [] }]));
     const receiptById = new Map([...receiptOf.values()].map(r => [r.id, r])), receiptIds = [...receiptById.keys()];
     await Promise.all(Array.from({ length: Math.ceil(receiptIds.length / 100) }, (_, i) =>
       mpFetchAll(() => sb.from('receipt_lines').select(MP_RECEIPT_LINE_COLS).in('receipt_id', receiptIds.slice(i * 100, i * 100 + 100)).order('receipt_id').order('line_no'))
@@ -2164,7 +2164,7 @@ function mpDrawTrips() {
     const key = r => `${r.external_source}|${r.external_id}`, spots = [], rides = [], ways = new Map();
     for (const row of [...x.rows, ...x.off]) {
       const k = key(row), legs = mpTripsData.rideOf?.get(k), p = mpTripsData.spotOf?.get(k);
-      if (legs) rides.push({ legs, row });
+      if (legs) rides.push({ legs, row, country: mpTripsData.receiptOf?.get(k)?.country || p?.country });
       else if (p) spots.push({ p, icon: mpTripMeta(row.category || '').icon, row });
       for (const l of (row.category !== 'Mistakes' && mpTripsData.ticketsOf?.get(k)) || []) {
         const ends = l.mode !== 'plane' && mpTripLegPoints(l);

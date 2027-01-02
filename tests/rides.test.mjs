@@ -91,5 +91,10 @@ for (const [city, mid] of Object.entries(plain(ctx.MP_RIDE_METROS))) {
   assert.ok(d.fit.every(([lat, lng]) => ctx.mpRideKm([[47.5, 19.05], [lat, lng]]) < 100));
   // none of its places known: all that's there
   assert.equal(ctx.mpTripMapData('HU', [], [{ legs: [shuttle], row: {} }], []).rides.length, 1);
+  const train = { mode: 'train', stops: [S('Nizhny Novgorod', 56.32, 43.94), S('Pravdinsk', 56.53, 43.54)] };
+  const ru = plain(ctx.mpTripMapData('RU', [at(p('Moscow', 55.75, 37.62, 'RU'), '1')],
+    [{ country: 'RU', legs: [train], row: {} }, { country: 'CY', legs: [shuttle], row: {} }], []));
+  assert.equal(ru.rides.length, 1);
+  assert.deepEqual(ru.fit, [[55.75, 37.62], [56.32, 43.94], [56.53, 43.54]]);
 }
 console.log('ok   rides');

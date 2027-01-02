@@ -247,11 +247,16 @@ function mpTripMapData(country, spots, rides, ways) {
     if (!places.has(k)) places.set(k, { p: s.p, icon: s.icon, rows: [] });
     places.get(k).rows.push(s.row);
   }
-  const here = rides.flatMap(r => mpRideJourneys(r.legs).map(legs => ({ legs, row: r.row })))
-    .filter(r => r.legs.some(l => l.stops.some(s => near([s.lat, s.lng]))));
+  // A ticket can be the only purchase in a city far from the trip's shops.
+  const here = rides.flatMap(r => mpRideJourneys(r.legs).map(legs => ({ ...r, legs })))
+    .filter(r => country && r.country ? r.country === country : r.legs.some(l => l.stops.some(s => near([s.lat, s.lng]))));
   const through = ways.filter(w => near(w.pts[0]) || near(w.pts.at(-1)));
+  const ridePoints = here.flatMap(r => {
+    const points = r.legs.flatMap(mpRidePoints);
+    return country && r.country === country ? points : points.filter(near);
+  });
   return { places: [...places.values()], rides: here, ways: through,
-    fit: [...kept.map(s => [s.p.lat, s.p.lng]), ...here.flatMap(r => r.legs.flatMap(mpRidePoints)), ...through.flatMap(w => [w.pts[0], w.pts.at(-1)])].filter(near) };
+    fit: [...kept.map(s => [s.p.lat, s.p.lng]), ...ridePoints, ...through.flatMap(w => [w.pts[0], w.pts.at(-1)]).filter(near)] };
 }
 async function mpOpenTripMap(title, d) {
   const dlg = mpRideDialog(), e = v => mpEscapeHtml(String(v)), byMode = mpRideByMode();
