@@ -782,177 +782,257 @@ const mpTripsListHidden = () => { try { return localStorage.getItem('mp_trips_li
 let mpTripsLoading = null;  // the load running: a second call waits for it
 let mpTripsData = null;     // {trips, spend, firstDay, hasTransport, periods}: what's drawn, for the dialogs
 
+// Most date spans fit one page. For long ranges keep up to three pages in
+// flight, appending in (day, id) order even if responses arrive out of order.
+async function mpTripExpensePages(build, signal) {
+  const rows = [];
+  const size = 1000;
+  for (;;) {
+    const pages = await Promise.all(Array.from({ length: rows.length ? 3 : 1 }, (_, i) => {
+      signal.throwIfAborted();
+      const start = rows.length + i * size;
+      return build().range(start, start + size - 1).abortSignal(signal);
+    }));
+    for (const { data, error } of pages) {
+      if (error) throw new Error(error.message);
+      rows.push(...data);
+      if (data.length < size) return rows;
+    }
+  }
+}
+
+function mpTripExtras(rows) {
+  return {
+    visas: rows.filter(r => r.category === 'Visas' && r.counted && r.extrapolated === false),
+    employer: rows.filter(r => r.category === MP_TRIP_EMPLOYER),
+    guessed: rows.filter(r => r.category === 'Hotels' && r.counted && r.extrapolated),
+    forOthers: rows.filter(r => r.category === 'Bought for others' && r.counted === false),
+    unidentifiedRows: rows.filter(r => r.description?.startsWith('Unidentified cash spending')),
+    noStatementRows: rows.filter(r => /no statements/i.test(r.description)),
+  };
+}
+
+let mpTripController;
+function mpCancelTripLoad() {
+  mpTripController?.abort();
+  mpTripsLoading = null;
+  mpTripsData = null;
+  document.getElementById('mp_trips_panel').replaceChildren();
+}
+
 function mpRenderTrips() {
-  if (!mpTripsLoading) mpTripsLoading = mpLoadTrips().finally(() => { mpTripsLoading = null; });
+  if (mpTripsLoading) return mpTripsLoading;
+  const el = document.getElementById('mp_trips_panel');
+  if (!mpTripsData) el.innerHTML = '<p class="note" role="status">Loading saved trips…</p>';
+  else el.querySelector('[data-trip-error]')?.remove();
+  const controller = mpTripController = new AbortController();
+  const { signal } = controller;
+  const timeout = setTimeout(() => controller.abort(new Error('Trips took too long to load.')), 35000);
+  // A client waiting for an auth lock may not even have reached fetch yet.
+  const interrupted = new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }));
+  mpTripsLoading = Promise.race([mpLoadTrips(el, signal), interrupted]).catch(error => {
+    if (controller !== mpTripController || !mpTripsLoading) return;
+    controller.abort();
+    const message = el.querySelector('[role=status]') || document.createElement('p');
+    if (!message.parentNode) el.prepend(message);
+    message.setAttribute('data-trip-error', '');
+    message.className = 'note';
+    message.setAttribute('role', 'status');
+    message.textContent = (error.message || 'Could not load trips.') + ' ';
+    const retry = document.createElement('button');
+    retry.textContent = 'Retry';
+    retry.onclick = () => { message.remove(); mpRenderTrips(); };
+    message.append(retry);
+  }).finally(() => {
+    clearTimeout(timeout);
+    if (controller === mpTripController) mpTripsLoading = null;
+  });
   return mpTripsLoading;
 }
-async function mpLoadTrips() {
-  const el = document.getElementById('mp_trips_panel');
-  if (!mpTripsData) el.innerHTML = '<p class="note">Loading trips…</p>';
-  try {
-    // with the transport and spend_partial columns (migrations ...325, ...328); without the newest
-    // while they're not in
-    const extras = [['transport', 'spend_partial'], ['transport'], []];
-    let has = 0;
-    const cols = () => ['id, title, country, start_day, end_day, note, found, edited, hidden', ...extras[has]].join(', ');
-    const keptQuery = () => sb.from('trips').select(cols()).order('start_day').order('id');
-    const keptAll = () => mpFetchAll(keptQuery).catch(e => {
-      if (has === extras.length - 1) throw e;
-      has++;
-      return keptAll();
-    });
-    mpTripsGlobeData().catch(() => {});  // the globe's script and borders load meanwhile
-    const fromCols = c => sb.from('expenses').select(c).eq('counted', true).eq('extrapolated', false);
-    const [periods, kept, first, placed, visas, movesRows, legPays, airports, cities, refunds, receipts, stayPays, rideLegs, employer, guessed, paymentTimes, forOthers] = await Promise.all([
-      mpFetchAll(() => sb.from('life_periods').select('start_day, end_day, place').order('start_day')),
-      keptAll(),
-      // the first expense in the base: a trip before it has no expenses to count
-      sb.from('expenses').select('day').eq('counted', true).order('day').limit(1),
-      // the expenses' places: on the map from the list; one paid in Luxembourg on a day out of France is Luxembourg's
-      mpFetchAll(() => sb.from('bank_transactions').select('external_source, external_id, expense_category, place:places!place_id(name, lat, lng, url, city, street, house, country), to:places!delivery_place_id(name)')
-        .not('place_id', 'is', null).order('id')).catch(() => []),
-      // every visa: one is shared by the trips up to the next one there, months after it's paid
-      mpFetchAll(() => fromCols(MP_TRIP_EXPENSE_COLS).eq('category', 'Visas').order('day').order('id')),
-      // the expenses put in a trip by hand (migration ...327); none while that's not in
-      mpFetchAll(() => sb.from('trip_expense_moves').select('external_source, external_id, trip_id').order('created_at')).catch(() => []),
-      // the tickets' legs (migration ...332) and the airports' countries; none while that's not in
-      // (shared_trip_id: migration ...334; without it while that's not in)
-      // the whole leg: a ticket opens onto it
-      mpFetchAll(() => sb.from('travel_leg_payments').select('tx_source, tx_external_id, kind, leg:travel_legs(*)')
-        .eq('kind', 'payment').order('id'))
-        .catch(() => []),
-      mpFetchAll(() => sb.from('airports').select('iata, city, country, lat, lon').order('iata')).catch(() => []),
-      // a trip's cities (migration ...335); none while that's not in
-      mpFetchAll(() => sb.from('trip_cities').select('*').order('start_day').order('id')).catch(() => []),
-      mpFetchAll(() => sb.from('bank_transactions').select('external_source, external_id, refund_of').not('refund_of', 'is', null).order('id')).catch(() => []),
-      mpFetchAll(() => sb.from('receipts_active').select('id, tx_source, tx_external_id, source, chain, store_printed, currency, note, receipt_key, purchased_on, bill_total, country')
-        .not('tx_external_id', 'is', null).order('id')).catch(() => []),
-      // the hotels' stays (migration ...349); none while that's not in
-      mpFetchAll(() => sb.from('hotel_stay_payments').select('tx_source, tx_external_id, kind, stay:hotel_stays(*)').eq('kind', 'payment').order('id')).catch(() => []),
-      // the metro and bus rides (migration ...348), as in Expenses' Place column
-      mpFetchAll(() => sb.from('ride_legs').select('tx_source, tx_external_id, seq, mode, line, stops, path, departs_at, departs_approx, arrives_at, arrives_approx').order('id')).catch(() => []),
-      // the rides the employer paid for (migration ...364): listed on their trip's days, in no sum
-      mpFetchAll(() => sb.from('expenses').select(MP_TRIP_EXPENSE_COLS).eq('category', MP_TRIP_EMPLOYER).order('day').order('id')).catch(() => []),
-      // the hotels paid with a card with no statements (January - April 2024): see mpTripBooked
-      mpFetchAll(() => sb.from('expenses').select(MP_TRIP_EXPENSE_COLS).eq('counted', true).eq('extrapolated', true).eq('category', 'Hotels').order('day').order('id')).catch(() => []),
-      mpFetchAll(() => sb.from('revolut_payment_times').select('external_id,started_utc').order('external_id')).catch(() => []),
-      mpFetchAll(() => sb.from('expenses').select(MP_TRIP_EXPENSE_COLS).eq('category', 'Bought for others').eq('counted', false).order('id')),
-    ]);
-    if (first.error) throw new Error(first.error.message);
+async function mpLoadTrips(el, signal) {
+  const all = build => mpFetchAll(() => {
+    signal.throwIfAborted();
+    return build().abortSignal(signal);
+  });
+  const status = text => {
+    const node = el.querySelector('[role=status]');
+    if (!mpTripsData && node && !signal.aborted) node.textContent = text;
+  };
+  // with the transport and spend_partial columns (migrations ...325, ...328); without the newest
+  // while they're not in
+  const extras = [['transport', 'spend_partial'], ['transport'], []];
+  let has = 0;
+  const cols = () => ['id, title, country, start_day, end_day, note, found, edited, hidden', ...extras[has]].join(', ');
+  const keptQuery = () => sb.from('trips').select(cols()).order('start_day').order('id');
+  const keptAll = () => all(keptQuery).catch(e => {
+    if (signal.aborted || has === extras.length - 1) throw e;
+    has++;
+    return keptAll();
+  });
+  const saved = keptAll().then(kept => {
+    if (signal.aborted) return kept;
+    const visible = kept.filter(t => !t.hidden).reverse();
+    if (!mpTripsData && visible.length) {
+      el.innerHTML = `<p class="note" role="status">Loading expenses and routes…</p>
+        <table class="data-table"><thead><tr><th>Saved trips (${visible.length})</th><th>Dates</th></tr></thead>
+        <tbody>${visible.map(t => `<tr><td>${mpTripFlags(t)} ${mpEscapeHtml(t.title || '')}</td>
+          <td>${mpEscapeHtml(mpTripDates(t))} · ${mpEscapeHtml(t.start_day.slice(0, 4))}</td></tr>`).join('')}</tbody></table>`;
+    }
+    return kept;
+  });
+  const fromCols = c => sb.from('expenses').select(c).eq('counted', true).eq('extrapolated', false);
+  const activity = saved.then(kept => {
     // the spending is searched for trips only after the last one put in by hand (mpTripsMerge): its
     // signals from MP_TRIP_SIGNALS_BEFORE days before that, for the home around then
     const listed = kept.filter(t => !t.found).reduce((m, t) => (t.end_day > m ? t.end_day : m), '');
     const since = q => (listed ? q.gte('day', mpTripIso(mpTripNum(listed) - MP_TRIP_SIGNALS_BEFORE)) : q);
     // with the codes column (migration ...324); without it while that's not in
-    const signals = await mpFetchAll(() => since(sb.from('trip_signals').select('day, travel, currency, country, codes')).order('day'))
-      .catch(() => mpFetchAll(() => since(sb.from('trip_signals').select('day, travel, currency, country')).order('day')));
-    // the tickets set a found trip's days: the flight in begins it, the flight out ends it (London
-    // 17 - 30 Dec 2026, by the easyJet in and the flight to Istanbul out)
-    // (not those handed back: no ride, not on the map)
-    const legs = await mpFetchAll(() => sb.from('travel_legs').select('id, day, mode, from_iata, to_iata, from_place, to_place, trip_id, passenger, departs_at, arrives_at').is('refunded_at', null).order('day').order('id')).catch(() => []);
-    const countryOf = new Map(airports.map(a => [a.iata, a.country]));
-    const { insert, update, remove } = mpTripsMerge(mpTripsByTickets(mpTripsFind(signals, periods), legs, countryOf, periods), kept);
-    for (const { id, ...days } of update) {
-      const { error } = await sb.from('trips').update(days).eq('id', id);
-      if (error) throw new Error(error.message);
-    }
-    if (remove.length) {
-      const { error } = await sb.from('trips').delete().in('id', remove);
-      if (error) throw new Error(error.message);
-    }
-    if (insert.length) {
-      const { error } = await sb.from('trips').insert(insert);
-      if (error) throw new Error(error.message);
-    }
-    const trips = insert.length || update.length || remove.length ? await keptAll() : kept;
-    const shown = trips.filter(t => !t.hidden);
-    // the expenses of the trips' days and of the days tickets were bought ahead: the spans joined
-    // where they overlap, 20 spans a query, the queries at once
-    const spans = [];
-    for (const t of [...shown].sort((a, b) => (a.start_day < b.start_day ? -1 : 1))) {
-      const from = mpTripIso(mpTripNum(t.start_day) - MP_TRIP_AHEAD_DAYS), last = spans.at(-1);
-      // Include delayed fares even when there is no subsequent trip.
-      const to = mpTripIso(mpTripNum(t.end_day) + (t.country === 'GB' ? MP_TRIP_TFL_DAYS : 1));
-      if (last && from <= last.to) { if (to > last.to) last.to = to; } else spans.push({ from, to });
-    }
-    const ranges = spans.map(x => `and(day.gte.${x.from},day.lte.${x.to})`);
-    const parts = await Promise.all(Array.from({ length: Math.ceil(ranges.length / 20) }, (_, i) =>
-      mpFetchAll(() => fromCols(MP_TRIP_EXPENSE_COLS).or(ranges.slice(i * 20, i * 20 + 20).join(',')).order('day').order('id'))));
-    const byId = new Map();
-    for (const r of [...parts.flat(), ...visas, ...mpTripBooked(guessed, stayPays)]) byId.set(r.id, r);
-    const placeOf = new Map(placed.filter(b => b.place?.country).map(b => [`${b.external_source}|${b.external_id}`, b.place.country]));
-    // an expense put by hand in a trip far from its day: fetched on its own
-    const have = new Set([...byId.values()].map(r => `${r.external_source}|${r.external_id}`));
-    // ... and a ticket bought more than MP_TRIP_AHEAD_DAYS before its trip
-    const away = [...movesRows, ...stayPays.filter(p => p.stay).map(p => ({ external_source: p.tx_source, external_id: p.tx_external_id })), ...legPays.filter(p => p.leg && (p.leg.trip_id || p.leg.from_iata)).map(p => ({ external_source: p.tx_source, external_id: p.tx_external_id }))]
-      .filter(m => !have.has(`${m.external_source}|${m.external_id}`)).map(m => m.external_id);
-    for (let i = 0; i < away.length; i += 50) {
-      for (const r of await mpFetchAll(() => fromCols(MP_TRIP_EXPENSE_COLS).in('external_id', away.slice(i, i + 50)).order('id'))) byId.set(r.id, r);
-    }
-    const byKey = new Set([...byId.values(), ...forOthers].map(r => `${r.external_source}|${r.external_id}`));
-    const legsOf = new Map(), ticketsOf = new Map();
-    const cityOf = new Map(airports.map(a => [a.iata, a.city]));
-    for (const p of legPays.filter(p => p.leg)) {
-      const k = `${p.tx_source}|${p.tx_external_id}`;
-      if (!legsOf.has(k)) legsOf.set(k, []);
-      legsOf.get(k).push({ day: p.leg.day, trip_id: p.leg.trip_id, shared_trip_id: p.leg.shared_trip_id || null, from: countryOf.get(p.leg.from_iata) || null, to: countryOf.get(p.leg.to_iata) || null });
-      if (!ticketsOf.has(k)) ticketsOf.set(k, []);
-      ticketsOf.get(k).push({ ...p.leg, from_city: cityOf.get(p.leg.from_iata) || null, to_city: cityOf.get(p.leg.to_iata) || null });
-    }
-    for (const ls of ticketsOf.values()) ls.sort((a, b) => ((a.departs_at || a.day) < (b.departs_at || b.day) ? -1 : 1));
-    const staysOf = new Map();
-    for (const p of stayPays.filter(p => p.stay)) {
-      const k = `${p.tx_source}|${p.tx_external_id}`;
-      for (const [m, v] of [[legsOf, mpTripStayLeg(p.stay)], [staysOf, p.stay]]) m.set(k, [...(m.get(k) || []), v]);
-    }
-    // the money back for a ticket: the ticket's too (the Moscow - Nizhny train's, 15.12.2026)
-    for (const b of refunds) {
-      const ls = ticketsOf.get(b.refund_of);
-      if (ls) ticketsOf.set(`${b.external_source}|${b.external_id}`, ls);
-    }
-    // the receipts of the trips' expenses, their lines with them: a row opens onto its receipt
-    const receiptOf = new Map(receipts.filter(r => byKey.has(`${r.tx_source}|${r.tx_external_id}`)).map(r => [`${r.tx_source}|${r.tx_external_id}`,
-      { id: r.id, source: r.source, chain: r.chain, store: r.store_printed, currency: r.currency, country: r.country, note: r.note, key: r.receipt_key, day: r.purchased_on, billTotal: r.bill_total ?? null, lines: [] }]));
-    const receiptById = new Map([...receiptOf.values()].map(r => [r.id, r])), receiptIds = [...receiptById.keys()];
-    await Promise.all(Array.from({ length: Math.ceil(receiptIds.length / 100) }, (_, i) =>
-      mpFetchAll(() => sb.from('receipt_lines').select(MP_RECEIPT_LINE_COLS).in('receipt_id', receiptIds.slice(i * 100, i * 100 + 100)).order('receipt_id').order('line_no'))
-        .then(ls => { for (const l of ls) receiptById.get(l.receipt_id).lines.push(l); }).catch(() => {})));
-    const visits = mpTripRepaidVisits(forOthers, receiptOf, placed);
-    const spotOf = new Map(placed.filter(b => b.place?.lat != null && b.place.lng != null).map(b => [`${b.external_source}|${b.external_id}`, b.place]));
-    const toAirport = new Set(placed.filter(p => mpTripIsAirport(p.to?.name)).map(p => `${p.external_source}|${p.external_id}`));
-    const revTime = new Map(paymentTimes.map(p => [p.external_id, Date.parse(p.started_utc)]));
-    for (const r of [...byId.values(), ...employer, ...visits]) {
-      r.spot = spotOf.get(`${r.external_source}|${r.external_id}`);
-      if (r.account === 'Revolut') r.purchaseUtc = revTime.get(r.external_id);
-      r.placeCountry = placeOf.get(`${r.external_source}|${r.external_id}`) || null;
-      r.toAirport = toAirport.has(`${r.external_source}|${r.external_id}`);
-    }
-    const { flights, tickets } = mpTripLegRoutes(legs, airports);
-    // what wasn't recorded (mpTripUnrecorded): the cash taken out, the cash gone unidentified, the
-    // payments of a card with no statements
-    const [cashInRows, unidentifiedRows, noStatementRows] = await Promise.all([
-      mpFetchAll(() => sb.from('bank_transactions').select('tx_date, currency').eq('account', 'cash').gt('amount', 0).order('tx_date').order('id')).catch(() => []),
-      mpFetchAll(() => sb.from('expenses').select('day, currency').like('description', 'Unidentified cash spending%').order('day').order('id')).catch(() => []),
-      mpFetchAll(() => sb.from('expenses').select('day, account').ilike('description', '%no statements%').order('day').order('id')).catch(() => []),
-    ]);
-    const unrec = { cashIn: cashInRows.map(r => ({ day: String(r.tx_date).slice(0, 10), currency: r.currency })), unidentified: unidentifiedRows, noStatements: noStatementRows };
-    for (const t of trips) t.unrecorded = mpTripUnrecorded(t, unrec);
-    // a trip found from the spending has no ways of its own: the flights there and back show them
-    for (const t of trips) if (t.found && !(t.transport || []).length) t.transport = mpTripFoundWays(t, legs, countryOf);
-    // the ways along the roads and the rails found so far (none yet: the table not there, none asked)
-    // a trip with no cities put in: its cities by its tickets
-    const withCities = new Set(cities.map(c => c.trip_id));
-    for (const t of trips) if (!withCities.has(t.id) && !t.hidden) cities.push(...mpTripTicketCities(t, flights, tickets));
-    const groundRows = await mpFetchAll(() => sb.from('ground_routes').select('key, path, km, source')).catch(() => null);
-    const groundRoutes = { rows: new Map((groundRows || []).map(w => [w.key, w])), off: !groundRows };
-    const moves = new Map(movesRows.map(m => [`${m.external_source}|${m.external_id}`, m.trip_id]));
-    const spendOf = rows => mpTripsSpend(trips, rows, periods, moves, legsOf, mpTripFlightTimes(legs, countryOf, airports));
-    mpTripsData = { trips, spend: spendOf([...byId.values()]), employer: spendOf(employer), visits: spendOf(visits), firstDay: first.data?.[0]?.day || '', ticketsOf, staysOf, spotOf, receiptOf, rideOf: mpRidesByRow(rideLegs), cities,
-      hasTransport: extras[has].includes('transport'), hasPartial: extras[has].includes('spend_partial'), periods, flights, tickets, groundRoutes };
-    mpDrawTrips();
-  } catch (error) {
-    el.innerHTML = `<p class="note">${mpEscapeHtml(error.message)}</p>`;
+    return all(() => since(sb.from('trip_signals').select('day, travel, currency, country, codes')).order('day'))
+      .catch(e => { if (signal.aborted) throw e; return all(() => since(sb.from('trip_signals').select('day, travel, currency, country')).order('day')); });
+  });
+  // One pass over the expenses view for exceptions outside the trip date ranges.
+  const extraFilter = [
+    'and(counted.eq.true,extrapolated.eq.false,category.eq.Visas)',
+    'and(counted.eq.true,extrapolated.eq.true,category.eq.Hotels)',
+    'category.eq."' + MP_TRIP_EMPLOYER + '"', 'and(category.eq."Bought for others",counted.eq.false)',
+    'description.like."Unidentified cash spending*"', 'description.ilike."*no statements*"',
+  ].join(',');
+  const [periods, kept, first, placed, extra, movesRows, legPays, airports, cities, refunds, receipts, stayPays, rideLegs, paymentTimes, signals, legs, cashInRows, groundRows] = await Promise.all([
+    all(() => sb.from('life_periods').select('start_day, end_day, place').order('start_day')),
+    saved,
+    // the first expense in the base: a trip before it has no expenses to count
+    sb.from('expenses').select('day').eq('counted', true).order('day').limit(1).abortSignal(signal),
+    // the expenses' places: on the map from the list; one paid in Luxembourg on a day out of France is Luxembourg's
+    all(() => sb.from('bank_transactions').select('external_source, external_id, expense_category, place:places!place_id(name, lat, lng, url, city, street, house, country), to:places!delivery_place_id(name)')
+      .not('place_id', 'is', null).order('id')).catch(() => []),
+    all(() => sb.from('expenses').select(MP_TRIP_EXPENSE_COLS + ', counted, extrapolated').or(extraFilter).order('day').order('id')),
+    // the expenses put in a trip by hand (migration ...327); none while that's not in
+    all(() => sb.from('trip_expense_moves').select('external_source, external_id, trip_id').order('created_at')).catch(() => []),
+    // the tickets' legs (migration ...332) and the airports' countries; none while that's not in
+    // (shared_trip_id: migration ...334; without it while that's not in)
+    // the whole leg: a ticket opens onto it
+    all(() => sb.from('travel_leg_payments').select('tx_source, tx_external_id, kind, leg:travel_legs(*)')
+      .eq('kind', 'payment').order('id'))
+      .catch(() => []),
+    all(() => sb.from('airports').select('iata, city, country, lat, lon').order('iata')),
+    // a trip's cities (migration ...335); none while that's not in
+    all(() => sb.from('trip_cities').select('*').order('start_day').order('id')).catch(() => []),
+    all(() => sb.from('bank_transactions').select('external_source, external_id, refund_of').not('refund_of', 'is', null).order('id')).catch(() => []),
+    all(() => sb.from('receipts_active').select('id, tx_source, tx_external_id, source, chain, store_printed, currency, note, receipt_key, purchased_on, bill_total, country')
+      .not('tx_external_id', 'is', null).order('id')).catch(() => []),
+    // the hotels' stays (migration ...349); none while that's not in
+    all(() => sb.from('hotel_stay_payments').select('tx_source, tx_external_id, kind, stay:hotel_stays(*)').eq('kind', 'payment').order('id')).catch(() => []),
+    // the metro and bus rides (migration ...348), as in Expenses' Place column
+    all(() => sb.from('ride_legs').select('tx_source, tx_external_id, seq, mode, line, stops, path, departs_at, departs_approx, arrives_at, arrives_approx').order('id')).catch(() => []),
+    all(() => sb.from('revolut_payment_times').select('external_id,started_utc').order('external_id')).catch(() => []),
+    activity,
+    // A failed ticket lookup must not drive automatic changes to saved trips.
+    all(() => sb.from('travel_legs').select('id, day, mode, from_iata, to_iata, from_place, to_place, trip_id, passenger, departs_at, arrives_at').is('refunded_at', null).order('day').order('id')),
+    all(() => sb.from('bank_transactions').select('tx_date, currency').eq('account', 'cash').gt('amount', 0).order('tx_date').order('id')).catch(() => []),
+    all(() => sb.from('ground_routes').select('key, path, km, source')).catch(() => null),
+  ]);
+  signal.throwIfAborted();
+  if (first.error) throw new Error(first.error.message);
+  const { visas, employer, guessed, forOthers, unidentifiedRows, noStatementRows } = mpTripExtras(extra);
+  status('Matching trips and tickets…');
+  const countryOf = new Map(airports.map(a => [a.iata, a.country]));
+  const { insert, update, remove } = mpTripsMerge(mpTripsByTickets(mpTripsFind(signals, periods), legs, countryOf, periods), kept);
+  for (const { id, ...days } of update) {
+    const { error } = await sb.from('trips').update(days).eq('id', id).abortSignal(signal);
+    if (error) throw new Error(error.message);
   }
+  if (remove.length) {
+    const { error } = await sb.from('trips').delete().in('id', remove).abortSignal(signal);
+    if (error) throw new Error(error.message);
+  }
+  if (insert.length) {
+    const { error } = await sb.from('trips').insert(insert).abortSignal(signal);
+    if (error) throw new Error(error.message);
+  }
+  const trips = insert.length || update.length || remove.length ? await keptAll() : kept;
+  signal.throwIfAborted();
+  status('Loading trip expenses…');
+  const shown = trips.filter(t => !t.hidden);
+  // the expenses of the trips' days and of the days tickets were bought ahead: the spans joined
+  // where they overlap, 20 spans a query, the queries at once
+  const spans = [];
+  for (const t of [...shown].sort((a, b) => (a.start_day < b.start_day ? -1 : 1))) {
+    const from = mpTripIso(mpTripNum(t.start_day) - MP_TRIP_AHEAD_DAYS), last = spans.at(-1);
+    // Include delayed fares even when there is no subsequent trip.
+    const to = mpTripIso(mpTripNum(t.end_day) + (t.country === 'GB' ? MP_TRIP_TFL_DAYS : 1));
+    if (last && from <= last.to) { if (to > last.to) last.to = to; } else spans.push({ from, to });
+  }
+  const ranges = spans.map(x => `and(day.gte.${x.from},day.lte.${x.to})`);
+  const parts = await Promise.all(Array.from({ length: Math.ceil(ranges.length / 20) }, (_, i) =>
+    mpTripExpensePages(() => fromCols(MP_TRIP_EXPENSE_COLS).or(ranges.slice(i * 20, i * 20 + 20).join(',')).order('day').order('id'), signal)));
+  const byId = new Map();
+  for (const r of [...parts.flat(), ...visas, ...mpTripBooked(guessed, stayPays)]) byId.set(r.id, r);
+  const placeOf = new Map(placed.filter(b => b.place?.country).map(b => [`${b.external_source}|${b.external_id}`, b.place.country]));
+  // an expense put by hand in a trip far from its day: fetched on its own
+  const have = new Set([...byId.values()].map(r => `${r.external_source}|${r.external_id}`));
+  // ... and a ticket bought more than MP_TRIP_AHEAD_DAYS before its trip
+  const away = [...movesRows, ...stayPays.filter(p => p.stay).map(p => ({ external_source: p.tx_source, external_id: p.tx_external_id })), ...legPays.filter(p => p.leg && (p.leg.trip_id || p.leg.from_iata)).map(p => ({ external_source: p.tx_source, external_id: p.tx_external_id }))]
+    .filter(m => !have.has(`${m.external_source}|${m.external_id}`)).map(m => m.external_id);
+  for (let i = 0; i < away.length; i += 50) {
+    for (const r of await all(() => fromCols(MP_TRIP_EXPENSE_COLS).in('external_id', away.slice(i, i + 50)).order('id'))) byId.set(r.id, r);
+  }
+  const byKey = new Set([...byId.values(), ...forOthers].map(r => `${r.external_source}|${r.external_id}`));
+  const legsOf = new Map(), ticketsOf = new Map();
+  const cityOf = new Map(airports.map(a => [a.iata, a.city]));
+  for (const p of legPays.filter(p => p.leg)) {
+    const k = `${p.tx_source}|${p.tx_external_id}`;
+    if (!legsOf.has(k)) legsOf.set(k, []);
+    legsOf.get(k).push({ day: p.leg.day, trip_id: p.leg.trip_id, shared_trip_id: p.leg.shared_trip_id || null, from: countryOf.get(p.leg.from_iata) || null, to: countryOf.get(p.leg.to_iata) || null });
+    if (!ticketsOf.has(k)) ticketsOf.set(k, []);
+    ticketsOf.get(k).push({ ...p.leg, from_city: cityOf.get(p.leg.from_iata) || null, to_city: cityOf.get(p.leg.to_iata) || null });
+  }
+  for (const ls of ticketsOf.values()) ls.sort((a, b) => ((a.departs_at || a.day) < (b.departs_at || b.day) ? -1 : 1));
+  const staysOf = new Map();
+  for (const p of stayPays.filter(p => p.stay)) {
+    const k = `${p.tx_source}|${p.tx_external_id}`;
+    for (const [m, v] of [[legsOf, mpTripStayLeg(p.stay)], [staysOf, p.stay]]) m.set(k, [...(m.get(k) || []), v]);
+  }
+  // the money back for a ticket: the ticket's too (the Moscow - Nizhny train's, 15.12.2026)
+  for (const b of refunds) {
+    const ls = ticketsOf.get(b.refund_of);
+    if (ls) ticketsOf.set(`${b.external_source}|${b.external_id}`, ls);
+  }
+  // the receipts of the trips' expenses, their lines with them: a row opens onto its receipt
+  status('Loading receipt details…');
+  const receiptOf = new Map(receipts.filter(r => byKey.has(`${r.tx_source}|${r.tx_external_id}`)).map(r => [`${r.tx_source}|${r.tx_external_id}`,
+    { id: r.id, source: r.source, chain: r.chain, store: r.store_printed, currency: r.currency, country: r.country, note: r.note, key: r.receipt_key, day: r.purchased_on, billTotal: r.bill_total ?? null, lines: [] }]));
+  const receiptById = new Map([...receiptOf.values()].map(r => [r.id, r])), receiptIds = [...receiptById.keys()];
+  await Promise.all(Array.from({ length: Math.ceil(receiptIds.length / 100) }, (_, i) =>
+    all(() => sb.from('receipt_lines').select(MP_RECEIPT_LINE_COLS).in('receipt_id', receiptIds.slice(i * 100, i * 100 + 100)).order('receipt_id').order('line_no'))
+      .then(ls => { for (const l of ls) receiptById.get(l.receipt_id).lines.push(l); }).catch(() => {})));
+  signal.throwIfAborted();
+  const visits = mpTripRepaidVisits(forOthers, receiptOf, placed);
+  const spotOf = new Map(placed.filter(b => b.place?.lat != null && b.place.lng != null).map(b => [`${b.external_source}|${b.external_id}`, b.place]));
+  const toAirport = new Set(placed.filter(p => mpTripIsAirport(p.to?.name)).map(p => `${p.external_source}|${p.external_id}`));
+  const revTime = new Map(paymentTimes.map(p => [p.external_id, Date.parse(p.started_utc)]));
+  for (const r of [...byId.values(), ...employer, ...visits]) {
+    r.spot = spotOf.get(`${r.external_source}|${r.external_id}`);
+    if (r.account === 'Revolut') r.purchaseUtc = revTime.get(r.external_id);
+    r.placeCountry = placeOf.get(`${r.external_source}|${r.external_id}`) || null;
+    r.toAirport = toAirport.has(`${r.external_source}|${r.external_id}`);
+  }
+  const { flights, tickets } = mpTripLegRoutes(legs, airports);
+  // what wasn't recorded (mpTripUnrecorded): the cash taken out, the cash gone unidentified, the
+  // payments of a card with no statements
+  const unrec = { cashIn: cashInRows.map(r => ({ day: String(r.tx_date).slice(0, 10), currency: r.currency })), unidentified: unidentifiedRows, noStatements: noStatementRows };
+  for (const t of trips) t.unrecorded = mpTripUnrecorded(t, unrec);
+  // a trip found from the spending has no ways of its own: the flights there and back show them
+  for (const t of trips) if (t.found && !(t.transport || []).length) t.transport = mpTripFoundWays(t, legs, countryOf);
+  // a trip with no cities put in: its cities by its tickets
+  const withCities = new Set(cities.map(c => c.trip_id));
+  for (const t of trips) if (!withCities.has(t.id) && !t.hidden) cities.push(...mpTripTicketCities(t, flights, tickets));
+  const groundRoutes = { rows: new Map((groundRows || []).map(w => [w.key, w])), off: !groundRows };
+  const moves = new Map(movesRows.map(m => [`${m.external_source}|${m.external_id}`, m.trip_id]));
+  const flightTimes = mpTripFlightTimes(legs, countryOf, airports);
+  const spendOf = rows => mpTripsSpend(trips, rows, periods, moves, legsOf, flightTimes);
+  mpTripsData = { trips, spend: spendOf([...byId.values()]), employer: spendOf(employer), visits: spendOf(visits), firstDay: first.data?.[0]?.day || '', ticketsOf, staysOf, spotOf, receiptOf, rideOf: mpRidesByRow(rideLegs), cities,
+    hasTransport: extras[has].includes('transport'), hasPartial: extras[has].includes('spend_partial'), periods, flights, tickets, groundRoutes };
+  mpDrawTrips();
 }
 
 // A ticket's leg as its ticket shows it. The times are kept in UTC: shown in the place's own time

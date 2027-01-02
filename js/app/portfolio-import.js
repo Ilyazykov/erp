@@ -2982,65 +2982,6 @@ async function mpRenderApplePurchases() {
   }));
 }
 const mpAppleOpen = new Set();
-let mpProductSort = { key: 'name', dir: 1 };
-async function mpRenderProductList() {
-  const wrap = document.getElementById('mp_products_panel');
-  if (!wrap || !mpIsSignedIn) return;
-  const page = mpFetchAll;
-  let products, prices;
-  try {
-    products = await page(() => sb.from('products').select('id, name_en, brand, size_value, size_unit, note').is('merged_into', null).order('name_en').order('id'));
-    // Same-day purchases take precedence over shelf and menu observations.
-    prices = await page(() => sb.from('product_price_history').select('product_id, day, item_id, store, unit_price_usd, source, is_from, unit').order('day').order('item_id'));
-  } catch { wrap.innerHTML = ''; return; }   // none yet or no table: nothing to show
-  if (!products.length) { wrap.innerHTML = ''; return; }
-  const by = new Map();
-  for (const p of prices) {
-    const a = by.get(p.product_id) || { n: 0, shops: new Set(), min: null, max: null, last: null, lastDay: '' };
-    const usd = p.unit_price_usd == null ? null : Number(p.unit_price_usd);
-    if (p.source === 'receipt') a.n++;
-    a.from = p.is_from;
-    a.unit = p.unit;
-    const shop = p.store ?? p.chain;
-    if (shop) a.shops.add(shop);
-    if (usd != null && Number.isFinite(usd)) {
-      a.min = a.min == null ? usd : Math.min(a.min, usd);
-      a.max = a.max == null ? usd : Math.max(a.max, usd);
-    }
-    a.last = usd != null && Number.isFinite(usd) ? usd : null;   // the latest price, none if it had no rate
-    a.lastDay = p.day;
-    by.set(p.product_id, a);
-  }
-  const list = products.map(p => ({ ...p, ...(by.get(p.id) || { n: 0, shops: new Set(), min: null, max: null, last: null, lastDay: '' }) }));
-  const { key, dir } = mpProductSort;
-  list.sort((x, y) => {
-    if (key === 'last') {   // no price last, whichever way it's sorted
-      if (x.last == null || y.last == null) return (x.last == null) - (y.last == null) || x.name_en.localeCompare(y.name_en);
-      return (x.last - y.last) * dir || x.name_en.localeCompare(y.name_en);
-    }
-    return x.name_en.localeCompare(y.name_en) * dir;
-  });
-  const usd = v => (v == null ? '—' : `$${v.toFixed(2)}`);
-  const arrow = k => (key === k ? (dir === 1 ? ' ▲' : ' ▼') : '');
-  const head = (k, label, left) => `<th data-sort="${k}" style="cursor:pointer${left ? ';text-align:left' : ''}">${label}${arrow(k)}</th>`;
-  wrap.innerHTML = `<div class="section-title" style="margin-top:14px">Products</div>
-    <p class="note">${list.length} product${list.length === 1 ? '' : 's'}. Prices are in dollars at each day's rate, from receipts, shelves and menus. Only receipts count as purchases. Click a row for its history, brand, size and description.</p>
-    <div style="max-height:420px;overflow:auto"><table class="data-table"><thead><tr>
-      ${head('name', 'Product', true)}<th style="text-align:left">Brand</th><th>Size</th><th style="text-align:left">Description</th>
-      <th>Purchases</th><th style="text-align:left">Shops</th>${head('last', 'Last price')}<th>Lowest</th><th>Highest</th><th>Last seen</th></tr></thead>
-      <tbody>${list.map(p => `<tr data-id="${p.id}" style="cursor:pointer">
-        <td style="text-align:left">${mpEscapeHtml(p.name_en)}</td><td style="text-align:left">${mpEscapeHtml(p.brand || '')}</td>
-        <td>${p.size_value != null ? `${Number(p.size_value)} ${mpEscapeHtml(p.size_unit || '')}` : ''}</td>
-        <td style="text-align:left;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${mpEscapeHtml(p.note || '')}">${mpEscapeHtml(p.note || '')}</td>
-        <td>${p.n}</td><td style="text-align:left">${mpEscapeHtml([...p.shops].join(', '))}</td>
-        <td>${p.from ? 'from ' : ''}${usd(p.last)}${p.unit && p.unit !== 'pcs' ? '/' + mpEscapeHtml(p.unit) : ''}</td><td>${usd(p.min)}</td><td>${usd(p.max)}</td><td>${p.lastDay}</td></tr>`).join('')}</tbody></table></div>`;
-  wrap.querySelectorAll('th[data-sort]').forEach(th => th.addEventListener('click', () => {
-    const k = th.dataset.sort;
-    mpProductSort = { key: k, dir: mpProductSort.key === k ? -mpProductSort.dir : 1 };
-    mpRenderProductList();
-  }));
-  wrap.querySelectorAll('tbody tr').forEach(tr => tr.addEventListener('click', () => mpOpenProductView(Number(tr.dataset.id))));
-}
 async function mpRenderLatestSources() {
   const wrap = document.getElementById('mp_latest_sources');
   try {

@@ -493,7 +493,10 @@ function mpUpdateAuthUi(session) {
     mpRenderPortfolioPies();
     mpRenderLatestSources();
     mpRenderReceiptsPanel();
-    mpRenderProductList();
+    if (document.getElementById('products').classList.contains('active')) {
+      mpRenderProductList();
+      mpRenderApplePurchases();
+    }
     mpRenderBrokerCurrency();
     mpRenderBrokerAssetClass();
     mpRenderBondByType();
@@ -520,8 +523,9 @@ function mpUpdateAuthUi(session) {
     document.getElementById('jump_reminders').innerHTML = '';
     mpJumpStocks = null;
     mpShowSignedIn(false);
+    mpClearCatalog();
     mpExpCache = null;
-    mpTripsData = null;
+    mpCancelTripLoad();
     mpCapitalBrokerRows = null;
     mpAccountSeries.clear();
     mpExactMask = null;
