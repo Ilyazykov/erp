@@ -16,8 +16,21 @@ const { mpTripsFind, mpTripsMerge, mpTripsSpend, mpTripFigures, mpTripDates, mpT
 check('hotel details show escaped addresses and tolerate bookings without one', () => {
   ctx.mpEscapeHtml = s => s.replaceAll('&', '&amp;');
   const stay = { name: 'Hotel', check_in: '2025-01-01', check_out: '2025-01-03' };
-  const html = ctx.mpTripStaysHtml([stay, { ...stay, address: 'A & B Street' }]);
+  const payment = { description: 'Bank description', day: '2024-12-30' };
+  const html = ctx.mpTripStaysHtml([{ ...stay, address: 'A & B Street', note: 'Room details' }], payment, 'test', {}, 'Receipt', false);
   assert.match(html, /A &amp; B Street/);
+  const [summary, extra] = html.split('</summary>');
+  assert.match(summary, /data-spot="test"/);
+  assert.match(summary, /2 nights/);
+  assert.match(summary, /Receipt/);
+  assert.doesNotMatch(summary, /Bank description/);
+  assert.match(extra, /Room details/);
+  assert.match(extra, /Bank description/);
+  assert.doesNotMatch(extra, /Hotel|Street|<table/);
+  const multiple = ctx.mpTripStaysHtml([stay, { ...stay, name: 'Second', check_out: '2025-01-02' }], payment, 'test', null, '', true);
+  assert.match(multiple, /Second/);
+  assert.match(multiple, /1 night ·|1 night</);
+  assert.doesNotMatch(multiple, /data-spot|undefined|null/);
   assert.doesNotMatch(html, /undefined|null/);
 });
 check('a midnight connection splits one airport purchase between the two trips', () => {

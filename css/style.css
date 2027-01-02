@@ -186,6 +186,21 @@
   /* the list's head stays in sight as it scrolls (not the head of a trip's own list of expenses) */
   #mp_trips_list > table.data-table > thead th { position: sticky; top: 0; z-index: 3; box-shadow: inset 0 -1px 0 #1e2830; }
 
+.trip-stay summary { display:flex; align-items:baseline; gap:8px; cursor:pointer; padding:3px 0; }
+.trip-stay summary::-webkit-details-marker { display:none; }
+.trip-stay summary::before { content:'▸'; color:#8b949e; }
+.trip-stay[open] summary::before { content:'▾'; }
+.trip-stay a { color:#58a6ff; text-decoration:none; }
+.trip-stay a:hover { text-decoration:underline; }
+.stay-line { display:flex; flex-wrap:wrap; align-items:baseline; gap:3px 12px; color:#a6b1be; font-size:.92em; }
+.stay-line + .stay-line { margin-top:8px; }
+.stay-line strong { font-size:1.1em; color:#e6edf3; }
+.stay-address { flex-basis:100%; }
+.stay-line .stay-cancelled { color:#d29922; }
+.trip-stay [data-trip-receipt] { margin-left:auto; font-size:.9em; }
+.stay-extra { margin:5px 0 4px 12px; padding-left:10px; border-left:2px solid #324458; line-height:1.5; }
+.stay-payment { color:#8b949e; font-size:.88em; overflow-wrap:anywhere; }
+
 /* Products */
 #mp_products_panel { padding: 8px; }
 .catalog-title, .catalog-tools, .catalog-sections { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:14px; }
