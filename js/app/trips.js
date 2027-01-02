@@ -1313,7 +1313,7 @@ function mpTripTicketCities(t, flights = [], tickets = []) {
 // a day the shortest city's on it (a day out to Luxembourg in Paris's days is Luxembourg's; a day
 // of two, the one left and the one come to, the later one's); one paid before or after the trip
 // (a ticket, a hotel) shared by the cities by their days (part: "4 of 11 days"). [{stay, rows}]
-function mpTripCitySplit(trip, rows, stays) {
+function mpTripCitySplit(trip, rows, stays, rideOf) {
   const ss = [...stays].sort((a, b) => (a.start_day < b.start_day ? -1 : a.start_day > b.start_day ? 1 : 0));
   const len = c => mpTripNum(c.end_day) - mpTripNum(c.start_day);
   const owner = day => ss.filter(c => c.start_day <= day && c.end_day >= day)
@@ -1338,7 +1338,19 @@ function mpTripCitySplit(trip, rows, stays) {
       out.get(own.find(c => c.start_day <= r.stayDay && c.end_day >= r.stayDay) || own[0] || owner(r.stayDay)).push(r);
       continue;
     }
-    if (r.day >= trip.start_day && r.day <= trip.end_day) { out.get(owner(r.day)).push(r); continue; }
+    if (r.day >= trip.start_day && r.day <= trip.end_day) {
+      let city = owner(r.day);
+      // On a shared day, the boarding station identifies the city of a local ride.
+      const from = rideOf?.get(`${r.external_source}|${r.external_id}`)?.[0]?.stops?.[0];
+      if (from?.lat != null && from.lng != null) {
+        const candidates = ss.filter(c => c.start_day <= r.day && r.day <= c.end_day);
+        if (candidates.length > 1 && candidates.every(c => c.lat != null && c.lng != null)) {
+          for (const c of candidates) if (mpTripKm(from, c) < mpTripKm(from, city)) city = c;
+        }
+      }
+      out.get(city).push(r);
+      continue;
+    }
     for (const c of ss) {
       const n = days.get(c);
       if (!n) continue;
@@ -2133,8 +2145,8 @@ function mpDrawTrips() {
   const shown = !byCity ? tripsShown.filter(x => !domestic(x.t)) : tripsShown.flatMap(x => {
     const cs = citiesOf.get(x.t.id);
     if (!cs?.length) return [x];
-    const free = mpTripCitySplit(x.t, [...excludedVisits(x.t), ...x.off.filter(mpTripPrepaid)], cs);
-    return mpTripCitySplit(x.t, x.rows, cs).map(({ stay, rows }, i) => {
+    const free = mpTripCitySplit(x.t, [...excludedVisits(x.t), ...x.off.filter(mpTripPrepaid)], cs, mpTripsData.rideOf);
+    return mpTripCitySplit(x.t, x.rows, cs, mpTripsData.rideOf).map(({ stay, rows }, i) => {
       const t = { id: `c${stay.id}`, parent: x.t.id, title: stay.city, country: stay.country || x.t.country, start_day: stay.start_day, end_day: stay.end_day,
         note: stay.note, transport: stay.transport ?? (cs.length === 1 ? x.t.transport : []), spend_partial: x.t.spend_partial, lat: stay.lat, lng: stay.lng };
       const inner = cs.filter(o => o !== stay && o.start_day >= stay.start_day && o.end_day <= stay.end_day && (o.start_day > stay.start_day || o.end_day < stay.end_day));

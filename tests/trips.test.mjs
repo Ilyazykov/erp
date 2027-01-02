@@ -59,6 +59,18 @@ check('fully reimbursed visits remain on both trip and city maps exactly once', 
   assert.equal(rows[1].amount, 5);
 });
 const plain = x => JSON.parse(JSON.stringify(x));
+check('on a shared day the boarding station assigns local rides to the right city', () => {
+  const day = '2026-12-31', trip = { country: 'RU', start_day: day, end_day: '2027-01-10' };
+  const stays = [{ ...trip, city: 'Moscow', lat: 55.76, lng: 37.62, end_day: day },
+    { ...trip, city: 'Nizhny Novgorod', lat: 56.32, lng: 44 }];
+  const rows = ['VVPPK', 'metro', 'food'].map(external_id => ({ day, external_source: 'test', external_id }));
+  const rides = new Map([
+    ['test|VVPPK', [{ stops: [{ lat: 56.3216643, lng: 43.943041 }, { lat: 56.5202795, lng: 43.5425159 }] }]],
+    ['test|metro', [{ stops: [{ lat: 55.76, lng: 37.6 }] }]],
+  ]);
+  assert.deepEqual(plain(mpTripCitySplit(trip, rows, stays, rides)).map(x => x.rows.map(r => r.external_id)),
+    [['metro', 'food'], ['VVPPK']]);
+});
 const T = (day, currency, country = null) => ({ day, travel: true, currency, country });
 const P = (day, country, currency = 'GEL') => ({ day, travel: false, currency, country });
 const short = ts => plain(ts).map(t => `${t.start_day} ${t.end_day} ${t.country ?? '-'} ${t.place ?? '-'}`);
