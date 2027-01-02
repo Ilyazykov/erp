@@ -396,6 +396,7 @@ async function mpResolveProduct(receiptId, lineNo, namePrinted, nameEn, chain, o
 function mpPerSize(value, unit) {
   const v = Number(value);
   if (!(v > 0)) return null;
+  if (unit === 'min') return { per: v / 60, label: 'hour', kind: 'duration' };
   if (unit === 'g') return { per: v / 100, label: '100 g', kind: 'mass' };
   if (unit === 'kg') return { per: v * 10, label: '100 g', kind: 'mass' };
   if (unit === 'ml') return { per: v / 1000, label: '1 l', kind: 'volume' };
@@ -411,6 +412,32 @@ function mpPricePerSize(price, lineUnit, sizeValue, sizeUnit) {
 // The comparison table's rows: the product's own shops and its group's, the cheapest last price first
 function mpCompareRows(own, group = []) {
   return [...own, ...group].sort((a, b) => Number(a.last_usd) - Number(b.last_usd));
+}
+// Normalize each observation before comparing shops, including mixed pack and weight pricing.
+function mpUnitComparisons(rows, sizes) {
+  const shops = new Map();
+  for (const r of rows) {
+    const p = sizes.get(r.product_id);
+    if (!p || r.unit_price_usd == null) continue;
+    const usd = mpPricePerSize(Number(r.unit_price_usd), r.unit, p.size_value, p.size_unit);
+    if (usd == null) continue;
+    const key = JSON.stringify([r.product_id, r.country, r.city, r.airport_iata, r.store]);
+    let c = shops.get(key);
+    if (!c) {
+      c = { ...r, purchases: 0, min_usd: usd, max_usd: usd, last_usd: usd };
+      shops.set(key, c);
+    }
+    if (r.source === 'receipt') c.purchases++;
+    if (r.is_from) c.has_from = true;
+    c.min_usd = Math.min(c.min_usd, usd);
+    c.max_usd = Math.max(c.max_usd, usd);
+    if (r.day > c.day || (r.day === c.day && Number(r.item_id) > Number(c.item_id))) {
+      c.day = r.day;
+      c.item_id = r.item_id;
+      c.last_usd = usd;
+    }
+  }
+  return [...shops.values()];
 }
 function mpPriceSource(r) {
   if (r.source === 'receipt') return `${r.qty} ${r.unit}`;
@@ -459,8 +486,7 @@ async function mpOpenProductView(productId) {
   const perKind = mpPerSize(1, perUnit)?.kind;
   const sized = groupProducts.filter(p => p.size_value != null && mpPerSize(p.size_value, p.size_unit)?.kind === perKind);
   const hasGroupView = perKind && sized.length > 1;
-  // a group not all of whose sizes are known (borscht in four cafes): it opens on the prices per
-  // portion, a line per shop, and all its shops in the table (the user, 21.12.2026)
+  // Keep a per-portion option for groups that include unknown sizes.
   const hasPortionView = groupProducts.length > 1 && sized.length < groupProducts.length;
   const dlg = document.createElement('dialog');
   dlg.style.cssText = 'background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:8px;padding:16px 18px;min-width:320px;max-width:min(92vw,720px)';
@@ -473,9 +499,9 @@ async function mpOpenProductView(productId) {
   // the view: this product per pack, or (a group of several sized products) the whole group per
   // 100 g / per litre, which it opens on (the user, 18.12.2026)
   const views = [
-    ...(hasPortionView ? [['portion', `${product.group_name}: per portion`]] : []),
     ...(hasGroupView ? [['group', `${product.group_name}: per ${unitLabel}`]] : []),
-    ['pack', hasPortionView ? 'this product' : 'this product: per pack'],
+    ...(hasPortionView ? [['portion', `${product.group_name}: per portion`]] : []),
+    ['pack', hasPortionView || perKind === 'duration' ? 'this product' : 'this product: per pack'],
   ];
   const viewToggle = views.length > 1 ? `<label>Show <select id="mp_prod_view" style="${MP_FIELD};width:auto">
       ${views.map(([v, label]) => `<option value="${v}">${mpEscapeHtml(label)}</option>`).join('')}</select></label>` : '';
@@ -502,7 +528,7 @@ async function mpOpenProductView(productId) {
     const k = usdPer(ccy, r.day);
     return r.unit_price_usd != null && k ? Number(r.unit_price_usd) / k : null;
   };
-  const sizeUnits = ['g', 'kg', 'ml', 'l', 'pcs'];
+  const sizeUnits = ['g', 'kg', 'ml', 'l', 'pcs', 'min'];
   dlg.innerHTML = `<div style="display:flex;flex-direction:column;gap:10px">
     <div style="display:flex;justify-content:space-between;align-items:center"><b>${mpEscapeHtml(product?.name_en || '?')}</b><button type="button" data-act="close">✕</button></div>
     <div style="display:flex;gap:8px">
@@ -517,7 +543,7 @@ async function mpOpenProductView(productId) {
     ${usdToggle}
     <div id="mp_prod_chart" style="height:280px"></div>
     <p class="note" id="mp_prod_chart_note" style="margin:0"></p>
-    <p class="note" style="margin:0">Prices in USD at each day’s rate. Receipt prices include service charges. Shelf and menu prices are excluded from purchase counts.</p>
+    <p class="note" style="margin:0">Prices in USD<span id="mp_prod_basis"></span> at each day’s rate. Receipt prices include service charges. Shelf and menu prices are excluded from purchase counts.</p>
     <table class="data-table"><thead><tr><th style="text-align:left">Country</th><th style="text-align:left">City</th><th style="text-align:left">Shop</th><th>Last</th><th>Lowest</th><th>Highest</th><th>Purchases</th></tr></thead>
       <tbody id="mp_prod_compare"></tbody></table>
     <table class="data-table"><thead><tr><th>Date</th><th style="text-align:left">Shop</th><th style="text-align:left">Where</th><th>Qty / source</th><th>Price</th><th>USD</th></tr></thead>
@@ -540,14 +566,17 @@ async function mpOpenProductView(productId) {
   const sizeOf = new Map(sized.map(p => [p.id, p]));
   const nameOf = new Map(groupProducts.map(p => [p.id, p.name_en]));
   // the shops of this product, or of the whole group, the cheapest first
-  const compareRows = portionView => mpCompareRows(compare.map(c => ({ ...c, product_id: productId })), portionView ? groupCompare : [])
-    .map(c => `<tr><td style="text-align:left">${mpEscapeHtml(c.country || '—')}</td><td style="text-align:left">${mpEscapeHtml(mpPriceLocation(c))}</td><td style="text-align:left">${mpEscapeHtml(c.store || '—')}${c.has_from ? ' · starting prices included' : ''}${portionView ? `<br><span class="note">${mpEscapeHtml(nameOf.get(c.product_id) || '')}</span>` : ''}</td>
+  const compareRows = (portionView, groupView) => mpCompareRows(
+    groupView ? mpUnitComparisons(allRows, sizeOf) : compare.map(c => ({ ...c, product_id: productId })),
+    portionView ? groupCompare : [])
+    .map(c => `<tr><td style="text-align:left">${mpEscapeHtml(c.country || '—')}</td><td style="text-align:left">${mpEscapeHtml(mpPriceLocation(c))}</td><td style="text-align:left">${mpEscapeHtml(c.store || '—')}${c.has_from ? ' · starting prices included' : ''}${portionView || groupView ? `<br><span class="note">${mpEscapeHtml(nameOf.get(c.product_id) || '')}</span>` : ''}</td>
         <td>$${Number(c.last_usd).toFixed(2)}</td><td>$${Number(c.min_usd).toFixed(2)}</td><td>$${Number(c.max_usd).toFixed(2)}</td><td>${c.purchases}</td></tr>`).join('') || '<tr><td colspan="7" class="empty-note">No prices yet.</td></tr>';
   const draw = () => {
     const ccy = dlg.querySelector('#mp_prod_ccy').value;
     const view = dlg.querySelector('#mp_prod_view')?.value;
     const groupView = view === 'group', portionView = view === 'portion';
-    dlg.querySelector('#mp_prod_compare').innerHTML = compareRows(portionView);
+    dlg.querySelector('#mp_prod_basis').textContent = groupView ? ` per ${unitLabel}` : '';
+    dlg.querySelector('#mp_prod_compare').innerHTML = compareRows(portionView, groupView);
     const cityKey = r => [r.country || '', mpPriceLocation(r)].join('|');
     const groups = new Map();
     let skipped = 0;

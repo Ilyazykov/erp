@@ -6,7 +6,7 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 
 const src = readFileSync(new URL('../js/app/expenses-edit.js', import.meta.url), 'utf8');
-const code = ['mpPerSize', 'mpPricePerSize', 'mpCompareRows', 'mpPriceSource', 'mpPriceLocation'].map(n => src.match(new RegExp(`^function ${n}\\([^]*?\\n}\\n`, 'm'))[0]).join('\n');
+const code = ['mpPerSize', 'mpPricePerSize', 'mpCompareRows', 'mpUnitComparisons', 'mpPriceSource', 'mpPriceLocation'].map(n => src.match(new RegExp(`^function ${n}\\([^]*?\\n}\\n`, 'm'))[0]).join('\n');
 const ctx = {};
 vm.runInNewContext(`${code}\nthis.mpPerSize = mpPerSize; this.mpPricePerSize = mpPricePerSize; this.mpCompareRows = mpCompareRows;`, ctx);
 const { mpPerSize, mpPricePerSize, mpCompareRows } = ctx;
@@ -35,6 +35,20 @@ check('no size or pieces: nothing to compare', () => {
   assert.equal(mpPricePerSize(2, 'pcs', null, null), null);
   assert.equal(mpPricePerSize(2, 'pcs', 6, 'pcs'), null);
   assert.equal(mpPerSize(0, 'g'), null);
+});
+check('billiards compares sessions per hour', () => {
+  near(mpPricePerSize(1.75, 'pcs', 15, 'min'), 7);
+  near(mpPricePerSize(7, 'pcs', 60, 'min'), 7);
+});
+check('shop comparisons use normalized prices and skip missing sizes', () => {
+  const sizes = new Map([[1, { size_value: 400, size_unit: 'ml' }]]);
+  const row = { product_id: 1, unit: 'pcs', source: 'receipt', day: '2026-12-01', item_id: 1, unit_price_usd: 2 };
+  const result = ctx.mpUnitComparisons([row, { ...row, product_id: 2 },
+    { ...row, day: '2026-12-02', source: 'shelf', unit: 'l', unit_price_usd: 3 }], sizes);
+  assert.equal(result.length, 1);
+  assert.equal(result[0].purchases, 1);
+  near(result[0].last_usd, 3);
+  near(result[0].max_usd, 5);
 });
 check('weight and volume are different kinds', () => assert.notEqual(mpPerSize(1, 'g').kind, mpPerSize(1, 'l').kind));
 check('a group without sizes: its shops together, the cheapest first', () => {
