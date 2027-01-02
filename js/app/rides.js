@@ -229,8 +229,16 @@ async function mpOpenPlace(p, day) {
 }
 // a journey's stops to mark: where got in (start), where changed, where got out (end); [{s: stop, clock, kind}]
 function mpRideEnds(legs) {
-  return [{ s: legs[0].stops[0], clock: mpRideClock(legs[0].departs_at, legs[0].departs_approx), kind: 'start' },
-    ...legs.map((l, i) => ({ s: l.stops.at(-1), clock: mpRideClock(l.arrives_at, l.arrives_approx), kind: i === legs.length - 1 ? 'end' : 'change' }))];
+  const ends = [];
+  legs.forEach((l, i) => {
+    const s = l.stops[0], prev = legs[i - 1]?.stops.at(-1);
+    // Same-name transfers can involve a walk between stations. Ignore small platform offsets.
+    if (!prev || mpRideKm([[prev.lat, prev.lng], [s.lat, s.lng]]) > 0.05) {
+      ends.push({ s, clock: mpRideClock(l.departs_at, l.departs_approx), kind: i ? 'change' : 'start' });
+    }
+    ends.push({ s: l.stops.at(-1), clock: mpRideClock(l.arrives_at, l.arrives_approx), kind: i === legs.length - 1 ? 'end' : 'change' });
+  });
+  return ends;
 }
 // A trip's map: every place paid at, every ride and train in its country at once
 const MP_TRIP_ENDS_ZOOM = 11;  // the rides' ends shown from this near on: further off they'd lie in a heap
@@ -400,8 +408,7 @@ async function mpOpenRide(all, day, journey = 0, view = null) {
     for (const s of l.stops.slice(1, -1)) L.circleMarker([s.lat, s.lng], { radius: 3.5, color, weight: 2, fillColor: '#fff', fillOpacity: 1 })
       .bindTooltip(mpEscapeHtml(s.name || 'stop')).addTo(map);
   });
-  // the ends and the changes: named on the map (a change once, at the leg's end)
-  const ends = [[first, mpRideClock(legs[0].departs_at, legs[0].departs_approx)], ...legs.map(l => [l.stops.at(-1), mpRideClock(l.arrives_at, l.arrives_approx)])];
+  const ends = mpRideEnds(legs).map(({ s, clock }) => [s, clock]);
   const tips = ends.map(([s, at], i) => L.circleMarker([s.lat, s.lng], { radius: 7, color: '#111', weight: 3, fillColor: i ? '#fff' : '#2ea043', fillOpacity: 1 })
     .bindTooltip(`${i === ends.length - 1 ? '🏁 ' : ''}<b>${mpEscapeHtml(s.name)}</b>${at ? ` ${at}` : ''}`, { permanent: true, direction: 'right', offset: [8, 0] }).addTo(map).getTooltip());
   const place = () => mpRidePlaceNames(map, ends.map(([s]) => [s.lat, s.lng]), tips, pts);

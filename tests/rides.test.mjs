@@ -54,7 +54,14 @@ assert.deepEqual(plain(ctx.mpRideArrows([P(0, 0), P(220, 0), P(220, 220)], p => 
 // a journey's marks: got in, changed, got out
 {
   const l = (a, b) => ({ mode: 'metro', stops: [S(a, 1, 1), S('between', 1, 2), S(b, 1, 3)] });
-  assert.deepEqual(plain(ctx.mpRideEnds([l('A', 'B'), l('B', 'C')])).map(x => [x.s.name, x.kind]), [['A', 'start'], ['B', 'change'], ['C', 'end']]);
+  const onward = l('B', 'C');
+  onward.stops[0] = S('B', 1, 3.0001);
+  assert.deepEqual(plain(ctx.mpRideEnds([l('A', 'B'), onward])).map(x => [x.s.name, x.kind]), [['A', 'start'], ['B', 'change'], ['C', 'end']]);
+  const rail = l('Luton Airport Parkway', 'West Hampstead'), tube = l('West Hampstead', 'Willesden Green');
+  rail.mode = 'train';
+  rail.stops[2] = S('West Hampstead', 51.5483581, -0.1919986);
+  tube.stops[0] = S('West Hampstead', 51.54672, -0.1904913);
+  assert.deepEqual(plain(ctx.mpRideEnds([rail, tube])).filter(x => x.kind === 'change').map(x => x.s), [rail.stops[2], tube.stops[0]]);
   assert.deepEqual(plain(ctx.mpRideEnds([taxi])).map(x => [x.s.name, x.kind]), [['Home', 'start'], ['Airport', 'end']]);
 }
 // the whole metro: a city's, for a ride by rail in it; each file's lines and stops are about its middle
