@@ -8,7 +8,7 @@ const MP_TRIP_HOME_CATS = ['Rent & housing', 'Nizhny flat bills', 'Bills & utili
   'Subscriptions & services', 'AI subscriptions', 'Psychotherapy', 'Government & taxes', 'Education', 'Transfers to people'];
 // ... and what is paid ahead -- tickets, hotels, visas: counted to the trip that starts
 // within MP_TRIP_AHEAD_DAYS after (one bought on another trip stays that trip's)
-const MP_TRIP_AHEAD_CATS = ['Flights', 'Hotels', 'Visas', 'Other travel', 'Travel public transport', 'Travel entertainment'];
+const MP_TRIP_AHEAD_CATS = ['Flights', 'Intercity trains', 'Hotels', 'Visas', 'Other travel', 'Travel public transport', 'Travel entertainment'];
 const MP_TRIP_AHEAD_DAYS = 60;
 // A TfL fare can be collected again after departure and renamed on settlement.
 const MP_TRIP_TFL = /\btransport for london\b|\btfl[\s*-]+(?:travel|unpaid[\s*-]+fares?)\b/i;
@@ -274,7 +274,7 @@ function mpTripFlightTimes(legs, countryOf, airports = []) {
   .map(l => ({ day: l.day, from: countryOf.get(l.from_iata) || null, to: countryOf.get(l.to_iata) || null, out: Date.parse(l.departs_at), in: Date.parse(l.arrives_at),
     origin: l.from_iata, destination: l.to_iata, landing: points.get(l.to_iata) }));
 }
-const MP_TRIP_DAY_OUT_CATS = ['Travel public transport', 'Flights'];
+const MP_TRIP_DAY_OUT_CATS = ['Travel public transport', 'Intercity trains', 'Flights'];
 // a visa paid for a trip that didn't happen, by its expense note: in no trip
 const MP_TRIP_VISA_UNUSED = /поездки не было|no trip/i;
 const mpTripZone = c => (MP_TRIP_SCHENGEN.includes(c) ? 'Schengen' : c || null);
@@ -736,7 +736,7 @@ const MP_TRIP_WAY = 'Travel';
 // ends (Skopje - Tirana, Macau - Hong Kong); the rides within the country stay Public transport
 const MP_TRIP_COACH = /flixbus|avtobuska stanica|\b(bus|ferry) .+ -> /i;
 // (what wasn't given back for a ticket handed back, Mistakes: no ticket)
-const mpTripIsWay = (r, t, hasTicket) => r.category !== 'Mistakes' && (r.category === 'Flights' || !!hasTicket || r.shareOf === MP_TRIP_THERE_AND_BACK
+const mpTripIsWay = (r, t, hasTicket) => r.category !== 'Mistakes' && (r.category === 'Flights' || r.category === 'Intercity trains' || !!hasTicket || r.shareOf === MP_TRIP_THERE_AND_BACK
   || (r.category === 'Travel public transport' && MP_TRIP_COACH.test(r.description || '') && (r.day === t.start_day || r.day === t.end_day)));
 // the pie's colours are the Expenses chart's (the user, 21.12.2026): a hotel is the trip's housing, the
 // souvenirs its shopping; the tickets and the visas stay Travel's purple. The icons are the category's own
@@ -1427,7 +1427,7 @@ function mpTripLivedIn(periods, name, from, to) {
 }
 // a ticket's station: its city's place, by the city's name at its start ("Москва Ярославская",
 // "Нижний Новгород (Стригино)", "Париж Северный (Gare du Nord)"); null: not known
-const MP_TRIP_STATIONS = [['Москва', 'Moscow', 55.7558, 37.6173], ['Нижний Новгород', 'Nizhny Novgorod', 56.2965, 43.9361],
+const MP_TRIP_STATIONS = [['Люксембург', 'Luxembourg', 49.6116, 6.1319], ['Москва', 'Moscow', 55.7558, 37.6173], ['Нижний Новгород', 'Nizhny Novgorod', 56.2965, 43.9361],
   ['Санкт-Петербург', 'Saint Petersburg', 59.9343, 30.3351], ['Владимир', 'Vladimir', 56.1290, 40.4066], ['Краснодар', 'Krasnodar', 45.0355, 38.9753],
   ['Ростов', 'Rostov-on-Don', 47.2357, 39.7015], ['Ртищево', 'Rtishchevo', 52.2611, 43.7868], ['Саранск', 'Saransk', 54.1838, 45.1749],
   ['Сочи', 'Sochi', 43.6028, 39.7342], ['Лондон', 'London', 51.5072, -0.1276], ['Париж', 'Paris', 48.8566, 2.3522], ['Ла-Рошель', 'La Rochelle', 46.1603, -1.1511],

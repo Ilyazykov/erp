@@ -53,6 +53,28 @@ function setup() {
 const MONTH = { from: '2026-12-01', to: '2026-12-31' }, OLD = { from: '1900-01-01', to: '2026-11-30' };
 const LOOKUPS = ['fx_history', 'life_periods', 'bank_transactions', 'places', 'receipts_active', 'receipt_lines', 'expense_chains', 'income_expectations', 'trips', 'trip_cities', 'trip_expense_moves', 'travel_leg_payments', 'airports', 'travel_legs', 'ride_legs', 'hotel_stay_payments'];
 
+await check('a return ticket has two routes, one charge and leaves local SNCF fares alone', async () => {
+  const { ctx } = setup();
+  const saved = DATA.expenses;
+  try {
+    ctx.mpTripLegPoints = l => ({ from: { name: l.from_place }, to: { name: l.to_place } });
+    DATA.expenses = saved.map(r => ({ ...r, description: 'SNCF', category: 'Travel public transport' }));
+    DATA.travel_leg_payments = [2, 1].map(id => ({ tx_source: 'tbc', tx_external_id: 'e1',
+      leg: { id, day: '2026-12-01', mode: 'train', from_place: id === 1 ? 'Paris' : 'Luxembourg',
+        to_place: id === 1 ? 'Luxembourg' : 'Paris' } }));
+    const { spent } = await ctx.mpExpLoad();
+    assert.equal(spent.length, 2);
+    const ticket = spent.find(r => r.id === 1);
+    assert.equal(ticket.cat, 'Intercity trains');
+    assert.equal(ticket.amt, 10);
+    assert.equal(ticket.trains.map(l => l.from_place).join(','), 'Paris,Luxembourg');
+    assert.equal(spent.find(r => r.id === 2).cat, 'Travel public transport');
+    ctx.mpEscapeHtml = String;
+    vm.runInContext(pick('expenses-data.js', ['mpPlaceHtml']), ctx);
+    assert.match(ctx.mpPlaceHtml(null, null, ticket), /Paris → Luxembourg.*Luxembourg → Paris/s);
+  } finally { DATA.expenses = saved; delete DATA.travel_leg_payments; }
+});
+
 await check('only fully reimbursed receipts get a zero-cost visit category', async () => {
   const { ctx } = setup();
   const saved = { ...DATA };

@@ -65,6 +65,7 @@ if (failed) { console.log(`${failed} failed`); process.exit(1); }
 check('the transport and fun away from home: in Travel, or with those at home, each group in one piece', () => {
   const of = on => { const { group, cats } = ctx.away(on); return { g: ['Travel taxi', 'Travel public transport', 'Travel entertainment', 'Flights', 'Travel souvenirs'].map(group), cats: cats.map(c => c[0]), runs: cats.map(c => group(c[0])).filter((g, i, a) => g && g !== a[i - 1]) }; };
   const on = of(true), off = of(false);
+  assert.equal(ctx.away(false).group('Intercity trains'), 'Travel');
   assert.deepEqual(on.g, ['Travel', 'Travel', 'Travel', 'Travel', 'Travel']);
   assert.deepEqual(off.g, ['Transport', 'Transport', 'Fun', 'Travel', 'Travel']);
   assert.deepEqual([...off.cats].sort(), [...on.cats].sort());

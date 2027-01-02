@@ -656,27 +656,46 @@ function mpEditCategory(src, xid) {
 function mpEditAccount(src, xid) {
   const rows = mpExpRowsOf(src, xid);
   const r = rows[0];
-  if (!r) return;
-  const accounts = [...new Set([...(mpExpCache?.spent || []), ...(mpExpCache?.skipped || [])].map(x => x.account).filter(a => a && a !== '<unknown>'))].sort();
-  const opts = ['<unknown>', ...accounts].map(a => `<option${a === r.account ? ' selected' : ''}>${mpEscapeHtml(a)}</option>`).join('');
+  if (!r?.accountOwn || src !== 'receipt_csv') return;
+  // Match the product codes used by the bank statement importers.
+  const debitFor = new Map([['Ozon Bank', 'current_account'], ['Sber', 'debit_card'], ['T-Bank', 'debit_card']]);
+  const accounts = new Set([...(mpExpCache.spent || []), ...(mpExpCache.skipped || [])].map(x => x.account));
+  for (const bank of debitFor.keys()) accounts.add(bank);
+  const opts = ['<unknown>', ...[...accounts].filter(a => a && a !== '<unknown>').sort()]
+    .map(a => `<option${a === r.account ? ' selected' : ''}>${mpEscapeHtml(a)}</option>`).join('');
   const form = mpDialog(`Account · ${r.day} · ${mpShortDesc(r.description)}`, `
     <select name="account" size="10" style="${MP_FIELD}">${opts}</select>`);
-  form.addEventListener('submit', async e => {
+  const next = form.querySelector('[data-act=save]');
+  const updateButton = () => { next.textContent = debitFor.has(form.account.value) ? 'Next' : 'Save'; };
+  form.account.addEventListener('change', updateButton);
+  updateButton();
+  form.addEventListener('submit', e => {
     e.preventDefault();
     const account = form.account.value;
-    const btn = form.querySelector('[data-act=save]');
-    const { error } = await mpWriteRetry(() => sb.from('bank_transactions').update({ account }).eq('external_source', src).eq('external_id', xid), btn);
+    const debit = debitFor.get(account);
+    if (!debit) return save(form, account, account === r.account ? r.cardProduct ?? null : null);
+    const current = account === r.account ? r.cardProduct : null;
+    const card = mpDialog(`Card type · ${account}`, [[debit, 'Debit card'], ['credit_card', 'Credit card']]
+      .map(([value, label]) => `<label><input type="radio" name="product" value="${value}" required${current === value ? ' checked' : ''}> ${label}</label>`).join(''));
+    card.addEventListener('submit', event => {
+      event.preventDefault();
+      return save(card, account, card.product.value);
+    });
+  });
+  async function save(dialogForm, account, product) {
+    const btn = dialogForm.querySelector('[data-act=save]');
+    const { error } = await mpWriteRetry(() => sb.from('bank_transactions').update({ account, product }).eq('external_source', src).eq('external_id', xid).select('id').single(), btn);
     if (error) { alert(error.message); return; }
     // the expenses tab's own copy of the account (refresh_expenses sets it the same way); a
     // capital refresh rewriting the tab holds its rows a minute or two, and the copy waiting
     // on it times out -- the refresh takes the account from the bank row anyway (27.11.2026)
     const { error: eErr } = await mpWriteRetry(() => sb.from('expenses').update({ account }).eq('external_source', src).eq('external_id', xid), btn);
     if (eErr && eErr.code !== '57014') { alert(eErr.message); return; }
-    if (src === 'receipt_csv') mpExpEdited('ownAccOf', xid, account);
-    rows.forEach(x => { x.account = account; });
-    form.closest('dialog').close();
+    mpExpEdited('ownAccOf', xid, { account, product });
+    rows.forEach(x => { x.account = account; x.cardProduct = product; });
+    dialogForm.closest('dialog')?.close();
     await mpRenderExpenses();
-  });
+  }
 }
 // A transfer linked by hand: one row out with the rows in it was given back in
 // (several in rows for one out, as the manual pairs of migration ...187 allow).
@@ -772,7 +791,38 @@ function mpEditIncomeType(src, xid) {
     await mpRenderExpenses();
   });
 }
+// Expenses can be the first tab opened. Fetch saved rail paths only on the first map click.
+async function mpOpenExpenseTrain(row, leg) {
+  const ends = mpTripLegPoints(leg);
+  if (!ends) return;
+  const refs = mpExpCache.refs;
+  let routes = mpTripsData?.groundRoutes?.rows;
+  if (!routes || mpTripsData.groundRoutes.off) {
+    refs.railPaths ??= mpFetchAll(() => sb.from('ground_routes').select('key, path, km, source')
+      .like('key', 'rail|%').order('key'))
+      .then(rows => new Map(rows.map(w => [w.key, w])))
+      .catch(() => { delete refs.railPaths; return null; });
+    routes = await refs.railPaths;
+    if (mpExpCache?.refs !== refs) return;
+  }
+  const what = `🚆 ${leg.from_place} → ${leg.to_place}`;
+  const way = { pts: mpTripTicketLine(leg, ends, routes),
+    colour: MP_TRIP_ROUTE_LOOK.train[0], what, from: leg.from_place, to: leg.to_place,
+    row: { day: row.day, description: row.description, amount: row.amt, currency: row.ccy } };
+  return mpOpenTripMap(`${what} · ${leg.day}`, mpTripMapData(null, [], [], [way]));
+}
 document.getElementById('expenses').addEventListener('click', e => {
+  const train = e.target.closest('.exp-train');
+  if (train) {
+    e.preventDefault();
+    e.stopPropagation();
+    const { src, xid } = train.dataset;
+    const row = mpExpRowsOf(src, xid).find(r => r.trains?.length);
+    const leg = row?.trains[Number(train.dataset.index)];
+    if (!leg) return;
+    mpOpenExpenseTrain(row, leg);
+    return;
+  }
   const ride = e.target.closest('.exp-ride');
   if (ride) {
     e.preventDefault();

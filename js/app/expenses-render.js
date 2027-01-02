@@ -158,7 +158,10 @@ async function mpExpDrawSpent(c) {
       <td class="exp-note" data-src="${esc(r.src || '')}" data-xid="${esc(r.xid || '')}" title="Click to write a note" style="text-align:left;cursor:pointer;color:#8b949e">${mpNoteHtml(r.note)}</td><td class="exp-place" data-src="${esc(r.src || '')}" data-xid="${esc(r.xid || '')}" title="Click to set the place" style="text-align:left;max-width:180px;cursor:pointer">${mpPlaceHtml(r.place, r.deliveredTo, r)}</td>
       <td class="exp-items" data-src="${esc(r.src || '')}" data-xid="${esc(r.xid || '')}" title="Click to see / add items" style="text-align:left;cursor:pointer">${mpItemsHtml(mpExpCache?.receiptOf?.get(`${r.src}|${r.xid}`))}</td>`}
       ${r.src === 'receipt_csv' && r.accountOwn   // a receipt's own row; the account from the bank's hold under it (migration ...266) stays
-        ? `<td class="exp-account" data-src="${esc(r.src)}" data-xid="${esc(r.xid || '')}" title="Click to set the account" style="text-align:left;cursor:pointer">${esc(r.account)}</td>`
+        ? `<td class="exp-account" data-src="${esc(r.src)}" data-xid="${esc(r.xid || '')}" title="Click to set the account" style="text-align:left;cursor:pointer">${esc(r.account)}${r.cardProduct === 'credit_card'
+          ? '<div class="muted">Credit card</div>'
+          : r.cardProduct === 'debit_card' || (r.account === 'Ozon Bank' && r.cardProduct === 'current_account')
+            ? '<div class="muted">Debit card</div>' : ''}</td>`
         : `<td style="text-align:left">${esc(r.account)}</td>`}
       <td>${esc(mpExpAmount(r.amt, r.ccy))}</td><td>${rowMoney(conv(r))}</td></tr>`).join('')}</tbody></table></div>`;
   const catList = document.getElementById('exp_categories');

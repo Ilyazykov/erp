@@ -26,6 +26,7 @@ const MP_EXP_CATS = [
   ['Public transport', '🚇', '#1f6feb'],
   ['Other transport', '⛽', '#a5d6ff'],
   ['Flights', '✈️', '#a371f7'],
+  ['Intercity trains', '🚆', '#9575e3'],
   ['Hotels', '🏨', '#6e40c9'],
   ['Visas', '🛂', '#8957e5'],
   ['Travel entertainment', '🎡', '#b392f0'],
@@ -62,7 +63,7 @@ const MP_EXP_GROUPS = { 'Travel restaurants': 'Food', 'Travel groceries': 'Food'
   'Phone & internet': 'Housing', 'Household': 'Housing',
   'Food delivery': 'Food', 'Restaurants & cafés': 'Food', 'Groceries': 'Food',
   'Taxi': 'Transport', 'Public transport': 'Transport', 'Other transport': 'Transport',
-  'Flights': 'Travel', 'Hotels': 'Travel', 'Visas': 'Travel', 'Travel entertainment': 'Travel',
+  'Flights': 'Travel', 'Intercity trains': 'Travel', 'Hotels': 'Travel', 'Visas': 'Travel', 'Travel entertainment': 'Travel',
   'Travel taxi': 'Travel', 'Travel public transport': 'Travel', 'Travel souvenirs': 'Travel', 'Other travel': 'Travel',
   'Entertainment': 'Fun', 'Games': 'Fun', 'Cinema': 'Fun',
   'Clothes': 'Shopping', 'Electronics': 'Shopping', 'Gifts': 'Shopping', 'Shopping': 'Shopping',
@@ -151,7 +152,7 @@ async function mpExpLoadRefs() {
     // a time set by hand -- the statement has the day only (migrations 166, 167)
     page(() => bank('external_source, external_id, authorized_at, authorized_approx').not('authorized_at', 'is', null).order('id')).catch(none([])),
     // a receipt's own row: its account
-    page(() => bank('external_id, account').eq('external_source', 'receipt_csv').order('id')).catch(none([])),
+    page(() => bank('external_id, account, product').eq('external_source', 'receipt_csv').order('id')).catch(none([])),
     // the places one's rows can be set to (the Place column's picker)
     page(() => sb.from('places').select('id, name, lat, lng, url, google_id, city, street, house, country').order('name'))
       .catch(() => page(() => sb.from('places').select('id, name, lat, lng, url, google_id').order('name')).catch(none([]))),
@@ -172,7 +173,7 @@ async function mpExpLoadRefs() {
     page(() => sb.from('trips').select('*').order('start_day').order('id')).catch(none([])),
     page(() => sb.from('trip_cities').select('trip_id, city, start_day, end_day').order('start_day').order('id')).catch(() => []),
     page(() => sb.from('trip_expense_moves').select('external_source, external_id, trip_id').order('created_at')).catch(() => []),
-    page(() => sb.from('travel_leg_payments').select('tx_source, tx_external_id, kind, leg:travel_legs(day, trip_id, shared_trip_id, from_iata, to_iata)').eq('kind', 'payment').order('id')).catch(() => []),
+    page(() => sb.from('travel_leg_payments').select('tx_source, tx_external_id, kind, leg:travel_legs(id, day, trip_id, shared_trip_id, from_iata, to_iata, mode, from_place, to_place, number, departs_at, refunded_at)').eq('kind', 'payment').order('id')).catch(() => []),
     page(() => sb.from('airports').select('iata, country, lat, lon').order('iata')).catch(() => []),
     page(() => sb.from('travel_legs').select('day, mode, from_iata, to_iata, departs_at, arrives_at').is('refunded_at', null).order('day').order('id')).catch(() => []),
     // a ride's legs (migration ...348): none yet or no table -- its place and where it went alone
@@ -215,13 +216,19 @@ async function mpExpLoadRefs() {
   }
   const keyed = (rows, v) => new Map(rows.map(r => [`${r.external_source}|${r.external_id}`, v(r)]));
   const countryOf = new Map((airports || []).map(a => [a.iata, a.country]));
-  const legs = new Map();
+  const legs = new Map(), trains = new Map();
   for (const lp of (legPays || []).filter(x => x.leg)) {
     const k = `${lp.tx_source}|${lp.tx_external_id}`;
+    if (lp.leg.mode === 'train' && !lp.leg.refunded_at) {
+      if (!trains.has(k)) trains.set(k, []);
+      trains.get(k).push(lp.leg);
+    }
     if (!legs.has(k)) legs.set(k, []);
     legs.get(k).push({ day: lp.leg.day, trip_id: lp.leg.trip_id, shared_trip_id: lp.leg.shared_trip_id || null,
       from: countryOf.get(lp.leg.from_iata) || null, to: countryOf.get(lp.leg.to_iata) || null });
   }
+  for (const list of trains.values()) list.sort((a, b) => a.day.localeCompare(b.day)
+    || (a.departs_at && b.departs_at ? Date.parse(a.departs_at) - Date.parse(b.departs_at) : a.id - b.id));
   for (const p of (stayPays || []).filter(x => x.stay)) {
     const k = `${p.tx_source}|${p.tx_external_id}`;
     legs.set(k, [...(legs.get(k) || []), mpTripStayLeg(p.stay)]);
@@ -233,9 +240,9 @@ async function mpExpLoadRefs() {
       origin: l.from_iata, destination: l.to_iata,
       from: MP_AIRPORT_TZ[l.from_iata], to: MP_AIRPORT_TZ[l.to_iata] })).sort((a,b) => a.out - b.out);
   const revolutTime = new Map(revTimes.map(t => [t.external_id, Date.parse(t.started_utc)]));
-  return { failed, transit, timedFlights, revolutTime, usdPer, placeList, receiptOf, periods: periods || [], incomeExpect, tripInputs,
+  return { failed, trains, transit, timedFlights, revolutTime, usdPer, placeList, receiptOf, periods: periods || [], incomeExpect, tripInputs,
     rideOf: mpRidesByRow(rideLegs || []), noteOf: keyed(notes, n => n.expense_note), placeOf: keyed(placed, p => p), timeOf: keyed(timed, t => t),
-    ownAccOf: new Map(ownAcc.map(t => [t.external_id, t.account])), chainOf: keyed(chains, c => c.chain) };
+    ownAccOf: new Map(ownAcc.map(t => [t.external_id, t])), chainOf: keyed(chains, c => c.chain) };
 }
 // The trips as the Trips tab would keep them now, without waiting for it to be opened: the ones found
 // from the spending set by their tickets, and a trip by a ticket alone (mpTripsByTickets) -- the
@@ -298,6 +305,14 @@ async function mpExpLoad(range, shared) {
     r.placeId = p?.place_id ?? null;
     r.deliveredToId = p?.delivery_place_id ?? null;
     r.ride = rideOf?.get(`${r.src}|${r.xid}`) || null;
+    // Only ticketed trains, never infer a long-distance journey from the merchant.
+    if (!r.ride && !r.split && r.cat !== 'Mistakes' && r.amt > 0) {
+      r.trains = refs.trains?.get(`${r.src}|${r.xid}`);
+      if (['Travel public transport', 'Other transport', 'Public transport'].includes(r.cat) && r.trains?.some(leg => {
+        const ends = mpTripLegPoints(leg);
+        return ends && ends.from.name !== ends.to.name;
+      })) r.cat = 'Intercity trains';
+    }
   }
   // no time in the statement: its ride's
   for (const r of [...spent, ...skipped]) {
@@ -316,7 +331,11 @@ async function mpExpLoad(range, shared) {
   // a receipt's own row: its account is its own (unknown or set by hand) -- or the bank's, when a
   // pending hold stands under it (migration ...266); that one isn't changed by hand
   for (const r of [...spent, ...skipped]) {
-    if (r.src === 'receipt_csv') r.accountOwn = r.account === (ownAccOf.get(r.xid) ?? '<unknown>');
+    if (r.src === 'receipt_csv') {
+      const own = ownAccOf.get(r.xid);
+      r.accountOwn = r.account === (own?.account ?? '<unknown>');
+      if (r.accountOwn) r.cardProduct = own?.product;
+    }
   }
   // a place shown by its name, with as much of its address as tells it from another of that name
   for (const r of [...spent, ...skipped, ...inc]) {
@@ -648,6 +667,11 @@ async function mpAddressAt(lat, lng, name) {
 // ride: the row, when its legs are known (r.ride) -- they're shown in place of the two ends.
 function mpPlaceHtml(place, to, ride) {
   if (ride?.ride) return mpRideHtml(ride.ride, ride.src, ride.xid);
+  if (ride?.trains?.length) return ride.trains.map((leg, i) => {
+    const text = mpEscapeHtml(`🚆 ${leg.number ? leg.number + ' ' : ''}${leg.from_place} → ${leg.to_place}`);
+    const link = mpTripLegPoints(leg) ? `<a href="#" class="exp-train" data-src="${mpEscapeHtml(ride.src)}" data-xid="${mpEscapeHtml(ride.xid)}" data-index="${i}" title="Show on the map">${text}</a>` : text;
+    return `<div>${link}<div class="muted">${mpEscapeHtml(leg.day)}</div></div>`;
+  }).join('');
   const one = (p, icon, arrow) => {
     const [name, addr] = [p.name.split(' · ')[0], p.name.split(' · ').slice(1).join(' · ')];
     const text = `${icon} ${mpEscapeHtml(name)}${addr ? `<br><span style="font-size:0.85em;color:#8b949e">${mpEscapeHtml(addr)}</span>` : ''}`;
