@@ -149,7 +149,7 @@ async function mpExpDrawSpent(c) {
     // newest first, to the second -- rows with no time in their statement too,
     // by the importer's 00:00:SS (their order within the day)
     mpRidePaymentRows([...own, ...off].sort(mpExpenseNewest), mpExpCache.chainOf, null,
-      (r, kind = '', total) => `<tr class="${kind}"${r.repaidCat ? ' style="opacity:0.6" title="Fully reimbursed"' : off.includes(r) ? ` style="opacity:0.4" title="${MP_EXP_EMPLOYER}: not in the sums"` : ''}><td style="white-space:nowrap">${mpExpenseWhen(r)}${mpExpTripHtml(r)}</td><td style="text-align:left"${mpShortDesc(r.description) !== r.description ? ` title="${esc(r.description)}"` : ''}>${kind === 'ride-tip' ? `<span title="${esc(r.description)}">↳ Tip</span>` : esc(mpShortDesc(r.description))} ${r.repaidCat || (r.src === 'transit_card' || r.src === 'mobile_balance') ? '' : mpLinkHtml(r)}${mpRideTotal(total)}</td>
+      (r, kind = '', total) => `<tr class="${kind}"${r.repaidCat ? ' style="opacity:0.6" title="Fully reimbursed"' : off.includes(r) ? ` style="opacity:0.4" title="${MP_EXP_EMPLOYER}: not in the sums"` : ''}><td style="white-space:nowrap">${mpExpenseWhen(r)}${mpExpTripHtml(r)}</td><td style="text-align:left"${mpShortDesc(r.description) !== r.description ? ` title="${esc(r.description)}"` : ''}>${kind === 'ride-tip' ? `<span title="${esc(r.description)}">↳ Tip</span>` : esc(mpShortDesc(r.description))} ${r.repaidCat || (r.src === 'transit_card' || r.src === 'mobile_balance') ? '' : mpLinkHtml(r)}</td>
       ${r.repaidCat
         ? `<td>${esc(r.cat)}</td><td>Fully reimbursed</td><td>${mpPlaceHtml(r.place, r.deliveredTo, r)}</td>
            <td class="exp-items" data-src="${esc(r.src)}" data-xid="${esc(r.xid)}" style="cursor:pointer">${mpItemsHtml(mpExpCache.receiptOf.get(`${r.src}|${r.xid}`))}</td>`
@@ -162,7 +162,7 @@ async function mpExpDrawSpent(c) {
         ? `<td class="exp-account" data-src="${esc(r.src)}" data-xid="${esc(r.xid || '')}" title="Click to set the account" style="text-align:left;cursor:pointer">${esc(r.account)}${r.cardProduct === 'credit_card'
           ? '<div class="muted">Credit card</div>' : ''}</td>`
         : `<td style="text-align:left">${esc(r.account)}</td>`}
-      <td>${esc(mpExpAmount(r.amt, r.ccy))}</td><td>${rowMoney(conv(r))}</td></tr>`)}</tbody></table></div>`;
+      <td${mpRideTotalTitle(total)}>${esc(mpExpAmount(r.amt, r.ccy))}</td><td>${rowMoney(conv(r))}</td></tr>`)}</tbody></table></div>`;
   const catList = document.getElementById('exp_categories');
   // the list: the groups always (food, travel, housing, ...), and without "by
   // group" each one's categories under it, indented -- the same groups either way

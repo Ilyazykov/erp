@@ -239,4 +239,3 @@
 .data-table tr:is(.ride-fare, .ride-tip) > td:first-child { border-left: 3px solid #459ac4; }
 .data-table tr.ride-tip > td { background-color: rgba(69, 154, 196, .07); font-size: .92em; }
 .data-table tr.ride-tip > td:nth-child(2) { padding-left: 1.4em; color: #8bbedb; }
-.ride-total { color: #8bbedb; font-size: .88em; margin-top: 3px; }

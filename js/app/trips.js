@@ -2369,17 +2369,17 @@ function mpDrawTrips() {
     // its receipt, as in Expenses: "🧾 2 items", a click opens it
     const bill = r => (mpTripsData.receiptOf?.has(tkey(r)) ? ` <span data-trip-receipt="${mpEscapeHtml(tkey(r))}" title="Click to see the receipt" style="cursor:pointer;color:#58a6ff;white-space:nowrap">${mpItemsHtml(mpTripsData.receiptOf.get(tkey(r)))}</span>` : '');
     // an expense's row
-    const description = (r, kind, total) => {
+    const description = (r, kind) => {
       if (hotels(r)?.length) {
         const key = tkey(r);
         return mpTripStaysHtml(hotels(r), r, key, mpTripsData.spotOf?.get(key), bill(r), mpTripsOpenTickets.has(key)) + annotations(r);
       }
-      return `${kind === 'ride-tip' ? `<span title="${mpEscapeHtml(r.description)}">↳ Tip</span>` : mpEscapeHtml(mpShortDesc(r.description || '')) + annotations(r)}${mpRideTotal(total)}${tickets(r) ? mpTripTicketsHtml(tickets(r)) : ''}${spot(r)}${bill(r)}`;
+      return `${kind === 'ride-tip' ? `<span title="${mpEscapeHtml(r.description)}">↳ Tip</span>` : mpEscapeHtml(mpShortDesc(r.description || '')) + annotations(r)}${tickets(r) ? mpTripTicketsHtml(tickets(r)) : ''}${spot(r)}${bill(r)}`;
     };
     const row = (r, kind = '', total) => `<tr class="${kind}"${x.off.includes(r) ? ` style="opacity:0.4" title="${r.repaid ? 'Fully reimbursed' : r.category === MP_TRIP_EMPLOYER ? MP_TRIP_EMPLOYER : 'Left out of the sums'}"` : ''}>
       <td style="white-space:nowrap">${when(r).html}</td>
-      <td style="text-align:left">${description(r, kind, total)}</td><td style="text-align:center;font-size:1.2rem" title="${mpEscapeHtml(mpTripCatName(r.category || ''))}">${r.category ? mpTripMeta(r.category).icon : ''}</td>
-      <td>${mpExpAmount(Number(r.amount), r.currency)}</td><td>${mpTripUsd(Number(r.usd) || 0)}</td></tr>`;
+      <td style="text-align:left">${description(r, kind)}</td><td style="text-align:center;font-size:1.2rem" title="${mpEscapeHtml(mpTripCatName(r.category || ''))}">${r.category ? mpTripMeta(r.category).icon : ''}</td>
+      <td${mpRideTotalTitle(total)}>${mpExpAmount(Number(r.amount), r.currency)}</td><td>${mpTripUsd(Number(r.usd) || 0)}</td></tr>`;
     const head = '<thead><tr><th>Date</th><th style="text-align:left">Description</th><th></th><th>Amount</th><th>USD</th></tr></thead>';
     // the pie: a slice a category, picked (again: none) -- its expenses under it, else all
     const pie = () => {

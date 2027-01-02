@@ -452,6 +452,6 @@ function mpRidePaymentRows(rows, chains, rideOf, render) {
   }).join('');
 }
 
-function mpRideTotal(total) {
-  return total ? `<div class="ride-total">${mpEscapeHtml(total)} incl. tip</div>` : '';
+function mpRideTotalTitle(total) {
+  return total ? ` title="Total with tip: ${mpEscapeHtml(total)}"` : '';
 }
