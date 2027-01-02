@@ -26,6 +26,8 @@ loadData().then(data => {
 // SIGNED_IN / TOKEN_REFRESHED whenever the tab regains focus (switching
 // desktops / windows), which would reload every table and chart each time.
 let mpAuthUserId;
+let pendingProduct = window.location?.search ? mpProductLink(window.location.search) : null;
+if (pendingProduct) showTab('products');
 function mpOnAuth(session) {
   const id = session?.user?.id ?? null;
   if (id === mpAuthUserId) return;
@@ -34,6 +36,11 @@ function mpOnAuth(session) {
   baseLoadP = null;
   for (const k of ['ru', 'us']) { BASE_STEP[k].held = null; BASE_STEP[k].fix = null; baseApply(k); }
   mpUpdateAuthUi(session);
+  if (session && pendingProduct) {
+    const link = pendingProduct;
+    pendingProduct = null;
+    mpOpenProductView(link.id, link);
+  }
 }
 sb.auth.getSession().then(({ data: { session } }) => mpOnAuth(session));
 sb.auth.onAuthStateChange((_event, session) => mpOnAuth(session));

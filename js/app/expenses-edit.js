@@ -449,7 +449,21 @@ function mpPriceLocation(r) {
   const city = r.city || r.country || '—';
   return r.airport_iata ? `${city} · ✈ ${r.airport_iata}` : city;
 }
-async function mpOpenProductView(productId) {
+function mpProductLink(search) {
+  const params = new URLSearchParams(search);
+  const raw = params.get('product');
+  if (!/^[1-9]\d*$/.test(raw) || !Number.isSafeInteger(Number(raw))) return null;
+  return { id: Number(raw), view: params.get('view'), ccy: params.get('ccy') };
+}
+
+function mpProductUrl(productId, view, ccy) {
+  // Never copy a sign-in fragment or another integration's query parameters.
+  const url = new URL(location.pathname, location.origin);
+  url.search = new URLSearchParams({ product: productId, view, ccy });
+  return url;
+}
+
+async function mpOpenProductView(productId, initial = {}) {
   // Include advertised prices only in the catalogue, never in receipt entry.
   const priceQ = () => sb.from('product_price_history').select('*').eq('product_id', productId).order('day');
   const prodCols = 'id, name_en, brand, size_value, size_unit, note, category, merged_into';
@@ -461,6 +475,10 @@ async function mpOpenProductView(productId) {
   ]);
   // migration ...342 (group_name) not applied yet: the product without its group
   const product = prod.error ? (await prodQ(prodCols)).data : prod.data;
+  if (!product) {
+    alert('Product unavailable. Check the link or try again later.');
+    return;
+  }
   const rows = priced.data || [];
   const compare = cmp.error ? [] : (cmp.data || []);
   // the product's group (migration ...342): the other products in it and their purchases, for
@@ -530,7 +548,7 @@ async function mpOpenProductView(productId) {
   };
   const sizeUnits = ['g', 'kg', 'ml', 'l', 'pcs', 'min'];
   dlg.innerHTML = `<div style="display:flex;flex-direction:column;gap:10px">
-    <div style="display:flex;justify-content:space-between;align-items:center"><b>${mpEscapeHtml(product?.name_en || '?')}</b><button type="button" data-act="close">✕</button></div>
+    <div style="display:flex;gap:10px;align-items:center"><b style="flex:1">${mpEscapeHtml(product.name_en)}</b><button type="button" data-act="copy-link">Copy link</button><button type="button" data-act="close">✕</button></div>
     <div style="display:flex;gap:8px">
       <label style="flex:1">Brand <input name="brand" value="${mpEscapeHtml(product?.brand || '')}" style="${MP_FIELD}"></label>
       <label style="flex:1">Size <span style="display:flex;gap:6px"><input name="size" type="number" step="any" min="0" value="${product?.size_value != null ? Number(product.size_value) : ''}" style="${MP_FIELD}">
@@ -553,8 +571,29 @@ async function mpOpenProductView(productId) {
     <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" data-act="merge">Save merge</button></div>
   </div>`;
   document.body.appendChild(dlg);
-  // opened before the chart is drawn (Plotly measures a closed dialog as empty); removed however it's closed (Esc too)
-  dlg.addEventListener('close', () => dlg.remove());
+  const viewSelect = dlg.querySelector('#mp_prod_view');
+  const currencySelect = dlg.querySelector('#mp_prod_ccy');
+  if (viewSelect && views.some(([v]) => v === initial.view)) viewSelect.value = initial.view;
+  if (ccyChoices.includes(initial.ccy)) currencySelect.value = initial.ccy;
+  const chartUrl = () => mpProductUrl(productId, viewSelect?.value || 'pack', currencySelect.value);
+  const copy = dlg.querySelector('[data-act=copy-link]');
+  copy.onclick = async () => {
+    const link = chartUrl().href;
+    try {
+      await navigator.clipboard.writeText(link);
+      copy.textContent = 'Copied ✓';
+      setTimeout(() => { copy.textContent = 'Copy link'; }, 1500);
+    } catch {
+      prompt('Copy chart link', link);
+    }
+  };
+  dlg.addEventListener('close', () => {
+    dlg.remove();
+    const url = new URL(location.href);
+    if (url.searchParams.get('product') !== String(productId)) return;
+    for (const key of ['product', 'view', 'ccy']) url.searchParams.delete(key);
+    history.replaceState(history.state, '', url);
+  });
   dlg.showModal();
   dlg.querySelector('[data-act=close]').onclick = () => dlg.close();
   mpCloseOutside(dlg);
@@ -572,8 +611,11 @@ async function mpOpenProductView(productId) {
     .map(c => `<tr><td style="text-align:left">${mpEscapeHtml(c.country || '—')}</td><td style="text-align:left">${mpEscapeHtml(mpPriceLocation(c))}</td><td style="text-align:left">${mpEscapeHtml(c.store || '—')}${c.has_from ? ' · starting prices included' : ''}${portionView || groupView ? `<br><span class="note">${mpEscapeHtml(nameOf.get(c.product_id) || '')}</span>` : ''}</td>
         <td>$${Number(c.last_usd).toFixed(2)}</td><td>$${Number(c.min_usd).toFixed(2)}</td><td>$${Number(c.max_usd).toFixed(2)}</td><td>${c.purchases}</td></tr>`).join('') || '<tr><td colspan="7" class="empty-note">No prices yet.</td></tr>';
   const draw = () => {
-    const ccy = dlg.querySelector('#mp_prod_ccy').value;
-    const view = dlg.querySelector('#mp_prod_view')?.value;
+    const ccy = currencySelect.value;
+    const view = viewSelect?.value;
+    const url = new URL(location.href);
+    chartUrl().searchParams.forEach((value, key) => url.searchParams.set(key, value));
+    history.replaceState(history.state, '', url);
     const groupView = view === 'group', portionView = view === 'portion';
     dlg.querySelector('#mp_prod_basis').textContent = groupView ? ` per ${unitLabel}` : '';
     dlg.querySelector('#mp_prod_compare').innerHTML = compareRows(portionView, groupView);
@@ -620,8 +662,8 @@ async function mpOpenProductView(productId) {
       ? `${ccy} per ${unitLabel}, a line per product and city.${others ? ` ${others} product(s) of the group without a size left out.` : ''}${skipped ? ` ${skipped} purchase(s) without a size left out.` : ''}`
       : portionView ? `${ccy} per portion, whatever its size.` : '';
   };
-  dlg.querySelector('#mp_prod_view')?.addEventListener('change', draw);
-  dlg.querySelector('#mp_prod_ccy').addEventListener('change', draw);
+  viewSelect?.addEventListener('change', draw);
+  currencySelect.addEventListener('change', draw);
   draw();
   // brand, size (value + unit, both or neither) and description: any signed-in
   // user may edit the shared catalog (migration ...180's update policy)
