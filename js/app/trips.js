@@ -897,7 +897,7 @@ async function mpLoadTrips(el, signal) {
     'category.eq."' + MP_TRIP_EMPLOYER + '"', 'and(category.eq."Bought for others",counted.eq.false)',
     'description.like."Unidentified cash spending*"', 'description.ilike."*no statements*"',
   ].join(',');
-  const [periods, kept, first, placed, extra, movesRows, legPays, airports, cities, refunds, receipts, stayPays, rideLegs, paymentTimes, signals, legs, cashInRows, groundRows, manualTimes] = await Promise.all([
+  const [periods, kept, first, placed, extra, movesRows, legPays, airports, cities, refunds, receipts, stayPays, rideLegs, paymentTimes, signals, legs, cashInRows, groundRows, manualTimes, rideChains] = await Promise.all([
     all(() => sb.from('life_periods').select('start_day, end_day, place').order('start_day')),
     saved,
     // the first expense in the base: a trip before it has no expenses to count
@@ -932,6 +932,8 @@ async function mpLoadTrips(el, signal) {
     all(() => sb.from('ground_routes').select('key, path, km, source')).catch(() => null),
     all(() => sb.from('bank_transactions').select('external_source,external_id,authorized_at,authorized_approx')
       .not('authorized_at', 'is', null).order('id')).catch(() => []),
+    all(() => sb.from('expense_chains').select('external_source,external_id,chain').like('chain', 'ride-tip:%')
+      .order('external_source').order('external_id')).catch(() => []),
   ]);
   signal.throwIfAborted();
   if (first.error) throw new Error(first.error.message);
@@ -1036,7 +1038,8 @@ async function mpLoadTrips(el, signal) {
     from: MP_AIRPORT_TZ[f.origin], to: MP_AIRPORT_TZ[f.destination] })).sort((a,b) => a.out - b.out);
   const timeRefs = { periods, tripInputs: { trips, cities }, timedFlights, receiptOf, revolutTime: revTime,
     timeOf: new Map(manualTimes.map(t => [t.external_source + '|' + t.external_id, t])) };
-  mpTripsData = { trips, timeRefs, spend: spendOf([...byId.values()]), employer: spendOf(employer), visits: spendOf(visits), firstDay: first.data?.[0]?.day || '', ticketsOf, staysOf, spotOf, receiptOf, rideOf: mpRidesByRow(rideLegs), cities,
+  const chainOf = new Map(rideChains.map(c => [c.external_source + '|' + c.external_id, c.chain]));
+  mpTripsData = { trips, chainOf, timeRefs, spend: spendOf([...byId.values()]), employer: spendOf(employer), visits: spendOf(visits), firstDay: first.data?.[0]?.day || '', ticketsOf, staysOf, spotOf, receiptOf, rideOf: mpRidesByRow(rideLegs), cities,
     hasTransport: extras[has].includes('transport'), hasPartial: extras[has].includes('spend_partial'), periods, flights, tickets, groundRoutes };
   mpDrawTrips();
 }
@@ -2357,9 +2360,9 @@ function mpDrawTrips() {
     // its receipt, as in Expenses: "🧾 2 items", a click opens it
     const bill = r => (mpTripsData.receiptOf?.has(tkey(r)) ? ` <span data-trip-receipt="${mpEscapeHtml(tkey(r))}" title="Click to see the receipt" style="cursor:pointer;color:#58a6ff;white-space:nowrap">${mpItemsHtml(mpTripsData.receiptOf.get(tkey(r)))}</span>` : '');
     // an expense's row
-    const row = r => `<tr${opens(r) ? ` data-ticket="${mpEscapeHtml(tkey(r))}" style="cursor:pointer"` : ''}${x.off.includes(r) ? ` style="opacity:0.4" title="${r.repaid ? 'Fully reimbursed' : r.category === MP_TRIP_EMPLOYER ? MP_TRIP_EMPLOYER : 'Left out of the sums'}"` : ''}>
+    const row = (r, kind = '', total) => `<tr class="${kind}"${opens(r) ? ` data-ticket="${mpEscapeHtml(tkey(r))}" style="cursor:pointer"` : ''}${x.off.includes(r) ? ` style="opacity:0.4" title="${r.repaid ? 'Fully reimbursed' : r.category === MP_TRIP_EMPLOYER ? MP_TRIP_EMPLOYER : 'Left out of the sums'}"` : ''}>
       <td style="white-space:nowrap">${when(r).html}</td>
-      <td style="text-align:left">${what(r)}${tmark(r)}${tickets(r) ? mpTripTicketsHtml(tickets(r)) : ''}${spot(r)}${bill(r)}</td><td style="text-align:center;font-size:1.2rem" title="${mpEscapeHtml(mpTripCatName(r.category || ''))}">${r.category ? mpTripMeta(r.category).icon : ''}</td>
+      <td style="text-align:left">${kind === 'ride-tip' ? `<span title="${mpEscapeHtml(r.description)}">↳ Tip</span>` : what(r)}${mpRideTotal(total)}${tmark(r)}${tickets(r) ? mpTripTicketsHtml(tickets(r)) : ''}${spot(r)}${bill(r)}</td><td style="text-align:center;font-size:1.2rem" title="${mpEscapeHtml(mpTripCatName(r.category || ''))}">${r.category ? mpTripMeta(r.category).icon : ''}</td>
       <td>${mpExpAmount(Number(r.amount), r.currency)}</td><td>${mpTripUsd(Number(r.usd) || 0)}</td></tr>${trow(r, 5, '')}`;
     const head = '<thead><tr><th>Date</th><th style="text-align:left">Description</th><th></th><th>Amount</th><th>USD</th></tr></thead>';
     // the pie: a slice a category, picked (again: none) -- its expenses under it, else all
@@ -2401,7 +2404,7 @@ function mpDrawTrips() {
           ${x.f.days ? `<text x="100" y="132" text-anchor="middle" fill="#8b949e" font-size="11">${mpTripUsd(picked ? inOrder.find(c => c.category === picked).perDay : x.f.perDay)}/day</text>` : ''}</svg>
         <div style="flex:1;min-width:260px">${legend}</div></div>
         ${picked ? '' : `<div data-trips-list style="cursor:pointer;color:#8b949e;margin:4px 0 6px">${shut ? '▸' : '▾'} ${rs.length} expense${rs.length === 1 ? '' : 's'}</div>`}
-        ${shut ? '' : `<table class="data-table">${head}<tbody>${rs.map(r => row(r)).join('')}</tbody></table>`}`;
+        ${shut ? '' : `<table class="data-table">${head}<tbody>${mpRidePaymentRows(rs, mpTripsData.chainOf, mpTripsData.rideOf, row)}</tbody></table>`}`;
     };
     return `<tr class="trip-detail"><td colspan="6" style="text-align:left;background:#0d1117">
       <div style="display:flex;gap:24px;align-items:baseline;flex-wrap:wrap;margin:6px 0 10px">
@@ -2417,7 +2420,7 @@ function mpDrawTrips() {
           ${map ? `<button class="btn" data-trip-map="${x.t.id}" title="All its places and routes on one map">Map</button>` : ''}
           <button class="btn" data-trip-edit="${x.t.parent ?? x.t.id}">Edit</button></span>
       </div>
-      ${!x.rows.length && x.off.some(mpTripPrepaid) ? `<table class="data-table">${head}<tbody>${x.off.slice().sort(byDay).map(row).join('')}</tbody></table>`
+      ${!x.rows.length && x.off.some(mpTripPrepaid) ? `<table class="data-table">${head}<tbody>${x.off.slice().sort(byDay).map(r => row(r)).join('')}</tbody></table>`
         : !x.rows.length ? `<table class="data-table"><tr><td>${x.t.end_day < firstDay ? `No expense data: the records start ${firstDay}` : 'No expense data for these days'}</td></tr></table>`
         : pie()}
     </td></tr>`;

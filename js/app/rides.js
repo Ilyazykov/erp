@@ -418,3 +418,39 @@ async function mpOpenRide(all, day, journey = 0, view = null) {
   redraw();
   map.on('zoomend', redraw);
 }
+
+// Group only explicitly linked payments present in this view. Keep the
+// fare's position in the sorted list and each bank row's own time and amount.
+function mpRidePaymentRows(rows, chains, rideOf, render) {
+  const groups = new Map();
+  for (const r of rows) {
+    const key = (r.external_source ?? r.src) + '|' + (r.external_id ?? r.xid);
+    const name = chains?.get(key);
+    if (!name?.startsWith('ride-tip:')) continue;
+    if (!groups.has(name)) groups.set(name, { fares: [], tips: [] });
+    const g = groups.get(name);
+    const legs = rideOf?.get(key) || r.ride;
+    (legs?.[0]?.mode === 'taxi' ? g.fares : g.tips).push(r);
+  }
+  const pairs = new Map(), nested = new Set();
+  const currency = r => r.currency ?? r.ccy;
+  const amount = r => Number(r.amount ?? r.amt);
+  for (const { fares, tips } of groups.values()) {
+    if (fares.length !== 1 || tips.length !== 1) continue;
+    const [fare] = fares, [tip] = tips;
+    if (currency(fare) !== currency(tip) || !(amount(fare) > 0 && amount(tip) > 0)) continue;
+    pairs.set(fare, tip);
+    nested.add(tip);
+  }
+  return rows.map(r => {
+    if (nested.has(r)) return '';
+    const tip = pairs.get(r);
+    if (!tip) return render(r);
+    const total = mpExpAmount(amount(r) + amount(tip), currency(r));
+    return render(r, 'ride-fare', total) + render(tip, 'ride-tip');
+  }).join('');
+}
+
+function mpRideTotal(total) {
+  return total ? `<div class="ride-total">${mpEscapeHtml(total)} incl. tip</div>` : '';
+}

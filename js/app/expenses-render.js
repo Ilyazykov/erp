@@ -148,7 +148,8 @@ async function mpExpDrawSpent(c) {
   const rowsTable = (own, off = []) => `<div class="exp-rows"><table class="data-table"><thead><tr><th>Date</th><th>Description</th><th style="text-align:left">Category</th><th>Note</th><th style="width:1%;text-align:left">Place</th><th style="width:1%;text-align:left">Items</th><th>Account</th><th>Amount</th><th>${ccy}</th></tr></thead><tbody>${
     // newest first, to the second -- rows with no time in their statement too,
     // by the importer's 00:00:SS (their order within the day)
-    [...own, ...off].sort(mpExpenseNewest).map(r => `<tr${r.repaidCat ? ' style="opacity:0.6" title="Fully reimbursed"' : off.includes(r) ? ` style="opacity:0.4" title="${MP_EXP_EMPLOYER}: not in the sums"` : ''}><td style="white-space:nowrap">${mpExpenseWhen(r)}${mpExpTripHtml(r)}</td><td style="text-align:left"${mpShortDesc(r.description) !== r.description ? ` title="${esc(r.description)}"` : ''}>${esc(mpShortDesc(r.description))} ${r.repaidCat || (r.src === 'transit_card' || r.src === 'mobile_balance') ? '' : mpLinkHtml(r)}</td>
+    mpRidePaymentRows([...own, ...off].sort(mpExpenseNewest), mpExpCache.chainOf, null,
+      (r, kind = '', total) => `<tr class="${kind}"${r.repaidCat ? ' style="opacity:0.6" title="Fully reimbursed"' : off.includes(r) ? ` style="opacity:0.4" title="${MP_EXP_EMPLOYER}: not in the sums"` : ''}><td style="white-space:nowrap">${mpExpenseWhen(r)}${mpExpTripHtml(r)}</td><td style="text-align:left"${mpShortDesc(r.description) !== r.description ? ` title="${esc(r.description)}"` : ''}>${kind === 'ride-tip' ? `<span title="${esc(r.description)}">↳ Tip</span>` : esc(mpShortDesc(r.description))} ${r.repaidCat || (r.src === 'transit_card' || r.src === 'mobile_balance') ? '' : mpLinkHtml(r)}${mpRideTotal(total)}</td>
       ${r.repaidCat
         ? `<td>${esc(r.cat)}</td><td>Fully reimbursed</td><td>${mpPlaceHtml(r.place, r.deliveredTo, r)}</td>
            <td class="exp-items" data-src="${esc(r.src)}" data-xid="${esc(r.xid)}" style="cursor:pointer">${mpItemsHtml(mpExpCache.receiptOf.get(`${r.src}|${r.xid}`))}</td>`
@@ -161,7 +162,7 @@ async function mpExpDrawSpent(c) {
         ? `<td class="exp-account" data-src="${esc(r.src)}" data-xid="${esc(r.xid || '')}" title="Click to set the account" style="text-align:left;cursor:pointer">${esc(r.account)}${r.cardProduct === 'credit_card'
           ? '<div class="muted">Credit card</div>' : ''}</td>`
         : `<td style="text-align:left">${esc(r.account)}</td>`}
-      <td>${esc(mpExpAmount(r.amt, r.ccy))}</td><td>${rowMoney(conv(r))}</td></tr>`).join('')}</tbody></table></div>`;
+      <td>${esc(mpExpAmount(r.amt, r.ccy))}</td><td>${rowMoney(conv(r))}</td></tr>`)}</tbody></table></div>`;
   const catList = document.getElementById('exp_categories');
   // the list: the groups always (food, travel, housing, ...), and without "by
   // group" each one's categories under it, indented -- the same groups either way
@@ -711,7 +712,8 @@ function mpExpDrawExcluded(c) {
       Number(p.out_usd) / usdPer(ccy, p.out_day), '<td></td><td></td>') + inRow(p)).join('')}</tbody></table></div>`;
   // chains (migration 160): a move in several steps, its rows out of the pairs
   // and the categories below into one block each
-  const chainOf = mpExpCache.chainOf || new Map();
+  // Ride groups are presentation only, never transfer chains.
+  const chainOf = new Map([...(mpExpCache.chainOf || [])].filter(([, name]) => !name.startsWith('ride-tip:')));
   const chainKey = (src, xid) => chainOf.get(`${src}|${xid}`);
   const outKeys = new Set(skipped.map(r => `${r.src}|${r.xid}`));
   const chained = new Map();

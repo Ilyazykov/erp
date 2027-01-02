@@ -105,3 +105,21 @@ for (const [city, mid] of Object.entries(plain(ctx.MP_RIDE_METROS))) {
   assert.deepEqual(ru.fit, [[55.75, 37.62], [56.32, 43.94], [56.53, 43.54]]);
 }
 console.log('ok   rides');
+
+// A tip paid later stays under its own fare even across intervening payments.
+// Filtering either row out must not pull it back into the visible period.
+{
+  ctx.mpExpAmount = (n, ccy) => n + ccy;
+  const chains = new Map([['b|1', 'ride-tip:7'], ['b|2', 'ride-tip:7'], ['b|3', 'transfer']]);
+  const rides = new Map([['b|1', [{mode:'taxi'}]]]);
+  const trips = ['2','3','1'].map((id,i) => ({external_source:'b', external_id:id, amount:[20,11,80][i], currency:'RUB'}));
+  const expenses = trips.map(r => ({src:'b', xid:r.external_id, amt:r.amount, ccy:r.currency, ride:rides.get('b|' + r.external_id)}));
+  const render = (r, kind='', total='') => [r.external_id || r.xid,kind,total].join('/') + ';';
+  for (const [rows, lookup] of [[trips,rides],[expenses,null]]) {
+    const show = list => ctx.mpRidePaymentRows(list, chains, lookup, render);
+    assert.equal(show(rows), '3//;1/ride-fare/100RUB;2/ride-tip/;');
+    assert.equal(show(rows.slice(1)), '3//;1//;');
+    assert.equal(show(rows.slice(0,1)), '2//;');
+    assert.equal(show([...rows,rows[2]]), '2//;3//;1//;1//;');
+  }
+}
